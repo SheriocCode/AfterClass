@@ -13,6 +13,7 @@ var pulled=false
 var arcs=[]
 var together=false
 var list_blank=false
+var folded=0
 var wiped=false
 const PAGES=8
 const SHIFT=Vector2(-603,-361)
@@ -118,6 +119,9 @@ func collect(g):
 		add("球台","课间","我接住了","总说最后一板。","再打两下，晚饭就送来了。","pings")
 	if r.has("west_face"):
 		add("雨廊","课间","水面下面","我爸等我的时候，坐得真直。","放学就到这儿接他。","fold")
+	folded=r.get("covered",0)
+	if folded:
+		add("反面","十一月十三日","倒扣着传","明明空着的桌子，挨个儿响了一遍。","我的这张，小满照着我的手心折的。" if r.has("findname") else "手搭在纸上，能感觉到有人在拽。","carbon")
 	if r.has("morning"):
 		var n=0
 		if r.get("copies") is int:n=clampi(r.copies,0,999)
@@ -292,6 +296,20 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="carbon":
+		for n in 3:
+			var y=-131+96*n
+			if not folded&(1<<n):continue
+			var x=-216+((n+1)%3)*17
+			Print.paper(ui,Rect2(x,y,362,89),Color("ded1ac"))
+			rule(ui,x+10,y+20,342,Print.RED)
+			rule(ui,x+33,y+71,255,BLUE,1.532)
+			label(ui,"上月回执",x+68,y+51,19,RED)
+			label(ui,["田  昊","李  佳","王  杰"][n],x+194,y+59,33,Print.BLUE)
+			Print.oval(ui,Vector2(x+309,y+42),59,58,RED,1.37,.071)
+			label(ui,"收",x+309,y+50,25,RED)
+		Print.tape(ui,Vector2(146,127),105,-.47)
+		return
 	if kind=="watch":
 		Print.paper(ui,Rect2(-218,-141,391,289),Color("d6d8af"))
 		label(ui,"眼保健操检查记录", -18,-88,28,RED)

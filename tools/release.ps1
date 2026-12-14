@@ -81,6 +81,7 @@ if ($Captures -or $ReviewOnly) {
         window_ride='WINDOW_RACE_PASS'
         sunspot='SWALLOWS_PASS'
         seatwork='SEATING_PASS 48'
+        face_down='TURN_PASS 7 5'
         pavilion='PARK_PASS'
         morning='PROOF_PASS'
         trays='SOUP_OK'
@@ -118,8 +119,8 @@ $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','ROU
 $story = $head + @('40000','--','--route')
 Invoke-GodotCheck 'first' $story ($required + 'truth=true heard=true')
 Invoke-GodotCheck 'second' ($story + '--second') ($required + 'truth=false heard=false')
-Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','SEAT_PASS door 48'))
-Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','SEAT_PASS row 49'))
+Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
+Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
 Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) @('RESUME_PASS 29','CHAPTER_PASS 10')
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @('ROUTE_BOOK_PASS 28','STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')

@@ -64,6 +64,9 @@ func read_file(path,id,brief,legacy):
 	if not trip is Array or trip.size()>44 or not data.read.get("rail_wait",false) is bool:return {}
 	for arc in trip:
 		if not (arc is int or arc is float) or not is_finite(float(arc)) or arc< -1.1 or arc>69.:return {}
+	var covered=data.read.get("covered",0)
+	var opened=data.read.get("opened",0)
+	if not covered is int or covered<0 or covered>7 or not opened is int or (opened&covered)!=opened:return {}
 	var seen=data.read.get("paper_seen",0)
 	var sold=data.read.get("paper_sold",[])
 	if not seen is int or seen<0 or seen>7 or not sold is Array or sold.size()>3:return {}
@@ -109,7 +112,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("west_") or key.begins_with("paper_") or key in ["sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
+		if key.begins_with("west_") or key.begins_with("paper_") or key in ["covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):

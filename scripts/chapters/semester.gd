@@ -41,7 +41,7 @@ const LINES={
  "rank":["周远|三十七。上次二十九。","班主任|退步的同学站一下，我们找找原因。",
  "!ranks","校内广播|请第三十七名的家长，在第三十七名的名字上签字。",
  "周远|……老师，我名字呢？","校内广播|本次考试，应到四十八人。实到四十八人。",
- "校内广播|周远同学，查无此人。","校内广播|请第三十七名回到自己的座位。","!knock_twice","周远|谁在敲桌子？两下。又是两下。"],
+ "校内广播|周远同学，查无此人。","校内广播|请第三十七名回到自己的座位。","后排|给。倒扣着往后传，别给人念啊。","!knock_twice","周远|谁在敲桌子？两下。又是两下。"],
  "findname":["!unrank","赵小满|周远。周远！你站讲台前半天了。","周远|小满，你还记得我上次考第几吗？",
  "赵小满|不记得。","校内广播|请第三十七名同学，马上到高二年级组。",
  "赵小满|别去。等他叫你名字。","周远|她把我校服的袖口攥得皱巴巴的。",
@@ -80,6 +80,7 @@ var calendar={}
 var autumn=preload("res://scripts/chapters/autumn.gd").new()
 var scores
 var desks
+var seats=[]
 var ticket
 var echo_time=0.
 var rush
@@ -112,12 +113,12 @@ func build(g):
 		world.box((j-3)*.685,1.807,-4.64,.676,1.286,.018,"d7d4bd",scores)
 		world.ink("第 37 名\n".repeat(6),(j-3)*.685,1.83,-4.623,.13,"832521",0,0,scores)
 	scores.hide()
-	var poses=[]
+	seats.clear()
 	for row in world.PLAN.size():
 		for col in world.SEATS.size():
 			var span=.59 if col in [2,3,4] else .656
-			poses.append(Transform3D(Basis.from_scale(Vector3(span,.775,1.)),world.seat_position(row,col)+Vector3.UP*1.138))
-	desks=world.name_row(poses,world.plate_material("第 37 名"),world)
+			seats.append(Transform3D(Basis.from_scale(Vector3(span,.775,1.)),world.seat_position(row,col)+Vector3.UP*1.138))
+	desks=world.name_row(seats,world.plate_material("第 37 名"),world)
 	desks.hide()
 	autumn.build(world)
 	street=world.load_set("EastGate06")
@@ -341,6 +342,7 @@ func event(g,cmd):
 			g.timeline.push_front("周远|两条鱼旁边，她添了一只猫。嘴角还露着半条鱼尾巴。" if g.read.has("fish") else "周远|我写的「等我」旁边，有个很小的「好」。")
 			g.timeline.push_back("!release")
 		"unrank":
+			g.results.finish_scene(g)
 			desks.hide()
 			scores.hide()
 			g.ui.lens.set_shader_parameter("fright",.0)
@@ -366,6 +368,7 @@ func event(g,cmd):
 			g.ui.lens.set_shader_parameter("fright",.64)
 			world.env.ambient_light_color=Color("bec99a")
 			for light in world.tubes: light.light_energy=.18
+			g.results.begin_scene(g)
 		"countdown":
 			g.graduation.begin(g)
 			return true

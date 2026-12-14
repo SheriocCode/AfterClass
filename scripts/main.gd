@@ -16,6 +16,7 @@ var notebook=preload("res://scripts/play/notebook.gd").new()
 var report=preload("res://scripts/chapters/report.gd").new()
 var park=preload("res://scripts/chapters/pavilion.gd").new()
 var morning=preload("res://scripts/chapters/morning.gd").new()
+var results=preload("res://scripts/chapters/face_down.gd").new()
 var saturday=preload("res://scripts/chapters/saturday.gd").new()
 var spring=preload("res://scripts/chapters/afterward.gd").new()
 var touch=preload("res://scripts/world/practical.gd").new()
@@ -352,6 +353,9 @@ func _input(ev):
 	if key==KEY_F and not west.active and phase=="stop" and can_browse():
 		last_bus.play_window(self)
 		return
+	if key==KEY_F and can_browse() and not west.active and active==results.TAG:
+		results.start(self,true)
+		return
 	if key==KEY_F and afterphoto.allowed(self):
 		afterphoto.begin(self)
 		return
@@ -509,6 +513,7 @@ func guide():
 func current_clue():
 	if phase in ["lastdesk","lastglass"] and not read.has("recent_to"):return spots[phase][2]+"   ·   F 拿出手机"
 	if phase=="blink" and read.has("sunspot"):return "有人动了讲台上的检查表。"
+	if phase=="findname":return results.tip()
 	if night.running:return night.clue(self)
 	if meal.running:return meal.clue()
 	if phase=="satchel" and park.band==1: return "从长亭出来，沿白鞋印走，看看起跑线上的书包"
@@ -528,6 +533,7 @@ func update_target():
 	if dorm.running:dorm.offer(self,candidates)
 	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
+	results.candidate(self,candidates)
 	if meal.running:meal.offer(self,candidates)
 	notices.offer(self,candidates)
 	if not park.allowed(self): candidates.clear()
@@ -569,6 +575,7 @@ func use():
 		advance()
 	elif west.active:west.use(self)
 	elif visitor.interact(self):return
+	elif active==results.TAG:results.start(self)
 	elif active in notices.IDS:notices.use(self,active)
 	elif meal.running and active in meal.TARGETS:meal.use(self,active)
 	elif active!="":
@@ -586,6 +593,7 @@ func play_lines(id):
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
 	sunny.recall(self,id)
+	results.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):

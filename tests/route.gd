@@ -585,6 +585,27 @@ func interact(id):
 		else: tap(KEY_E)
 	fail("dialogue too long")
 
+func pass_the_note():
+	var diff=g.term.seats[2].origin-g.eye.global_position
+	g.player.rotation.y=atan2(-diff.x,-diff.z)
+	g.eye.rotation.x=atan2(diff.y,Vector2(diff.x,diff.z).length())
+	for j in 6:await tree.physics_frame
+	assert(g.active==g.results.TAG and g.results.focus==2)
+	tap(KEY_F)
+	for j in 148:await tree.physics_frame
+	assert(g.ui.game==g.results and g.results.mode=="letter")
+	if second:
+		tap(KEY_F)
+		for j in 40:await tree.physics_frame
+	tap(KEY_E)
+	for j in 58:await tree.physics_frame
+	for j in 16:
+		if g.ui.caption=="":break
+		tap(KEY_E)
+	assert(g.read.covered==2 and g.read.opened==(2 if second else 0))
+	assert(g.saves.read_page("rank").read.opened==g.read.opened)
+	print("NOTE_PASS ",g.read.covered," opened=",g.read.opened)
+
 func run(game):
 	g=game
 	tree=g.get_tree()
@@ -648,6 +669,7 @@ func run(game):
 	await walk(-1.22,-3.28)
 	await interact("rank")
 	assert(g.term.desks.visible and g.phase=="findname")
+	if "--reverse-tape" in OS.get_cmdline_user_args():await pass_the_note()
 	await walk(-1.22,-.42)
 	await interact("findname")
 	await walk(260,.253)
@@ -840,6 +862,9 @@ func run(game):
 	await walk(146.47,-1.08)
 	await walk(146.47,1.79)
 	await interact("lastglass")
+	var held="--reverse-tape" in OS.get_cmdline_user_args()
+	assert(g.ui.history.any(func(row):return row[1].contains("你手心折的"))==held)
+	assert(g.ui.history.any(func(row):return row[1].contains("面和得比我软。昨天"))==(held and not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("我把那张照片加进了收藏" if second else "哪儿翻出来的老照片"))==take_phone)
 	assert(g.ui.history.any(func(row):return row[1].contains("开一遍同学会"))!=take_phone)
 	print("AFTERIMAGE_PASS ",g.read.get("recent_to","none"))
