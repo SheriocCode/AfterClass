@@ -336,7 +336,9 @@ func floor_plan(u):
 
 func traces(i):
 	match i:
-		0:return ["和平街的站牌要搬走了。"] if now.has("bus") else []
+		0:
+			if now.has("rail_wait"):return ["在栏杆上等过她。" if now.rail_wait else "栏杆断了。她在后面。"]
+			return ["和平街的站牌要搬走了。"] if now.has("bus") else []
 		1:return ["画上的自行车没有座。"] if now.has("looseleaf") else []
 		2:return ["蓝瓶盖撞到了红的。" if now.has("bumped") else "蓝瓶盖留了一圈粉笔灰。"] if now.has("cap") else []
 		3:

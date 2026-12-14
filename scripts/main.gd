@@ -335,6 +335,9 @@ func _input(ev):
 	if ui.game:
 		ui.game.input(self,ev,key,click)
 		return
+	if key==KEY_F and not west.active and phase=="stop" and can_browse():
+		last_bus.play_window(self)
+		return
 	if key==KEY_F and afterphoto.allowed(self):
 		afterphoto.begin(self)
 		return
@@ -414,6 +417,7 @@ func _physics_process(dt):
 	score.step(self,dt)
 	if ui.log_open:ui.replay.motor(self,dt)
 	if get_tree().paused or locked or report.dialing or mist.open or saturday.sketch.drawing or ui.title or ui.final: return
+	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
 	if west.active and ui.game:west.around(self,dt)
 	if ui.game:
 		ui.game.step(self,dt)
@@ -498,6 +502,7 @@ func update_target():
 		ui.action=""
 		return
 	var candidates=[phase]
+	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
 	resale.offer(self,candidates)
@@ -554,6 +559,7 @@ func play_lines(id):
 	room.landing.recall(self,id)
 	dorm.recall(self,id)
 	resale.recall(self,id)
+	last_bus.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
@@ -660,7 +666,7 @@ func cue(cmd):
 		"counter","cut_to_table","bench","lid_view","flick","leave_cap","cassette","turn_over","child_bag","small_foot","listen_line","reply","call_child","down_the_hill","under_desk":
 			return park.event(self,cmd)
 		"sit_exam","exercise","few": return morning.event(self,cmd)
-		"request_stop","open_bus","step_out": return last_bus.event(self,cmd)
+		"play_window","request_stop","open_bus","step_out": return last_bus.event(self,cmd)
 		"show_slip","name_missing","pocket","dial","pickup","receiver_down","hang_up","signed","rewrite","rice","remember_call":
 			return report.event(self,cmd)
 		"dismissal","staff_day":

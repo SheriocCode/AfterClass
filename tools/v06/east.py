@@ -18,6 +18,31 @@ for obj in list(bpy.context.scene.objects):
     if obj.type!='MESH': continue
     name=obj.name
     m=obj.data
+    if name=='TeachingBlock':
+        # The old backing plate had a second school with its rear wall
+        # across the street. Only delete whole disconnected components.
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(m)
+        islands=set(bm.verts)
+        cut=[]
+        while islands:
+            first=islands.pop()
+            nodes=[first]
+            for v in nodes:
+                for edge in v.link_edges:
+                    other=edge.other_vert(v)
+                    if other in islands:
+                        nodes.append(other)
+                        islands.remove(other)
+            if all((obj.matrix_world@v.co).y < -10.74 for v in nodes):
+                cut.extend(nodes)
+        assert 0 < len(cut) < len(bm.verts)*.6
+        bmesh.ops.delete(bm,geom=cut,context='VERTS')
+        print('REMOVED BACKING',len(cut))
+        bm.to_mesh(m)
+        bm.free()
+        m.update()
     if name in ('Cart','PhotoDay','LastDesk','Bicycle'):
         bpy.data.objects.remove(obj,do_unlink=True)
         continue

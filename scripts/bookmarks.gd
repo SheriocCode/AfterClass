@@ -32,6 +32,10 @@ func read_page(id):
 	if not data.get("time") is float or not data.get("history") is Array: return {}
 	if not data.get("marks") is PackedByteArray or data.marks.size()!=512*640*4: return {}
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
+	var trip=data.read.get("rail_marks",[])
+	if not trip is Array or trip.size()>44 or not data.read.get("rail_wait",false) is bool:return {}
+	for arc in trip:
+		if not (arc is int or arc is float) or not is_finite(float(arc)) or arc< -1.1 or arc>69.:return {}
 	var seen=data.read.get("paper_seen",0)
 	var sold=data.read.get("paper_sold",[])
 	if not seen is int or seen<0 or seen>7 or not sold is Array or sold.size()>3:return {}

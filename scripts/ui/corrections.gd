@@ -10,6 +10,8 @@ var boat_port=""
 const Scale=preload("res://scripts/play/scale.gd")
 var kg=0
 var pulled=false
+var arcs=[]
+var together=false
 const PAGES=8
 const SHIFT=Vector2(-603,-361)
 const BLUE=Print.BLUE
@@ -73,6 +75,10 @@ func collect(g):
 	entries.clear()
 	negative=null
 	add("抬头","九月一日","错 题 本","开学领了四本，写上名字好交。","这一本的最后一页，归我自己用。","cover")
+	if r.has("rail_wait"):
+		together=r.rail_wait
+		arcs=r.get("rail_marks",[])
+		add("车窗","和平街","栏杆上跑的人","后面那个背了个红书包。","我一慢，她就越过去了。" if together else "我看见她的书包挂住了。","crossing")
 	if r.has("bus"):
 		add("七路","六月","最后一班车","毕业四年，七路还在跑。","后门那个坏铃，比我坐车的年头还长。","ticket")
 	if r.has("looseleaf"):
@@ -273,6 +279,30 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="crossing":
+		Print.paper(ui,Rect2(-222,-148,428,252),Color("d8d4b2"))
+		rule(ui,-209,-97,401,TEAL)
+		label(ui,"7 路    后 排 靠 窗",-25,-112,21,BLUE)
+		var ink=Color("546865")
+		for x in range(-188,192,13):
+			stroke(ui,[x,25,x,79],ink,1.)
+		rule(ui,-194,24,386,TEAL,3.)
+		rule(ui,-194,78,387,TEAL,2.)
+		for x in [4.56,11.4,18.24,25.08,34.20,43.32,50.16,59.28]:
+			ui.draw_rect(Rect2(-187+x*5.,13.,9.,12.),RED)
+		for v in arcs:
+			var x=-188.+5.*v
+			stroke(ui,[x,24,x+6,9,x+11,5,x+17,24],BLUE,1.9)
+		for n in 2:
+			var c=RED if n else BLUE
+			var x=(172. if together else -119.) if n else 132.
+			ui.draw_circle(Vector2(x,-29),9.,c)
+			stroke(ui,[x-7,-3,x,-21,x+10,-13,x+14,-21],c,3.8)
+			stroke(ui,[x,-20,x-10,-17,x-16,-10],c,3.5)
+			stroke(ui,[x-21,12,x-15,15,x-7,-3,x+6,4,x+11,21],c,4.)
+		label(ui,"我好像没跟谁讲过这事。",12,153,23,BLUE)
+		Print.tape(ui,Vector2(-208,-121),112,-.426)
+		return
 	if kind=="balance":
 		Print.paper(ui,Rect2(-211,-145,335,267),Color("eee0c1"))
 		label(ui,"东门旧书收购", -42,-89,30,RED)

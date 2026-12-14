@@ -3,6 +3,8 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D grain_map : repeat_enable, filter_linear_mipmap;
 uniform float breeze = 0.0;
+uniform float coast=0.0;
+uniform float sway=0.0;
 varying vec3 world_pos;
 varying vec3 plane;
 varying flat int finish;
@@ -11,7 +13,14 @@ void vertex(){
 	finish=int(UV.x*10.);
 	tone=OUTPUT_IS_SRGB ? pow(max(vec3(.0001),COLOR.rgb),vec3(1./2.2)) : COLOR.rgb;
 	world_pos=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
-	if(finish==7){
+	if(finish==9){
+		float id=round((VERTEX.x+3.47)/.581);
+		vec2 hinge=vec2(-3.47+id*.581,2.485);
+		float a=sway*(.156*sin(coast*5.61+.074*id)+.038*cos(coast*5.17-id));
+		mat2 turn=mat2(vec2(cos(a),sin(a)),vec2(-sin(a),cos(a)));
+		VERTEX.xy=hinge+turn*(VERTEX.xy-hinge);
+		NORMAL.xy=turn*NORMAL.xy;
+	}else if(finish==7){
 		VERTEX.x+=breeze*.048*sin(TIME*1.12+world_pos.z*1.7+world_pos.x*.61);
 		VERTEX.y+=breeze*.06*cos(TIME*1.6+world_pos.x*1.55);
 	}else if(finish==6 && world_pos.x < -3.32 && world_pos.x > -4.12){

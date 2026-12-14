@@ -235,6 +235,7 @@ func scene(g,id):
 	motor.look_at(motor.global_position+Vector3(.84,-.72,-.35),Vector3.UP)
 	motor.light_color=Color("ffdfac")
 	g.resale.stand.show_at(g,id=="camera")
+	g.last_bus.lane.present(g,id in ["bus","ride","camera"])
 	motor.light_energy=.79
 	match id:
 		"bus":

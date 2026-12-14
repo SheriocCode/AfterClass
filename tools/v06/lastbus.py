@@ -108,6 +108,7 @@ for s in [-1,1]:
             p.rod((x+.16*sin(a),.437+.16*cos(a),1.293*s),(x+.16*sin(a),.437+.16*cos(a),1.334*s),.021,light,sides=6)
 p.finish()
 glass.finish()
+STRAP=9  # swinging strap and hand loop, about the same hinge in enamel.gdshader
 p=Part("Cabin")
 # Draw a bent seat shell, dark base, cushion rib and hand loop. Forward is -X.
 def seat(x,z,c):
@@ -141,9 +142,9 @@ for s in [-1,1]:
             p.rod((x,h-.039,z),(x,h+.027,z),.0257,teal,sides=8)
     for i in range(13):
         x=-3.47+i*.581
-        p.box(x,2.391,s*.635,.034,.197,.012,'333e3d',FABRIC,(0,0,.054*sin(i)))
+        p.box(x,2.391,s*.635,.034,.197,.012,'333e3d',STRAP,(0,0,.054*sin(i)))
         p.rod((x-.023,2.485,s*.635),(x+.023,2.485,s*.635),.029,dark)
-        p.pipe([(x,2.296,s*.634),(x-.069,2.191,s*.634),(x-.07,2.176,s*.634),(x-.059,2.159,s*.634),(x+.058,2.159,s*.634),(x+.074,2.178,s*.634),(x+.069,2.194,s*.634)],.0125,orange,METAL,8,True)
+        p.pipe([(x,2.296,s*.634),(x-.069,2.191,s*.634),(x-.07,2.176,s*.634),(x-.059,2.159,s*.634),(x+.058,2.159,s*.634),(x+.074,2.178,s*.634),(x+.069,2.194,s*.634)],.0125,orange,STRAP,8,True)
 # Hub doors have a yellow pole with the red request button.
 p.start()
 p.rod((.385,.543,-.714),(.385,2.676,-.714),.026,orange)

@@ -1,9 +1,11 @@
 extends RefCounted
 const TARGETS={
+	"seatglass":[Vector3(102.911,1.272,4.687),"坐下看车窗","",1.98],
 	"stop":[Vector3(100.466,1.558,3.051),"按下红色下车铃","沿车厢往前，后门边黄杆上有个红色的按钮",2.16],
 	"alight":[Vector3(101.18,1.358,2.57),"下车","右手边是敞开的车门，往校门口看",2.336]
 }
 const LINES={
+	"seatglass":["!play_window"],
 	"stop":["!request_stop","车内报站|和平街，到了。请下车的乘客从后门下车。","周远|我上学那会儿，这个铃就是坏的。","司机|哎，后面那个。和平街下不下？",
 		"周远|下。","!open_bus","司机|今儿最后一趟。明儿绕行了。"],
 	"alight":["!step_out"]
@@ -20,6 +22,9 @@ var siding
 var ping
 var overhead
 var hum
+var lane=preload("res://scripts/world/conductor.gd").new()
+var race=preload("res://scripts/play/rail_race.gd").new()
+
 
 func install(g):
 	g.spots.merge(TARGETS)
@@ -80,8 +85,9 @@ func install(g):
 	print("LINE7_OK")
 
 func begin(g):
+	lane.board(g)
 	g.ui.date_time=3.6
-	g.ui.tip("W A S D  走动     E  互动     H  提示",5.)
+	g.ui.tip("W A S D   走动      E   互动      H   提示         F   靠窗坐坐",7.6)
 	g.snd.fx("brake",-12,.64)
 	g.snd.fx("chime",-15)
 	g.ui.remember("车内报站","下一站，和平街。")
@@ -90,6 +96,7 @@ func begin(g):
 	g.ui.bike_talk=3.3
 
 func open(g):
+	lane.arrive()
 	g.locked=true
 	g.ui.dot=false
 	overhead.text="请 从 后 门 下 车"
@@ -144,6 +151,7 @@ func step_out(g):
 	g.advance()
 
 func off():
+	lane.off()
 	if not body: return
 	if rolling and rolling.is_running(): rolling.kill()
 	siding.set_deferred("disabled",true)
@@ -151,8 +159,34 @@ func off():
 	for shape in clips: shape.set_deferred("disabled",true)
 	hum.stop()
 
+
+func play_window(g):
+	g.read["seatglass"]=true
+	g.pending="stop"
+	g.play_lines("seatglass")
+
+func recall(g,id):
+	if not g.read.has("rail_wait"):return
+	if id=="looseleaf":
+		var n=g.timeline.find("!pass_back")
+		if n>0:
+			var chat=["周远|把他旁边那个人也画上呗。","赵小满|画不下。","周远|往后挪点儿。","赵小满|再挪就掉地上了。"]
+			if g.read.rail_wait:
+				chat=["周远|那个人去哪儿了？","赵小满|等会儿就过来了。","周远|你不是擦了吗？","赵小满|他刚刚跑得太快，我得让他等等我。"]
+			g.timeline=g.timeline.slice(0,n)+chat+g.timeline.slice(n)
+	if id=="duty":
+		var n=g.timeline.find("!beside")
+		if n>0:
+			var extra=["赵小满|你也在车窗上养小人吗？","周远|什么？","赵小满|我家的只跑栏杆。栏杆一断，它就往前跳。"]
+			if g.read.rail_wait:extra+=["周远|你那个背红书包？","赵小满|以前是。现在开线了，我拿黄线缝的。"]
+			else:extra+=["周远|要是没跳过去呢？","赵小满|落地了呗。下一个路口再上来。"]
+			g.timeline=g.timeline.slice(0,n)+extra+g.timeline.slice(n)
+
 func event(g,cmd):
 	match cmd:
+		"play_window":
+			race.begin(g)
+			return true
 		"request_stop":
 			led.text="前 方 到 站"
 			led.modulate=Color("ffc794")
