@@ -1,0 +1,50 @@
+extends RefCounted
+# Central list of runtime resources, used by both the PCK builder and the
+# reference checker. Never walk the project root, archives or incoming art.
+const VERSION="0.6.0"
+const Score=preload("res://scripts/audio/score.gd")
+const ROOMS={
+	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
+	"BusWindow06":["passing","和平街、隔离栏和修车摊","world/conductor"],
+	"EastGate06":["east","铁门、站牌、毕业照、搬空的教室","chapters/semester"],
+	"Classroom06":["classroom","窗框、课桌、玻璃和粉笔槽","world/room"],
+	"Kept06":["kept","铁盒、画本、粉笔擦和倒带铅笔","world/room"],
+	"FirstDay06":["firstday","新同桌、笔袋与橘子","chapters/autumn"],
+	"Bulletins06":["postings","公示栏、通知和夹子","play/backboard"],
+	"Notebook06":["notebook","画本和手翻纸页","play/notebook"],
+	"Pavilion06":["pavilion","长亭、汽水摊、起跑线和书包","chapters/pavilion"],
+	"Practice06":["practice","早读随堂卷","chapters/morning"],
+	"Breakfast06":["canteen","一食堂、窗口、餐具和回收台","chapters/refectory"],
+	"Faculty06":["faculty","高二年级组和座机","chapters/report"],
+	"Saturday06":["saturday","七一路、车道、画室、门廊与回程","chapters/saturday"],
+	"Evening06":["evening","四班、五班和门后亮着灯的饭桌","world/room"],
+	"Landing06":["landing","四〇二门内的楼道和家里","chapters/landing"],
+	"Yard06":["yard","椅阵、楼门和签字桌","world/court"],
+	"Snowgate06":["snowgate","初雪、推车和校门","chapters/snow_walk"],
+	"Dorm306":["dorm","三〇六床铺、挂衣和纸影戏","chapters/dormitory"],
+	"LateStudy06":["night_study","楼梯、门禁和熄灯前的窗","chapters/night_study"],
+	"ByWeight":["weight","散场旧书、收据与弹簧秤","world/salvage"],
+	"WestWing06":["west","西楼雨廊、三间屋和球台","world/west"],
+	"Homeroom06":["tape_deck","回听用的磁带机","play/deck"],
+	"ReturnDesk06":["desktop","片尾木桌、铁盒、刨花和瓶盖","ui/keepsakes"]}
+const ACTORS=["Xiaoman06","Father06","Xiaoman"]
+const FONTS=["LXGWWenKai-Medium.ttf","SmileySans-Oblique.ttf","LXGWWenKai-OFL.txt","SmileySans-OFL.txt"]
+const CHECKS=["chapters","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","soundstage"]
+
+static func scan(path,kind,items):
+	for stem in DirAccess.get_files_at("res://"+path):
+		if stem.get_extension()==kind:items.append(path+"/"+stem)
+	for folder in DirAccess.get_directories_at("res://"+path):
+		if not folder.begins_with("."):scan(path+"/"+folder,kind,items)
+
+static func files():
+	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb"]
+	for room in ROOMS:result.append("assets/scenes/"+room+".glb")
+	for actor in ACTORS:result.append("assets/actors/"+actor+".glb")
+	for track in Score.SONGS:result.append("assets/music/"+track+".wav")
+	for item in FONTS:result.append("assets/fonts/"+item)
+	for test in CHECKS:result.append("tests/"+test+".gd")
+	scan("scripts","gd",result)
+	scan("shaders","gdshader",result)
+	result.sort()
+	return result

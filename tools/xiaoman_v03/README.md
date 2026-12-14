@@ -1,14 +1,16 @@
 # 小满 · v0.3.0 剧情角色与写实站姿建模稿
 
-## 游戏当前版本
+## v0.3 归档
 
-游戏默认使用 ../../assets/archive/Xiaoman_Actor.glb。Xiaoman_Actor.blend 为绑定源文件。Tripo 双足 Mixamo 任务 01a2749a-baf3-7c3c-8c00-c2a61337da98，绑定模型 01a2749e-7797-79f6-89f8-a8e712c6568d。Xiaoman_Rig_Tripo.glb 是原始导出，Rig_Decoded.glb 是本地解码副本。用 Blender 4.5 后台运行 build_actor.py 会覆盖当前绑定源文件和游戏 GLB。
+现行工程使用 [Xiaoman06.glb](../../assets/actors/Xiaoman06.glb)。[生成脚本](../v06/actors.py)取用下述绑定源文件。以下记录保留用于追溯旧版，不会随游戏发行。
+
+旧版默认使用 ../../assets/archive/Xiaoman_Actor.glb。Xiaoman_Actor.blend 为绑定源文件。Tripo 双足 Mixamo 任务 01a2749a-baf3-7c3c-8c00-c2a61337da98，绑定模型 01a2749e-7797-79f6-89f8-a8e712c6568d。Xiaoman_Rig_Tripo.glb 是原始导出，Rig_Decoded.glb 是本地解码副本。用 Blender 4.5 后台运行 build_actor.py 会覆盖旧版绑定源文件和归档 GLB。
 
 身体 95,999 个三角面，眼部曲面另有 2,560 个三角面。骨骼姿势和双臂求解见 scripts/actors/xiaoman_rig.gd。眼睛表面在 Blender 中以透明占位，进入 Godot 后加载动态材质。口型与眨眼为简化形变，头发和衣物仍与身体共用网格。坐立使用剧情转场。下文为更早的静态建模稿制作记录。
 
 ## 独立静态预览
 
-2026-12-14。独立美术评审版本。项目根目录的 Preview-Xiaoman.cmd 进入 Godot 模型预览。左键横拖旋转，右键平移，滚轮以光标为中心缩放。1、2、3 切换正面、左侧、背面，F 看脸，R 复位，Esc 退出。
+2026-12-14。独立美术评审版本。项目根目录的 Preview-Static.cmd 进入 Godot 模型预览。左键横拖旋转，右键平移，滚轮以光标为中心缩放。1、2、3 切换正面、左侧、背面，F 看脸，R 复位，Esc 退出。
 
 ## 交付
 

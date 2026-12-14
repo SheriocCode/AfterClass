@@ -1,0 +1,34 @@
+# 场景制作 · Blender 4.5
+
+场景目录在 [资源目录](../../docs/资源目录.md)。每行给出玩家看见的物件、导出的 GLB、可编辑的 Blender 母版、重建脚本、负责接入的 Godot 脚本，以及原型网格三角面数量。
+
+## 想改一张桌子
+
+1. 从资源目录打开对应 `.blend`。三班用 [Classroom06](Classroom06.blend)，片尾的木桌用 [ReturnDesk06](ReturnDesk06.blend)。两者的镜头距离差异很大。
+2. 改生成逻辑时以同名生成脚本为准。改完只重建那一项。脚本会同时写入这里的 `.blend` 和 `assets/scenes/` 下的 `.glb`。若已手工雕改 Blender 工程，先另存或提交，别让重建抹掉手改。单独导出时保留节点名、原点、活动顶点色和 UV。
+3. 从运行脚本检查交互点和碰撞体。第一人称下看得到且碰得到才算接入。确认站着、坐着、靠近与面朝窗户时都没有刺眼的白斑。再用移动测试从入口走到出口。
+4. 更新索引。源文件、导出和变更过的摆放脚本一起提交。Windows 包只分发运行必需的 GLB。
+
+在仓库根目录使用 PowerShell。下面一组示例只重建片尾桌面。
+
+```powershell
+$blender = 'E:\software\Blender\blender.exe'
+$godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
+& $blender -b --factory-startup --python-exit-code 1 -P tools/v06/desktop.py
+& $godot --headless --path . --script res://tools/asset_index.gd
+& $godot --path . --fixed-fps 60 --disable-vsync --script res://tests/keepsakes.gd -- --photos
+```
+
+## 放回游戏时的约定
+
+- [forms.py](forms.py) 以米为单位写 Godot 坐标，Y 向上，+Z 朝向正面。生成网格时转为 Blender 的 X、−Z、Y。保持脚底、铰链、桌面与灯光的局部原点。建模阶段看活动颜色属性 `Paint`，引擎使用[表面着色器](../../shaders/enamel.gdshader)。`Finish` 的 U 编码材质类型，0 至 8 分别对应漆面、木材、墙、金属、纸、发光物、布料、枝叶、地面。9 留给车厢吊环。
+- [stage.gd](../../scripts/world/stage.gd) 的 `load_set` 载入一整套场景，`kit` 按节点名提取原型，`module` 放置独立物件，`repeat_module` 将重复网格集中提交。层级型场景在 Godot 里找活动部件。不要把门扇、秤盘、指针、可翻的纸页、灯罩或投影面合成一个静态网格。
+- [east.py](east.py) 从 [早期东门场景](../EastGate.blend) 起步，再由 [east_detail.py](east_detail.py) 和车架部件细化。老文件名 [cycles_2014.py](cycles_2014.py) 是复用的自行车建模库。修车摊在 [lanes.py](lanes.py) 中，车窗外平移的镜头见 [conductor.gd](../../scripts/world/conductor.gd)。
+- 寝室软物在 [bedding.py](bedding.py)，旧书袋和封皮在 [bundles.py](bundles.py)，食堂餐具在 [messware.py](messware.py)。[west_rooms.py](west_rooms.py) 和 [west_yard.py](west_yard.py) 共用西楼入口。[night_props.py](night_props.py) 配合夜间走廊。这些库由场景脚本加载。
+- [actors.py](actors.py) 使用 `tools/xiaoman_v03/Xiaoman_Actor.blend` 和 `tools/father_v03/Father_Actor.blend`，输出目录是 `assets/actors/`。人物已有过渡版，等游戏定型再换。直接预览可用 [Preview-Xiaoman.cmd](../../Preview-Xiaoman.cmd)。原始 Tripo 导出只在制作库中保留。
+- [music.py](music.py) 用 NumPy 生成听力机的六首曲子。使用安装有 NumPy 的 Python，或随 Blender 安装的 Python 解释器直接运行。文件为 24 kHz、16 位立体声 PCM WAV。
+- `assets/.gdignore` 与 `tools/.gdignore` 有意保留。用 Godot 直接读原始 GLB、TTF 和 WAV，避免将母版当运行资源重复导入。
+
+## 新增一套场景
+
+把登记项写进 [manifest.gd](../manifest.gd)，检查 [asset_index.gd](../asset_index.gd) 能找到载入位置和源工程。新的制作辅助目录不要放进运行清单。图像、声音和字体有外部来源时一并记录出处与许可。游戏以外的角色预览、待选稿和早期模型留在发行包之外。

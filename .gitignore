@@ -2,6 +2,7 @@
 /.agents/
 /.codex/
 /zj_user_test/
+/assets/incoming/
 .env
 .env.*
 *.pem

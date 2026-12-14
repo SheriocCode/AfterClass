@@ -1,30 +1,46 @@
 extends SceneTree
-# Offline playable build. Ship only the runtime meshes and scripts.
-const DIR = "res://build/AfterClass-v0.5.0/"
+# Build raw assets exactly as the running project opens them. No editor
+# cache, reference images, saved games or workstation paths in the PCK.
+const Catalog=preload("res://tools/manifest.gd")
+const DIR="res://build/AfterClass-v"+Catalog.VERSION+"/"
+
+func fail(reason):
+	push_error("Build: "+reason)
+	quit(1)
+
 func _initialize():
-	var dest = ProjectSettings.globalize_path(DIR)
-	DirAccess.make_dir_recursive_absolute(dest)
-	var pack = PCKPacker.new()
-	var files = PackedStringArray(["project.godot","scenes/main.tscn","assets/Xiaoman.glb","assets/Xiaoman_Actor.glb","tests/route.gd","tests/walk.gd"])
-	files.append("assets/Father_Actor.glb")
-	files.append("assets/Recorder.glb")
-	files.append("assets/EastGate.glb")
-	files.append("tests/chapters.gd")
-	for file in DirAccess.get_files_at("res://scripts"):
-		if file.get_extension() in ["gd","gdshader"]:
-			files.append("scripts/"+file)
-	if pack.pck_start(dest+"AfterClass.pck")!=OK:
-		quit(1)
+	if ProjectSettings.get_setting("application/config/version","")!=Catalog.VERSION:
+		fail("project.godot and manifest.gd version mismatch")
 		return
-	for file in files:
-		if pack.add_file("res://"+file,"res://"+file)!=OK:
-			push_error("Missing "+file)
-			quit(1)
+	var dest=ProjectSettings.globalize_path(DIR)
+	if DirAccess.make_dir_recursive_absolute(dest)!=OK:
+		fail("cannot create "+dest)
+		return
+	var pack=PCKPacker.new()
+	var files=Catalog.files()
+	for path in files:
+		if not FileAccess.file_exists("res://"+path):
+			fail("missing "+path)
+			return
+	if pack.pck_start(dest+"AfterClass.pck")!=OK:
+		fail("cannot open pack")
+		return
+	for path in files:
+		if pack.add_file("res://"+path,"res://"+path)!=OK:
+			fail("failed to add "+path)
 			return
 	if pack.flush()!=OK:
-		quit(1)
+		fail("cannot flush pack")
 		return
-	var f = FileAccess.open(dest+"Godot-LICENSE.txt",FileAccess.WRITE)
+	for path in ["assets/fonts/LXGWWenKai-OFL.txt","assets/fonts/SmileySans-OFL.txt","docs/试玩说明.txt"]:
+		var full=ProjectSettings.globalize_path("res://"+path)
+		if DirAccess.copy_absolute(full,dest+path.get_file())!=OK:
+			fail("could not copy "+path)
+			return
+	var f=FileAccess.open(dest+"Godot-LICENSE.txt",FileAccess.WRITE)
+	if not f:
+		fail("cannot write license")
+		return
 	f.store_line(Engine.get_license_text())
 	for part in Engine.get_copyright_info():
 		f.store_line(part.name)
@@ -35,5 +51,5 @@ func _initialize():
 		f.store_line(name)
 		f.store_line(Engine.get_license_info()[name])
 	f.close()
-	print("PACKED ", files.size(), " files")
+	print("PACKED ",files.size()," files for ",Catalog.VERSION)
 	quit()
