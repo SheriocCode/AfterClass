@@ -42,6 +42,10 @@ func run():
 	click(c.hinge(u)*c.setting_zone(1).get_center())
 	click(c.hinge(u)*c.setting_zone(3).get_center())
 	assert(not u.bob and not u.film and u.sensitivity<1.)
+	for n in 2:
+		for dx in [24,-25,-25,24]:
+			click(c.hinge(u)*(c.setting_zone(n).get_center()+Vector2(dx,18)))
+			assert([u.film,u.bob][n]==(dx<0))
 	tap(KEY_F9)
 	tap(KEY_ESCAPE)
 	assert(not paused and not u.dim_flash)

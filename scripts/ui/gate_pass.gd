@@ -115,6 +115,11 @@ func hit(u,mouse):
 			for n in 6:
 				if setting_zone(n).has_point(q):
 					hover_t=n
+					# A click on 开 or 关 selects that state. The label toggles it.
+					if n==5 and q.x>52. and u.dim_flash==(q.x<111.):return 0
+					if n<3 and q.y>94.:
+						var on=[u.film,u.bob,u.get_window().mode==Window.MODE_FULLSCREEN][n]
+						if on==(q.x<setting_zone(n).get_center().x):return 0
 					return [KEY_F6,KEY_F7,KEY_F11,KEY_MINUS,KEY_EQUAL,KEY_F9][n]
 		return KEY_F
 	return 0
