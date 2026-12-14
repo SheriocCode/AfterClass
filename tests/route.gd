@@ -22,8 +22,83 @@ func fail(s):
 	push_error(str("ROUTE FAILED ",s," at ",g.player.position," phase ",g.phase))
 	tree.quit(2)
 
+func cycling(returning):
+	var sat=g.saturday
+	if not sat.mounted or sat.back!=returning:
+		fail("bicycle not ready")
+		return
+	if not returning:
+		# Real inputs, without moving the player or bypassing the rider in code.
+		key(KEY_W)
+		key(KEY_A)
+		for frame in 47: await tree.physics_frame
+		key(KEY_A,false)
+		assert(sat.offset<1.06)
+		tap(KEY_SPACE)
+		for frame in 13: await tree.physics_frame
+		if not second: tap(KEY_SPACE)
+		assert(g.read.has("bell_twice")==(not second))
+		tap(KEY_H)
+		assert(g.ui.bike_help>0.)
+		key(KEY_W,false)
+		key(KEY_S)
+		for frame in 31: await tree.physics_frame
+		assert(sat.pace<.15)
+		key(KEY_S,false)
+		tap(KEY_ESCAPE)
+		var z=g.player.position.z
+		assert(tree.paused)
+		tap(KEY_E)
+		assert(g.player.position.z==z and not sat.auto_ride)
+		tap(KEY_ESCAPE)
+	if returning and second: key(KEY_W)
+	else: tap(KEY_E)
+	for j in 1320:
+		if not sat.mounted: break
+		await tree.physics_frame
+	if returning and second: key(KEY_W,false)
+	if sat.mounted:
+		fail("cycle timeout")
+		return
+	for j in 25:
+		await tree.physics_frame
+		while g.locked: await tree.physics_frame
+		if g.ui.caption=="": break
+		tap(KEY_E)
+	assert(g.phase==("snack" if returning else "palace"))
+	assert(is_zero_approx(g.eye.rotation.y) and is_zero_approx(g.eye.rotation.z))
+	print("RIDE_OK ",returning," m=",sat.travelled)
+func draw_test():
+	var page=g.saturday.sketch
+	var center=g.eye.unproject_position(page.pane.global_position)
+	var btn=InputEventMouseButton.new()
+	btn.button_index=MOUSE_BUTTON_LEFT
+	btn.pressed=true
+	btn.position=center
+	g._input(btn)
+	var motion=InputEventMouseMotion.new()
+	motion.position=center+Vector2(42,-34)
+	motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+	g._input(motion)
+	btn.pressed=false
+	g._input(btn)
+	assert(page.dirty and not page.pixels.is_invisible())
+	btn.pressed=true
+	btn.button_index=MOUSE_BUTTON_RIGHT
+	g._input(btn)
+	assert(page.pixels.is_invisible())
+	tap(KEY_ESCAPE)
+	tap(KEY_E)
+	assert(page.drawing and tree.paused)
+	tap(KEY_ESCAPE)
+	if not second: tap(KEY_SPACE)
+	tap(KEY_E)
+	assert(g.read.has("charcoal") and g.read.charcoal.size()>1200)
+	assert(g.read.has("drawing_pose")==(not second))
+	print("DRAW_OK ",g.read.charcoal.size())
+
 func walk(x,z):
-	var target=Vector3(x,0,z)
+	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight"] else 0.,z)
 	var frames=0
 	key(KEY_W)
 	while g.player.position.distance_to(target)>.144:
@@ -38,6 +113,287 @@ func walk(x,z):
 	for i in 11: await tree.physics_frame
 	if g.player.position.distance_to(target)>.2: fail(["Overshoot",target])
 
+func perform(kind):
+	var held=kind=="tape" and not second
+	tap(KEY_ESCAPE)
+	assert(tree.paused and g.touch.mode==kind)
+	tap(KEY_E)
+	assert(not g.touch.helping)
+	tap(KEY_ESCAPE)
+	if kind=="board":
+		var button=InputEventMouseButton.new()
+		button.pressed=true
+		button.button_index=MOUSE_BUTTON_LEFT
+		button.position=g.eye.unproject_position(Vector3(-1.261,1.917,-4.701))
+		g._input(button)
+		var motion=InputEventMouseMotion.new()
+		motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+		motion.position=g.eye.unproject_position(Vector3(1.289,1.917,-4.701))
+		g._input(motion)
+		assert(g.touch.strikes.size()>=11)
+	elif held: key(KEY_A)
+	if not held: tap(KEY_E)
+	for frame in 296:
+		await tree.physics_frame
+		if g.touch.mode=="": break
+	if held: key(KEY_A,false)
+	if g.touch.mode!="": fail(["unfinished action",kind])
+	print("ACTION_OK ",kind)
+
+func knots():
+	tap(KEY_ESCAPE)
+	assert(tree.paused)
+	tap(KEY_E)
+	assert(not g.snow.auto_pull)
+	tap(KEY_ESCAPE)
+	if second: tap(KEY_E)
+	else:
+		var ev=InputEventMouseMotion.new()
+		ev.button_mask=MOUSE_BUTTON_MASK_LEFT
+		ev.relative=Vector2(-168,7)
+		g._input(ev)
+		assert(g.snow.pull>.5 and g.snow.pull<.7)
+		key(KEY_A)
+	for j in 131:
+		await tree.physics_frame
+		if not g.snow.tying: break
+	if not second: key(KEY_A,false)
+	assert(not g.snow.tying and not g.ui.hands and g.snow.foam.visible)
+	assert(g.snow.ties[1].visible and g.snow.ties[1].position.is_equal_approx(Vector3.ZERO))
+	print("KNOT_OK ",g.snow.walked)
+
+func snow_walk():
+	await walk(30.496,2.07)
+	await interact("father")
+	assert(g.phase=="saddle" and g.snow.moving and not g.snow.foam.visible)
+	await walk(30.643,.955)
+	for j in 130:await tree.physics_frame
+	var previous=g.dad.position
+	tap(KEY_ESCAPE)
+	for j in 10:await tree.physics_frame
+	assert(g.dad.position==previous)
+	tap(KEY_ESCAPE)
+	await walk(30.655,-1.128)
+	for i in 130:
+		await tree.physics_frame
+		if g.snow.stopped:break
+	assert(g.snow.stopped and g.snow.walked>=2.94 and absf(g.dad.position.z-g.snow.REST_Z)<.01)
+	assert(absf(g.snow.rims[0].rotation.x)>.1)
+	await interact("saddle")
+	assert(g.snow.rolling and not g.snow.stopped and g.phase=="gate")
+	await walk(30,-5.5)
+	for i in 150:
+		await tree.physics_frame
+		if g.snow.stopped:break
+	assert(g.snow.stopped and g.snow.walked>6.51)
+	await interact("gate")
+	assert(not g.snow.rolling and not g.snow.cycle.is_visible_in_tree())
+	print("GATE_OK ",g.snow.walked)
+
+func notes(after):
+	var j=g.ui.journal
+	var at=g.player.position
+	var old=g.phase
+	var count=g.ui.history.size()
+	tap(KEY_B)
+	assert(j.opened and tree.paused and not g.ui.log_open)
+	var size=j.entries.size()
+	var last=j.cursor
+	assert(last==size-1 and size>1)
+	if after:
+		assert(j.art and j.art.get_image().save_png_to_buffer()==g.read.charcoal)
+		assert(j.entries.any(func(a):return a[5]=="tape"))
+		assert(j.entries.any(func(a):return a[0]=="原带")==g.heard)
+		if g.read.has("class_print"):assert(j.photo and j.photo.get_image().get_data()==g.read.class_print)
+	else:
+		assert(j.entries[last][5]=="caps" and j.photo==null and j.art==null)
+	tap(KEY_A)
+	assert(j.cursor==last-1)
+	tap(KEY_HOME)
+	assert(j.cursor==0)
+	var event=InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.position=g.ui.size*.5+j.SHIFT+j.row(1).get_center()
+	event.pressed=true
+	g._input(event)
+	assert(j.cursor==1)
+	event.button_index=MOUSE_BUTTON_WHEEL_UP
+	g._input(event)
+	assert(j.cursor==0)
+	tap(KEY_END)
+	assert(j.cursor==last)
+	tap(KEY_ESCAPE)
+	assert(not j.opened and not tree.paused)
+	assert(g.phase==old and g.player.position==at and count==g.ui.history.size())
+	print("NOTES_OK ",size)
+
+func small_game():
+	var v=g.ui.game
+	tap(KEY_ESCAPE)
+	assert(tree.paused and v==g.ui.game)
+	tap(KEY_E)
+	tap(KEY_ESCAPE)
+	if v==g.night:
+		for frame in 33:await tree.physics_frame
+		if "--reverse-tape" in OS.get_cmdline_user_args():
+			tap(KEY_E)
+		else:
+			tap(KEY_SPACE)
+			assert(v.taps==1)
+			for frame in 65:await tree.physics_frame
+			assert(v.taps==0 and v.times==1)
+			for frame in 14:await tree.physics_frame
+			tap(KEY_SPACE)
+			for frame in 22:await tree.physics_frame
+			tap(KEY_SPACE)
+		for frame in 147:
+			await tree.physics_frame
+			if not g.ui.game:break
+		assert(g.ui.game==null and g.read.has("returned_signal"))
+		return
+	if v==g.morning:
+		assert(v.item==0 and v.mode=="answer")
+		tap(KEY_SPACE)
+		assert(v.mode=="look" and v.hidden.is_visible_in_tree())
+		tap(KEY_SPACE)
+		tap(KEY_3)
+		assert(v.mode=="wrong" and v.marks==1)
+		for i in 64:await tree.physics_frame
+		tap(KEY_E if second else KEY_2)
+		for i in 52:await tree.physics_frame
+		assert(v.item==1 and v.mode=="answer")
+		tap(KEY_SPACE)
+		assert(v.mode=="look" and g.eye.fov<16.)
+		tap(KEY_SPACE)
+		tap(KEY_E if second else KEY_1)
+		for i in 55:await tree.physics_frame
+		assert(v.item==2)
+		tap(KEY_1)
+		for i in 62:await tree.physics_frame
+		assert(g.read.copies==1)
+		tap(KEY_H)
+		assert(v.notice.contains("压线"))
+		if second:key(KEY_A)
+		else:
+			var mouse=InputEventMouseButton.new()
+			mouse.pressed=true
+			mouse.position=v.origin(g.ui)+v.SEAL
+			mouse.button_index=MOUSE_BUTTON_LEFT
+			g._input(mouse)
+			assert(v.pulling)
+			mouse.pressed=false
+			mouse.position=v.origin(g.ui)+v.PENCIL
+			g._input(mouse)
+			assert(v.mode=="right")
+		for i in 211:
+			if not g.ui.game:break
+			await tree.physics_frame
+		if second:key(KEY_A,false)
+		assert(g.read.zero and not g.ui.game)
+		print("QUIZ_OK")
+	elif v.mode=="knock":
+		tap(KEY_SPACE)
+		assert(v.knocks==1 and v.mode=="knock")
+		tap(KEY_E)
+		for i in 29:await tree.physics_frame
+		assert(not g.ui.game)
+		print("ANSWER_OK")
+	else:
+		assert(v.mode=="aim")
+		tap(KEY_SPACE)
+		for i in 20:await tree.physics_frame
+		assert(v.mode=="rest" and not v.success)
+		if second:tap(KEY_E)
+		else:
+			key(KEY_SPACE)
+			for i in 49:await tree.physics_frame
+			key(KEY_SPACE,false)
+		for i in 154:
+			if not g.ui.game:break
+			await tree.physics_frame
+		if g.ui.game:fail("wrong cap landing")
+		assert(g.read.has("landed")!=second)
+		print("CAP_OK ",v.tries)
+func autumn():
+	assert(g.phase=="soda" and not g.room.visible and g.park.ground.visible)
+	await walk(314.106,4.447)
+	await interact("soda")
+	await walk(312.617,1.036)
+	await walk(310.235,.843)
+	await walk(309.72,-.446)
+	await interact("caps")
+	assert(g.read.cap and g.phase=="proof" and g.room.visible and not g.park.ground.visible)
+	notes(false)
+	await interact("proof")
+	await breakfast()
+	assert(g.phase=="rank" and not g.morning.pile.visible and g.term.grade.visible)
+func breakfast():
+	var path=2*int("--reverse-tape" in OS.get_cmdline_user_args())+int(second)
+	assert(g.phase=="breakfast" and g.meal.running)
+	await walk(680.,-1.289)
+	if path<3:
+		var x=680.+(path-1)*5.68
+		await walk(x,-1.289)
+		await walk(x,-4.053)
+		await interact(g.meal.COUNTER[path])
+		assert(g.meal.carrying and g.meal.chosen==path and g.meal.tray.is_visible_in_tree())
+		assert(g.saves.read_page("breakfast").read.dish==path)
+		if not path:
+			tap(KEY_X)
+			assert(g.west.active and not g.meal.tray.is_visible_in_tree())
+			tap(KEY_X)
+			assert(g.meal.tray.is_visible_in_tree() and g.meal.running and not g.west.active)
+		tap(KEY_ESCAPE)
+		assert(tree.paused)
+		tap(KEY_ESCAPE)
+		if path==1:key(KEY_SHIFT)
+		await walk(x,-1.289)
+		if path!=0:
+			await walk(680.,-1.289)
+			await walk(680.,g.meal.SEATS[path].z-1.288)
+		var p=g.meal.SEATS[path]
+		await walk(p.x+680.,p.z-1.288)
+		if path==1:key(KEY_SHIFT,false)
+		await interact(g.meal.PLACES[path])
+		assert(g.read.meal_place==path and not g.meal.carrying)
+		print("TRAY_PASS ",path," spill=",g.read.meal_spill)
+		await walk(680.,p.z-1.288)
+		await walk(680.,-1.289)
+	else:
+		await walk(678.417,-1.287)
+		await walk(680.,-1.289)
+	await walk(688.42,-1.254)
+	await interact("breakfast")
+	assert(g.phase=="rank" and not g.meal.running and not g.meal.root.visible)
+	assert(g.read.has("dish")==(path!=3))
+	print("BREAKFAST_ROUTE_OK ",path)
+
+func childhood():
+	assert(g.phase=="player" and not g.room.visible)
+	await walk(309.699,-.498)
+	await interact("player")
+	assert(g.phase=="satchel")
+	assert(not g.park.allowed(g) and g.park.band==0)
+	tap(KEY_F)
+	assert(g.park.band==1 and g.park.part.JuniorSatchel.visible)
+	await walk(310.812,-7.105)
+	await walk(307.178,-7.114)
+	tap(KEY_F)
+	assert(not g.park.allowed(g))
+	tap(KEY_F)
+	await interact("satchel")
+	assert(g.phase=="answer" and not g.park.allowed(g))
+	tap(KEY_F)
+	assert(not g.park.allowed(g))
+	tap(KEY_F)
+	await walk(306.562,-7.394)
+	assert(not g.park.allowed(g))
+	tap(KEY_F)
+	assert(g.park.allowed(g))
+	await interact("answer")
+	assert(g.phase=="roll" and g.read.called and g.room.visible and g.room.yard.visible and not g.park.ground.visible)
+	print("TAPE_DATES_OK")
+
 func interact(id):
 	var diff=g.spots[id][0]-g.eye.global_position
 	g.player.rotation.y=atan2(-diff.x,-diff.z)
@@ -51,6 +407,43 @@ func interact(id):
 	for count in 60:
 		await tree.physics_frame
 		while g.locked: await tree.physics_frame
+		if g.ui.game:
+			await small_game()
+			continue
+		if g.report.dialing:
+			tap(KEY_3)
+			tap(KEY_7)
+			tap(KEY_0)
+			assert(g.report.dialing and g.ui.dial_again)
+			tap(KEY_ESCAPE)
+			assert(tree.paused)
+			tap(KEY_E)
+			assert(g.report.dialing)
+			tap(KEY_ESCAPE)
+			if second:
+				tap(KEY_E)
+			else:
+				tap(KEY_0)
+				var press=InputEventMouseButton.new()
+				press.pressed=true
+				press.button_index=MOUSE_BUTTON_LEFT
+				press.position=g.eye.unproject_position(g.report.keypad[2].global_position)
+				g._input(press)
+				assert(g.report.number=="03")
+				tap(KEY_7)
+			while g.locked: await tree.physics_frame
+			assert(not g.report.dialing)
+			print("PHONE_PASS")
+			continue
+		if id=="book" and count==1:
+			assert(g.notebook.current==1 and g.notebook.sheets[1].is_visible_in_tree())
+			tap(KEY_A)
+			while g.locked: await tree.physics_frame
+			assert(g.notebook.current==0 and not g.notebook.sheets[1].visible)
+			tap(KEY_D)
+			while g.locked: await tree.physics_frame
+			assert(g.notebook.current==1 and not g.notebook.sheets[0].visible)
+			print("BOOK_PASS")
 		if id=="tin" and count==0:
 			assert(g.ui.offering and g.room.tin.visible and g.room.tin.position.z < .1)
 			tap(KEY_ESCAPE)
@@ -60,6 +453,30 @@ func interact(id):
 			tap(KEY_ESCAPE)
 		if id=="tin" and count==1:
 			assert(not g.ui.offering and not g.room.tin.visible and g.girl.hold_item=="")
+		if g.snow.tying:
+			await knots()
+			continue
+		if g.graduation.aiming:
+			assert(id=="camera" and g.ui.finder)
+			var before=g.eye.fov
+			tap(KEY_UP)
+			assert(g.eye.fov<before)
+			tap(KEY_ESCAPE)
+			tap(KEY_E)
+			assert(tree.paused and g.ui.finder)
+			tap(KEY_ESCAPE)
+			key(KEY_A)
+			for i in 13: await tree.physics_frame
+			key(KEY_A,false)
+			tap(KEY_E)
+			assert(not g.graduation.aiming)
+			continue
+		if g.touch.mode!="":
+			await perform(g.touch.mode)
+			continue
+		if g.saturday.sketch.drawing:
+			draw_test()
+			continue
 		if g.mist.open:
 			var button=InputEventMouseButton.new()
 			button.button_index=MOUSE_BUTTON_LEFT
@@ -106,6 +523,12 @@ func run(game):
 	tap(KEY_F6)
 	tap(KEY_F7)
 	tap(KEY_H)
+	assert(g.phase=="stop")
+	await walk(101.472,3.778)
+	await interact("stop")
+	assert(g.phase=="alight")
+	await interact("alight")
+	assert(g.phase=="bus" and is_zero_approx(g.player.position.y))
 	await walk(97.53,.37)
 	await interact("bus")
 	await walk(104.2,.37)
@@ -113,15 +536,58 @@ func run(game):
 	await interact("notice")
 	await walk(-1.22,-.42)
 	await interact("newmate")
+	assert(g.phase=="looseleaf" and g.term.autumn.leaf.is_visible_in_tree())
+	await interact("looseleaf")
+	assert(not g.term.autumn.leaf.visible and g.term.autumn.essay.is_visible_in_tree())
 	await walk(1.23,3.91)
+	if not second:
+		await interact("relay")
+		assert(g.phase=="duty" and g.read.has("relay"))
+		var back=g.player.transform
+		var dir=g.spots.westdoor[0]-g.eye.global_position
+		g.player.rotation.y=atan2(-dir.x,-dir.z)
+		g.eye.rotation.x=atan2(dir.y,Vector2(dir.x,dir.z).length())
+		for frame in 3:await tree.physics_frame
+		assert(g.active=="westdoor")
+		tap(KEY_E)
+		assert(g.west.active)
+		tap(KEY_X)
+		assert(not g.west.active and back.origin.distance_to(g.player.position)<.03 and g.phase=="duty")
+		print("PAPER_DOOR_PASS")
 	await interact("duty")
+	await walk(1.22,-3.176)
+	await interact("erase")
+	assert(not g.spring.mark.visible)
+	await autumn()
 	await walk(-1.22,-3.28)
 	await interact("rank")
 	assert(g.term.desks.visible and g.phase=="findname")
 	await walk(-1.22,-.42)
 	await interact("findname")
+	await walk(260,.253)
+	await walk(258.734,-.415)
+	await interact("slip")
+	await walk(262.142,-.436)
+	await interact("extension")
+	assert(g.read.has("asked_lunch")==second and not g.report.office.visible)
 	await walk(99.49,-.17)
 	await interact("ride")
+	await cycling(false)
+	await walk(217.15,-23.917)
+	await interact("palace")
+	await walk(220,-25.144)
+	await walk(220,-27.736)
+	await walk(224.837,-29.367)
+	await interact("paper")
+	await walk(220.023,-29.371)
+	await walk(220.023,-31.276)
+	await interact("study")
+	await walk(219.958,-27.481)
+	await walk(219.965,-24.431)
+	await walk(222.928,-23.791)
+	await interact("racks")
+	await cycling(true)
+	assert(g.ui.history.any(func(row):return row[1].contains("在楼上也听得到"))==(not second))
 	await walk(103,.18)
 	await interact("snack")
 	assert(g.read.has("fish")==second)
@@ -130,6 +596,27 @@ func run(game):
 	await interact("girl")
 	tap(KEY_TAB)
 	assert(g.ui.log_open and g.ui.history.size()>0 and tree.paused)
+	var rewind=g.ui.replay
+	tap(KEY_HOME)
+	assert(rewind.target==0 and rewind.first==0)
+	tap(KEY_SPACE)
+	for j in 161:await tree.physics_frame
+	assert(rewind.play and rewind.target==1)
+	tap(KEY_SPACE)
+	tap(KEY_F)
+	assert(rewind.group==1 and not rewind.play)
+	tap(KEY_E)
+	assert(g.read.underline[0].contains("小满") and g.read.underline==rewind.picked)
+	var page=g.saves.read_page(g.saves.last_page)
+	assert(page.read.underline==rewind.picked)
+	if second:
+		tap(KEY_E)
+		assert(not g.read.has("underline") and not g.saves.read_page(g.saves.last_page).read.has("underline"))
+	else:
+		tap(KEY_UP)
+		tap(KEY_E)
+		assert(g.read.underline!=page.read.underline)
+	print("TAPE_RECALL_PASS ",not second)
 	tap(KEY_TAB)
 	assert(not tree.paused)
 	await interact("book")
@@ -152,7 +639,22 @@ func run(game):
 	await walk(5.2,17.15)
 	await interact("five")
 	await walk(5.37,19.5)
+	if not second:
+		tap(KEY_F)
+		assert(g.ui.game==g.room.landing)
+		for i in 3:
+			tap(KEY_E)
+			for j in 81:await tree.physics_frame
+			assert(g.room.landing.stage==i+1)
+		tap(KEY_E)
+		assert(not g.ui.game and g.read.has("doorstep"))
+		for j in 7:
+			if g.ui.caption=="":break
+			tap(KEY_E)
+		assert(g.phase=="home" and not g.focusing)
+		print("PEEPHOLE_OK")
 	await interact("home")
+	await childhood()
 	await walk(60,-1.56)
 	await interact("roll")
 	assert(g.ui.tape_choice and g.room.tape_light.visible)
@@ -168,6 +670,7 @@ func run(game):
 	await walk(60,-8.93)
 	await interact("receipt")
 	assert(g.wish==(2 if second else 1))
+	assert(g.dad.visible and g.dad.is_visible_in_tree())
 	await walk(5.41,-3.6)
 	await interact("return")
 	await walk(1.25,-3.67)
@@ -183,32 +686,71 @@ func run(game):
 	await walk(1.22,-3.77)
 	await walk(3.26,-4.)
 	await interact("exit")
-	await walk(30.5,-2.51)
-	await interact("father")
-	await walk(30,-5.5)
-	await interact("gate")
+	await snow_walk()
 	assert(g.phase=="monday" and not g.ui.final and g.room.stub.is_visible_in_tree())
 	assert(g.room.stub.global_position.is_equal_approx(g.spots["monday"][0]))
 	assert(not g.dad.visible and not g.girl.visible and not g.room.flakes.visible)
 	await walk(-1.23,-.42)
 	await interact("monday")
+	assert(g.spring.exhibit.is_visible_in_tree())
+	assert(g.spring.paper.albedo_texture.get_image().save_png_to_buffer()==g.read.charcoal)
+	await walk(1.213,3.941)
+	await interact("exhibit")
+	await walk(1.224,-3.08)
+	await interact("stapler")
+	assert(g.read.has("byline")==(not second))
+	assert(g.ui.history.any(func(row):return row[1].contains("全压成饼" if second else "签字得签我的")))
+	await walk(580.,-9.094)
+	await interact("bags")
+	assert(g.night.running and not g.night.nodes.MyBundle.visible)
+	await walk(579.34,9.213)
+	await interact("swipe")
+	assert(g.night.dark and g.phase=="walkout" and g.player.position.z<0.)
+	await walk(580.257,.44)
+	if not second:
+		await interact("tapglass")
+		assert(g.read.has("returned_signal"))
+		assert(g.phase=="walkout")
+	else:
+		await interact("bib")
+		assert(g.night.dark and not g.read.has("returned_signal"))
+	await walk(579.31,9.211)
+	await interact("walkout")
+	assert(g.phase=="camera" and not g.night.running)
+	assert(g.read.has("unanswered")==second)
+	print("NIGHT_ROUTE_OK ",not second)
 	await walk(103.47,3.43)
 	await interact("camera")
 	await walk(102.09,3.39)
 	await walk(102.09,.71)
 	await interact("goodbye")
+	var take_phone="--reverse-tape" not in OS.get_cmdline_user_args()
+	if take_phone:
+		tap(KEY_F)
+		assert(g.ui.game==g.afterphoto)
+		if second:tap(KEY_R)
+		tap(KEY_E)
+		while g.afterphoto.pushing:await tree.physics_frame
+		tap(KEY_2 if second else KEY_1)
+		assert(g.ui.game==null and g.read.recent_era==(2026 if second else 2020))
 	await walk(147.54,-1.08)
 	await interact("lastdesk")
+	notes(true)
 	await walk(146.47,-1.08)
 	await walk(146.47,1.79)
 	await interact("lastglass")
+	assert(g.ui.history.any(func(row):return row[1].contains("我把那张照片加进了收藏" if second else "哪儿翻出来的老照片"))==take_phone)
+	assert(g.ui.history.any(func(row):return row[1].contains("开一遍同学会"))!=take_phone)
+	print("AFTERIMAGE_PASS ",g.read.get("recent_to","none"))
+	assert(g.ui.replay.picked.is_empty()==second)
 	assert(g.ui.epilogue==(("正好" if not second else "上坡") if go_back else ("挂历纸" if not second else "后座")))
 	assert(g.ui.history.any(func(row):return row[1].contains("李佳抱着书包")))
 	assert(g.ui.history.any(func(row):return row[1].contains("第二张，我在修笔"))==go_back)
 	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
-	if not g.ui.final or g.truth==second or choices!=5 or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
+	if not g.ui.final or g.truth==second or choices!=8 or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
 		fail("ending mismatch")
 		return
+	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))
 	print("ROUTE_PASS choices=",choices," truth=",g.truth," heard=",g.heard," epilogue=",g.ui.epilogue)
 	await g.shutdown()

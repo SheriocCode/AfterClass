@@ -9,14 +9,33 @@ var silent=false
 
 func _ready():
 	rng.seed = 1306
-	for key in ["step","key","paper","knock","chair","pipe","wind","buzz","note","door","tick","tin","slide","bell","rewind"]:
+	for key in ["flick","step","key","paper","knock","chair","pipe","wind","buzz","note","door","tick","tin","slide","bell","rewind","chain","pencil","ring","brake","idle","chime","airbrake","snowstep","paddle"]:
 		bank[key] = synth(key)
 	air = loop("wind",-17)
 	bank["engine"]=synth("engine")
+	for n in range(10):bank["digit"+str(n)]=tone(n)
+	bank["line"]=tone(-1)
 	hum = loop("buzz",-42)
 
+func tone(n):
+	var count=int(RATE*(.558 if n<0 else .129))
+	var p="123456789*0#".find(str(n))
+	var a=457 if n<0 else [697,770,852,941][floori(p/3.)]
+	var b=440 if n<0 else [1209,1336,1477][p%3]
+	var raw=PackedByteArray()
+	raw.resize(count*2)
+	for i in count:
+		var phase=TAU*i/float(RATE)
+		var output=(sin(phase*a)+sin(phase*b))*.29
+		raw.encode_s16(i*2,int(32764.*output*minf(1.,i/109.)*minf(1.,(count-i)/399.)))
+	var clip=AudioStreamWAV.new()
+	clip.format=AudioStreamWAV.FORMAT_16_BITS
+	clip.mix_rate=RATE
+	clip.data=raw
+	return clip
+
 func synth(kind):
-	var seconds = {"step":.28,"key":.72,"paper":.57,"knock":.34,"chair":.65,"pipe":1.3,"wind":4,"buzz":2,"note":2,"door":.8,"tick":.09,"tin":.48,"slide":.74,"bell":2.7,"rewind":1.6,"engine":4.3}[kind]
+	var seconds = {"clatter":.592,"spill":.589,"charge":.151,"paddle":.221,"rain":4.,"hiss":3.16,"yardbed":2.908,"carrier":3.22,"flick":.56,"snowstep":.46,"step":.28,"key":.72,"paper":.57,"knock":.34,"chair":.65,"pipe":1.3,"wind":4,"buzz":2,"note":2,"door":.8,"tick":.09,"tin":.48,"slide":.74,"bell":2.7,"rewind":1.6,"engine":4.3,"ring":1.48,"brake":.73,"pencil":.31,"chain":2.,"idle":2.0,"chime":2.1,"airbrake":1.053}[kind]
 	var samples = PackedByteArray()
 	var n = int(seconds*RATE)
 	samples.resize(n*2)
@@ -30,6 +49,64 @@ func synth(kind):
 		mid = lerpf(mid,noise,.25)
 		var v = 0.
 		match kind:
+			"rain":
+				var drip=fmod(t+.083*sin(3.*t),.432)
+				v=(.132*noise+.356*mid+.691*low)*(.83+.095*sin(4.71*t))
+				v+=(.063*sin(phase*1159)+.125*mid)*exp(-65.*drip)
+			"hiss":
+				v=.138*mid+.077*low+.029*noise+.052*sin(phase*100.)
+				var squeal=fmod(t,.79)
+				v+=.097*sin(phase*757.)*exp(-squeal*67.)
+			"yardbed":
+				var ball=fmod(t,.727)
+				v=.541*low+.223*mid+.059*noise
+				v+=(.34*sin(phase*918.)+.22*mid)*exp(-ball*46.)
+				v+=.12*sin(phase*(764.+2.*sin(phase*3.)))*exp(-absf(t-1.974)*8.)
+			"carrier":
+				v=.284*low+.076*mid
+				var ringing=(sin(phase*439.)+.57*sin(phase*427.))*.214
+				v+=ringing*smoothstep(0.,.019,t)*(1.-smoothstep(.97,1.,t))
+			"clatter":
+				var second=maxf(t-.081,0.)
+				v=.38*mid*exp(-t*59.)+(.171*sin(phase*1428.)+.121*sin(phase*2361.)+.08*sin(phase*2731.))*exp(-t*14.)
+				if t>.081:v+=(.19*mid+.166*sin(phase*1883.)+.107*sin(phase*1163.))*exp(-second*19.4)
+			"charge":
+				v=.317*sin(phase*1477.)*minf(1.,maxf(0.,.132-t)*44.)+.021*mid
+			"spill":
+				v=.49*mid*exp(-t*14.)+(.585*low+.121*noise)*exp(-t*7.)
+				v+=.137*sin(phase*(532.+1631.*t))*exp(-t*23.)
+			"paddle":
+				v=.392*sin(phase*867.)*exp(-t*43.)+.219*sin(phase*1459.)*exp(-t*52.)+.51*mid*exp(-t*129.)
+			"flick":
+				v=(.177*sin(phase*882.)+.16*sin(phase*1816.)+.106*sin(phase*2471.))*exp(-13.*t)
+				v+=.32*mid*exp(-109.*t)+.17*low*exp(-4.*t)
+			"snowstep":
+				var heel=exp(-t*17.)+.5*exp(-absf(t-.116)*32.)
+				var grit=.42+.62*abs(sin(t*123.)*cos(t*73.))
+				v=(low*.85+mid*.43+.134*noise)*heel*grit+.094*sin(phase*81.)*exp(-t*26.)
+			"ring":
+				var ring=t if t<.119 else t-.119
+				v=(.213*sin(phase*1167)+.123*sin(phase*1734)+.073*sin(phase*2338))*exp(-ring*4.67)+.11*noise*exp(-ring*96.)
+			"chain":
+				var link=fmod(t,.0625)
+				v=low*.38+.037*mid+.024*sin(phase*77)+(.13*mid+.056*sin(phase*928))*exp(-link*131.)
+				v+=mid*.081*exp(-7.*fmod(t,.5))
+			"brake":
+				v=(mid*.32+sin(phase*(736.-223*t))*.066+low*.61)*sin(t/seconds*PI)
+			"pencil":
+				v=(.367*mid+.117*noise+.043*sin(phase*(928.+137.*t)))*sin(t/seconds*PI)*(.56+.32*sin(phase*12.))
+			"idle":
+				var vroom=phase*36.+.18*sin(phase*3.)
+				v=.25*sin(vroom)+.09*sin(vroom*2.)+.075*sin(vroom*3.)+.296*low+.072*mid
+			"airbrake":
+				v=(.392*mid+.223*noise+.66*low)*pow(1.-t/seconds,.66)
+				v+=sin(phase*(176.+t*68.))*.112*sin(t/seconds*PI)
+			"chime":
+				for j in 3:
+					var dt=t-j*.282
+					if dt>=0.:
+						var note=[587.33,440.,493.88][j]
+						v+=(.243*sin(phase*note)+.079*sin(phase*note*2.017))*exp(-dt*3.4)*smoothstep(0.,.026,dt)
 			"engine":
 				var rev=phase*(43.+5.*t)+.42*sin(phase*12.)
 				v=(.19*sin(rev)+.075*sin(2.*rev)+.066*sin(3.*rev)+.55*low)*(1.-smoothstep(1.6,4.3,t))
@@ -67,7 +144,7 @@ func synth(kind):
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.mix_rate = RATE
 	clip.data = samples
-	if kind in ["wind","buzz"]:
+	if kind in ["wind","buzz","chain","idle","rain","hiss","yardbed","carrier"]:
 		clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		clip.loop_end = n
 	return clip
@@ -81,7 +158,7 @@ func loop(key,db):
 	return p
 
 func fx(key,db=-10.0,pitch=1.0,at=null):
-	if silent: return
+	if silent or AudioServer.get_driver_name()=="Dummy": return
 	var p
 	if at == null:
 		p = AudioStreamPlayer.new()

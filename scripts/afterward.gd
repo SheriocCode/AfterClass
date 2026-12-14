@@ -1,0 +1,161 @@
+extends RefCounted
+const TARGETS={
+	"erase":[Vector3(-.024,1.91,-4.721),"拿起板擦","讲台旁，擦掉前黑板上那行作文题",2.785],
+	"exhibit":[Vector3(.062,1.853,4.603),"取下最后一张画","去后黑板看看，正中间只剩下一张画了",2.432],
+	"stapler":[Vector3(2.12,1.167,-2.14),"把画递给小满","靠门第一排，小满在给作业本钉封皮",2.112]
+}
+const ORDER={"duty":"erase","erase":"rank","monday":"exhibit","exhibit":"stapler","stapler":"camera"}
+const LINES={
+	"erase":["!paper","周远|黑板上还留着上一届的粉笔印儿。",
+	"赵小满|你擦中间。我擦边上。","!wipe","赵小满|行了。右边别动，我明天还想看一眼。","周远|值日生，赵小满、周远。",
+	"!faint","周远|周远后面，好像还有个数。","赵小满|哪儿啊？","!pavilion_day",
+	"赵小满|我在长亭那儿等你。记得跟阿姨要两个瓶盖！"],
+	"exhibit":["!seen","周远|期中考试前一天。老师让我们把墙上带字的东西全摘下来。",
+	"李佳|这张归你。一直藏在板报底下，差点叫我撕了。","!old_study",
+	"周远|角上那两道杠，一长一短。她说借两天，借了快半年。","李佳|你俩画的啊？",
+	"周远|算是吧。","李佳|那我给谁发奖状去？","周远|啊？","李佳|逗你的。这么经不起逗。",
+	"李佳|她在第一排。你自己去问她。","!unpin"],
+	"stapler":["!close_seat","周远|喏，李佳叫我拿给你。她说这是咱俩的。",
+	"赵小满|干吗拿给我？我都给你压平了。","周远|我想问你，后来还去画室吗？",
+	"赵小满|去。现在我坐七路。大爷还问过你，问那个撕报纸的小伙子怎么不来了。",
+	"周远|明明是他自己撕的。","赵小满|我也这么说。","!staple",
+	"赵小满|别动，钉歪了。","周远|她从我手里抽走订书机，用指甲把卡住的那根针拨了出来。",
+	"赵小满|那个，校刊还收画。我拿这张去投好不好？","周远|不一定能登吧。",
+	"赵小满|嗯。你想怎么署名？",
+	["把咱俩的名字都写上。","就留这一长一短，咱俩认得。","together","two_marks"]],
+	"together":["!both_names","赵小满|那你写你的，我写我的。","周远|我在右下角写了个周字。她挨着写了个赵。",
+	"赵小满|哎，写岔了。我还以为你写竖的呢。","周远|周赵。远满。","赵小满|不许念。","!last_period"],
+	"two_marks":["赵小满|行。编辑要是问，我就说这是个笔名。",
+	"周远|怎么念？","赵小满|筷子。","周远|哪有一长一短的筷子。","赵小满|我家就有。","!last_period"],
+	"period":["!release","值班老师|最后一遍提醒，考场里不能留个人物品。","!last_bell",
+	"周远|那天我把课桌上的书全抱回了家。","周远|走到楼下，才想起来书包还挂在钩子上。",
+	"!senior_day","值班老师|住校的先回宿舍。通校的同学领完考试袋，赶紧回。",
+	"王杰|周远，你那份在倒计时底下，别按号拿。有人给你写名字了。"]
+}
+var exhibit
+var first_leaves
+var inked
+var mark
+var binder
+var paper
+var placecards=[]
+
+func build(g):
+	var w=g.room
+	mark=w.ink("37",2.421,1.674,-4.713,.086,"ebdbb0")
+	mark.hide()
+	first_leaves=w.module("FirstLeaves",Vector3.ZERO,w)
+	first_leaves.hide()
+	exhibit=w.pivot(Vector3(.046,1.866,4.653))
+	exhibit.rotation.y=PI
+	w.module("Pinboard",Vector3.ZERO,exhibit)
+	inked=MeshInstance3D.new()
+	inked.mesh=QuadMesh.new()
+	inked.mesh.size=Vector2(.773,.544)
+	exhibit.add_child(inked)
+	inked.position=Vector3(-.004,.016,.032)
+	inked.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.ink("高二（三）班    秋季写生",.171,-.304,.029,.025,"675644",0,0,exhibit)
+	exhibit.hide()
+	binder=w.pivot(Vector3(2.337,.818,-2.572))
+	w.box(0,0,0,.041,.011,.134,"3c4741",binder)
+	w.box(0,.018,-.015,.024,.021,.104,"727066",binder)
+	w.box(0,.031,0,.043,.024,.14,"80302b",binder,Vector3(-.124,0,0))
+	binder.hide()
+	for i in [-1,1]:
+		for j in range(3):
+			var tag=w.pivot(Vector3(i*3.192,1.947+j*.296,-4.768))
+			w.box(0,0,0,.812,.303,.019,"ddc6a2",tag)
+			tag.hide()
+			placecards.append(tag)
+	print("APRIL_OK")
+func read_drawing(png):
+	var art=Image.new()
+	# Check the PNG signature and big-endian IHDR dimensions before decoding save data.
+	var header=PackedByteArray([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,3,0,0,0,2,30])
+	if png is PackedByteArray and png.size()>24 and png.size()<1400000 and png.slice(0,24)==header:
+		if art.load_png_from_buffer(png)!=OK or art.get_size()!=Vector2i(768,542): art=Image.new()
+	return art
+
+func apply_page(g):
+	var art=read_drawing(g.read.get("charcoal"))
+	if art.is_empty():
+		# An imported December save predates the Saturday lesson.
+		var legacy=preload("res://scripts/charcoal.gd").new()
+		legacy.suggest(false)
+		legacy.line([679,464,683,492],.95,3)
+		legacy.line([695,453,697,492],.88,3)
+		art=legacy.pixels
+	paper=StandardMaterial3D.new()
+	paper.albedo_texture=ImageTexture.create_from_image(art)
+	paper.roughness=.936
+	paper.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+	inked.material_override=paper
+func spring(g):
+	var w=g.room
+	apply_page(g)
+	g.term.scene(g,"newmate")
+	g.ui.date_card="七    换座    ·    2021 年 4 月 16 日"
+	g.ui.date_time=4.
+	g.late=true
+	w.stub.hide()
+	if w.pencil_note: w.pencil_note.hide()
+	w.barrier.set_deferred("disabled",false)
+	w.tin.hide()
+	w.book.hide()
+	w.specks.show()
+	w.sun.look_at(Vector3(1,-.375,-.222),Vector3.UP)
+	w.sun.light_color=Color("ffefc6")
+	w.sun.light_energy=.864
+	w.env.fog_density=.011
+	for light in w.tubes: light.light_energy=.23
+	w.fan_setting=1.44
+	g.term.set_board("诚 信 应 考","本 考 场    已 清 场","值日生\n────\n李  佳\n周  远")
+	g.term.page_date("四月    04","16","星期五","春 季 作 品 展")
+	first_leaves.show()
+	for tag in placecards: tag.show()
+	binder.show()
+	exhibit.show()
+	g.girl.position=Vector3(2.105,0,-2.183)
+	g.girl.rotation.y=PI
+	g.girl.following=false
+	g.girl.stand(false)
+	g.place(Vector3(1.237,0,.987),Vector3(.051,1.827,4.613))
+	g.snd.fx("paper",-14,.97)
+func event(g,cmd):
+	match cmd:
+		"wipe":
+			g.touch.open(g,"board")
+			return true
+		"faint":
+			mark.show()
+			mark.shaded=false
+			g.snd.fx("pipe",-18,.643)
+			g.ui.lens.set_shader_parameter("fright",.28)
+			g.hold_view(Vector3(1.17,0,-3.195),Vector3(2.165,1.84,-4.708),36.)
+		"seen":
+			g.hold_view(Vector3(.043,0,3.635),Vector3(.055,1.855,4.679),46.)
+			g.snd.fx("paper",-13,.86)
+		"old_study":
+			if g.read.has("drawing_pose"): g.timeline.push_front("周远|头发鼓出来一块。我怎么把她画得跟个小蘑菇似的。")
+			else: g.timeline.push_front("周远|我爸那辆车还在。车条倒是一根也没少。")
+		"unpin":
+			g.focusing=false
+			exhibit.hide()
+			g.snd.fx("paper")
+			g.place(Vector3(1.2,0,3.72),Vector3(2.015,1.198,-2.28))
+		"close_seat":
+			g.girl.following=true
+			g.hold_view(Vector3(1.231,0,-3.258),Vector3(2.118,1.052,-2.22),46.)
+		"staple":
+			g.girl.following=false
+			g.snd.fx("tin",-14,.61)
+		"both_names": g.read["byline"]=true
+		"last_period":
+			g.play_lines("period")
+			return true
+		"last_bell":
+			g.snd.fx("bell",-15,.92)
+			g.girl.following=true
+			g.room.fan_setting=0.
+	return false

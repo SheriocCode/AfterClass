@@ -6,6 +6,9 @@ var ids := {}
 var rest := {}
 var jaw: int
 var lids: int
+var worry: int
+var smile: int
+var mood:=0.
 var yaw := 0.
 var pitch := 0.
 var speech := 0.
@@ -24,6 +27,8 @@ func bind(actor,model,body_name: String) -> bool:
 		rest[key] = skeleton.get_bone_global_rest(i)
 	jaw = skin.find_blend_shape_by_name("Speech")
 	lids = skin.find_blend_shape_by_name("Lids")
+	worry = skin.find_blend_shape_by_name("Worry")
+	smile = skin.find_blend_shape_by_name("Warmth")
 	var required = ["Neck","Head","Spine","Spine2"]
 	for side in ["Left","Right"]:
 		for joint in ["UpLeg","Leg","Foot","Arm","ForeArm","Hand","HandMiddle1"]:
@@ -32,16 +37,24 @@ func bind(actor,model,body_name: String) -> bool:
 		model.free()
 		return false
 	var mat = skin.mesh.surface_get_material(0)
-	mat.metallic = 0.
-	mat.metallic_specular = .13
-	mat.roughness_texture = null
-	mat.roughness = .83
-	mat.normal_scale = .43
-	mat.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+	var cloth:=ShaderMaterial.new()
+	cloth.shader=preload("res://scripts/actor.gdshader")
+	cloth.set_shader_parameter("dye",mat.albedo_texture)
+	cloth.set_shader_parameter("detail",mat.normal_texture)
+	cloth.set_shader_parameter("father",body_name=="Father")
+	skin.material_override=cloth
 	skin.custom_aabb = AABB(Vector3(-.55,-.15,-.3),Vector3(1.1,2.45,1.25))
 	actor.add_child(model)
 	actor.model = model
 	return true
+
+func feeling(target:float,dt:float):
+	if worry<0 or smile<0:return
+	mood=lerpf(mood,target,1.-exp(-dt*3.4))
+	skin.set_blend_shape_value(worry,maxf(-mood,0.))
+	skin.set_blend_shape_value(smile,maxf(mood,0.))
+	skin.material_override.set_shader_parameter("mood",mood)
+	skin.material_override.set_shader_parameter("speak",speech)
 
 # Convert the target orientation from character space to the animated parent's space.
 func orient(key: String, delta: Basis):

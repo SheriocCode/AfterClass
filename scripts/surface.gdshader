@@ -42,17 +42,17 @@ void fragment(){
 		float drips=noise(face*vec2(4.2,.4));
 		float waterline=1.-smoothstep(.08,.82,p.y+.18*medium+.25*drips);
 		float mottling=noise(face*.203)+.48*medium+.15*grit;
-		wear-=.29*smoothstep(.09,.32,mottling);
-		wear-=.16*smoothstep(.13,.19,-mottling);
+		wear-=.134*smoothstep(.09,.32,mottling);
+		wear-=.08*smoothstep(.13,.19,-mottling);
 		if(p.x>6.4 && p.x<6.8 && p.z>4.5){
 			float plaster=smoothstep(.21,.244,-mottling-.092*abs(p.y-1.3));
 			base=mix(base,vec3(.49,.437,.354),.68*plaster);
 			wear-=.14*drips;
 		}
-		wear+=.12*large+.08*grit+.12*micro-.32*waterline;
+		wear+=.12*large+.08*grit+.12*micro-.18*waterline;
 		float chips=smoothstep(.187,.26,large*.77+medium*.55+grit*.32+micro*.18);
-		base=mix(base,vec3(.72,.651,.52),chips*.83);
-		ao*=1.-.37*exp(-abs(p.y-.12)*4.)-.32*exp(-abs(p.y-3.55)*3.6);
+		base=mix(base,vec3(.72,.651,.52),chips*.49);
+		ao*=1.-.26*exp(-abs(p.y-.12)*4.)-.21*exp(-abs(p.y-3.55)*3.6);
 	}else if(surface_kind<3.5){
 		// Terrazzo, dull joints and small reflected patches of sky.
 		wear+=.19*grit+.32*micro+.18*large;

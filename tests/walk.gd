@@ -4,12 +4,22 @@ func shot(g,name):
 	g.get_viewport().get_texture().get_image().save_png("res://.test/"+name+".png")
 func run(g):
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test"))
+	if not g.saves.pages.is_empty(): await shot(g,"resume")
 	g.ui.resume_label=""
 	await shot(g,"title")
+	g.ui.album=true
+	await shot(g,"album")
+	g.ui.album=false
 	g.ui.title=false
 	g.ui.dot=false
+	await shot(g,"carriage")
+	await campaign(g,[["stop",101.478,3.76],["alight",101.183,3.794]])
+	g.place(Vector3(99.65,0,.69),Vector3(101.12,1.538,3.63))
+	g.ui.dot=false
+	await shot(g,"route7")
+	g.place(Vector3(100.653,0,1.35),g.spots.bus[0])
 	await shot(g,"station")
-	await campaign(g,[["bus",97.53,.37],["notice",104.2,-3.48],["newmate",-1.22,-.42],["duty",1.23,3.91],["rank",-1.22,-3.28],["findname",-1.22,-.42],["ride",99.49,-.17],["snack",103,.18]])
+	await campaign(g,[["bus",97.53,.37],["notice",104.2,-3.48],["newmate",-1.22,-.42],["looseleaf",-1.194,-.411],["duty",1.23,3.91],["erase",1.18,-3.13],["soda",314.106,4.447],["caps",309.72,-.446],["proof",-1.182,-.437],["griddle",674.27,-4.066],["hairpin",673.884,-.873],["breakfast",688.27,-1.256],["rank",-1.22,-3.28],["findname",-1.22,-.42],["slip",258.79,-.42],["extension",262.106,-.462],["ride",99.49,-.17],["palace",217.15,-23.917],["paper",224.837,-29.367],["study",220.023,-31.276],["racks",222.928,-23.791],["snack",103,.18]])
 	await shot(g,"sun")
 	g.place(Vector3(-1.396,0,-.428),Vector3(-2.125,1.091,.524))
 	g.girl.speaking=true
@@ -62,7 +72,7 @@ func run(g):
 	g.place(Vector3(2.06,0,-3.81),Vector3(-1.9,1.27,1.15))
 	await shot(g,"back")
 	g.ui.dot=true
-	for item in [["girl", -1.23,-.35],["book",-1.19,-.35],["drawer",-1.27,-.35],["orange",-3.47,1.14],["podium",-1.3,-3.44],["door",3.18,-3.68],["window",5.35,.2],["four",5.21,9.1],["five",5.2,17.4],["home",5.2,19.46],["receipt",60,-8.82],["return",5.59,-3.67],["tin",-1.23,-.35],["peel",-3.46,1.14],["exit",3.12,-3.68],["father",30.52,-2.14],["gate",30,-5.61],["monday",-1.23,-.42]]:
+	for item in [["girl", -1.23,-.35],["book",-1.19,-.35],["drawer",-1.27,-.35],["orange",-3.47,1.14],["podium",-1.3,-3.44],["door",3.18,-3.68],["window",5.35,.2],["four",5.21,9.1],["five",5.2,17.4],["home",5.2,19.46],["receipt",60,-8.82],["return",5.59,-3.67],["tin",-1.23,-.35],["peel",-3.46,1.14],["exit",3.12,-3.68],["father",30.588,2.213],["saddle",30.635,-1.191],["gate",30,-5.61],["monday",-1.23,-.42]]:
 		var id=item[0]
 		if id=="monday":
 			await shot(g,"empty")
@@ -79,6 +89,7 @@ func run(g):
 			await shot(g,"paint")
 			g.ui.dot=true
 		if id=="receipt":
+			await playground(g)
 			g.ui.dot=false
 			await shot(g,"yard")
 			for stop in [["roll",-1.56],["rewind",3.23]]:
@@ -93,6 +104,11 @@ func run(g):
 				assert(g.active==stop[0])
 				await shot(g,stop[0])
 				g.use()
+				if g.touch.mode=="tape":
+					g.touch.turn(g,.473)
+					await shot(g,"original")
+					g.touch.input(g,null,KEY_E)
+					while g.touch.mode!="": await g.get_tree().physics_frame
 				while g.ui.caption!="":
 					if g.ui.caption.begins_with("放学后"):
 						await settle(g)
@@ -102,6 +118,17 @@ func run(g):
 			g.place(Vector3(60,0,3.22),Vector3(60,4.15,-14.72))
 			await shot(g,"aisle")
 			g.ui.dot=true
+		if id in ["saddle","gate"]:
+			g.place(Vector3(item[1],0,item[2]),g.spots[id][0])
+			for n in 360:
+				await g.get_tree().physics_frame
+				if n==121 and id=="saddle":
+					var restore=g.player.position
+					g.place(Vector3(30.178,0,.841),Vector3(31.254,1.101,-1.066))
+					await shot(g,"footsteps")
+					g.place(restore,g.spots[id][0])
+				if g.snow.stopped:break
+			assert(g.snow.stopped)
 		if id=="father":
 			g.ui.dot=false
 			await shot(g,"snow")
@@ -117,10 +144,17 @@ func run(g):
 				await shot(g,id+"_mist")
 				g.mist.leave()
 				continue
-			if g.ui.caption=="" or g.ui.final: break
+			if (g.ui.caption=="" and not g.snow.tying) or g.ui.final: break
 			if g.ui.caption.contains("玻璃。给你安"):
 				await settle(g)
 				await shot(g,"frost")
+			if g.snow.tying:
+				g.snow.pull=.762
+				await shot(g,"tuck")
+				g.snow.input(null,KEY_E)
+				while g.snow.tying:await g.get_tree().physics_frame
+				await shot(g,"pad")
+				continue
 			if id=="monday" and i==0: await settle(g)
 			if g.ui.options.size() and id=="receipt": await shot(g,"choice")
 			if id=="return" and i==2:
@@ -131,9 +165,10 @@ func run(g):
 			if id=="father" and g.dad.offering and g.ui.who=="周远":
 				await settle(g)
 				await shot(g,"warm")
+			if id=="book" and i in [0,1,4]: await shot(g,"page"+str(g.notebook.current))
 			if i==0 or (i==1 and id in ["book","return"]): await shot(g,id)
 			g.use()
-	await campaign(g,[["camera",103.47,3.43],["goodbye",102.09,.71],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79]])
+	await campaign(g,[["exhibit",1.213,3.941],["stapler",1.224,-3.08],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79]])
 	print("STORY_OK ",g.phase)
 	assert(g.ui.final and g.truth)
 	await shot(g,"end")
@@ -142,29 +177,118 @@ func run(g):
 func settle(g):
 	for i in 55: await g.get_tree().process_frame
 
+func playground(g):
+	await campaign(g,[["player",309.683,-.476]])
+	g.park.swap(g,1)
+	g.place(Vector3(307.615,0,-4.243),g.spots.satchel[0]+Vector3(0,.617,0))
+	await shot(g,"side_b")
+	await campaign(g,[["satchel",307.132,-6.614]])
+	g.place(Vector3(306.652,0,-7.368),g.spots.answer[0])
+	g.park.swap(g,0)
+	await shot(g,"side_a")
+	await campaign(g,[["answer",306.661,-7.414]])
+func paper_and_cap(g):
+	var v=g.ui.game
+	if v==g.morning:
+		for i in 2:
+			v.input(g,null,KEY_SPACE,false)
+			await shot(g,"clue"+str(i))
+			v.input(g,null,KEY_SPACE,false)
+			v.input(g,null,KEY_E,false)
+			while v.mode!="answer": await g.get_tree().physics_frame
+		v.input(g,null,KEY_3,false)
+		for i in 93:await g.get_tree().physics_frame
+		await shot(g,"loop_sheet")
+		v.input(g,null,KEY_E,false)
+		await shot(g,"cleared")
+	elif v.mode=="knock":
+		v.input(g,null,KEY_E,false)
+		await shot(g,"calling")
+		v.input(g,null,KEY_E,false)
+	else:
+		await shot(g,"game")
+		v.input(g,null,KEY_E,false)
+	while g.ui.game: await g.get_tree().physics_frame
+
 func campaign(g,items):
 	for item in items:
 		var id=item[0]
 		print("CHAPTER ",id," / ",g.phase)
-		assert(g.phase==id)
+		assert(g.phase==id or g.phase=="breakfast" and id in ["griddle","hairpin"])
+		if id=="lastdesk":
+			g.afterphoto.begin(g)
+			await shot(g,"class_feed")
+			g.afterphoto.expose(g)
+			while g.afterphoto.pushing:await g.get_tree().process_frame
+			assert(g.afterphoto.frozen)
+			g.afterphoto.finish(g,0)
+			if DisplayServer.get_name()!="headless":assert(g.read.recent_pixels.size()==529200)
 		g.ui.dot=false
 		if id=="ride": g.place(Vector3(100.87,0,1.95),Vector3(100.06,1.14,-1.32))
 		if id=="findname": g.place(Vector3(-1.22,0,-3.28),Vector3(.1,1.13,1.27))
 		g.ui.date_time=0.
 		await shot(g,id+"_view")
-		g.place(Vector3(item[1],0,item[2]),g.spots[id][0])
+		g.place(Vector3(item[1],.554 if id in ["stop","alight"] else 0.,item[2]),g.spots[id][0])
 		g.update_target()
 		assert(g.active==id)
 		g.use()
 		for i in 50:
 			while g.locked: await g.get_tree().process_frame
+			if g.ui.game:
+				await paper_and_cap(g)
+				continue
+			if g.report.dialing:
+				g.report.controls(g,null,KEY_0,false)
+				g.report.controls(g,null,KEY_3,false)
+				await shot(g,"phone")
+				g.report.controls(g,null,KEY_7,false)
+				continue
+			if g.touch.mode!="":
+				g.touch.input(g,null,KEY_E)
+				for n in 42: await g.get_tree().physics_frame
+				await shot(g,"chalk")
+				while g.touch.mode!="": await g.get_tree().physics_frame
+				continue
+			if g.graduation.aiming:
+				await settle(g)
+				await shot(g,"finding")
+				g.graduation.input(g,null,KEY_E,false)
+				continue
+			if g.saturday.mounted:
+				var sat=g.saturday
+				sat.travelled=16.
+				sat.pace=3.6
+				sat.position_rider(g,1.)
+				await shot(g,"climb" if sat.back else "bicycle")
+				sat.travelled=44.98
+				sat.pedal(g,.02)
+				continue
+			if g.saturday.sketch.drawing:
+				var page=g.saturday.sketch
+				page.input(g,null,KEY_SPACE)
+				await shot(g,"trial")
+				page.input(g,null,KEY_E)
+				continue
 			if g.mist.open:
 				await shot(g,"trace")
 				g.mist.leave()
 				continue
 			if g.ui.caption=="" or g.ui.final: break
 			if i==0 or (id=="rank" and i==3): await shot(g,id+str(i))
-			if id=="lastdesk" and i==3:
+			if id=="looseleaf" and i==7: await shot(g,"taller")
+			if id=="extension" and g.ui.caption.contains("蹭了蹭"):
+				await settle(g)
+				await shot(g,"signature")
+			if id=="exhibit" and i==2: await shot(g,"april")
+			if id=="stapler" and i==3:
+				await settle(g)
+				await shot(g,"spring")
+			if id=="lastdesk" and g.ui.caption.begins_with("王杰那天"):
+				assert(g.read.has("class_print") and g.graduation.on_desk.visible)
+				assert(g.graduation.picture.get_image().get_data()==g.read.class_print)
+				await settle(g)
+				await shot(g,"snapshot")
+			if id=="lastdesk" and (g.ui.caption.contains("两条鱼旁边") or g.ui.caption.contains("旁边，有个很小")):
 				await settle(g)
 				await shot(g,"ticket")
 			if id=="snack" and g.ui.options.size()>0: g.ui.picked=1

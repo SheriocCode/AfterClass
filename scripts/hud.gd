@@ -1,7 +1,18 @@
 extends Control
 var font
+var press=preload("res://scripts/edition.gd").new()
+var west=false
+var can_return=false
+var postscript=""
 var pen
 var caption = ""
+var riding=false
+var sketching=false
+var pedal_text=""
+var bike_speaker=""
+var bike_tip=""
+var bike_talk=0.
+var bike_help=0.
 var offering = false
 var who = ""
 var options := []
@@ -10,10 +21,18 @@ var hint = ""
 var hint_time = 0.
 var title = true
 var paused = false
+var pass_card=preload("res://scripts/gate_pass.gd").new()
 var drawing=false
+var hands=false
+var touch_time=0.
+var touch_line=""
+var touch_name=""
+var touch_voice=""
 var revisit=false
 var final = false
-var page := -1
+var turning=false
+var dial=false
+var dial_again=false
 var picked := 0
 var epilogue = ""
 var fade := 0.
@@ -27,7 +46,7 @@ var lens := ShaderMaterial.new()
 var veil := ColorRect.new()
 var guide := Vector2.ZERO
 var history=[]
-var offset=0
+var replay=preload("res://scripts/transcript.gd").new()
 var log_open=false
 var form=false
 var written=""
@@ -38,13 +57,68 @@ var tape_choice=false
 var bookmark=""
 var resume_label=""
 var flash=0.
+var game
+var grain
+var journal=preload("res://scripts/corrections.gd").new()
+var journal_tip=0.
+var band=""
+var band_time=0.
 var date_card=""
 var date_time=0.
+var finder=false
+var focal=50
+# Side trips never replace a save from a play-through.
+var album=false
+var side_trip=false
+var rain_note=false
+var leaf=4
+const CONTENTS=[
+	["stop","序","最后一班车","六月 · 末班"],
+	["newmate","一","新同桌","九月 · 开学"],
+	["duty","二","值日生","十月 · 放学后"],
+	["proof","三","月考","十一月 · 早读"],
+	["ride","四","星期六","十一月 · 画室"],
+	["girl","五","家长会那天","十二月 · 窗边"],
+	["player","六","第七排","十二月 · 夜间点名"],
+	["monday","七","换座","星期一 · 早自习"],
+	["camera","八","毕业照","六月 · 东门"],
+	["lastdesk","终","放学以后","四年后 · 旧教室"]
+]
+func title_row():return press.row(self,2)
+func start_row():return press.row(self,0)
+func resume_action(point):return press.resume_action(self,point)
+var atlas=preload("res://scripts/atlas.gd").new()
+func album_input(g,ev,key,click):atlas.input(g,ev,key,click)
+func draw_album():atlas.draw(self)
+func film_rect():
+	var h=minf(size.y*.79,size.x*.62)
+	var dim=Vector2(1.5,1.)*h
+	return Rect2((size-dim)*.5,dim)
+
+func draw_finder():
+	var photo=film_rect()
+	var mat=Color(.014,.025,.029,.948)
+	for i in range(2):
+		draw_rect(Rect2(Vector2(0,(photo.end.y if i else 0.)),Vector2(size.x,photo.position.y)),mat)
+		draw_rect(Rect2(Vector2((photo.end.x if i else 0.),photo.position.y),Vector2(photo.position.x,photo.size.y)),mat)
+	var p=photo.position
+	var q=photo.end
+	var ink=Color(.97,.94,.81,.83)
+	for h in [-1,1]:
+		for v in [-1,1]:
+			var dir=Vector2(h,v)
+			var corner=photo.get_center()+dir*(photo.size*.5-Vector2(13,13))
+			draw_polyline(PackedVector2Array([corner-Vector2(h*39,0),corner,corner-Vector2(0,v*39)]),ink,2.,true)
+			var c=photo.get_center()+dir*Vector2(51,34)
+			draw_polyline(PackedVector2Array([c-Vector2(h*16,0),c,c-Vector2(0,v*14)]),ink,1.6,true)
+	draw_circle(photo.get_center(),2.,ink)
+	say("1 / 250        F 5.6        ISO 200",Vector2(p.x,p.y-29),20,white,0)
+	say(str(focal)+" mm      [ 01 ]",Vector2(q.x-153,p.y-29),20,amber,0)
+	say("鼠标 / WASD    取景         滚轮 / ↑ ↓    变焦         E / 左键    拍一张",Vector2(size.x*.5,q.y+56),23,white)
 
 
 func remember(speaker,line):
 	history.append([speaker,line])
-	offset=0
 
 func option_at(p):
 	if options.is_empty(): return -1
@@ -52,24 +126,8 @@ func option_at(p):
 		if choice_rect(j).has_point(p): return j
 	return -1
 
-func choice_rect(j):
-	return Rect2(size.x*.5-347,size.y-136+53*j,694,46)
-
-func draw_log():
-	draw_rect(Rect2(Vector2.ZERO,size),Color(.017,.03,.034,.95))
-	var x=size.x*.5-503
-	var top=size.y*.5-327
-	say("对 话 回 看",Vector2(x,top),36,white,0,true)
-	draw_line(Vector2(x,top+34),Vector2(x+1006,top+34),Color(.93,.83,.62,.37),1.5)
-	var start=maxi(0,history.size()-10-offset)
-	for n in range(start,mini(history.size(),start+10)):
-		var pair=history[n]
-		var y=top+99+(n-start)*56
-		var speaker=pair[0].split("   /")[0]
-		say(speaker,Vector2(x,y),22,amber,0,true)
-		var px=minf(24.,835./maxi(1,pair[1].length()))
-		say(pair[1],Vector2(x+162,y),int(px),white,0)
-	say("滚轮 / 上下键   翻阅          Tab / Esc   返回",Vector2(size.x*.5,top+685),20,amber)
+func choice_rect(j):return press.choice(self,j)
+func draw_log():replay.draw(self)
 
 func form_card(mid):
 	draw_rect(Rect2(Vector2.ZERO,size),Color(.025,.036,.046,.52))
@@ -90,7 +148,8 @@ func form_card(mid):
 
 func init(r):
 	font=r.sans
-	pen=r.serif
+	grain=r.grain_map
+	pen=press.hand
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	lens.shader=preload("res://scripts/lens.gdshader")
@@ -109,11 +168,18 @@ func tip(s,duration=5.):
 	hint_time=duration
 
 func _process(dt):
-	if not paused:
+	journal.advance(dt)
+	if log_open:replay.step(dt)
+	elif paused:pass_card.advance(dt)
+	if not paused and not album:
 		hint_time-=dt
+		touch_time-=dt
+		if not riding: bike_talk-=dt
 		intro+=dt
 		flash=maxf(0.,flash-dt*2.4)
 		date_time=maxf(0.,date_time-dt)
+		band_time=maxf(0.,band_time-dt)
+		if caption=="":journal_tip=maxf(0.,journal_tip-dt)
 	lens.set_shader_parameter("darken",fade)
 	queue_redraw()
 
@@ -129,115 +195,70 @@ func _draw():
 	var mid=size*.5
 	var x=mid.x
 	var h=size.y
+	if album:
+		draw_album()
+		return
+	if journal.opened:
+		journal.draw(self)
+		return
 	if log_open:
 		draw_log()
 		return
 	if paused or final:
-		draw_rect(Rect2(Vector2.ZERO,size),Color(.018,.04,.059,.89))
-		say("放 学 以 后" if final else "暂 停",mid+Vector2(0,-128),58,white,1,true)
-		if not final and bookmark!="": say("最近存档    "+bookmark,mid+Vector2(0,-66),21,amber,1,true)
-		if final:
-			say(epilogue,mid+Vector2(0,-14),25,white)
-			say("夏  ·  二〇二六     /     完",mid+Vector2(0,62),23,amber,1,true)
-		else:
-			say("W A S D   移动       鼠标   环顾       右键   近看       E / 左键   互动",mid+Vector2(0,-10),23,white)
-			say("H   方向提示        Tab   对话回看        1 / 2   选择        F11   全屏",mid+Vector2(0,36),21,white)
-			say("F6   旧镜头 "+("开" if film else "关")+"       F7   走路晃动 "+("开" if bob else "关")+"       − / +   鼠标灵敏度 "+str(roundi(sensitivity*100))+"%",mid+Vector2(0,94),21,amber)
-		say("R   回到标题          Q   退出" if final else "Esc   继续          R   回到标题          Q   退出",mid+Vector2(0,164),23,amber)
+		if final:press.ending(self)
+		else:press.paused(self)
 		return
 	if title:
-		draw_texture_rect(grad,Rect2(0,h*.19,size.x,h*.85),false)
-		var at=Vector2(size.x*.083,h*.62)
-		draw_rect(Rect2(at+Vector2(2,-133),Vector2(42,3)),amber)
-		say("二〇二六年  ·  六月       19:30",at+Vector2(0,-91),23,amber,0,true)
-		say("放学以后",at,78,white,0,true)
-		say("E    从末班车开始",at+Vector2(3,79),25,Color(1,.94,.8,.83+.16*sin(intro*3)),0)
-		if resume_label!="":
-			say("←   "+resume_label+"   →        回车  续玩",at+Vector2(3,131),22,amber,0,true)
+		press.title(self)
 		return
 	if fade>.98: return
+	if game:
+		game.draw(self)
+		return
+	if band!="" and caption=="":
+		var strength=.78+.22*minf(1.,band_time)
+		say(band,Vector2(69,73),25,Color(white,strength),0,true)
+		say("F    翻面",Vector2(69,108),20,Color(amber,strength),0)
+	if dial:
+		draw_texture_rect(grad,Rect2(0,h-188,size.x,188),false)
+		say("刚才打错了。再看看分机号。" if dial_again else "便签上有机修二班的号码",Vector2(x,h-103),23,amber,1,true)
+		say("左键或数字键   拨号        退格   清空        E   代拨",Vector2(x,h-54),23,white)
+		return
+	if finder:
+		draw_finder()
+		return
 	if flash>0.: draw_rect(Rect2(Vector2.ZERO,size),Color(1.,.95,.81,flash))
-	if date_time>0.:
-		say(date_card,Vector2(63,72),27,Color(1.,.97,.84,minf(1.,date_time)),0,true)
+	if date_time>0. and band=="":press.caption_card(self)
+	if journal_tip>0. and caption=="" and dot and not riding and not sketching:press.margin(self)
+	if hands:
+		if touch_time>0. or touch_line!="":
+			draw_texture_rect(grad,Rect2(0,h-218,size.x,218),false)
+		if touch_time>0.:
+			say(touch_name,Vector2(x,h-144),23,amber,1,true)
+			say(touch_voice,Vector2(x,h-101),28,white)
+		say(touch_line,Vector2(x,h-47),22,white)
+		return
+	if not riding and bike_talk>0. and caption=="" and action=="":
+		draw_texture_rect(grad,Rect2(0,h-202,size.x,202),false)
+		say(bike_speaker,Vector2(x,h-149),22,amber,1,true)
+		say(pedal_text,Vector2(x,h-104),27,white)
+	if riding:
+		if bike_talk>0. or bike_help>0.:
+			draw_texture_rect(grad,Rect2(0,h-252,size.x,252),false)
+		if bike_talk>0.:
+			say(bike_speaker,Vector2(x,h-158),24,amber,1,true)
+			say(pedal_text,Vector2(x,h-109),29,white)
+		if bike_help>0.: say(bike_tip,Vector2(x,h-48),21,white)
+		return
+	if sketching:
+		draw_texture_rect(grad,Rect2(0,h-129,size.x,129),false)
+		say("左键  画画     右键  撤一笔     空格  让小满起稿     E  递给她",Vector2(x,h-52),22,white)
+		return
 	if drawing:
 		draw_texture_rect(grad,Rect2(0,h-146,size.x,146),false)
 		say("左键  画几笔        右键  擦去        E  "+("离开窗边" if revisit else "收回手"),Vector2(x,h-54),23,white)
 		return
-	if page>=0: sketch(mid)
 	if form: form_card(mid)
-	if caption!="":
-		draw_texture_rect(grad,Rect2(0,h-325,size.x,325),false)
-		var base=h-114 if options.is_empty() else h-177
-		if who!="" and not options.size(): say(who,Vector2(x,base-52),25,amber,1,true)
-		if not options.size(): say(caption,Vector2(x,base),30,white)
-		if options.is_empty():
-			if offering:
-				say("E   接过铁盒",Vector2(x,h-48),21,amber)
-			elif history.size()<=2:
-				say("E   继续     ·     Tab   回看",Vector2(x,h-48),18,Color("dac9ac"))
-			else:
-				draw_circle(Vector2(x,h-56),2.6,Color(1,.94,.8,.48+.24*sin(intro*3)))
-		else:
-			for i in options.size():
-				var rect=choice_rect(i)
-				draw_rect(rect,Color(.06,.093,.094,.91) if picked==i else Color(.036,.045,.048,.82))
-				if picked==i: draw_rect(Rect2(rect.position,Vector2(3,46)),amber)
-				say(str(i+1)+"      "+options[i],rect.position+Vector2(25,31),23,amber if picked==i else white,0)
-	elif dot:
-		draw_circle(mid,3.7,Color(0,0,0,.32))
-		draw_circle(mid,2.2,Color(1,.96,.86,.78))
-		if action!="":
-			draw_arc(mid,8,0,TAU,32,Color(1,.92,.73,.86),1.4,true)
-			draw_texture_rect(grad,Rect2(0,h-145,size.x,145),false)
-			say("E    "+action,Vector2(x,h-54),23,white,1,true)
-		elif hint_time>0:
-			draw_texture_rect(grad,Rect2(0,h-183,size.x,183),false)
-			say(hint,Vector2(x,h-57),23,white)
-			if guide!=Vector2.ZERO:
-				var u=guide.normalized()
-				var p=mid+u*132
-				draw_line(p,p-u.rotated(.57)*12,amber,2,true)
-				draw_line(p,p-u.rotated(-.57)*12,amber,2,true)
+	if caption!="":press.dialogue(self)
+	elif dot:press.action(self)
 
-func line(points):
-	draw_polyline(PackedVector2Array(points),Color("474248"),2.4,true)
-
-func sketch(mid):
-	draw_rect(Rect2(Vector2.ZERO,size),Color(0,0,0,.5))
-	draw_set_transform(mid+Vector2(0,-83),-.043,Vector2.ONE)
-	draw_rect(Rect2(-317,-275,634,550),Color("803e35"))
-	draw_rect(Rect2(-310,-267,620,534),Color("ecdebc"))
-	for i in 19:
-		draw_circle(Vector2(-285,-239+i*26),5,Color("806f55"))
-	say(["十一月廿六  /  雪","十二月三日  /  第六节","十二月十日  /  放学后"][page],Vector2(-232,-204),23,shade,0,true)
-	if page==0:
-		for i in 3:
-			var x=-205+i*145
-			draw_rect(Rect2(x,-109,137,229),Color("49414a"),false,3)
-			draw_line(Vector2(x,-43),Vector2(x+137,-43),shade,2)
-			for j in 3:
-				draw_line(Vector2(x+27+j*43,-47),Vector2(x+26+j*43,119),shade,1.)
-		for i in 4:
-			var x=-154+i*91
-			line([Vector2(x,112),Vector2(x+4,40),Vector2(x-12,7),Vector2(x+3,35),Vector2(x+10,-22),Vector2(x+11,26),Vector2(x+36,-7)])
-		say("窗户上的冰花，第一节课还在。",Vector2(0,200),25,shade,1,true)
-	else:
-		# Graphite contour study of a student with his sleeves rolled up
-		draw_set_transform(mid+Vector2(0,-83),-.043,Vector2(1.,1.))
-		line([Vector2(-213,122),Vector2(197,123),Vector2(244,146),Vector2(-181,144),Vector2(-214,122)])
-		line([Vector2(-169,114),Vector2(-151,-21),Vector2(-118,-60),Vector2(-51,-76),Vector2(-37,-134),Vector2(34,-145),Vector2(71,-115),Vector2(65,-74),Vector2(53,-44),Vector2(43,-15),Vector2(8,0),Vector2(-22,-16),Vector2(-51,-41),Vector2(-63,-4),Vector2(-6,52)])
-		line([Vector2(-47,-61),Vector2(-72,-111),Vector2(-34,-156),Vector2(7,-149),Vector2(64,-161),Vector2(54,-145),Vector2(91,-129),Vector2(78,-122),Vector2(89,-76),Vector2(50,-104),Vector2(51,-83),Vector2(4,-94),Vector2(-15,-61),Vector2(-21,-77),Vector2(-39,-65)])
-		line([Vector2(2,-56),Vector2(20,-45),Vector2(31,-44)])
-		line([Vector2(-114,8),Vector2(-99,80),Vector2(20,74),Vector2(39,109),Vector2(-94,121),Vector2(-152,110)])
-		line([Vector2(10,72),Vector2(51,65),Vector2(87,79),Vector2(99,93),Vector2(86,101),Vector2(65,87),Vector2(56,105),Vector2(37,106)])
-		line([Vector2(28,1),Vector2(67,8),Vector2(140,91),Vector2(115,121),Vector2(82,110)])
-		for i in 18:
-			draw_line(Vector2(-56+i*6,-122),Vector2(-35+i*6,-99),shade,1,true)
-		if page==1:
-			draw_line(Vector2(57,34),Vector2(94,119),shade,4)
-			say("修一支笔，动用了两支好笔。",Vector2(0,200),25,shade,1,true)
-		else:
-			for i in 3:
-				draw_rect(Rect2(135,108-16*i,84,15),shade,false,2)
-			say("他在给我写便利贴。我假装没看见。",Vector2(0,200),25,shade,1,true)
-	draw_set_transform(Vector2.ZERO)

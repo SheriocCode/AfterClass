@@ -5,7 +5,7 @@ var eye_material := ShaderMaterial.new()
 func attach(actor, room) -> bool:
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
-	if doc.append_from_file("res://assets/Xiaoman_Actor.glb",state) != OK:
+	if doc.append_from_file("res://assets/Xiaoman06.glb",state) != OK:
 		return false
 	var model = doc.generate_scene(state)
 	if not model: return false
@@ -17,11 +17,14 @@ func attach(actor, room) -> bool:
 		return false
 	eye_material.shader=preload("res://scripts/xiaoman_eyes.gdshader")
 	eye_surface.material_override=eye_material
+	eye_surface.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if room: tin = room.tin
 	return true
 
 func update(actor,dt: float):
 	var t: float = actor.age
+	feeling(actor.feeling,dt)
+	var unsure=maxf(0.,-mood)
 	var k = 1.-exp(-dt*5.)
 	var turn = 0.
 	var tilt = .12 if actor.seated else .06
@@ -29,16 +32,19 @@ func update(actor,dt: float):
 	if actor.following and camera:
 		var at: Vector3 = actor.to_local(camera.global_position)
 		var distance = Vector2(at.x,at.z).length()
-		var attend = 1.-smoothstep(1.85,3.2,distance) if not actor.speaking else 1.
+		var attend = 1.-smoothstep(1.84,3.65,distance) if not actor.speaking else .925
 		if at.z < -.05: attend = 0.
-		if actor.hold_item == "tin": attend *= .15
+		if actor.hold_item == "tin": attend *= .24+.41*smoothstep(.226,.774,sin(t*1.266))
+		attend*=1.-.17*unsure
 		if not actor.speaking: attend *= 1.-.68*smoothstep(.57,.96,sin(t*.92))
 		turn = clampf(atan2(at.x,maxf(.12,at.z)),-.91,.91)*attend
-		tilt = lerpf(tilt,clampf(-.29-atan2(at.y-1.16,distance),-.67,.02),attend)
+		var eyes_y=1.124 if actor.seated else 1.544
+		var angle=-.148-atan2(at.y-eyes_y,maxf(distance,.35))+.065*unsure
+		tilt = lerpf(tilt,clampf(angle,-.625,.105),attend)
 	yaw = lerpf(yaw,turn,k)
 	pitch = lerpf(pitch,tilt,k)
 	var breath = sin(t*2.24)
-	var lean = (.124 if actor.seated else .025)+breath*.012
+	var lean = (.124 if actor.seated else .025)+breath*.012+.039*unsure
 	orient("Spine",Basis(Vector3.RIGHT,lean*.6))
 	orient("Spine2",Basis.from_euler(Vector3(lean,yaw*.16,breath*.008)))
 	var nod = .024*sin(t*4.3) if actor.speaking else .012*breath
@@ -48,22 +54,30 @@ func update(actor,dt: float):
 	speech = lerpf(speech,syllable if actor.speaking else 0.,1.-exp(-dt*21.))
 	skin.set_blend_shape_value(jaw,speech)
 	var blink = 1.-smoothstep(.018,.105,absf(fmod(t,3.71)-1.96))
-	awake = lerpf(awake,smoothstep(.02,.49,-pitch),1.-exp(-dt*11.))
+	awake = lerpf(awake,(.42+.54*smoothstep(-.124,.232,-pitch))*(1.-.136*unsure),1.-exp(-dt*11.))
 	skin.set_blend_shape_value(lids,blink)
 	eye_material.set_shader_parameter("aperture",awake*(1.-blink))
-	eye_material.set_shader_parameter("gaze",Vector2(yaw*.111,-.018+.034*sin(t*2.1)))
+	var apart=.073*sin(t*1.238)+.078*smoothstep(.61,.899,sin(t*.877))
+	eye_material.set_shader_parameter("gaze",Vector2(yaw*.061+.021*sin(t*2.1)+apart*(.63+unsure),.005+.019*sin(t*1.66)+.046*(1.-awake)+.043*unsure))
 	if not actor.seated:
-		for side in ["Right","Left"]:
-			var s = 1. if side=="Left" else -1.
-			orient(side+"Arm",Basis.from_euler(Vector3(-.12,.0,-s*.216)))
-			orient(side+"ForeArm",Basis.from_euler(Vector3(-.19,.0,-s*.26)))
+		if actor.portfolio and actor.portfolio.visible:
+			actor.portfolio.position.y=1.119+.004*breath
+			actor.portfolio.position.z=.166+lean*.21
+			reach("Left",1.,actor.portfolio.transform*Vector3(.152,-.048,.042),Vector3(-.92,.33,-.07),Vector3.FORWARD)
+			reach("Right",-1.,actor.portfolio.transform*Vector3(-.149,-.139,.041),Vector3(.98,.31,-.05),Vector3.FORWARD)
+		else:
+			var ease=.025*sin(t*.81)
+			for side in ["Right","Left"]:
+				var s = 1. if side=="Left" else -1.
+				orient(side+"Arm",Basis.from_euler(Vector3(-.09+ease*s,.0,-s*.186)))
+				orient(side+"ForeArm",Basis.from_euler(Vector3(-.22+ease*s,.0,-s*(.191+ease))))
 		return
 	# Keep wrists on the desk while shoulders shift with the breath.
 	var target = Vector3(-.186,.86,.288)
 	if actor.hold_item=="book":
 		target = Vector3(-.117,.890,.312)
 	elif actor.hold_item=="tin" and tin:
-		target = actor.to_local(tin.global_position)+Vector3(-.036,.093,-.113)
+		target = actor.to_local(tin.global_position)+Vector3(-.044,.073,-.108)
 	wrist = target if wrist==Vector3.ZERO else wrist.lerp(target,1.-exp(-dt*14.))
 	var offset: Vector3 = actor.model.position
 	reach("Right",-1.,wrist-offset,Vector3(.48,-.037 if actor.hold_item!="" else -.139,1.))

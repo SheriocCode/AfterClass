@@ -10,7 +10,11 @@ var hall_shade
 var season:=0.
 var air_t=0.
 
-func satchel(x,z,c):
+func satchel(x,z,c,side):
+	# Keep a few with their straps on the chair. Others hang from the outer hook.
+	if c in ["643841","354147","2b3e50"]:
+		super.satchel(x,z,c,side)
+		return
 	var h=rand.randf_range(.57,.67)
 	var a=Color(c).darkened(.28).to_html(false)
 	var strap=pick(["60453e","1c242c","313739"])
@@ -34,12 +38,6 @@ func satchel(x,z,c):
 		tube(Vector3(x+.19,h+.094,z+.76),Vector3(x+.19,h+.116,z+.76),.052,"74342c")
 
 func detail_desk(x,z,special):
-	for i in [-1,1]:
-		for j in [-1,1]:
-			oval(x+i*.29,.796,z+j*.192,.012,.002,.012,"6b5846")
-		oval(x+i*.173,.794,z+.629,.016,.018,.005,"645644")
-		box(x+i*.28,.246,z+.176,.025,.026,.022,"56534b")
-	box(x,.732,z+.214,.643,.023,.024,"6e4834")
 	for j in rand.randi_range(2,9):
 		var px=x+rand.randf_range(-.28,.28)
 		var pz=z+rand.randf_range(-.205,.204)
@@ -73,24 +71,13 @@ func dress():
 	for z in [-1.75,1.75]:
 		box(0,3.424,z,8,.247,.209,"e0d4b9")
 	for x in [-1.23,1.23]:
-		tube(Vector3(x,3.55,0),Vector3(x,3.05,0),.036,"575445")
-		tube(Vector3(x,2.97,0),Vector3(x,3.108,0),.277,"777862")
-		oval(x,2.978,0,.272,.098,.271,"656451")
-		for i in 3:
-			var a=i*TAU/3+.6*x
-			box(x+.372*cos(a),3.018,-.372*sin(a),.55,.017,.128,"817f68",null,Vector3(.106,a,0))
+		module("FanStem",Vector3(x,0,0),self)
+		fans.append(module("Fan",Vector3(x,3.017,0),self,Vector3(0,.54*x,0)))
 	for x in [-3.57,3.57]:
 		box(x,2.933,-4.715,.409,.524,.373,"523a28")
 		box(x,2.933,-4.517,.361,.474,.028,"2c2920")
 		for j in 10: box(x,2.762+j*.039,-4.498,.344,.012,.027,"8e806b")
 		box(x,3.38,-4.87,.021,.335,.023,"72675b")
-	for j in range(0,12):
-		var z=-4.68+j*.86
-		box(-3.825,3.111,z,.19,.022,.025,"84806e")
-	box(-3.74,3.091,0,.023,.027,9.88,"73756a")
-	for z in [-4.48,-2.13,.49,3.14]:
-		for j in 6:
-			box(-3.78,2.964,z+j*.035,.067,.201,.027,"829d8a")
 	for z in [-2.91,.71,4.31]:
 		plant(-3.90,1.133,z)
 	# Teacher's table, homework and chalk
@@ -144,9 +131,10 @@ func dress():
 	box(3.63,1.92,4.803,.485,.644,.023,"e4dbc4")
 	ink("12",3.63,1.91,4.781,.256,"b32c23",PI)
 	ink("星期五",3.63,1.71,4.78,.065,"3d3b32",PI)
-	decorate_hall()
-	district()
 	batch()
+	decorate_hall()
+	batch()
+	district()
 	atmosphere()
 
 func plant(x,y,z):
@@ -264,34 +252,7 @@ func district():
 					box(-16.258,y-.635,zz+1.12,.026,.455,.52,"655f56")
 					for a in 5: box(-16.233,y-.811+.084*a,zz+1.12,.035,.026,.496,"90897a")
 		for j in 2: box(-16.615,-2.53,z-5.14+j*10.42,.139,15.2,.125,"c5bbaa")
-	for i in [-1,1]:
-		for k in 3:
-			var x=30+i*(6+k*2)
-			box(x,1.265,-7,.9,2.58,.91,"6b4a3a")
-			box(x,2.605,-7,1.02,.12,1.05,"ebeff4")
-			for j in 10: box(x,1.03+j*.098,-6.531,.721,.028,.015,"553c36")
-		for j in 25:
-			box(30+i*(4+j*.35),1.08,-7,.065,2.28,.067,"41434b")
-		box(30+i*8.15,1.93,-7,8.71,.064,.065,"40404b")
-	for i in 4:
-		var y=2.6+i*2.11
-		box(30,y,-14.16,33,.12,.15,"8e8578")
-		for x in [18,24,30,36,42]: box(x,y,-14.158,.108,2.12,.15,"8b8174")
-	box(30,1.6,-12.12,2.8,3.2,2.81,"746359")
-	box(30,1.816,-10.67,2.47,1.182,.1,"cb9a59")
-	for i in 5: box(29+i*.485,1.816,-10.59,.056,1.26,.062,"403e38")
-	box(30,3.3,-12.12,3.48,.208,3.54,"e9e8db")
-	lamp(30,2.9,-9.86,1.68,"ffb05f",5.1)
-	ink("门 卫 室",30,2.75,-10.665,.205,"efe5b4")
-	for j in 5:
-		var z=-4.2+j*1.47
-		for i in 2: oval(30.46+i*.282,.004,z+.58*i,.136,.009,.269,"979c9d",null,Vector3(0,.09 if i==0 else -.17,0))
-	# Copper gutter above the bike rack
-	box(27.78,2.36,2.419,4.014,.102,2.312,"565f63",null,Vector3(.14,0,0))
-	box(27.78,2.431,2.419,4.028,.062,2.321,"f3eeea",null,Vector3(.14,0,0))
-	for i in [-1,1]:
-		box(27.78+i*1.812,1.17,2.617,.084,2.35,.084,"383c39")
-		solid(27.78+i*1.812,1.17,2.617,.084,2.35,.084)
+	batch()
 
 func atmosphere():
 	glass=ShaderMaterial.new()

@@ -7,6 +7,20 @@ func run(g):
 		push_error("Expected a full QA route before loading bookmarks.")
 		tree.quit(2)
 		return
+	var p=InputEventMouseButton.new()
+	p.button_index=MOUSE_BUTTON_LEFT
+	p.pressed=true
+	var left=g.ui.press.row(g.ui,1).position+Vector2(0,40)
+	p.position=left+Vector2(415,0)
+	g._input(p)
+	assert(g.saves.index==1 and g.ui.title)
+	p.position=left+Vector2(367,0)
+	g._input(p)
+	assert(g.saves.index==0 and g.ui.title)
+	p.position=g.ui.title_row().get_center()
+	g._input(p)
+	assert(g.ui.album)
+	g.ui.atlas.close(g)
 	for page in g.saves.pages:
 		var fresh=g.get_script().new()
 		fresh.preview_save=true
@@ -19,22 +33,43 @@ func run(g):
 			if fresh.saves.pages[fresh.saves.index].id==page.id: break
 			fresh._input(ev)
 		ev.keycode=KEY_ENTER
-		fresh._input(ev)
+		p.position=fresh.ui.press.row(fresh.ui,1).get_center()
+		fresh._input(p if page.id in ["bus","lastdesk"] else ev)
 		await tree.physics_frame
 		var ok=fresh.phase==page.id and fresh.ui.history==page.history and fresh.read==page.read and not fresh.ui.title
+		ok=ok and fresh.ui.replay.picked==page.read.get("underline",[])
 		ok=ok and fresh.truth==page.truth and fresh.heard==page.heard and fresh.wish==page.wish and fresh.praised==page.praised
 		ok=ok and hash(fresh.mist.marks.get_data())==hash(page.marks)
 		match page.id:
+			"bus": ok=ok and fresh.term.blocks.Closure.is_visible_in_tree() and not fresh.girl.visible
 			"camera": ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible
-			"lastdesk": ok=ok and fresh.term.blocks.Ticket.is_visible_in_tree() and not fresh.girl.visible
+			"newmate": ok=ok and fresh.term.autumn.bag.is_visible_in_tree()
+			"duty": ok=ok and fresh.term.autumn.essay.is_visible_in_tree()
+			"lastdesk":
+				if fresh.read.has("recent_pixels"):
+					ok=ok and fresh.read.recent_pixels.size()==529200 and fresh.ui.journal.LastPic.photo(fresh.read).get_image().get_data()==page.read.recent_pixels
+					print("MESSAGE_RESTORED ",page.read.recent_pixels.size())
+				ok=ok and fresh.term.blocks.Ticket.is_visible_in_tree() and not fresh.girl.visible
+				if fresh.read.has("class_print"):
+					ok=ok and fresh.graduation.picture.get_image().get_data()==page.read.class_print
+					print("PRINT_RESTORED ",page.read.class_print.size())
 			"roll": ok=ok and fresh.room.yard.is_visible_in_tree() and fresh.room.stub.is_visible_in_tree()
 			"window": ok=ok and fresh.dad.visible and fresh.room.parents[0].visible
 			"return": ok=ok and fresh.dad.visible and not fresh.room.yard.visible
 			"father": ok=ok and fresh.room.flakes.visible and fresh.dad.visible
 			"monday": ok=ok and fresh.room.stub.is_visible_in_tree() and not fresh.dad.visible
+			"exhibit": ok=ok and fresh.spring.exhibit.is_visible_in_tree() and fresh.spring.paper.albedo_texture.get_image().save_png_to_buffer()==page.read.charcoal
 			"podium": ok=ok and fresh.mist.is_visible_in_tree() and fresh.girl.visible
 			"ride": ok=ok and fresh.term.blocks.Cart.is_visible_in_tree()
+			"palace","racks": ok=ok and fresh.saturday.parked.is_visible_in_tree() and fresh.girl.visible and not fresh.saturday.mounted
+			"snack": ok=ok and fresh.term.blocks.Cart.is_visible_in_tree() and fresh.read.has("charcoal")
+			"soda":ok=ok and fresh.park.ground.is_visible_in_tree() and fresh.girl.visible
+			"bags","swipe","walkout":ok=ok and fresh.night.running and fresh.night.root.is_visible_in_tree() and fresh.night.dark==(page.id=="walkout") and fresh.night.nodes.MyBundle.visible==(page.id=="bags")
+			"proof":ok=ok and fresh.morning.pile.is_visible_in_tree() and fresh.read.has("cap")
+			"player":ok=ok and fresh.park.tape.is_visible_in_tree() and fresh.park.night and not fresh.dad.visible
 			"rank": ok=ok and fresh.term.grade.is_visible_in_tree()
+			"breakfast":ok=ok and fresh.meal.running and fresh.meal.tray.is_visible_in_tree()==page.read.has("dish") and fresh.meal.place==page.read.get("meal_place",-1)
+			"slip": ok=ok and fresh.report.office.is_visible_in_tree() and fresh.report.keypad.size()==12 and not fresh.room.visible
 			_: ok=ok and fresh.girl.visible
 		if not ok:
 			push_error("Bad restore at "+str(page.id))
@@ -44,4 +79,28 @@ func run(g):
 		fresh.queue_free()
 		await tree.process_frame
 	print("RESUME_PASS ",g.saves.pages.size())
+	for j in g.ui.CONTENTS.size():
+		var fresh=g.get_script().new()
+		fresh.preview_save=true
+		tree.root.add_child(fresh)
+		await tree.physics_frame
+		var ev=InputEventKey.new()
+		ev.pressed=true
+		ev.keycode=KEY_TAB
+		fresh._input(ev)
+		assert(fresh.ui.album)
+		ev.keycode=KEY_0+j
+		fresh._input(ev)
+		ev.keycode=KEY_ENTER
+		fresh._input(ev)
+		await tree.physics_frame
+		assert(fresh.phase==g.ui.CONTENTS[j][0])
+		assert(fresh.ui.side_trip and not fresh.ui.title and not fresh.ui.album)
+		var path=fresh.saves.prefix+fresh.phase+".dat"
+		var before=FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+		fresh.saves.save(fresh)
+		assert(before==(FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""))
+		fresh.queue_free()
+		await tree.process_frame
+	print("CHAPTER_PASS ",g.ui.CONTENTS.size())
 	await g.shutdown()

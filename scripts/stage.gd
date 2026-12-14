@@ -36,11 +36,13 @@ func _init():
 	grain_map=ImageTexture.create_from_image(img)
 	surface.shader=preload("res://scripts/surface.gdshader")
 	surface.set_shader_parameter("grain_map",grain_map)
+	enamel.shader=preload("res://scripts/enamel.gdshader")
+	enamel.set_shader_parameter("grain_map",grain_map)
 	add_child(fixtures)
 	shapes["b"] = BoxMesh.new()
 	var ball := SphereMesh.new()
-	ball.radial_segments = 14
-	ball.rings = 8
+	ball.radial_segments = 10
+	ball.rings = 5
 	shapes["s"] = ball
 	# Rounded satchels and padded coat pockets.
 	var data=ball.get_mesh_arrays()
@@ -58,8 +60,12 @@ func _init():
 	shapes["pad"]=padded
 	var cylinder := CylinderMesh.new()
 	cylinder.height = 1
-	cylinder.radial_segments = 12
+	cylinder.radial_segments = 8
+	cylinder.rings = 0
 	shapes["c"] = cylinder
+	var round_face=cylinder.duplicate()
+	round_face.radial_segments=40
+	shapes["disk"]=round_face
 	light_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	light_mat.albedo_color = Color("ffebc4")
 
@@ -118,7 +124,7 @@ func oval(x,y,z,w,h,d,c,par=null,rot:=Vector3.ZERO):
 func tube(a:Vector3,b:Vector3,width,c,par=null):
 	var u = (b-a).normalized()
 	var q = Quaternion(Vector3.UP,u)
-	return part("c",(a+b)/2,Vector3(width,a.distance_to(b),width),c,par,q.get_euler())
+	return part("disk" if width>.285 else "c",(a+b)/2,Vector3(width,a.distance_to(b),width),c,par,q.get_euler())
 
 func solid(x,y,z,w,h,d):
 	var shape := BoxShape3D.new()
@@ -156,3 +162,93 @@ func lamp(x,y,z,power,hue,radius,par=self):
 
 func pick(a):
 	return a[rand.randi_range(0,a.size()-1)]
+
+# PAL / UV finish palette is shared by all of the 0.6 Blender sets.
+var enamel:=ShaderMaterial.new()
+var library:={}
+var repeats:={}
+func load_set(path:String):
+	var doc:=GLTFDocument.new()
+	var state:=GLTFState.new()
+	if doc.append_from_file("res://assets/"+path+".glb",state)!=OK:
+		push_error("Missing scenery "+path)
+		return null
+	var root=doc.generate_scene(state)
+	for part in root.find_children("*","MeshInstance3D",true,false):
+		part.material_override=enamel
+	return root
+
+func kit(path:String):
+	var root=load_set(path)
+	if not root: return
+	for part in root.find_children("*","MeshInstance3D",true,false):
+		library[part.name]=part.mesh
+	root.free()
+
+func module(id:String,at:Vector3,parent:Node3D,rot:=Vector3.ZERO):
+	var part:=MeshInstance3D.new()
+	part.mesh=library[id]
+	part.material_override=enamel
+	part.name=id
+	parent.add_child(part)
+	part.position=at
+	part.rotation=rot
+	return part
+
+func repeat_module(id:String,at:Vector3,angle:=0.0,scale_factor:=1.0):
+	if not repeats.has(id): repeats[id]=[]
+	repeats[id].append(Transform3D(Basis(Vector3.UP,angle).scaled(Vector3.ONE*scale_factor),at))
+
+func flush_modules(parent:Node3D):
+	for key in repeats:
+		var node:=MultiMeshInstance3D.new()
+		var mm:=MultiMesh.new()
+		mm.transform_format=MultiMesh.TRANSFORM_3D
+		mm.mesh=library[key]
+		mm.instance_count=repeats[key].size()
+		for i in mm.instance_count: mm.set_instance_transform(i,repeats[key][i])
+		node.multimesh=mm
+		node.name=key
+		node.material_override=enamel
+		parent.add_child(node)
+	repeats.clear()
+
+# A single offscreen lettering pass for each inscription. Geometry is shared by every row.
+func plate_material(words):
+	var vp=SubViewport.new()
+	vp.size=Vector2i(640,200)
+	vp.disable_3d=true
+	vp.transparent_bg=true
+	vp.render_target_update_mode=SubViewport.UPDATE_ONCE
+	add_child(vp)
+	var label=Label.new()
+	label.add_theme_font_override("font",serif)
+	label.add_theme_font_size_override("font_size",102)
+	label.text=words
+	label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+	label.size=Vector2(vp.size)
+	vp.add_child(label)
+	var mat=ShaderMaterial.new()
+	mat.shader=preload("res://scripts/callboard.gdshader")
+	mat.set_shader_parameter("letters",vp.get_texture())
+	mat.set_shader_parameter("hall",words.contains("37"))
+	mat.set_shader_parameter("dust",grain_map)
+	return mat
+
+func name_row(poses,mat,parent,extension=0.):
+	var row=MultiMeshInstance3D.new()
+	var mm=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.use_custom_data=true
+	mm.mesh=library["NamePost"]
+	mm.instance_count=poses.size()
+	for i in poses.size():
+		mm.set_instance_transform(i,poses[i])
+		mm.set_instance_custom_data(i,Color(extension,0,0,1))
+	row.multimesh=mm
+	row.material_override=mat
+	row.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	row.extra_cull_margin=.92
+	parent.add_child(row)
+	return row

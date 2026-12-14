@@ -5,13 +5,28 @@ var detailed=false
 var model
 var hold_item = "book"
 var rig
+var portfolio
+var contact
+
+func carry(on):
+	if portfolio: portfolio.visible=on
+
+func update_contact():
+	if contact:
+		contact.position=global_position+Vector3.UP*.85
+		contact.set_deferred("disabled",seated or not is_visible_in_tree())
 
 func make(r,dad=false):
+	contact=r.solid(0,.85,0,.391,1.7,.372)
+	contact.disabled=true
+	visibility_changed.connect(update_contact)
 	var args=OS.get_cmdline_user_args()
-	if not args.has("--classic") and not args.has("--legacy") and FileAccess.file_exists("res://assets/Xiaoman_Actor.glb"):
+	if not args.has("--classic") and not args.has("--legacy") and FileAccess.file_exists("res://assets/Xiaoman06.glb"):
 		rig=preload("res://scripts/xiaoman_rig.gd").new()
 		if rig.attach(self,r):
 			detailed=true
+			portfolio=r.module("Portfolio",Vector3(-.013,1.108,.181),self,Vector3(-.048,-.041,-.097))
+			portfolio.hide()
 			stand(false)
 			print("XIAOMAN_RIG_OK bones=",rig.skeleton.get_bone_count())
 			return
@@ -45,6 +60,8 @@ func load_model():
 	return true
 
 func stand(on):
+	seated=not on
+	update_contact()
 	if rig:
 		seated=not on
 		rig.set_stance(self)

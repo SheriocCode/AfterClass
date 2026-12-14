@@ -1,0 +1,514 @@
+extends RefCounted
+# Only keeps objects the player has already handled. The two pictures are read
+# from the same save bytes used in the art exhibition and the adult scene.
+const Print=preload("res://scripts/paper_ink.gd")
+const Wave=preload("res://scripts/score.gd")
+const LastPic=preload("res://scripts/afterimage.gd")
+var empty_room
+var station=0
+const PAGES=8
+const SHIFT=Vector2(-603,-361)
+const BLUE=Print.BLUE
+const RED=Print.RED
+const TEAL=Print.TEAL
+const PLACE=[
+	["stop alight bus notice","2026.06    19:30","七路  /  和平街站"],
+	["newmate looseleaf","2020.09.01","高二三班   窗边"],
+	["duty erase","2020.10.16","放学后   值日"],
+	["soda caps","2020.10.16    17:06","操场   长亭"],
+	["proof rank findname","2020.11.13    07:10","早读   月考"],
+	["breakfast","2020.11.13    07:37","早饭   一食堂"],
+	["slip extension","2020.11.13","高二年级组"],
+	["ride downhill palace paper study racks uphill snack","2020.11.14","星期六   画室"],
+	["girl book drawer orange podium door","2020.12.11","家长会前   三班"],
+	["window four five home","2020.12.11","走廊   第三间"],
+	["player satchel answer","2020.12    00:37","夜间早读   长亭"],
+	["roll receipt rewind","2020.12    00:37","第七排   家长席"],
+	["return tin peel exit","2020.12.11","散会   三班门口"],
+	["father saddle gate","2020.12.11","初雪   校门外"],
+	["monday","2020.12.14","星期一   换座"],
+	["exhibit stapler","2021.04.16","春季作品展"],
+	["bags swipe walkout","2022.05.27    21:47","晚自习   东楼梯"],
+	["camera goodbye","2022.06","毕业照   东门"],
+	["lastdesk lastglass","2026.06","放学以后   三班"]]
+var opened=false
+var entries=[]
+var cursor=0
+var start=0
+var heading=""
+var date=""
+var hint=""
+var photo
+var negative
+var lent=1
+var quote=[]
+var menu=0
+var rally=0
+var radio=""
+var art
+var sound
+var turn=0.
+var direction=1.
+var over=-1
+var now=0.
+var final=false
+func prepare(ui,stream):
+	sound=AudioStreamPlayer.new()
+	sound.stream=stream
+	sound.volume_db=-14.
+	sound.process_mode=Node.PROCESS_MODE_ALWAYS
+	ui.add_child(sound)
+func add(page,stamp,name,left,right,kind=""):
+	entries.append([page,stamp,name,left,right,kind])
+func collect(g):
+	var r=g.read
+	quote=r.underline if g.ui.replay.safe_quote(r.get("underline")) else []
+	photo=null
+	art=null
+	entries.clear()
+	negative=null
+	add("抬头","九月一日","错 题 本","开学领了四本，写上名字好交。","这一本的最后一页，归我自己用。","cover")
+	if r.has("bus"):
+		add("七路","六月","最后一班车","毕业四年，七路还在跑。","后门那个坏铃，比我坐车的年头还长。","ticket")
+	if r.has("looseleaf"):
+		add("书包钩","九月一日","今天的同桌","她把我爸画高了一点儿。","我把她的名字在值日表上抄了一遍。","duty")
+	if r.has("duty"):
+		add("值日表","十月十六日","暗 号","敲两下。我先下楼，或者她先下楼。","没说过要是哪天谁都没敲，该怎么办。","knocks")
+	if r.has("cap"):
+		add("蓝瓶盖","十月十六日","压线算到","我把她的红盖撞出去了。" if r.has("bumped") else ("这一回是我自己弹中的。" if r.has("landed") else "她拿指甲比了一下，叫我轻点儿弹。"),"她把校门往前挪了一指头，正好。","caps")
+	if r.get("frequency") is int and r.frequency>=0 and r.frequency<6:
+		station=r.frequency
+		add("听力卷","试音","留到散场","英语老师怕我们把电池装反。","我怕她开机就听见我点的歌。","fm")
+	if r.has("doorstep"):
+		add("门把手","四〇二","家长签字","那张卷子比我先回了家。","里头拧，外头也拧。谁也开不了门。","keyhole")
+	if r.has("west_card"):
+		lent=clampi(int(r.west_card),1,3)
+		add("借阅单","课间","借你十分钟",["她把眼镜摘了，够不着闹钟。","他拿了球拍，顺手给我一只。","他爸下工，得摸黑下脚手架。"][lent-1],"还书日期那格，李佳说别填。","minutes")
+	if r.has("west_mix"):
+		radio={"quiet":"示范带","live":"窗外的球声","phone":"值班室电话","empty":"十分钟空带","blend":"两路重叠"}.get(r.west_mix,"试音带")
+		add("试音带","课间","不许剪接","示范、现场、分机。","收音机旁边的钟，停了十分钟。","air")
+	if r.has("west_proof"):
+		var raw=r.get("west_negative")
+		var published=r.get("west_pin")==true
+		if not published and raw is PackedByteArray and raw.size()==702*468:
+			negative=ImageTexture.create_from_image(Image.create_from_data(702,468,false,Image.FORMAT_L8,raw))
+		add("西楼照","课间","第三十七张","阅览室前，坐着一个人。" if r.west_proof=="double" else "相纸上只留下了走廊。","交给值周组。原件没退。" if published else "相片干了。纸卷起来了。","handed" if published else "negative")
+	if r.has("west_rally"):
+		rally=clampi(int(r.west_rally),1,7)
+		add("球台","课间","我接住了","总说最后一板。","再打两下，晚饭就送来了。","pings")
+	if r.has("west_face"):
+		add("雨廊","课间","水面下面","我爸等我的时候，坐得真直。","放学就到这儿接他。","fold")
+	if r.has("morning"):
+		var n=0
+		if r.get("copies") is int:n=clampi(r.copies,0,999)
+		add("最后一题","十一月十三日","漏印的选项","交卷时发现，手心有一圈锯齿印。","写到第 "+str(37+n)+" 页，才把那个零补上。","zero")
+	var last=int(r.get("meal_place",-1))
+	if r.has("dish"):
+		menu=clampi(int(r.dish),0,2)
+		var txt=["窗边的书本上还别着她的发卡。","李佳把计算器调成了静音。","那张卷子要找老师的妈妈签字。","阿姨给我换了个带盖的杯子。"][clampi(last,0,3)] if r.has("meal_place") else "找个座位，先吃点热的。"
+		add("早饭","七点三十七",["烙饼拌汤","豆腐脑","小米粥"][menu],"一食堂   ·   "+["一号窗口","二号窗口","三号窗口"][menu],txt,"bill")
+	if r.has("meal_pick"):add("饭卡","回收台","谁的饭卡","背面那串数字，我没拍下来。","周三有鸡腿。","mealcard")
+	if r.has("extension"):
+		add("分机","十一月十三日","机修二班","问他吃没吃饭。他说，包子。" if r.has("asked_lunch") else "头一回打到车间。电流声好响。","以后给家里打电话，好像都得先吸气。","phone")
+	if r.has("charcoal"):
+		var im=g.spring.read_drawing(r.charcoal)
+		if not im.is_empty():art=ImageTexture.create_from_image(im)
+		add("画纸","十一月十四日","一长一短","她说长的那个是她，短的才是我。","这张纸，刚好够我们两个人写名字。","sketch")
+	if r.has("snack"):
+		add("学生票","十一月十四日","在背面写的","两条鱼挤一块儿，倒挺像个八。" if r.has("fish") else "字写歪了，想再写一张。","她把票夹进本子里了。","fish" if r.has("fish") else "promise")
+	if r.has("book"):
+		add("画本","十二月十一日","第三张画","她低头画我低头的样子。","难怪我们俩的脖子都酸。","knocks")
+	if r.has("player"):
+		add("随身听","十二月十一日","两面的磁带","B 面的早晨，鞋印停在一条白线上。","站在原地按 F 翻回 A 面，再敲两下。","tape")
+	if r.has("called"):
+		add("点名册","二〇一二年","我在这儿","点完名，门卫把书包送到教室。","他替我把书包装反了，搭扣朝里。","arrived")
+	if g.heard:
+		add("原带","十二月十一日","没播完的话","她说给我买一支好点儿的笔吧。","录音的最后，车铃响了两声。" if r.has("bell_twice") else "最后那一句，我回去又听了一遍。","tape")
+	if g.wish:
+		add("回执","十二月十一日","背 面","这行字写得小，怕爸爸看不清。","他停了好一会儿才说话。" if r.has("father") else "我写在自己的手背上。","say" if g.wish==1 else "door")
+	if r.has("saddle"):
+		add("后座","十二月十一日","焊好的车架","爸推车的时候，两只手都攥在车把上。","到家才知道，手套一直在我书包里。","bike")
+	if r.has("monday"):
+		add("小纸条","十二月十四日","铅笔头","胶布缠了两圈，拇指的位置有个窝。","再写小一点，又够写一个学期了。","stub")
+	if r.has("stapler"):
+		add("校刊","四月十六日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
+	if r.has("bags"):
+		add("考试袋","五月廿七","一人一份","光是写「远」字，墨都洇到背面。","我打开它，那两根带子还是缠一起。","zip")
+	if r.has("walkout"):
+		add("通校证","五月廿七","离校记录","二十一点四十七分。","东楼梯有两个人的脚步。" if r.has("returned_signal") else "保安问我，怎么不再等等。","two_pass" if r.has("returned_signal") else "one_pass")
+	var data=r.get("class_print")
+	if data is PackedByteArray and data.size()==540*360*3:
+		photo=ImageTexture.create_from_image(Image.create_from_data(540,360,false,Image.FORMAT_RGB8,data))
+		add("底片","六月","编号  037","相机里最后一张。我留下来了。","寄到哪儿那一栏，一直没填。","photo")
+	empty_room=LastPic.photo(r)
+	if empty_room:
+		add("手机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "班群好久没这么热闹了。","照片左上角，二〇二六年六月。" if r.get("recent_era")==2026 else "拍摄日期，二〇二〇年十月十六日。","recent")
+	if r.has("lastdesk"):
+		add("旧课桌","六月","最后一页","两把椅子剩下一把。","我把那张小车票摊在手心。","return")
+	if not quote.is_empty():
+		add("车票背面","我抄下的","留一句话","那天的话就留在这儿吧。","后来我再也买不到这种车票。","underline")
+func open(g):
+	collect(g)
+	opened=true
+	final=g.ui.final
+	for row in PLACE:
+		if g.phase in row[0].split(" "):
+			date=row[1]
+			heading=row[2]
+			break
+	if g.phase in ["satchel","answer"] and g.park.band==1:
+		date="2012    07:10"
+		heading="早读   起跑线"
+	hint="在西楼走走，按 X 可原路返回" if g.ui.west else g.current_clue()
+	if g.ui.west:
+		heading="西楼   课间十分钟"
+		date="2020.10     雨"
+	if g.ui.tape_choice:hint="去前面签字，或先回身去听原带。"
+	if final:hint="把本子合上。放学了。"
+	cursor=entries.size()-1
+	start=maxi(0,entries.size()-PAGES)
+	now=0.
+	turn=.0
+	over=-1
+	g.pause_game(true)
+	rustle()
+func rustle():
+	if AudioServer.get_driver_name()!="Dummy":
+		sound.pitch_scale=1.076 if cursor%2 else .85
+		sound.play()
+func close(g):
+	negative=null
+	opened=false
+	g.pause_game(false)
+	photo=null
+	art=null
+	if final:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+func select(n):
+	var before=cursor
+	cursor=clampi(n,0,entries.size()-1)
+	if cursor!=before:
+		turn=.258
+		direction=1. if cursor>before else -1.
+		start=clampi(start,maxi(0,cursor-PAGES+1),cursor)
+		rustle()
+func input(g,ev,key,click):
+	if key in [KEY_B,KEY_I,KEY_ESCAPE,KEY_TAB]:
+		close(g)
+		return
+	var wheel=ev.button_index if ev is InputEventMouseButton and ev.pressed else -1
+	if key in [KEY_RIGHT,KEY_D,KEY_DOWN,KEY_SPACE,KEY_E] or wheel==MOUSE_BUTTON_WHEEL_DOWN: select(cursor+1)
+	if key in [KEY_LEFT,KEY_A,KEY_UP] or wheel==MOUSE_BUTTON_WHEEL_UP:select(cursor-1)
+	if key==KEY_HOME:select(0)
+	if key==KEY_END:select(entries.size()-1)
+	if ev is InputEventMouse:
+		var pos=ev.position-(g.ui.size*.5+SHIFT)
+		over=-1
+		for j in range(mini(PAGES,entries.size()-start)):
+			if row(j).has_point(pos): over=j+start
+		if click:
+			if over>=0:select(over)
+			elif Rect2(649,76,497,497).has_point(pos):select(cursor+1)
+			elif Rect2(622,614,204,78).has_point(pos):select(cursor-1)
+			elif Rect2(978,614,205,78).has_point(pos):select(cursor+1)
+			elif not Rect2(-21,-20,1246,750).has_point(pos):close(g)
+func row(j):
+	return Rect2(61,305+43*j,478,41)
+func advance(dt):
+	if not opened:return
+	turn=maxf(0.,turn-dt)
+	now+=dt
+func label(ui,words,x,y,px=25,col=BLUE,centre=true):
+	Print.ink(ui,words,Vector2(x,y),px,col,centre)
+func rule(ui,x,y,w,c=Print.RULE,width=1.):
+	Print.line(ui,x,y,w,c,width)
+func stroke(ui,pts,c=BLUE,w=2.1):
+	var path=PackedVector2Array()
+	for j in range(0,pts.size(),2):path.append(Vector2(pts[j],pts[j+1]))
+	ui.draw_polyline(path,c,w,true)
+func ticket(ui,kind):
+	Print.paper(ui,Rect2(-184,-84,368,168),Color("bac5a8"))
+	for x in [-172.,172.]:
+		for i in range(10):
+			ui.draw_circle(Vector2(x,-68+15*i),3.8,Color("746a51"))
+	ui.draw_rect(Rect2(-158,-69,316,138),TEAL,false,1.7,true)
+	if kind=="ticket":
+		label(ui,"市 公 共 汽 车 公 司",0,-34,21,TEAL)
+		label(ui,"7   路      伍 角",0,14,33,TEAL)
+		label(ui,"和平街    至    图书大厦",0,50,21,TEAL)
+		Print.oval(ui,Vector2(112,-33),64,61,Color(RED,.63))
+	elif kind=="fish":
+		label(ui,"十二月十二日    九点",0,-22,25)
+		for i in [0,1]:
+			var k=119*i-81
+			stroke(ui,[k,33,k+20,17,k+46,16,k+65,29,k+48,42,k+17,43,k,33,k-20,18,k-20,46,k,33])
+			ui.draw_circle(Vector2(k+49,26),2.6,BLUE)
+	elif kind=="return":
+		label(ui,"和平街    ·    图书大厦",0,-27,23,TEAL)
+		bicycle(ui,Vector2(0,16),.5)
+	else:
+		label(ui,"十二月十二日",0,-23,26)
+		label(ui,"等  我",0,35,40)
+	Print.tape(ui,Vector2(6,-75),126,-.065)
+func bicycle(ui,at,scale=1.):
+	for p in [Vector2(-95,39),Vector2(95,39)]:
+		Print.oval(ui,at+p*scale,115*scale,115*scale,BLUE,2.8)
+		ui.draw_circle(at+p*scale,5*scale,BLUE)
+		for j in 9:ui.draw_line(at+p*scale,at+(p+Vector2.from_angle(j*TAU/9.)*55.)*scale,Color(BLUE,.65),1.2,true)
+	for path in [[-95,39,-27,-47,9,39,-95,39],[-24,-42,62,-26,9,39],[95,39,52,-69,72,-86,97,-87],[-61,-47,-8,-47],[-125,-28,-51,-28,-98,39]]:
+		var pts=PackedVector2Array()
+		for i in range(0,path.size(),2):
+			pts.append(at+Vector2(path[i],path[i+1])*scale)
+		ui.draw_polyline(pts,BLUE,2.95*scale,true)
+	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
+func keepsake(ui,kind):
+	if kind=="recent":
+		Print.paper(ui,Rect2(-211,-139,422,281),Color("fcf3d9"))
+		ui.draw_texture_rect(empty_room,Rect2(-198,-126,396,222.75),false)
+		label(ui,"三  班    /    原 图",0,127,21,TEAL)
+		Print.tape(ui,Vector2(-84,-135),155,.036)
+		return
+	if kind=="bill":
+		Print.paper(ui,Rect2(-134,-171,268,347),Color("f6f1dc"))
+		label(ui,"北城一中  一食堂",0,-116,26,TEAL)
+		label(ui,"11月13日   07:37",0,-76,21,BLUE)
+		rule(ui,-109,-51,218,BLUE)
+		label(ui,["烙饼拌汤","豆腐脑   油条","小米粥   馒头"][menu],0,-7,25,BLUE)
+		label(ui,["2.00","2.50","1.50"][menu],0,42,33,RED)
+		rule(ui,-109,65,218,BLUE)
+		label(ui,"周    远",0,102,23,TEAL)
+		for i in 37:ui.draw_rect(Rect2(-99+i*5,121,1.6+fmod(i*i*.3,2.),25),Print.DARK)
+		Print.tape(ui,Vector2(-57,-161),135,-.159)
+		return
+	if kind=="mealcard":
+		Print.paper(ui,Rect2(-179,-111,355,222),Color("c8d5ba"))
+		ui.draw_rect(Rect2(-179,-96,355,61),TEAL)
+		label(ui,"北城一中      饭 卡",0,-55,26,Color("f0e6cb"))
+		label(ui,"一  6      二  6",0,18,24,BLUE)
+		label(ui,"三  8.5",3,69,29,BLUE)
+		Print.tape(ui,Vector2(3,63),254,-.075)
+		Print.oval(ui,Vector2(26,57),71,46,RED)
+		return
+	if kind=="underline":
+		ui.replay.ticket(ui,quote,483.)
+		return
+	if kind in ["two_pass","one_pass"]:
+		Print.paper(ui,Rect2(-180,-119,360,230),Color("eee0ae"))
+		ui.draw_rect(Rect2(-180,-119,360,62),Color("2b625c"))
+		label(ui,"北城一中   通校证",0,-78,26,Color("f0e2bc"))
+		label(ui,"周  远",-86,9,31,BLUE)
+		label(ui,"21:47    东楼梯",0,78,24,TEAL)
+		Print.oval(ui,Vector2(73,0),105,81,RED,2.4)
+		label(ui,"两人" if kind=="two_pass" else "已出",74,9,26,RED)
+		Print.tape(ui,Vector2(-125,-103),106,-.266)
+		return
+	if kind=="zip":
+		Print.paper(ui,Rect2(-196,-114,392,231),Color("efe5c5"))
+		ui.draw_rect(Rect2(-196,-109,392,19),Color("376b73"))
+		for i in range(41):rule(ui,-188+9*i,-102,6,Color("b2cebb"),3.)
+		ui.draw_rect(Rect2(123,-115,43,31),Color("998265"))
+		label(ui,"周 远",-56,-21,32,BLUE)
+		rule(ui,-139,28,244,Color("3b4353"),13.)
+		rule(ui,-137,28,15,Color("a8a391"),10.)
+		ui.draw_rect(Rect2(-136,52,256,34),Color("b4c9cb"))
+		for j in range(23):
+			var p=Vector2(-130+j*11,52)
+			ui.draw_line(p,p+Vector2(0,8 if j%5 else 16),Color("53534e"),1.6)
+		ui.draw_rect(Rect2(85,-61,51,68),Color("b75944"))
+		ui.draw_rect(Rect2(85,-49,51,37),Color("ebe5cf"))
+		return
+	if kind in ["ticket","fish","promise","return"]:
+		ticket(ui,kind)
+		return
+	if kind=="keyhole":
+		Print.paper(ui,Rect2(-165,-133,330,259),Color("d8c5a1"))
+		label(ui,"二 年 三 班    ·    周 远",0,-83,24,BLUE)
+		for i in 5:rule(ui,-148,-56+i*32,296,Print.RULE)
+		label(ui,"家长签字",0,-19,26,TEAL)
+		label(ui,"妈，我在门外。",0,48,27,RED)
+		Print.oval(ui,Vector2(1,37),254,58,RED,1.76,.03)
+		Print.tape(ui,Vector2(-73,-122),127,-.124)
+		return
+	if kind=="fm":
+		Print.paper(ui,Rect2(-168,-137,336,261),Color("f0ebd4"))
+		label(ui,"高 二 英 语    听 力",0,-87,22,TEAL)
+		rule(ui,-138,-72,276,TEAL)
+		label(ui,"FM     %.1f"%(Wave.CHANNELS[station]*.1),0,-15,31,BLUE)
+		Print.oval(ui,Vector2(0,-26),196,58,RED,1.9,-.109)
+		label(ui,"《"+Wave.TITLES[station]+"》",0,48,28,BLUE)
+		label(ui,"F8    还能改答案",0,99,21,RED)
+		Print.tape(ui,Vector2(-107,-130),134,-.145)
+		return
+	if kind=="air":
+		Print.paper(ui,Rect2(-196,-115,392,222),Color("40534d"))
+		Print.paper(ui,Rect2(-177,-92,354,97),Color("e8ddb9"),false)
+		label(ui,"校园广播   ·   三班   02",0,-57,21,TEAL)
+		label(ui,radio,0,-15,25,RED)
+		for side in [-1,1]:
+			ui.draw_circle(Vector2(side*98,54),29.,Color("d8cca7"))
+			ui.draw_circle(Vector2(side*98,54),17.,Print.DARK)
+		rule(ui,-97,79,193,Color("161f21"),3.)
+		return
+	if kind=="minutes":
+		Print.paper(ui,Rect2(-210,-132,420,264),Color("eee0b8"))
+		for j in 5:rule(ui,-191,-69+j*44,382,Color("a49377"))
+		label(ui,"课间借阅簿    二年三班",0,-88,24,TEAL)
+		for j in 3:
+			label(ui,["李 佳","王 杰","田 昊"][j],-128,-39+j*44,22)
+		var y=-48+(lent-1)*44
+		label(ui,"借   十   分   钟",69,y+9,23,RED)
+		ui.draw_rect(Rect2(-21,y-18,177,38),RED,false,2.)
+		Print.tape(ui,Vector2(-151,-132),114,-.21)
+		return
+	if kind in ["fold","handed"]:
+		Print.paper(ui,Rect2(-202,-114,404,228),Color("e7d8b2"))
+		label(ui,"西 楼    ·    家 长 证" if kind=="fold" else "校 刊    ·    留 稿 联",0,-56,24,TEAL)
+		rule(ui,-184,-31,368,Color(TEAL,.72))
+		label(ui,"周 远 家 长" if kind=="fold" else "第 37 号   已收",0,42,29,RED)
+		Print.oval(ui,Vector2(0,29),221,64,RED,1.86)
+		return
+	if kind=="pings":
+		ui.draw_rect(Rect2(-187,-136,374,262),Color("386561"))
+		ui.draw_rect(Rect2(-181,-129,362,248),Color("f4ecd4"),false,3.)
+		rule(ui,-180,-7,360,Color("f4ecd4"),2.)
+		for j in range(rally):
+			var x=58*(j-3)
+			ui.draw_circle(Vector2(x,(-49 if j%2==0 else 45)+14*cos(j)),12.,Color("fdc76c"))
+		label(ui,str(rally)+"    板",0,160,23,TEAL)
+		return
+	if kind in ["sketch","photo","negative"]:
+		var f=negative if kind=="negative" else (photo if kind=="photo" else art)
+		Print.paper(ui,Rect2(-211,-149,422,304),Color("fcf3d9" if kind=="photo" else "f5ebcf"))
+		if f:
+			var height=275 if kind=="sketch" else 258
+			ui.draw_texture_rect(f,Rect2(-194,-136,388,height),false)
+		else:label(ui,"未冲印" if kind=="negative" else "这张借我两天。",0,8,29)
+		Print.tape(ui,Vector2(-126,-144),123,-.232)
+		Print.tape(ui,Vector2(162,137),128,-.462)
+		if kind=="photo":label(ui,"东 门    2022.06",0,145,18)
+		if kind=="negative":label(ui,"西 楼      课 间     037",0,145,18)
+		return
+	if kind=="caps":
+		rule(ui,-217,21,429,Color("fdf9e7"),10.)
+		rule(ui,-223,26,432,Color("b7ad90"),2.)
+		Print.blue_lid(ui,Vector2(-72,10),51.)
+		Print.blue_lid(ui,Vector2(83,27),51.,true)
+		Print.oval(ui,Vector2(-7,16),348,174,Color(RED,.73),2.4)
+		label(ui,"都   到   了",94,128,22,RED)
+		return
+	if kind=="tape":
+		Print.paper(ui,Rect2(-174,-107,348,214),Color("353c3c"))
+		Print.paper(ui,Rect2(-159,-89,318,142),Color("e8dec1"),false)
+		rule(ui,-155,-49,310,RED,5.)
+		label(ui,"2012    语文    第三册",0,-60,22,Color("3a3434"))
+		ui.draw_rect(Rect2(-115,-31,230,66),Color("414543"))
+		for i in [-1.,1.]:
+			var at=Vector2(i*79,1)
+			ui.draw_circle(at,24,Color("e6dbc0"))
+			ui.draw_circle(at,16,Color("3f3f39"))
+			for j in 8:ui.draw_circle(at+Vector2.from_angle(j*TAU/8.+.2)*16.,3.9,Color("e6dbc0"))
+		label(ui,"A", -135,12,32,RED)
+		label(ui,"家长会   用完请倒回",0,85,20,Color("e6dbc0"))
+		return
+	if kind=="bike":
+		bicycle(ui,Vector2.ZERO,1.16)
+		return
+	if kind=="knocks":
+		ui.draw_rect(Rect2(-198,-89,396,178),Color("426456"))
+		ui.draw_rect(Rect2(-196,-86,392,172),Color("916747"),false,7.)
+		label(ui,"放 学 以 后",0,-24,27,Color("f4edcf"))
+		label(ui,"等  一  下",0,25,33,Color("f4edcf"))
+		for j in [-1.,1.]:Print.oval(ui,Vector2(j*15,55),11.,11.,Color("dbc478"))
+		return
+	Print.paper(ui,Rect2(-187,-116,374,232),Color("f5e9ca"))
+	var small=kind in ["say","door","phone","arrived","zero"]
+	for i in 5:rule(ui,-159,-68+39*i,318,Color("c6b99a"))
+	if kind=="cover":
+		label(ui,"语    文",0,-40,38,TEAL)
+		label(ui,"高  二  （ 三 ） 班",0,1,22,TEAL)
+		label(ui,"姓 名    周 远",0,40,25)
+		label(ui,"二〇二〇年秋",0,77,22,TEAL)
+	elif kind=="duty":
+		label(ui,"星 期 五      值 日 生",0,-35,24,TEAL)
+		label(ui,"赵小满     周 远",0,38,29)
+		Print.oval(ui,Vector2(3,29),256,71)
+	elif kind=="stub":
+		label(ui,"周 远 收",4,-39,25)
+		stroke(ui,[-102,31,-84,20,-31,20,-31,43,-84,43,-102,31],Color("aa793c"),3.)
+		ui.draw_rect(Rect2(-31,19,152,24),Color("7c9587"))
+		for j in 6:ui.draw_line(Vector2(-44+6*j,17),Vector2(-40+6*j,45),Color("bfa47a"),5.)
+	elif kind in ["byline","sticks"]:
+		label(ui,"校 刊    第 四 期",0,-35,25,TEAL)
+		label(ui,"周 赵 远 满" if kind=="byline" else "筷    子",0,34,34)
+		label(ui,"留样",107,88,19,RED)
+		Print.oval(ui,Vector2(107,81),57,35)
+	elif small:
+		var words={"door":"进我屋之前，先敲敲门。","say":"听我把一句话说完。","phone":"机修二班    0 3 7","arrived":"应到  37     实到  37","zero":"迟到    0    分钟"}[kind]
+		var top={"door":"家长会回执","say":"家长会回执","phone":"厂总机    转分机","arrived":"二（三）班   早读","zero":"第 37 页    共 37 页"}[kind]
+		label(ui,top,0,-36,23,TEAL)
+		label(ui,words,0,39,25)
+		if kind=="zero":Print.oval(ui,Vector2(1,31),52,50)
+		elif kind=="phone":Print.oval(ui,Vector2(81,30),122,46)
+		else:Print.checkmark(ui,Vector2(106,76))
+	Print.tape(ui,Vector2(-133,-100),127,-.39)
+func draw(ui):
+	var center=ui.size*.5
+	var pivot=center+SHIFT
+	ui.draw_rect(Rect2(Vector2.ZERO,ui.size),Color(.029,.039,.044,.766))
+	ui.draw_set_transform(pivot,0.)
+	Print.paper(ui,Rect2(-22,-22,1247,746),Color("36544f"))
+	ui.draw_rect(Rect2(-14,-14,1231,730),Color("9f8865"),false,2.,true)
+	for i in range(4):
+		Print.paper(ui,Rect2(-8+3*i,11-3*i,1220-6*i,701),Color("bcb394"),false)
+	Print.paper(ui,Rect2(2,0,600,702),Color("ded4b4"),false)
+	Print.paper(ui,Rect2(602,0,600,702),Color("eae1c6"),false)
+	for x in [61,664]:
+		rule(ui,x,114,475,Color("a75a45"),2.)
+		rule(ui,x,120,475,Color("b07252"),1.)
+	for i in 17:
+		ui.draw_rect(Rect2(601-2*i,0,2,702),Color(.19,.107,.05,.26*exp(-.163*i)))
+		ui.draw_rect(Rect2(603+2*i,0,2,702),Color(.19,.107,.05,.23*exp(-.138*i)))
+	for y in [69,167,265,363,461,559,657]:
+		stroke(ui,[594,y+5,599,y,604,y,611,y+5],Color("837459"),2.7)
+		for x in [594,611]:ui.draw_circle(Vector2(x,y+5),2.36,Color("685c43"))
+	label(ui,"错 题 本",62,84,43,Print.DARK,false)
+	label(ui,date,419,81,22,TEAL)
+	label(ui,heading,64,171,27,TEAL,false)
+	var split=mini(hint.length(),19)
+	label(ui,hint.left(split),66,215,24,BLUE,false)
+	if split<hint.length():label(ui,hint.substr(split),66,246,24,BLUE,false)
+	label(ui,"夹在本子里的",65,289,21,TEAL,false)
+	label(ui,"%02d  /  %02d"%[cursor+1,entries.size()],489,289,20,RED)
+	for j in range(PAGES):
+		var r=row(j)
+		var i=start+j
+		rule(ui,r.position.x,r.end.y,r.size.x,Color("b1a788"))
+		if i>=entries.size():continue
+		if i==over or i==cursor:ui.draw_rect(r,Color(.16,.334,.288,.104))
+		if i==cursor:
+			Print.oval(ui,r.position+Vector2(26,22),41,32,RED,1.7)
+			ui.draw_rect(Rect2(1,r.position.y,46,40),Color("933728"))
+		var c=RED if i==cursor else BLUE
+		label(ui,"%02d"%(i+1),r.position.x+26,r.position.y+29,22,c)
+		label(ui,entries[i][0],r.position.x+67,r.position.y+30,24,c,false)
+		label(ui,entries[i][1],r.end.x-86,r.position.y+29,21,TEAL)
+	label(ui,"北 城 一 中      高 二 （ 三 ） 班      周 远",298,681,19,TEAL)
+	var info=entries[cursor]
+	var shift=direction*27.*smoothstep(0.,.258,turn)
+	ui.draw_set_transform(pivot+Vector2(shift,0),0.)
+	label(ui,info[2],902,87,36,Print.DARK)
+	for i in range(10):rule(ui,665,186+i*43,472,Color("bab296"))
+	label(ui,info[3],901,567,24)
+	label(ui,info[4],901,610,24)
+	label(ui,"上一页",712,671,22,TEAL if cursor>0 else Print.RULE)
+	label(ui,str(cursor+1),900,671,23,TEAL)
+	label(ui,"下一页",1089,671,22,TEAL if cursor<entries.size()-1 else Print.RULE)
+	ui.draw_set_transform(pivot+Vector2(898+shift,335),-.058 if cursor%2 else .054)
+	keepsake(ui,info[5])
+	if turn>0.:
+		ui.draw_set_transform(pivot,0.)
+		var ratio=turn/.258
+		var bound=600+direction*523.*cos(PI*ratio)
+		ui.draw_rect(Rect2(minf(bound,600.),1,absf(bound-600.),699),Color(.93,.877,.728,.31*sin(ratio*PI)))
+		ui.draw_rect(Rect2(bound,1,9.*sin(ratio*PI),699),Color(.34,.31,.24,.114))
+	ui.draw_set_transform(Vector2.ZERO)
+	ui.say("A / D  翻页      滚轮或左键  选页      B / Esc  收起",Vector2(center.x,center.y+422),22,ui.white)

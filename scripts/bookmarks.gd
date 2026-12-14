@@ -1,20 +1,27 @@
 extends RefCounted
 # Each page is independent. Returning to an earlier chapter leaves the other pages intact.
 const PAGES={
-	"newmate":"一  新同桌","duty":"二  值日生","rank":"三  月考","ride":"四  星期六","girl":"五  家长会那天",
+	"bus":"序  和平街站",
+	"soda":"二  长亭汽水","proof":"三  早读","player":"六  夜间点名",
+	"breakfast":"三  一食堂",
+	"newmate":"一  新同桌","duty":"二  值日生","rank":"三  月考","ride":"四  星期六",
+	"slip":"三  高二年级组","palace":"四  画室","racks":"四  回程","snack":"四  冷面摊","girl":"五  家长会那天",
 	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
 	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
+	"exhibit":"七  春季作品展",
+	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
 	"camera":"八  毕业照","lastdesk":"尾声  放学以后"
 }
-var prefix="user://afterclass05_"
+var prefix="user://afterclass06_"
 var index=0
+var last_page=""
 var pages=[]
 
 func scan(g,qa):
-	if qa: prefix="user://afterclass05_test_"
+	if qa: prefix="user://afterclass06_test_"
 	for id in PAGES:
 		var data=read_page(id)
-		if not data.is_empty(): pages.append(data)
+		if not data.is_empty(): pages.append(data if qa else {"id":id,"time":data.time})
 	pages.sort_custom(func(a,b):return a.time>b.time)
 	if not pages.is_empty(): select(g,0)
 
@@ -25,9 +32,12 @@ func select(g,step):
 
 func read_page(id):
 	var path=prefix+id+".dat"
+	# Import a compatible 0.5 bookmark only if there is no new page for this chapter.
+	if prefix=="user://afterclass06_" and not FileAccess.file_exists(path):
+		path="user://afterclass05_"+id+".dat"
 	if not FileAccess.file_exists(path): return {}
 	var f=FileAccess.open(path,FileAccess.READ)
-	if not f or f.get_length()>2200000 or f.get_length()<8: return {}
+	if not f or f.get_length()>4935000 or f.get_length()<8: return {}
 	var data=f.get_var(false)
 	if not data is Dictionary or data.get("id")!=id or data.get("version")!=1: return {}
 	if not data.get("time") is float or not data.get("history") is Array: return {}
@@ -37,14 +47,45 @@ func read_page(id):
 		if not data.get(k) is bool: return {}
 	for pair in data.history:
 		if not pair is Array or pair.size()!=2 or not pair[0] is String or not pair[1] is String: return {}
+		if path.begins_with("user://afterclass05_"):
+			for part in 2:pair[part]=translate_old(pair[part])
 	return data
 
+# Only strings in a legacy transcript are migrated. The old .dat stays intact.
+static func translate_old(words):
+	var places={"市三中至少年宫":"和平街至图书大厦","市青少年宫":"七一路画室","下一站，少年宫":"下一站，图书大厦",
+		"市三中站":"和平街站","市三中":"北城一中","少年宫":"画室","三中东门":"北城东门",
+		"2014":"2020","2016":"2022","2006":"2012","二〇一四":"二〇二〇","二〇〇六":"二〇一二",
+		"十年":"四年","十二月十二号":"十二月十一号","十二月十五日":"十二月十四日"}
+	for source in places:words=words.replace(source,places[source])
+	return words
+
 func save(g):
-	if not g.phase in PAGES: return
+	if g.ui.side_trip or not g.phase in PAGES: return
 	var data={"id":g.phase,"time":Time.get_unix_time_from_system(),"version":1,
 		"marks":g.mist.marks.get_data(),"history":g.ui.history,"read":g.read,"wish":g.wish,
 		"heard":g.heard,"truth":g.truth,"praised":g.praised}
-	var path=prefix+g.phase+".dat"
+	write_data(g,data)
+
+func remember_walk(g):
+	# Update only the margin notes of this run's last committed page. Never
+	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
+	if g.ui.side_trip or last_page=="" or not PAGES.has(last_page):return
+	var data=read_page(last_page)
+	if data.is_empty():return
+	if g.read.has("frequency"):data.read.frequency=g.read.frequency
+	else:data.read.erase("frequency")
+	if g.read.has("underline"):data.read.underline=g.read.underline
+	else:data.read.erase("underline")
+	for field in g.read:
+		# Dict.dot and Dict["key"] can produce different key types in Godot.
+		if not (field is String or field is StringName):continue
+		var key=String(field)
+		if key.begins_with("west_") or key in ["recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
+	write_data(g,data)
+
+func write_data(g,data):
+	var path=prefix+data.id+".dat"
 	var f=FileAccess.open(path+".part",FileAccess.WRITE)
 	if f:
 		f.store_var(data,false)
@@ -52,40 +93,79 @@ func save(g):
 		var ok=f.get_error()==OK
 		f.close()
 		if ok and DirAccess.rename_absolute(path+".part",path)==OK:
-			g.ui.bookmark=PAGES[g.phase]
+			g.ui.bookmark=PAGES[data.id]
+			last_page=data.id
 			return
 	g.ui.tip("本章进度未能保存",5.)
 
 func resume(g):
 	if pages.is_empty(): return
-	var data=pages[index]
+	var data=read_page(pages[index].id)
+	if data.is_empty():
+		g.ui.resume_label="无法读取这一页，请换一页"
+		return
 	g.heard=data.heard
 	g.truth=data.truth
 	g.praised=data.praised
 	g.wish=data.wish
 	g.ui.history=data.history.duplicate(true)
 	g.read=data.read.duplicate()
+	g.ui.replay.picked=g.read.underline.duplicate() if g.ui.replay.safe_quote(g.read.get("underline")) else []
 	g.ui.title=false
 	g.ui.bookmark=PAGES[data.id]
-	g.snd.silent=true
+	last_page=data.id
 	g.mist.marks.set_data(512,640,false,Image.FORMAT_RGBA8,data.marks)
 	g.mist.tex.update(g.mist.marks)
-	if data.id in ["newmate","duty","rank","ride","girl","camera","lastdesk"]:
-		g.term.scene(g,data.id)
-	else:
-		restore_winter(g,data.id)
-	g.pending=data.id
-	g.set_phase(data.id,false)
-	g.snd.silent=false
-	g.snd.fx("paper",-14)
+	restore(g,data.id)
 	g.ui.tip(g.ui.bookmark+"    ·    Tab 回看",3.)
 	if not g.testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+
+func preview(g,id):
+	g.ui.side_trip=true
+	g.ui.title=false
+	if not g.testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+	if id=="stop":
+		if not g.last_bus.body: g.last_bus.install(g)
+		g.last_bus.begin(g)
+		return
+	restore(g,id)
+	g.ui.tip(g.spots[id][2]+"    ·    H 提示",5.)
+
+func restore(g,id):
+	g.snd.silent=true
+	if id=="bus":
+		g.term.scene(g,"bus")
+		g.place(Vector3(100.653,0,1.35),g.spots.bus[0])
+	elif id in ["newmate","duty","rank","ride","girl","camera","lastdesk"]:
+		g.term.scene(g,id)
+	elif id in ["bags","swipe","walkout"]:g.night.enter(g,id)
+	elif id=="soda":g.stage_scene("pavilion_day")
+	elif id=="proof":g.stage_scene("dawn_day")
+	elif id=="breakfast":g.meal.enter(g)
+	elif id=="player":
+		restore_winter(g,"window")
+		for parent in g.room.parents: parent.hide()
+		g.stage_scene("seek_day")
+		g.dad.hide()
+	elif id=="slip":
+		g.report.enter(g)
+	elif id in ["palace","racks","snack"]:
+		g.term.scene(g,"ride")
+		g.stage_scene({"palace":"palace_day","racks":"back_foyer_day","snack":"later"}[id])
+	else:
+		restore_winter(g,"monday" if id=="exhibit" else id)
+		if id=="exhibit": g.stage_scene("spring_day")
+	g.notices.update(g)
+	g.pending=id
+	g.set_phase(id,false)
+	g.snd.silent=false
+	g.snd.fx("paper",-14)
 
 func restore_winter(g,id):
 	g.term.scene(g,"girl")
 	g.ui.date_time=0.
 	g.mist.show()
-	g.room.orange.get_child(-1).hide()
+	g.room.arrange_fruit(true)
 	g.room.book.position=Vector3(-2.77,.722,.15)
 	g.girl.hold_item=""
 	g.girl.position=Vector3(-2.78,0,.575)

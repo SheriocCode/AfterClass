@@ -4,6 +4,8 @@ uniform float cold = 0.;
 uniform float darken = 0.;
 uniform float fright = 0.;
 uniform float memory = 1.;
+uniform float eyelet = 0.;
+uniform float shutter = 0.;
 
 
 float luma(vec3 c){return dot(c,vec3(.27,.61,.12));}
@@ -16,6 +18,17 @@ void fragment(){
 	vec2 uv=SCREEN_UV;
 	vec2 q=uv-.5;
 	float edge=dot(q,q);
+	float aperture=0.;
+	if(eyelet>.01){
+		float aspect=SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x;
+		vec2 centre=vec2(.5,.45);
+		vec2 plane=(uv-centre)*vec2(aspect,1.);
+		aperture=length(plane)*2.43;
+		// Reverse the view through the brass peephole, preserving the
+		// circular boundary even on a wide monitor. Colour falloff below.
+		uv=.5+plane*vec2(1./aspect,1.)*(.717+.416*aperture*aperture);
+		uv=clamp(uv,.003,.997);
+	}
 	// A single sampling grid for scenery, actors and props. Captions draw afterwards.
 	vec2 grid=vec2(round(405.*SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x),405.);
 	if(memory>.1) uv=(floor(uv*grid)+.5)/grid;
@@ -52,6 +65,17 @@ void fragment(){
 		float film=grain(floor(FRAGCOORD.xy)+t);
 		float chroma=grain(floor(FRAGCOORD.xy*.47)-t);
 		c+=((film-.5)*.026+(chroma-.5)*.015)*(.8+.4*fright);
+	}
+	if(eyelet>.01){
+		vec3 edge_color=vec3(.012,.015,.018)+.021*vec3(.73,.87,.96)*grain(floor(FRAGCOORD.xy));
+		float rim=aperture-1.;
+		vec3 brass=vec3(.31,.214,.133)*(.537+.449*sin(atan(q.y,q.x)-.076));
+		vec3 rim_light=brass*(.71*exp(-abs(rim-.048)*86.)+.49*exp(-abs(rim-.083)*112.));
+		c=mix(c,textureLod(frame,uv,2.6).rgb,.32*smoothstep(.64,.996,aperture));
+		c*=1.13-.52*smoothstep(.617,1.,aperture);
+		c+=vec3(.05,.093,.142)*exp(-abs(rim+.073)*69.);
+		c=mix(c,edge_color+rim_light,smoothstep(.954,1.,aperture));
+		c=mix(c,edge_color,shutter);
 	}
 	COLOR=vec4(mix(c,vec3(.025,.033,.04),darken),1.);
 }

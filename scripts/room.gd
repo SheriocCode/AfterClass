@@ -6,12 +6,24 @@ var pages := ["dfd8bd","e6ddce","c7d6cb","efdcbd","efe7d5","bdbfc4"]
 var covers := ["396270","994937","356566","425579","958b67","588982","8b7163"]
 var book
 var orange
+var fruit
+var halves
+var rind
 var shadow_mat := ShaderMaterial.new()
 var snow
 var clock_hand
 var hour_hand
 var window_fill
 var barrier
+var fans:=[]
+var fan_speed:=0.
+var fan_setting:=0.
+
+func _process(dt):
+	if not is_visible_in_tree(): return
+	fan_speed=move_toward(fan_speed,fan_setting,dt*1.75)
+	if fan_speed>0.:
+		for i in fans.size(): fans[i].rotate_y(dt*fan_speed*(1.09 if i else 1.))
 
 func build():
 	var world := WorldEnvironment.new()
@@ -32,6 +44,7 @@ func build():
 	sun.light_energy = 1.21
 	sun.light_color = Color("ffdbab")
 	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 24
 	sun.shadow_bias = 0.03
 	sun.shadow_normal_bias = 1.24
@@ -46,11 +59,21 @@ func build():
 		ALBEDO=vec3(.014,.008,.01);
 		ALPHA=.61*(1.-smoothstep(.18,1.1,length(q)));
 	}"""
+	kit("Classroom06")
+	kit("Kept06")
+	kit("FirstDay06")
+	kit("Notebook06")
+	kit("Faculty06")
+	kit("Evening06")
+	kit("Yard06")
+	kit("Snowgate06")
 	shell_room()
 	for row in 6:
 		for x in [-2.45,0,2.45]:
 			pair(x,-2.65+row*1.38,row==2 and x<0)
+	flush_modules(self)
 	board()
+	batch()
 	exterior()
 	batch()
 
@@ -86,24 +109,17 @@ func shell_room():
 		for j in 4:
 			var z = z0+(j-1.5)*len_z/4
 			var width = len_z/4
+			if side<0:
+				repeat_module("WindowBay",Vector3(-4,0,z))
+				repeat_module("Pleats",Vector3(-4,0,z))
+				repeat_module("Radiator",Vector3(-3.74,0,z))
+				solid(-3.73,.45,z,.28,.9,1.55)
+				continue
 			for dz in [-.5,0,.5]:
 				box(x,2.1,z+width*dz,.105,2,.049,"4a5951")
 			for y in [1.17,2.63,3.04]:
 				box(x,y,z,.11,.06,width,"4a5951")
-			if side>0:
-				box(x,2.85,z,.13,.39,width,"e0d6c1")
-				continue
-			box(x,2.1,z-width/2,.21,2,.23,"ded8be")
-			for k in 9:
-				var rz = z-width*.44+k*.034
-				box(-3.8,2.04,rz,.05+abs(sin(k))*.08,2.29,.041,pick(["68948d","a0bbb0","619188","acc3ae"]),null,Vector3(-.046,0,0))
-			for k in 18:
-				var rz = z-.72+k*.085
-				box(-3.74,.52,rz,.215,.72,.053,"cbbfaa")
-				box(-3.70,.52,rz,.17,.57,.066,"e1d6c1")
-			for y in [.23,.81]:
-				box(-3.76,y,z,.15,.09,2.5,"b8ad93")
-			solid(-3.73,.45,z,.28,.9,1.55)
+			box(x,2.85,z,.13,.39,width,"e0d6c1")
 	box(4,2.79,-4.1,.17,.62,1.7,"ddd1b9")
 	for z in [-4.87,-3.3]:
 		box(4,1.26,z,.23,2.52,.1,"69472e")
@@ -122,37 +138,35 @@ func shell_room():
 		solid(5.43,1.8,i*5,3,3.6,.18)
 		box(5.43,1.8,i*5,3,3.6,.18,"e0dac2")
 	ink("高二 · 三班",4.11,2.79,-4.08,.18,"202724",PI/2)
-	orange = pivot(Vector3(-3.74,.87,1.55))
-	for k in 8:
-		var a = k*TAU/8
-		oval(.044*sin(a),.02,.044*cos(a),.038,.032,.073,"ff8126",orange,Vector3(0,a,0))
-	oval(0,.056,.16,.108,.098,.108,"fa821a",orange)
-	oval(0,.104,.16,.019,.009,.019,"536733",orange)
+	orange=pivot(Vector3(-3.74,.865,1.55))
+	fruit=module("Mandarin",Vector3(0,0,.099),orange)
+	rind=module("OrangeRind",Vector3(0,.006,.083),orange)
+	halves=pivot(Vector3.ZERO,orange)
+	module("CitrusHalf",Vector3(.013,0,-.059),halves,Vector3(0,.118,0))
+	module("CitrusHalf",Vector3(-.007,0,-.076),halves,Vector3(0,PI+.038,0))
+	arrange_fruit(false)
 
-func satchel(_x,_z,_c):
-	pass
+func arrange_fruit(peeled:bool,sharing=false):
+	fruit.visible=not peeled
+	rind.visible=peeled
+	halves.visible=sharing
+
+func satchel(x,z,c,side):
+	var type="RedBag" if c in ["643841","2b3e50"] else "OliveBag"
+	repeat_module(type,Vector3(x+side*.334,.625,z+.12),PI if side<0 else 0.,.89)
 
 func pair(x:float,z:float,special:bool):
 	solid(x,.42,z+.17,1.35,.84,.86)
 	shade(x,.001,z+.25,2.4,1.78)
 	for side in [-1,1]:
 		var dx = x+side*.345
-		var c = pick(wood)
-		box(dx,.768,z,.681,.055,.476,c)
-		box(dx,.68,z-.192,.623,.14,.028,"704128")
-		var shelf_y=.687 if special else .585
-		box(dx,shelf_y,z,.618,.025,.38,"795233")
-		for i in [-1,1]:
-			box(dx+i*.302,.677,z,.026,.176,.405,"8b5d38")
-			box(dx+i*.28,.31,z,.032,.595,.053,"344542")
-			box(dx+i*.28,.035,z,.044,.055,.415,"334240")
-			box(dx+i*.22,.24,z+.475,.031,.44,.032,"454d44")
-			box(dx+i*.22,.026,z+.475,.038,.049,.345,"353d3b")
-			box(dx+i*.22,.624,z+.607,.025,.429,.03,"384944")
-		box(dx,.413 if special else .444,z+.475,.46,.045,.33,c)
-		box(dx,.782,z+.61,.485,.17,.033,c)
-		box(dx,.76,z+.63,.44,.01,.004,"9e6838")
-		box(dx,shelf_y+(.018 if special else .045),z+.01,.4,.01 if special else .06,.32,pick(pages))
+		var pale=pick(wood) in ["cd935a","c58c50"]
+		var close=special or (x>0 and z< -2.55 and side<0)
+		var shelf_y=.687 if close else .585
+		repeat_module("Deskmate" if close else ("AshDesk" if pale else "OakDesk"),Vector3(dx,0,z))
+		var chair_turn=0. if special else sin(dx*3.2+z*4.74)*.058
+		repeat_module("Companion" if close else ("AshChair" if pale else "OakChair"),Vector3(dx,0,z+.475),chair_turn)
+		box(dx,shelf_y+(.018 if close else .045),z+.01,.4,.01 if close else .06,.32,pick(pages))
 		for i in rand.randi_range(0,7) if not special else 2:
 			var y = .81+i*.026
 			var bx = dx+rand.randf_range(-.027,.027)-.147
@@ -171,39 +185,40 @@ func pair(x:float,z:float,special:bool):
 			ink("赵小满" if side==1 else "周 远",dx,.805,z-.104,.036,"252c37",0,-PI/2)
 		elif rand.randf() < .55:
 			var coat = pick(["384460","2b3e50","643841","354147","364b50"])
-			satchel(dx,z,coat)
+			satchel(dx,z,coat,side)
 	if special:
 		book = pivot(Vector3(x+.36,.823,z+.025))
-		box(0,0,0,.236,.023,.302,"3b4e58",book)
-		box(0,.004,0,.228,.016,.297,"dbc199",book)
-		box(0,.016,0,.235,.004,.302,"963f32",book)
-		box(-.1,.02,0,.02,.005,.30,"562f29",book)
+		module("RedSketchbook",Vector3.ZERO,book)
 		ink("速 写",0,.021,-.05,.036,"fff3d9",0,-PI/2,book)
 
+var shadows:=[]
 func shade(x,y,z,w,d):
-	var node := MeshInstance3D.new()
-	node.mesh = PlaneMesh.new()
-	node.material_override = shadow_mat
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.scale = Vector3(w/2,1,d/2)
-	node.position = Vector3(x,y,z)
-	add_child(node)
-	return node
+	shadows.append(Transform3D(Basis.from_scale(Vector3(w/2.,1.,d/2.)),Vector3(x,y,z)))
+
+func batch():
+	super.batch()
+	if shadows.is_empty(): return
+	var mm:=MultiMesh.new()
+	mm.transform_format=MultiMesh.TRANSFORM_3D
+	mm.mesh=PlaneMesh.new()
+	mm.instance_count=shadows.size()
+	for i in shadows.size(): mm.set_instance_transform(i,shadows[i])
+	shadows.clear()
+	var batch_shadows:=MultiMeshInstance3D.new()
+	batch_shadows.multimesh=mm
+	batch_shadows.material_override=shadow_mat
+	batch_shadows.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(batch_shadows)
 
 func board():
-	box(0,1.82,-4.82,5.14,1.53,.124,"69533a")
+	module("BoardTrim",Vector3.ZERO,self)
 	box(0,1.82,-4.747,5.02,1.422,.033,"133832")
-	box(0,1.08,-4.67,5.11,.036,.158,"aea592")
 	ink("欢 迎 各 位 家 长",0,1.93,-4.72,.37)
-	ink("高 二 （ 三 ） 班       ·       二〇一四年十二月",0,1.47,-4.72,.107,"fcdda8")
+	ink("高 二 （ 三 ） 班       ·       二〇二〇年十二月",0,1.47,-4.72,.107,"fcdda8")
 	ink("值日生\n────\n王  杰\n李  佳",2.12,1.88,-4.72,.122)
 	ink("静  能  生  慧              勤  能  补  拙",0,2.99,-4.88,.25,"932b1d")
-	for i in 16:
-		box(rand.randf_range(-2.4,2.4),1.108,-4.65,.065,.019,.021,pick(pages))
 	shade(0,.001,-3.88,2.6,1.5)
-	box(0,.52,-3.88,1.64,1.04,.68,"835236")
-	box(0,1.059,-3.88,1.74,.078,.78,"a86c41")
-	box(0,.52,-3.526,1.42,.76,.04,"714027")
+	module("Rostrum",Vector3(0,0,-3.88),self)
 	solid(0,.56,-3.88,1.75,1.12,.78)
 	box(.3,1.129,-3.8,.32,.06,.282,"ddcfb6")
 	box(.3,1.163,-3.8,.328,.011,.286,"97372b")
@@ -211,9 +226,11 @@ func board():
 		box(i*3.19,1.88,-4.884,.77,1.32,.04,"fbefdc")
 		box(i*3.19,2.41,-4.85,.75,.22,.018,"9a3629")
 		ink("课 程 表" if i==1 else "作 息 时 间",i*3.19,2.41,-4.832,.114)
+		var schedule=["周 一   周 二   周 三   周 四   周 五","语文    数学    英语    数学    英语","英语    语文    化学    物理    语文","物理    体育    语文    生物    数学","数学    英语    语文    体育    物理","地理    历史    物理    政治    地理","生物    化学    数学    英语    美术","自习    音乐    政治    化学    班会","值日    值日    值日    值日    值日","晚 自 习      18:30 — 20:50"]
+		var times=["早读     07:10 — 07:45","第一节   07:55 — 08:40","第二节   08:50 — 09:35","课间操   09:35 — 10:00","第三节   10:00 — 10:45","第四节   10:55 — 11:40","第五节   13:30 — 14:15","第六节   14:25 — 15:10","第七节   15:25 — 16:10","值日     16:15 — 16:35"]
 		for j in 10:
 			box(i*3.19,1.31+j*.096,-4.851,.715,.005,.02,"574f44")
-			ink("语文   数学   英语   物理" if i==1 else "07 : 10   —   07 : 45",i*3.19,1.355+j*.096,-4.827,.044,"443c35")
+			ink(schedule[j] if i==1 else times[j],i*3.19,2.219-j*.096,-4.827,.039,"443c35")
 	tube(Vector3(0,2.99,-4.89),Vector3(0,2.99,-4.81),.553,"3a342f")
 	tube(Vector3(0,2.99,-4.81),Vector3(0,2.99,-4.798),.49,"f0e9d9")
 	for i in 12:
@@ -228,10 +245,7 @@ func board():
 	box(0,1.94,4.818,5.5,1.442,.025,"214239")
 	ink("冬 日 来 信",0,2.25,4.79,.34,"eff1d3",PI)
 	ink("本期板报    赵小满    李佳",0,1.58,4.79,.095,"e2b390",PI)
-	for i in [-2.1,-1.39,1.39,2.1]:
-		box(i,1.94,4.793,.55,.83,.007,pick(pages))
-		for j in 9:
-			box(i,1.67+.067*j,4.785,.39,.009,.003,"79715c")
+	# Individual notices are attached after the custom typefaces are available.
 
 func exterior():
 	# Neighbouring workers' housing and bare poplars

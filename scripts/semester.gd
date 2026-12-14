@@ -4,74 +4,73 @@ const TARGETS={
  "bus":[Vector3(97.53,1.51,-.94),"看末班车时间","站棚右边的红色站牌上有时刻表",2.1],
  "notice":[Vector3(104.2,1.49,-4.57),"读校门上的通知","右边铁门上贴了一张白纸",2.45],
  "newmate":[Vector3(-2.1,1.14,.55),"把书包放下","靠窗第三排，那个女生把旁边的书包挪开了",2.22],
+ "looseleaf":[Vector3(-1.577,.023,-.128),"捡起掉出来的画","书包底下掉了张纸。低头看看就在过道上",2.24],
  "duty":[Vector3(0,1.93,4.79),"掀开征文的一角","后黑板上新贴的征文卷边了",2.5],
  "rank":[Vector3(0,1.59,-4.7),"找自己的名字","到讲台前看看月考排名",2.64],
  "findname":[Vector3(-2.47,1.04,.12),"认出自己的座位","两下敲桌声，从窗边第三排传来",2.03],
  "ride":[Vector3(99.43,.84,-1.48),"试试车座","站棚旁停着一辆绿自行车",2.25],
  "snack":[Vector3(102.95,1.16,-1.16),"把烤冷面分开","马路边的红白摊子还冒着热气",2.3],
- "camera":[Vector3(104,1.56,2.36),"按下自拍定时","校门前，三脚架上的相机还没收",2.14],
+ "camera":[Vector3(104,1.56,2.36),"从取景框里看","校门前，三脚架上的相机还没收",2.14],
  "goodbye":[Vector3(102.02,1.46,-.48),"站到小满旁边","合影台左手边，小满还没走",2.24],
  "lastdesk":[Vector3(147.55,.82,.11),"摸一摸桌缝","窗边第三排只剩下一张双人桌",2.24],
  "lastglass":[Vector3(146.08,1.59,1.817),"朝玻璃呵一口气","回到那扇窗前，暖气片已经凉了",2.26]
 }
-const ORDER={"bus":"notice","notice":"newmate","newmate":"duty","duty":"rank","rank":"findname","findname":"ride","ride":"snack","snack":"girl","monday":"camera","camera":"goodbye","goodbye":"lastdesk","lastdesk":"lastglass"}
+const ORDER={"bus":"notice","notice":"newmate","newmate":"looseleaf","looseleaf":"duty","duty":"rank","rank":"findname","snack":"girl","monday":"camera","camera":"goodbye","goodbye":"lastdesk","lastdesk":"lastglass"}
 const LINES={
- "bus":["车内报站|车辆到站。市三中。下一站，少年宫。",
- "周远|我在这儿下了车，才看见站名上贴了张纸。","站牌|自明日起，取消市三中站。",
- "周远|手机里，班长发了条语音。","王杰|周远，你家还住那附近吗？帮忙看一眼，校门上说哪天拆？",
- "周远|毕业十年，他还当我家在厂子后头。"],
+ "bus":["站牌|七路。下一站，图书大厦。",
+ "周远|我在这儿下了车，才看见时刻表上贴了张纸。","站牌|明日起，和平街站临时西移三百米。",
+ "周远|手机里，班长发了条语音。","王杰|周远，你家还住那附近吗？拍一下呗，群里说老楼今晚就拆。",
+ "周远|毕业四年，他还当我家在厂子后头。"],
  "notice":["施工告知书|旧教学楼将于明晨封闭。今晚八点前，校友可入校取回私人物品。",
  "周远|门卫大爷问我哪班的。","周远|我说，高二三班。","门卫|你倒是说哪一届啊。",
  "!bell_back","班主任|周远！你倒是说，想坐哪儿？",
  "!newmate_day","班主任|靠窗第三排还有个空，先坐过去。"],
  "newmate":["赵小满|书包给我。我把钩子让给你。","周远|那你挂哪儿？",
- "赵小满|我那个底下都破了，挂起来一直掉东西。","!paper","周远|这张画，也是你掉的？",
+ "赵小满|我这个得搁地上。底下都破了，一挂起来就……","!drop"],
+ "looseleaf":["!inspect_drawing","周远|这张画，也是你掉的？",
  "赵小满|嗯。我画楼下那一排车呢。","周远|这辆怎么没车座？",
  "赵小满|让人偷了呗。你看，车主拿个塑料袋往上绑呢。","周远|……那是我爸。","赵小满|啊。",
- "赵小满|那你等会儿。我把他画高点。","周远|她拿橡皮擦了半天，把我爸旁边那个人也擦掉了。",
+ "赵小满|那你等会儿。我把他画高点。","!taller","周远|她拿橡皮擦了半天，把我爸旁边那个人也擦掉了。","!pass_back",
  "赵小满|你叫什么？我给你把值日排上。","周远|周远。你呢？","赵小满|赵小满。写在你旁边了。",
  "!duty_day","赵小满|你帮我看看，后头那张征文，把猫的耳朵遮没遮住？"],
  "duty":["!corner","周远|你们家猫长这样？","赵小满|学校食堂那只。它是咱班第一个交征文的。",
- "周远|题目是《我的理想》。","赵小满|它想每天吃鱼。我想每个礼拜六去少年宫学画画。",
- "周远|坐七路？","赵小满|两头都得走。上回我背画夹，公交车门关了，夹子还在外头。",
+ "周远|题目是《我的理想》。","赵小满|它想每天吃鱼。我想每个礼拜六去画室。",
+ "周远|图书大厦背后那家？","赵小满|对，七一路拐进去。上回我背画夹，公交车门关了，夹子还在外头。",
  "周远|我骑车送你去吧。","赵小满|你爸同意把塑料袋借我坐了？","周远|车座早修好了。",
- "!knock_twice","赵小满|以后放学我敲两下，你就等我。我得先把粉笔盒送办公室去。",
- "周远|那要是我先敲呢？","赵小满|那我等你呗。","!exam_day",
- "班主任|月考成绩贴前头了。看完记得把名次抄下来，晚上让家长签字。"],
+ "!beside","!knock_twice","赵小满|以后放学我敲两下，你就等我。我得先把粉笔盒送办公室去。",
+ "周远|那要是我先敲呢？","赵小满|那我等你呗。","赵小满|先把前头那行字擦了。作文老师改主意了，题目明天现出。","!release"],
  "rank":["周远|三十七。上次二十九。","班主任|退步的同学站一下，我们找找原因。",
  "!ranks","校内广播|请第三十七名的家长，在第三十七名的名字上签字。",
  "周远|……老师，我名字呢？","校内广播|本次考试，应到四十八人。实到四十八人。",
  "校内广播|周远同学，查无此人。","校内广播|请第三十七名回到自己的座位。","!knock_twice","周远|谁在敲桌子？两下。又是两下。"],
  "findname":["!unrank","赵小满|周远。周远！你站讲台前半天了。","周远|小满，你还记得我上次考第几吗？",
- "赵小满|不记得。","赵小满|我记得明天九点，七路站牌底下。你可别装忘了。","!saturday_day",
- "赵小满|你真骑来了啊。你先别坐，车座上有露水。"],
- "ride":["赵小满|你爸那辆绿色的？","周远|嗯。后座的弹簧你别碰，夹手。","赵小满|我妈让我问问学费就回来。",
- "赵小满|要是老师问我想学多久，你就说你在外边等，别叫我妈听见。","周远|你想学多久？",
- "赵小满|一直学。","!later","周远|后来我在少年宫传达室等了一个钟头。看门大爷分了我半张报纸。",
- "赵小满|老师说十二月带三张速写去，画身边的人就行。","赵小满|我请你吃烤冷面。咱俩钱凑一起够一份。"],
+ "赵小满|不记得。","校内广播|请第三十七名同学，马上到高二年级组。",
+ "赵小满|别去。等他叫你名字。","周远|她把我校服的袖口攥得皱巴巴的。",
+ "班主任|周远！听见没有？","!staff_day","班主任|把门掩上。窗户开着，风把成绩条都吹散了。"],
  "snack":["摊主|葱花香菜都要吧？","赵小满|一半不要葱。","周远|你怎么知道？",
  "赵小满|你每回吃馄饨，都得先把葱贴碗边上围一圈。","!paper",
  "周远|她把最后一块推给我。我也没吃。","赵小满|你车后座硌得慌，下回垫本书吧。",
- "周远|下回是什么时候？","赵小满|十二月十三。你拿笔记着。","!paper",
+ "周远|下回是什么时候？","赵小满|十二月十二。你拿笔记着。","!paper",
  "周远|我从书包里摸出一张旧车票。","赵小满|这么小一张，背面还能写什么？",
  ["我在日期底下写了「等我」。","我写了「九点」，又画了两条小鱼。","promise","fish"]],
  "promise":["赵小满|写反了吧？每回都是你等我。","周远|字写得不好看，我想拿回来重写。她攥在手里不给。","!ticket_home"],
  "fish":["!fish","赵小满|这个我知道，咱班那只猫的理想。","周远|她把车票夹进了画本。","!ticket_home"],
- "ticket_home":["周远|十二月十一号，我爸把松了的后座拆下来焊了。",
+ "ticket_home":["周远|十二月十号，我爸把松了的后座卸了，说第二天下班前焊好。",
  "周远|第二天开家长会。","!winter_day"],
- "camera":["王杰|拍完了！那个，谁帮我给空台子也拍一张？校刊要用。","!countdown",
- "周远|取景框里，只剩下第一排边上一个人。","赵小满|周远，过来一下。"],
+ "camera":["王杰|拍完了！周远，帮我给空台子也拍一张，校刊要用。","周远|取景框左边，还有个人在等。","!countdown",
+ "王杰|你按的哪个？怎么灯还在闪？","周远|坏了。连着按了个延时的。","赵小满|周远，你的口罩还挂我手腕上呢。过来一下。"],
  "goodbye":["赵小满|毕业照发下来，你帮我留一张。我下周就走了。",
- "周远|去哪儿？","赵小满|去南边，先去学校附近看看。我妈怕那边被子不好买。",
+ "周远|去哪儿？","赵小满|去太原。考完跟我妈去趟画室，把落下的东西搬回来。",
  "周远|你还画画吗？","赵小满|画啊。我妈现在逢人就把我那张分数条拿出来。说美术也算分的。",
  "!photo_reply","!shutter","赵小满|……刚才是不是又拍了一张？",
  "周远|嗯。","赵小满|那张也给我留着。","周远|我们都没问，该寄到哪里。","!adult_day",
  "门卫|小伙子，最后一间了。拿完把灯关上。"],
- "lastdesk":["周远|两张椅子，剩一张。挂书包的钩子倒还在。","!paper",
- "周远|桌缝里有张硬纸片。","纸片|七路。市三中至少年宫。学生票，伍角。",
+ "lastdesk":["周远|两张椅子，剩一张。挂书包的钩子倒还在。","!under_desk","!paper",
+ "!look_print",
+ "周远|桌缝里有张硬纸片。","纸片|七路。和平街至图书大厦。学生票，伍角。",
  "!ticket_back","周远|旁边又多了两个人，推着一辆自行车上坡。","周远|她把我画得比她高半头。",
  "周远|窗边那块玻璃居然还没换。"],
- "lastglass":["!trace","周远|我把手掌贴上去，玻璃凉得有点疼。","!knock_twice",
+ "lastglass":["!trace","周远|我把手掌贴上去，玻璃凉得有点疼。","!knock_twice","!answer_group",
  "门卫|还有人吗？","周远|……没了。","周远|师傅，等我一下。","!end"]
 }
 var street
@@ -79,7 +78,7 @@ var blocks={}
 var labels={}
 var board=[]
 var calendar={}
-var cat
+var autumn=preload("res://scripts/autumn.gd").new()
 var scores
 var desks
 var ticket
@@ -114,26 +113,16 @@ func build(g):
 		world.box((j-3)*.685,1.807,-4.64,.676,1.286,.018,"d7d4bd",scores)
 		world.ink("第 37 名\n".repeat(6),(j-3)*.685,1.83,-4.623,.13,"832521",0,0,scores)
 	scores.hide()
-	desks=world.pivot(Vector3.ZERO)
+	var poses=[]
 	for row in 6:
 		for x in [-2.45,0.,2.45]:
 			for side in [-.346,.346]:
-				var seat=world.pivot(Vector3(x+side,1.083,-2.65+row*1.38),desks)
-				world.box(0,0,0,.539,.204,.01,"ded6bd",seat)
-				world.box(0,-.19,0,.019,.188,.019,"443931",seat)
-				for turn in [0.,PI]:
-					world.ink("第 37 名",0,0,.008*cos(turn),.093,"7f1c19",turn,0,seat).shaded=false
+				poses.append(Transform3D(Basis.from_scale(Vector3(.656,.775,1.)),Vector3(x+side,1.138,-2.65+row*1.38)))
+	desks=world.name_row(poses,world.plate_material("第 37 名"),world)
 	desks.hide()
-	cat=world.pivot(Vector3(.38,1.91,4.618))
-	world.box(0,0,0,.42,.54,.008,"f1e7c4",cat,Vector3(0,0,-.11))
-	world.ink("我 的 理 想\n\n /\\＿/\\\n ( • ω • )\n\n每 天 吃 鱼",0,0,-.007,.041,"343631",PI,0,cat)
-	cat.hide()
-	var doc=GLTFDocument.new()
-	var state=GLTFState.new()
-	if doc.append_from_file("res://assets/EastGate.glb",state)!=OK:
-		push_error("EastGate missing")
-		return
-	street=doc.generate_scene(state)
+	autumn.build(world)
+	street=world.load_set("EastGate06")
+	if not street: return
 	g.add_child(street)
 	street.position.x=100
 	for id in ["Road","Cables","TeachingBlock","PlaneTrees","JuneLeaves","PavementDetails","Bicycle","Cart","BusShelter","PhotoDay","Closure","Ruins","LastDesk","Ticket"]:
@@ -141,18 +130,6 @@ func build(g):
 		assert(blocks[id]!=null)
 		labels[id]=world.pivot(Vector3.ZERO,street)
 	print("EAST_GATE_OK ",blocks.size())
-	for key in ["Ruins","LastDesk","Road","TeachingBlock","BusShelter","Cart","PhotoDay"]:
-		var model=blocks[key]
-		for slot in model.mesh.get_surface_count():
-			var old=model.mesh.surface_get_material(slot)
-			if not old is StandardMaterial3D or old.emission_enabled: continue
-			var coat=ShaderMaterial.new()
-			coat.shader=preload("res://scripts/weathering.gdshader")
-			coat.set_shader_parameter("wear_map",world.grain_map)
-			coat.set_shader_parameter("paint_color",old.albedo_color)
-			coat.set_shader_parameter("interior",key=="Ruins")
-			coat.set_shader_parameter("timber",key in ["PhotoDay","LastDesk"])
-			model.set_surface_override_material(slot,coat)
 	add_signs()
 	world.box(-2.463,1.222,-.929,.58,.108,.006,"d5c8a9",labels.Closure,Vector3(0,0,.067))
 	placard("Closure","明 日 撤 站",-2.463,1.222,-.92,.073,"812d25").rotation.z=.067
@@ -177,18 +154,18 @@ func placard(id,words,x,y,z,height,color):
 	return tag
 
 func add_signs():
-	placard("BusShelter","市 三 中    ·    东 门",-4.09,2.61,-.798,.215,"fff1ca")
+	placard("BusShelter","和 平 街    ·    东 口",-4.09,2.61,-.798,.215,"fff1ca")
 	placard("BusShelter","市公共汽车公司      乘 车 示 意 图",-4.09,2.122,-2.716,.117,"f6edcc")
 	for i in 3:placard("BusShelter",["12","7","23"][i],-5.899,1.212+.323*i,-2.691,.092,"283e38")
 	placard("BusShelter","7  路",-2.47,1.894,-.924,.166,"ffedcb")
-	placard("BusShelter","市 三 中\n少 年 宫 方向\n\n首班   05:40\n末班   19:30",-2.47,1.36,-.928,.062,"202d2c")
-	placard("Road","市\n第\n三\n中\n学",1.26,1.98,-4.38,.324,"362e27")
+	placard("BusShelter","和 平 街\n图书大厦 方向\n\n首班   05:40\n末班   19:30",-2.47,1.36,-.928,.062,"202d2c")
+	placard("Road","北\n城\n一\n中",1.26,1.98,-4.38,.324,"362e27")
 	placard("Road","东\n门",7.14,1.98,-4.38,.287,"362e27")
 	placard("Closure","施 工 告 知 书",4.2,1.9,-4.559,.093,"ffebce")
 	placard("Closure","旧教学楼拆除工程\n\n明日起封闭施工\n\n二〇二六年六月",4.2,1.397,-4.561,.094,"413b33")
 	placard("Cart","烤  冷  面",3,1.827,-1.37,.17,"ffe6b9")
 	placard("Cart","鸡蛋  ·  火腿    三元一份",3,.67,-1.163,.109,"802e1a")
-	placard("PhotoDay","市 三 中    二 〇 一 六 届 毕 业 留 念",4,2.57,-2.565,.223,"f9dfad")
+	placard("PhotoDay","北 城 一 中    二 〇 二 二 届 毕 业 留 念",4,2.57,-2.565,.223,"f9dfad")
 	placard("Ruins","今 天 谁 值 日",49.52,1.91,-4.687,.194,"99a48d")
 
 func set_board(title,sub,duty):
@@ -202,7 +179,8 @@ func page_date(month,day,weekday,headline):
 		calendar[k].text={"冬 日 来 信":headline,"十二月    12":month,"12":day,"星期五":weekday}[k]
 
 func scene(g,id):
-	g.ui.date_card={"bus":"序    最后一班车","newmate":"一    新同桌    ·    2014 年 9 月","duty":"二    值日生    ·    10 月","rank":"三    月考    ·    11 月","ride":"四    星期六    ·    少年宫","girl":"五    家长会那天    ·    12 月 12 日","camera":"八    毕业照    ·    2016 年 6 月","lastdesk":"尾声    放学以后    ·    2026 年 6 月"}[id]
+	g.last_bus.off()
+	g.ui.date_card={"bus":"序    最后一班车","newmate":"一    新同桌    ·    2020 年 9 月","duty":"二    值日生    ·    10 月","rank":"三    月考    ·    11 月","ride":"四    星期六    ·    画室","girl":"五    家长会那天    ·    12 月 11 日","camera":"八    毕业照    ·    2022 年 6 月","lastdesk":"尾声    放学以后    ·    2026 年 6 月"}[id]
 	g.ui.date_time=4.
 	var road=id in ["bus","ride","camera","lastdesk"]
 	street.visible=road
@@ -216,7 +194,8 @@ func scene(g,id):
 	world.orange.visible=id=="girl"
 	grade.visible=id=="rank"
 	scores.hide()
-	cat.hide()
+	autumn.arrange(id)
+	if id=="girl": world.arrange_fruit(false)
 	g.ui.lens.set_shader_parameter("fright",0.)
 	g.ui.lens.set_shader_parameter("cold",.0)
 	g.snd.air.volume_db=-22
@@ -227,6 +206,9 @@ func scene(g,id):
 	world.env.fog_light_color=Color("b2b8ac")
 	world.env.fog_density=.012
 	world.sun.rotation=base_sun
+	world.fan_setting=3.91 if id=="newmate" else 0.
+	g.girl.carry(id in ["ride","camera"])
+	world.enamel.set_shader_parameter("breeze",.86 if id in ["camera","newmate","duty","bus"] else 0.)
 	world.sun.light_color=Color("ffdbab")
 	world.sun.light_energy=1.21
 	world.glass.set_shader_parameter("dusk",0.)
@@ -265,15 +247,15 @@ func scene(g,id):
 			g.ui.lens.set_shader_parameter("cold",.56)
 			g.place(Vector3(100.15,0,3.76),Vector3(97.76,1.51,-1.17))
 		"newmate":
-			page_date("九月","01","星期一","新 学 期")
-			set_board("新 学 期   新 气 象","高 二 （ 三 ） 班    二 〇 一 四 年 九 月","值日生\n────\n赵小满\n＿＿＿")
+			page_date("九月","01","星期二","新 学 期")
+			set_board("新 学 期   新 气 象","高 二 （ 三 ） 班    二 〇 二 〇 年 九 月","值日生\n────\n赵小满\n＿＿＿")
 			world.sun.light_color=Color("fff1cf")
 			g.girl.position=Vector3(-2.1,0,.575)
 			g.girl.rotation.y=PI
 			g.girl.stand(false)
 			g.place(Vector3(1.21,0,-.42),Vector3(-2.13,1.16,.5))
 		"duty":
-			page_date("十月","17","星期五","我 的 理 想")
+			page_date("十月","16","星期五","我 的 理 想")
 			set_board("明 天 交 作 文","《 我 的 理 想 》    不 少 于 八 百 字","值日生\n────\n赵小满\n周 远")
 			g.girl.position=Vector3(-.96,0,4.23)
 			g.girl.rotation.y=2.37
@@ -282,7 +264,7 @@ func scene(g,id):
 			world.sun.look_at(Vector3(1,-.22,.46),Vector3.UP)
 			g.place(Vector3(1.21,0,2.39),Vector3(-.36,1.6,4.57))
 		"rank":
-			page_date("十一月","14","星期五","我 的 理 想")
+			page_date("十一月","13","星期五","我 的 理 想")
 			set_board("","","月 考\n────\n家长\n签字")
 			world.sun.light_energy=.19
 			world.env.ambient_light_color=Color("a9bac4")
@@ -296,8 +278,8 @@ func scene(g,id):
 			g.girl.stand(true)
 			g.place(Vector3(100.07,0,1.73),Vector3(99,1.04,-1.32))
 		"girl":
-			page_date("十二月","12","星期五","冬 日 来 信")
-			set_board("欢 迎 各 位 家 长","高 二 （ 三 ） 班       ·       二〇一四年十二月","值日生\n────\n王  杰\n李  佳")
+			page_date("十二月","11","星期五","冬 日 来 信")
+			set_board("欢 迎 各 位 家 长","高 二 （ 三 ） 班       ·       二〇二〇年十二月","值日生\n────\n王  杰\n李  佳")
 			g.girl.position=Vector3(-2.1,0,.575)
 			g.girl.rotation.y=PI
 			g.girl.stand(false)
@@ -311,6 +293,7 @@ func scene(g,id):
 			world.env.fog_density=.012
 		"lastdesk":
 			world.env.fog_sun_scatter=.014
+			g.graduation.set_print(g)
 			g.place(Vector3(153.21,0,-3.67),Vector3(147.55,.98,.11))
 			motor.look_at(motor.global_position+Vector3(1,-.34,.48),Vector3.UP)
 			motor.light_energy=.85
@@ -366,9 +349,8 @@ func event(g,cmd):
 			g.snd.fx("chair",-12)
 			for light in world.tubes: light.light_energy=.93
 		"bell_back": g.snd.fx("bell",-13,.73)
-		"corner":
-			cat.show()
-			g.snd.fx("paper",-8,.92)
+		"corner","drop","inspect_drawing","taller","pass_back","beside":
+			return autumn.event(g,cmd)
 		"knock_twice":
 			var location=g.girl.position+Vector3.UP if g.girl.visible else (g.spots.findname[0] if g.phase in ["rank","findname"] else g.player.position+Vector3(1,1,0))
 			g.snd.fx("knock",-11,1.78,location)
@@ -382,8 +364,13 @@ func event(g,cmd):
 			g.ui.lens.set_shader_parameter("fright",.64)
 			world.env.ambient_light_color=Color("bec99a")
 			for light in world.tubes: light.light_energy=.18
-		"countdown": g.snd.fx("tick",-6)
+		"countdown":
+			g.graduation.begin(g)
+			return true
+		"look_print": g.graduation.reveal(g)
 		"photo_reply":
+			if g.read.has("byline"): g.timeline.push_front("赵小满|校刊上把咱俩印成一个人了。周赵远满，四个字。")
+			elif g.read.has("stapler"): g.timeline.push_front("赵小满|咱俩那张画后来登了。编辑真把作者写成筷子了。")
 			if g.heard and g.truth:
 				g.timeline.push_front("赵小满|你回我的那张纸我还留着。两个字，正好。占了半张纸。")
 			elif g.heard:

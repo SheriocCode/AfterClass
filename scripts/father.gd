@@ -1,6 +1,6 @@
 extends "res://scripts/person.gd"
 
-const FILE = "res://assets/Father_Actor.glb"
+const FILE = "res://assets/Father06.glb"
 var rig
 var model
 var book
@@ -8,6 +8,10 @@ var offering := false
 var gift
 var gesture := 0.
 var glance_at_window := false
+var handle:Node3D
+var grip=0.
+var stride=0.
+var steps=0.
 
 func make(room,dad=true):
 	is_dad=true
@@ -59,6 +63,7 @@ func _process(dt):
 		return
 	if not is_visible_in_tree():return
 	age+=dt
+	rig.feeling(feeling,dt)
 	var turn=0.
 	var tilt=.19
 	var cam=get_viewport().get_camera_3d()
@@ -80,15 +85,16 @@ func _process(dt):
 	rig.orient("Head",Basis.from_euler(Vector3(rig.pitch+(.022*sin(age*4.) if speaking else breathe),rig.yaw,.014)))
 	rig.speech=lerpf(rig.speech,.48+.34*sin(age*16)+.18*cos(age*21) if speaking else 0.,1.-exp(-dt*20.))
 	rig.skin.set_blend_shape_value(rig.jaw,rig.speech)
+	if rig.lids>=0:
+		var blink=1.-smoothstep(.021,.108,absf(fmod(age,4.791)-2.674))
+		rig.skin.set_blend_shape_value(rig.lids,blink)
+		rig.skin.material_override.set_shader_parameter("close_eyes",blink)
 	if seated:
 		rig.reach("Right",-1.,Vector3(-.185,.878,.317)-model.position,Vector3(.55,-.1,1.))
 		rig.reach("Left",1.,Vector3(.172,.89,.307)-model.position,Vector3(-.47,-.07,1.))
 		return
-	# Let both sleeves fall closer to the coat than in the original bind pose.
-	for side in ["Left","Right"]:
-		var s=1. if side=="Left" else -1.
-		rig.aim(side+"Arm",side+"ForeArm",Vector3(.31*s,-1.,.08))
-		rig.aim(side+"ForeArm",side+"Hand",Vector3(.025*s,-1.,.24))
+	gait()
+	idle_arms()
 	if lift>.4 and book.visible:
 		var center=to_local(book.global_position)
 		rig.reach("Left",1.,center+Vector3(.128,-.038,.055),Vector3(-1.,.22,0.),Vector3.FORWARD)
@@ -98,3 +104,27 @@ func _process(dt):
 		var palm=Vector3(-.278,.913,.152).lerp(Vector3(-.175,1.129,.468),gesture)
 		rig.reach("Right",-1.,palm,Vector3(.26,.18,1.),Vector3.UP)
 		gift.position=model.position+rig.skeleton.get_bone_global_pose(rig.ids["RightHand"]).origin+Vector3(.025,.067,.092)
+
+func idle_arms():
+	for side in ["Left","Right"]:
+		var s=1. if side=="Left" else -1.
+		var swing=-cos(steps)*stride*s
+		rig.aim(side+"Arm",side+"ForeArm",Vector3(.31*s,-1.,.08+.233*swing))
+		rig.aim(side+"ForeArm",side+"Hand",Vector3(.025*s,-1.,.24+.301*swing))
+	if handle and grip>.001:
+		var at=to_local(handle.global_position)+Vector3(-.01,.032,-.079)
+		var toward=Vector3(-.341,.91,.164).lerp(at,grip)
+		rig.reach("Right",-1.,toward,Vector3(.082,-.376,1.))
+
+func gait():
+	# Half a stride per footfall. Extend the knee to land and soften as the heel lifts.
+	for side in ["Left","Right"]:
+		var u=steps+(PI if side=="Right" else 0.)
+		var swing=cos(u)
+		var flex=pow(maxf(0.,sin(u)),1.65)
+		var thigh=(swing*-.304-.188*flex)*stride
+		var shin=(swing*-.281+.412*flex)*stride
+		rig.orient(side+"UpLeg",Basis(Vector3.RIGHT,thigh))
+		rig.orient(side+"Leg",Basis(Vector3.RIGHT,shin))
+		rig.orient(side+"Foot",Basis(Vector3.RIGHT,(.33*flex-.047*swing)*stride))
+	model.position.y=(-.017-.022*pow(cos(steps),2))*stride

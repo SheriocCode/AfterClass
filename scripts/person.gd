@@ -11,6 +11,7 @@ var legs
 var standing
 var joints=[]
 var speaking := false
+var feeling := 0.
 var following := true
 var age := 0.0
 var glance := 0.0
