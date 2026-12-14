@@ -31,7 +31,7 @@ const ROOMS={
 	"ReturnDesk06":["desktop","片尾木桌、铁盒、刨花和瓶盖","ui/keepsakes"]}
 const ACTORS=["Xiaoman06","Father06","Xiaoman"]
 const FONTS=["LXGWWenKai-Medium.ttf","SmileySans-Oblique.ttf","LXGWWenKai-OFL.txt","SmileySans-OFL.txt"]
-const CHECKS=["chapters","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","sunspot","soundstage"]
+const CHECKS=["chapters","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","sunspot","pages","soundstage"]
 
 static func scan(path,kind,items):
 	for stem in DirAccess.get_files_at("res://"+path):

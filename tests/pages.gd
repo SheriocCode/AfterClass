@@ -1,0 +1,99 @@
+extends SceneTree
+const Record=preload("res://scripts/chapters/page_store.gd")
+const PREFIX="user://afterclass06_test_paperback_"
+const PATH=PREFIX+"blink.dat"
+var failed=false
+func _initialize():call_deferred("run")
+
+func check(value,label):
+	if value:return
+	failed=true
+	push_error("PAGE_FAIL "+label)
+
+func alter(path,mode):
+	var bytes=FileAccess.get_file_as_bytes(path)
+	if mode=="cut":bytes.resize(147)
+	if mode=="flip":bytes[bytes.size()-8]^=0x11
+	if mode=="size":bytes.encode_u32(8,0x7fffffff)
+	if mode=="index":bytes.encode_u32(12,123)
+	var f=FileAccess.open(path,FileAccess.WRITE)
+	f.store_buffer(bytes)
+	f.close()
+
+func run():
+	var g=preload("res://scripts/main.gd").new()
+	g.preview_save=true
+	root.add_child(g)
+	g.testing=true
+	var save=g.saves
+	save.prefix=PREFIX
+	g.saves.preview(g,"blink")
+	g.ui.side_trip=false
+	g.ui.history=[["周远","我的那一页。"]]
+	save.save(g)
+	var bytes=FileAccess.get_file_as_bytes(PATH)
+	var v=save.read_page("blink")
+	var before=var_to_bytes(v)
+	check(not v.is_empty() and v.marks==g.mist.marks.get_data(),"mist loss")
+	check(bytes.size()<before.size()/2,"unexpected compression ratio")
+	check(save.read_page("blink",true).size()==2,"index unpacked the full record")
+	# The actual old Godot store_var encoding. Only write a scratch copy.
+	v.history=[["周远","2014 年，市三中站。"],["报站","下一站，少年宫。"]]
+	var old=PREFIX+"earlier.dat"
+	var f=FileAccess.open(old,FileAccess.WRITE)
+	f.store_var(v,false)
+	f.close()
+	var digest=FileAccess.get_sha256(old)
+	var page=save.read_file(old,"blink",false,true)
+	check(page.history[0][1]=="2020 年，和平街站。" and page.history[1][1]=="下一站，图书大厦。","legacy transcript")
+	check(FileAccess.get_sha256(old)==digest and Record.read(old,"blink").history==v.history,"mutated older file")
+	var marks=PackedByteArray()
+	marks.resize(560*315*3)
+	for i in 3200:
+		marks[(i*427)%marks.size()]=i%247
+	var second=marks.duplicate()
+	second.resize(540*360*3)
+	g.read.recent_pixels=marks
+	g.read.recent_to="class"
+	g.read.recent_era=2020
+	g.read.class_print=second
+	g.read.sunspot=true
+	save.save(g)
+	check(save.read_page("blink").read.recent_pixels==marks and save.read_page("blink").read.class_print==second,"changed pixels")
+	var recent=FileAccess.get_file_as_bytes(PATH)
+	var backup=FileAccess.get_sha256(PATH+".bak")
+	check(FileAccess.get_file_as_bytes(PATH+".bak")==bytes,"no rotation")
+	for reason in ["flip","cut","size","index"]:
+		f=FileAccess.open(PATH,FileAccess.WRITE)
+		f.store_buffer(recent)
+		f.close()
+		alter(PATH,reason)
+		check(Record.read(PATH,"blink").is_empty(),"undetected "+reason)
+		var safe=save.read_page("blink")
+		check(save.recovered and safe.read==v.read,"lost backup "+reason)
+		save.save(g)
+		check(FileAccess.get_sha256(PATH+".bak")==backup,"rotated broken data "+reason)
+		check(not save.read_page("blink").is_empty() and not save.recovered,"rewrite "+reason)
+	g.read.seat_for="door"
+	save.remember_walk(g)
+	check(save.read_page("blink").read.get("seat_for")=="door","unwritten margin note")
+	var original=FileAccess.get_sha256(PATH)
+	g.ui.side_trip=true
+	g.read.seat_for="row"
+	save.remember_walk(g)
+	save.save(g)
+	check(FileAccess.get_sha256(PATH)==original,"overwrote main during preview")
+	g.ui.side_trip=false
+	# A valid packet with an incompatible decision is still not playable.
+	var invalid=save.read_page("blink")
+	invalid.read.seat_for="bad"
+	check(Record.write(PATH,invalid,true),"test injection")
+	check(save.read_page("blink").read.seat_for=="door" and save.recovered,"schema check")
+	save.save(g)
+	var a=save.read_page("blink")
+	check(a.read.seat_for=="row" and not save.recovered,"recovery after semantic error")
+	if failed:
+		quit(2)
+		return
+	print("PAGES_PASS ",before.size()," -> ",bytes.size()," mixed=",recent.size()," archive backup preview checksum images")
+	await g.shutdown()

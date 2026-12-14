@@ -1,38 +1,65 @@
 extends RefCounted
 # Each page is independent. Returning to an earlier chapter leaves the other pages intact.
 const PAGES=preload("res://scripts/chapters/timetable.gd").PAGES
-var prefix="user://afterclass06_"
+const Record=preload("res://scripts/chapters/page_store.gd")
+const CURRENT="user://afterclass06_"
+const LEGACY="user://afterclass05_"
+var prefix=CURRENT
+var recovered=false
 var index=0
 var last_page=""
 var pages=[]
 
 func scan(g,qa):
-	if qa: prefix="user://afterclass06_test_"
+	if qa:prefix="user://afterclass06_test_"
+	pages.clear()
+	index=0
+	g.ui.resume_label=""
+	var verify="--check-saves" in OS.get_cmdline_user_args()
+	# Visiting a chapter from the map never opens another save picker.
+	if g.preview_save and not verify:return
+	var full=qa and verify and not g.preview_save
 	for id in PAGES:
-		var data=read_page(id)
-		if not data.is_empty(): pages.append(data if qa else {"id":id,"time":data.time})
+		var data=read_page(id,not full)
+		if not data.is_empty():pages.append(data if full else {"id":id,"time":data.time})
 	pages.sort_custom(func(a,b):return a.time>b.time)
-	if not pages.is_empty(): select(g,0)
+	if not pages.is_empty():select(g,0)
 
 func select(g,step):
 	if pages.is_empty(): return
 	index=posmod(index+step,pages.size())
 	g.ui.resume_label=PAGES[pages[index].id]
 
-func read_page(id):
+func read_page(id,brief=false):
+	recovered=false
+	if not PAGES.has(id):return {}
 	var path=prefix+id+".dat"
-	# Import a compatible 0.5 bookmark only if there is no new page for this chapter.
-	if prefix=="user://afterclass06_" and not FileAccess.file_exists(path):
-		path="user://afterclass05_"+id+".dat"
-	if not FileAccess.file_exists(path): return {}
-	var f=FileAccess.open(path,FileAccess.READ)
-	if not f or f.get_length()>4935000 or f.get_length()<8: return {}
-	var data=f.get_var(false)
+	for name in [path,path+".bak"]:
+		var data=read_file(name,id,brief,false)
+		if data.is_empty():continue
+		recovered=name!=path
+		return data
+	# The 0.5 files are read-only. Never read them from QA or preview saves.
+	if prefix==CURRENT and not FileAccess.file_exists(path) and not FileAccess.file_exists(path+".bak"):
+		return read_file(LEGACY+id+".dat",id,brief,true)
+	return {}
+
+func read_file(path,id,brief,legacy):
+	var data=Record.read(path,id,brief)
+	if data.is_empty():return {}
+	if brief and data.size()==2 and data.get("time") is float and is_finite(data.time):return data
 	if not data is Dictionary or data.get("id")!=id or data.get("version")!=1: return {}
-	if not data.get("time") is float or not data.get("history") is Array: return {}
+	if not data.get("time") is float or not is_finite(data.time) or not data.get("history") is Array:return {}
 	if not data.get("marks") is PackedByteArray or data.marks.size()!=512*640*4: return {}
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
 	if data.read.get("seat_for","") not in ["","row","door"]:return {}
+	for field in ["recent_pixels","west_negative","class_print","charcoal"]:
+		if data.read.has(field) and not data.read[field] is PackedByteArray:return {}
+	if data.read.has("recent_pixels") and data.read.recent_pixels.size()!=560*315*3:return {}
+	if data.read.has("class_print") and data.read.class_print.size()!=540*360*3:return {}
+	if data.read.get("west_negative",PackedByteArray()).size() not in [0,702*468]:return {}
+	if data.read.get("recent_era",2026) not in [2020,2026]:return {}
+	if data.read.get("recent_to","me") not in ["me","class"]:return {}
 	var trip=data.read.get("rail_marks",[])
 	if not trip is Array or trip.size()>44 or not data.read.get("rail_wait",false) is bool:return {}
 	for arc in trip:
@@ -48,7 +75,7 @@ func read_page(id):
 		if not data.get(k) is bool: return {}
 	for pair in data.history:
 		if not pair is Array or pair.size()!=2 or not pair[0] is String or not pair[1] is String: return {}
-		if path.begins_with("user://afterclass05_"):
+		if legacy:
 			for part in 2:pair[part]=translate_old(pair[part])
 	return data
 
@@ -86,17 +113,13 @@ func remember_walk(g):
 	write_data(g,data)
 
 func write_data(g,data):
+	if g.ui.side_trip or not PAGES.has(data.id):return
 	var path=prefix+data.id+".dat"
-	var f=FileAccess.open(path+".part",FileAccess.WRITE)
-	if f:
-		f.store_var(data,false)
-		f.flush()
-		var ok=f.get_error()==OK
-		f.close()
-		if ok and DirAccess.rename_absolute(path+".part",path)==OK:
-			g.ui.bookmark=PAGES[data.id]
-			last_page=data.id
-			return
+	var rotate=FileAccess.file_exists(path) and not read_file(path,data.id,false,false).is_empty()
+	if Record.write(path,data,rotate):
+		g.ui.bookmark=PAGES[data.id]
+		last_page=data.id
+		return
 	g.ui.tip("本章进度未能保存",5.)
 
 func resume(g):
@@ -118,7 +141,7 @@ func resume(g):
 	g.mist.marks.set_data(512,640,false,Image.FORMAT_RGBA8,data.marks)
 	g.mist.tex.update(g.mist.marks)
 	restore(g,data.id)
-	g.ui.tip(g.ui.bookmark+"    ·    Tab 回看",3.)
+	g.ui.tip(("已找回上一份   " if recovered else "")+g.ui.bookmark+"    ·    Tab 回看",5. if recovered else 3.)
 	if not g.testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func preview(g,id):
