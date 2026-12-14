@@ -113,6 +113,43 @@ func walk(x,z):
 	for i in 11: await tree.physics_frame
 	if g.player.position.distance_to(target)>.2: fail(["Overshoot",target])
 
+func move_seat(destination):
+	var a=g.visitor
+	g.eye.rotation.x=.0
+	g.player.rotation.y=.0
+	for j in 235:
+		await tree.physics_frame
+		if a.chair.position.distance_to(g.player.position)<1.96:break
+	var p=a.chair.position+Vector3.UP*.6-g.eye.global_position
+	g.player.rotation.y=atan2(-p.x,-p.z)
+	g.eye.rotation.x=atan2(p.y,Vector2(p.x,p.z).length())
+	for j in 7:await tree.physics_frame
+	assert(a.prompt)
+	tap(KEY_E)
+	assert(a.carrying)
+	if destination=="door":
+		await walk(60.,-8.574)
+		await walk(61.52,-9.091)
+		await walk(61.65,-12.51)
+	var delta=a.PLACES[destination]-g.player.position
+	g.player.rotation.y=atan2(-delta.x,-delta.z)
+	g.eye.rotation.x=-.56
+	for j in 4:await tree.physics_frame
+	assert(a.prompt and a.destination(g)==destination)
+	tap(KEY_E)
+	for j in 290:
+		await tree.physics_frame
+		if g.locked:continue
+		if g.ui.caption=="":break
+		tap(KEY_E)
+	for i in 37:await tree.physics_frame
+	assert(not a.carrying and not g.locked and not g.focusing and a.placed==destination and g.ui.caption=="")
+	assert(g.saves.read_page("roll").read.seat_for==destination)
+	print("SEAT_PASS ",destination," ",40+a.current)
+	if destination=="door":
+		await walk(61.52,-9.091)
+		await walk(60.,-8.574)
+
 func perform(kind):
 	var held=kind=="tape" and not second
 	tap(KEY_ESCAPE)
@@ -681,6 +718,8 @@ func run(game):
 	tap(KEY_H)
 	assert(g.ui.hint.contains("录音机") and g.ui.hint_time>0.)
 	var go_back=(not second) != ("--reverse-tape" in OS.get_cmdline_user_args())
+	var seat=("row" if second else "door") if "--reverse-tape" in OS.get_cmdline_user_args() else ""
+	if seat!="":await move_seat(seat)
 	if go_back:
 		await walk(60,3.23)
 		await interact("rewind")
@@ -689,6 +728,7 @@ func run(game):
 	await walk(60,-8.93)
 	await interact("receipt")
 	assert(g.wish==(2 if second else 1))
+	assert(not g.visitor.active and not g.visitor.frame.visible and g.read.get("seat_for","")==seat)
 	assert(g.dad.visible and g.dad.is_visible_in_tree())
 	await walk(5.41,-3.6)
 	await interact("return")
@@ -774,6 +814,8 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("开一遍同学会"))!=take_phone)
 	print("AFTERIMAGE_PASS ",g.read.get("recent_to","none"))
 	assert(g.ui.replay.picked.is_empty()==second)
+	assert(g.ui.history.any(func(line):return line[1].contains("想答，给人抢了"))==(seat=="row"))
+	assert(g.ui.history.any(func(line):return line[1].contains("那道题我都听懂了"))==(seat=="door"))
 	assert(g.ui.epilogue==(("正好" if not second else "上坡") if go_back else ("挂历纸" if not second else "后座")))
 	assert(g.ui.history.any(func(row):return row[1].contains("李佳抱着书包")))
 	assert(g.ui.history.any(func(row):return row[1].contains("第二张，我在修笔"))==go_back)

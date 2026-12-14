@@ -29,6 +29,7 @@ var origin
 var west=preload("res://scripts/world/west.gd").new()
 var night=preload("res://scripts/chapters/night_study.gd").new()
 var dorm=preload("res://scripts/chapters/dormitory.gd").new()
+var visitor=preload("res://scripts/chapters/visiting.gd").new()
 var meal=preload("res://scripts/chapters/refectory.gd").new()
 var notices=preload("res://scripts/play/backboard.gd").new()
 var timeline=[]
@@ -338,6 +339,9 @@ func _input(ev):
 	if ui.game:
 		ui.game.input(self,ev,key,click)
 		return
+	if key==KEY_F and can_browse() and visitor.waiting_for(self):
+		visitor.shortcut(self)
+		return
 	if key==KEY_F and not west.active and phase=="stop" and can_browse():
 		last_bus.play_window(self)
 		return
@@ -421,6 +425,7 @@ func _physics_process(dt):
 	if ui.log_open:ui.replay.motor(self,dt)
 	if get_tree().paused or locked or report.dialing or mist.open or saturday.sketch.drawing or ui.title or ui.final: return
 	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
+	if not west.active:visitor.tick(self,dt)
 	if west.active and ui.game:west.around(self,dt)
 	if ui.game:
 		ui.game.step(self,dt)
@@ -470,6 +475,7 @@ func _physics_process(dt):
 		ticks-=1
 		snd.fx("tick",-23,1.0,Vector3(0,2.9,-4.77))
 	if ui.caption!="" or focusing: return
+	visitor.step(self,dt,motion)
 	if snow.rolling: snow.walk(self,dt)
 	idle+=dt
 	if idle>=32 and idle-dt<32 and active=="": ui.tip("H    想想接下来去哪儿",3.)
@@ -483,6 +489,9 @@ func guide():
 		return
 	if meal.running:
 		meal.guide(self)
+		return
+	if visitor.waiting_for(self):
+		visitor.help(self)
 		return
 	if ui.tape_choice:
 		ui.tip("前面是签字的桌子。身后第二排，录音机还亮着。",6.)
@@ -531,6 +540,7 @@ func update_target():
 	ui.action=spots[active][1] if active!="" else ""
 	if meal.running and active!="":ui.action=meal.action(active)
 	if active=="home" and not read.has("doorstep"):ui.action="拧门把手      F   凑近猫眼"
+	visitor.action(self)
 	ui.guide=Vector2.ZERO
 	if meal.running:
 		meal.direct(self)
@@ -548,6 +558,7 @@ func use():
 	elif ui.caption!="":
 		advance()
 	elif west.active:west.use(self)
+	elif visitor.interact(self):return
 	elif active in notices.IDS:notices.use(self,active)
 	elif meal.running and active in meal.TARGETS:meal.use(self,active)
 	elif active!="":
@@ -563,6 +574,7 @@ func play_lines(id):
 	dorm.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
+	visitor.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
@@ -628,6 +640,7 @@ func advance():
 
 func set_phase(id,write=true):
 	phase=id
+	if id=="receipt":visitor.start(self)
 	held=0.
 	match id:
 		"newmate","proof","girl":girl.feeling=.11
@@ -655,6 +668,11 @@ func set_phase(id,write=true):
 
 func cue(cmd):
 	match cmd:
+		"count_board":
+			visitor.show_board(self)
+			return true
+		"count_step":visitor.hear_step(self)
+		"also_here":visitor.next_value(self,9)
 		"on_scale":
 			resale.scales.begin(self)
 			return true
@@ -781,7 +799,7 @@ func ambience(dt):
 			term.echo_time=0.
 			term.event(self,"knock_twice")
 	if phase in ["roll","receipt"]:
-		room.face_cards(player.position)
+		room.face_cards(player.position if visitor.placed=="" else visitor.chair.position)
 		var row=clampi(int((9.06-player.position.z)/1.64),0,10)
 		if row>yard_row:
 			yard_row=row
@@ -841,6 +859,7 @@ func late_cue(cmd):
 			transition(cmd)
 			return true
 		"form":
+			visitor.end()
 			ui.form=true
 			ui.reply.form_time=0.
 			ui.written=""

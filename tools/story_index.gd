@@ -12,7 +12,7 @@ const GAME=[
 	["chapters/morning","chapters/refectory","chapters/semester","chapters/report"],
 	["chapters/saturday","play/charcoal","chapters/semester"],
 	["chapters/story","play/mist","chapters/second_half","chapters/landing"],
-	["chapters/pavilion","world/court","play/memory","chapters/second_half","chapters/snow_walk"],
+	["chapters/pavilion","world/court","chapters/visiting","play/memory","chapters/second_half","chapters/snow_walk"],
 	["play/memory","chapters/afterward","chapters/dormitory","play/ferry","chapters/night_study"],
 	["chapters/graduation","chapters/resale","play/scale","chapters/semester"],
 	["chapters/semester","chapters/afterimage","ui/keepsakes"]]

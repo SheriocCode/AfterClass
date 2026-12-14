@@ -133,6 +133,10 @@ func collect(g):
 		add("随身听","十二月十一日","两面的磁带","B 面的早晨，鞋印停在一条白线上。","站在原地按 F 翻回 A 面，再敲两下。","tape")
 	if r.has("called"):
 		add("点名册","二〇一二年","我在这儿","点完名，门卫把书包送到教室。","他替我把书包装反了，搭扣朝里。","arrived")
+	if r.get("seat_for","")=="row":
+		add("临时座","十二月十一日","还多一个","我垫好的那条腿，又开始晃。","多出来的那个，声音还没变。","seated")
+	elif r.get("seat_for","")=="door":
+		add("临时座","十二月十一日","在门外听","爸没签过到。门底下有一小截没亮。","我把他那件蓝大褂搭在椅背上。","porch")
 	if g.heard:
 		add("原带","十二月十一日","没播完的话","她说给我买一支好点儿的笔吧。","录音的最后，车铃响了两声。" if r.has("bell_twice") else "最后那一句，我回去又听了一遍。","tape")
 	if g.wish:
@@ -279,6 +283,34 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind in ["seated","porch"]:
+		Print.paper(ui,Rect2(-203,-167,421,322),Color("dfd7b4"))
+		label(ui,"家 长 到 会 记 录",5,-115,29,RED)
+		rule(ui,-171,-100,362,RED,2.3)
+		rule(ui,-171,-95,362,RED)
+		label(ui,"应到    48       实到    48",0,-50,25,BLUE)
+		if kind=="seated":
+			stroke(ui,[99,-69,142,-53,99,-56,130,-61,108,-49],RED,2.3)
+			label(ui,"49",157,-59,35,RED)
+		else:
+			Print.oval(ui,Vector2(112,-58),67,44,RED,2.4)
+		rule(ui,-174,-29,364,TEAL)
+		stroke(ui,[-52,129,-54,83,21,70,73,85,69,134],BLUE,3.)
+		stroke(ui,[-54,83,-10,99,73,85,73,89,-12,104,-54,88],BLUE,1.7)
+		stroke(ui,[-10,99,-9,142,0,144],BLUE,3.)
+		stroke(ui,[-54,86,-64,-1,8,-13,21,70],BLUE,3.1)
+		stroke(ui,[-60,33,11,20,13,28,-60,39],BLUE)
+		stroke(ui,[-59,20,-60,6,6,-4,7,10,-59,22],BLUE,2.)
+		stroke(ui,[-45,5,-54,-4,-65,0,-70,32,-67,81,-83,86,-93,39,-89,14,-81,1,-61,-7,-44,-6,-39,4],TEAL,3.)
+		stroke(ui,[-93,72,-67,68,-67,76,-88,80],TEAL)
+		if kind=="seated":
+			stroke(ui,[-29,145,8,138,-18,135,-1,142,-23,142],RED)
+			Print.oval(ui,Vector2(-13,137),65,33,RED,1.7)
+		else:
+			stroke(ui,[40,13,161,-2,166,76,95,85],BLUE)
+			stroke(ui,[93,96,125,94,133,90,163,87],RED,3.5)
+		Print.tape(ui,Vector2(-219,-137),121,-.514)
+		return
 	if kind=="crossing":
 		Print.paper(ui,Rect2(-222,-148,428,252),Color("d8d4b2"))
 		rule(ui,-209,-97,401,TEAL)

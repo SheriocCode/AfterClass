@@ -32,6 +32,7 @@ func read_page(id):
 	if not data.get("time") is float or not data.get("history") is Array: return {}
 	if not data.get("marks") is PackedByteArray or data.marks.size()!=512*640*4: return {}
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
+	if data.read.get("seat_for","") not in ["","row","door"]:return {}
 	var trip=data.read.get("rail_marks",[])
 	if not trip is Array or trip.size()>44 or not data.read.get("rail_wait",false) is bool:return {}
 	for arc in trip:
@@ -81,7 +82,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("west_") or key.begins_with("paper_") or key in ["recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
+		if key.begins_with("west_") or key.begins_with("paper_") or key in ["seat_for","recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
