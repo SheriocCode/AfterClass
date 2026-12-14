@@ -288,6 +288,11 @@ func _input(ev):
 		score.store_settings(self)
 		ui.tip("旧镜头已"+("开启" if memory_mode else "关闭"),2.)
 		return
+	if key==KEY_F9:
+		ui.dim_flash=not ui.dim_flash
+		score.store_settings(self)
+		ui.tip("减少闪光已"+("开启" if ui.dim_flash else "关闭"),2.)
+		return
 	if key==KEY_F7:
 		bob=not bob
 		score.store_settings(self)

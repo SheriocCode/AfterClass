@@ -112,10 +112,10 @@ func hit(u,mouse):
 	if over_card:
 		if position>.98:
 			var q=hinge(u).affine_inverse()*mouse
-			for n in 5:
+			for n in 6:
 				if setting_zone(n).has_point(q):
 					hover_t=n
-					return [KEY_F6,KEY_F7,KEY_F11,KEY_MINUS,KEY_EQUAL][n]
+					return [KEY_F6,KEY_F7,KEY_F11,KEY_MINUS,KEY_EQUAL,KEY_F9][n]
 		return KEY_F
 	return 0
 
@@ -342,6 +342,7 @@ func front(u):
 	d.print_ink(u,"BC  ·  1903037",Vector2(195,251),20,GRAPHITE,d.mono,2)
 
 func setting_zone(n):
+	if n==5:return Rect2(-203,-132,409,40)
 	if n<3:return Rect2(-213+n*141,54,141,76)
 	return Rect2(33+(n-3)*88,142,79,58)
 
@@ -350,7 +351,9 @@ func reverse_side(u):
 	d.print_ink(u,"持 证 须 知",Vector2(0,-190),29,PINE,d.header,1)
 	d.rule(u,Vector2(-204,-176),Vector2(204,-176),PINE,1.85)
 	d.print_ink(u,"一、本人使用，请勿转借。",Vector2(-194,-141),22,GRAPHITE,d.narrow)
-	d.print_ink(u,"二、放学铃响后，凭证出校。",Vector2(-194,-108),22,GRAPHITE,d.narrow)
+	d.print_ink(u,"F9    减少闪光",Vector2(-184,-108),23,BRICK if hover_t==5 else PEN,d.hand)
+	d.print_ink(u,"开     关",Vector2(111,-108),22,PEN,d.hand,1)
+	Paper.oval(u,Vector2(82 if u.dim_flash else 140,-116),39,32,BRICK,1.64,.193)
 	# Someone has pasted a leaf of an English exercise book over the regulations.
 	var torn=[Vector2(-215,-95),Vector2(217,-84),Vector2(216,253)]
 	for j in range(43):torn.append(Vector2(205-10*j,255-2*cos(j*1.78)+sin(j)*2))

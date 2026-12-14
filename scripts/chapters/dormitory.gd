@@ -149,7 +149,7 @@ func refresh(g):
 		mural.inspection=ferry.inspection
 		mural.ally=ferry.ally
 		mural.drift=ferry.angle
-		mural.lightning=ferry.lightning
+		mural.lightning=minf(.038,ferry.lightning) if g.ui.dim_flash else ferry.lightning
 		mural.got_there=ferry.arrived
 		mural.waves=ferry.waves
 		mural.to_port=ferry.port
@@ -159,7 +159,7 @@ func refresh(g):
 	var light=1.-ferry.dark*.951 if ferry.on else .88
 	sheet.set_shader_parameter("bulb",light)
 	sheet.set_shader_parameter("tick",elapsed)
-	sheet.set_shader_parameter("storm",ferry.lightning if ferry.on else 0.)
+	sheet.set_shader_parameter("storm",mural.lightning if ferry.on else 0.)
 	projector.light_energy=.368*light
 	cold.light_energy=lerpf(.443,.861,light)
 	doorway.light_energy=.889+(ferry.beam*.97 if ferry.on else .067*sin(elapsed*2.8))

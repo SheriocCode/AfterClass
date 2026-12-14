@@ -296,7 +296,7 @@ func draw(u):
 					u.draw_polyline(PackedVector2Array([b-Vector2(sign_x*16.,0),b,b-Vector2(0,sign_y*16.)]),GOLD,1.96,true)
 		if fade>.001:
 			u.draw_rect(GLASS,Color(.01,.018,.015,fade*.69))
-		if frozen and tick>0.:u.draw_rect(GLASS,Color(.943,.963,.89,tick*.973))
+		if frozen and tick>0.:u.draw_rect(GLASS,Color(.943,.963,.89,tick*(.088 if u.dim_flash else .973)))
 	var y="2020.10.16" if old else "2026.06"
 	d.print_ink(u,y,Vector2(-395,-194),22,INK,d.mono,0,2)
 	var stamp="高 二 三 班" if old else "旧 教 学 楼"

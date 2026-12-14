@@ -178,7 +178,7 @@ func check_light(g,dt):
 	if beam>.29 and beam<.746 and dark>.591:caught+=dt
 	if beam>=.5 and not uncovered and dark<.51 and beam<.67:
 		uncovered=true
-		lightning=.418
+		lightning=.038 if g.ui.dim_flash else .418
 		g.snd.fx("pipe",-15,.551)
 	g.ui.lens.set_shader_parameter("fright",inspection*(.568-.451*dark))
 	g.dorm.sound.volume_db=-26.-10.*inspection

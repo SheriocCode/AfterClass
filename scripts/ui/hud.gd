@@ -59,6 +59,7 @@ var tape_choice=false
 var bookmark=""
 var resume_label=""
 var flash=0.
+var dim_flash=true
 var game
 var grain
 var journal=preload("res://scripts/ui/corrections.gd").new()
@@ -165,6 +166,9 @@ func say(txt,pos,px=26,c=Color.WHITE,align=HORIZONTAL_ALIGNMENT_CENTER,hand=fals
 		draw_string(f,left+Vector2(1,2),txt,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(0,0,0,.46*c.a))
 	draw_string(f,left,txt,HORIZONTAL_ALIGNMENT_LEFT,-1,px,c)
 
+func burst():
+	return minf(.066,flash*.092) if dim_flash else flash
+
 func _draw():
 	var mid=size*.5
 	var x=mid.x
@@ -201,7 +205,7 @@ func _draw():
 	if finder:
 		draw_finder()
 		return
-	if flash>0.: draw_rect(Rect2(Vector2.ZERO,size),Color(1.,.95,.81,flash))
+	if flash>0.: draw_rect(Rect2(Vector2.ZERO,size),Color(1.,.95,.81,burst()))
 	if date_time>0. and band=="":press.caption_card(self)
 	if journal_tip>0. and caption=="" and dot and not riding and not sketching:press.margin(self)
 	if hands:
