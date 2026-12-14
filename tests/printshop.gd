@@ -85,6 +85,8 @@ func run():
 	g.ui.journal.open(g)
 	await frame("kept",26)
 	g.ui.journal.close(g)
+	g.ui.can_return=false
+	g.ui.side_trip=false
 	g.heard=true
 	g.truth=true
 	g.stage_scene("end")

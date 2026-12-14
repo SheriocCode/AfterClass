@@ -1124,7 +1124,7 @@ func stage_scene(id):
 			snd.air.volume_db=-33
 			snd.hum.volume_db=-38
 		"end":
-			ui.epilogue=("正好" if truth else "上坡") if heard else ("挂历纸" if truth else "后座")
+			ui.epilogue=Memory.ending(heard,truth)
 			ui.postscript=west.book.echo(self)
 			ui.final=true
 			ui.stack.collect(self)

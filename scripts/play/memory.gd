@@ -50,6 +50,9 @@ static func splice(praised: bool) -> Array:
 		return ["周远的声音|每次值日，他都主动留下来。","校内广播|放学后常与异性同学单独滞留教室。"]
 	return ["周远的声音|上课总跟旁边那个女生说话。","校内广播|上课说话，逃避劳动，影响他人学习。"]
 
+static func ending(heard: bool, spoke: bool) -> String:
+	return ("正好" if spoke else "上坡") if heard else ("挂历纸" if spoke else "后座")
+
 static func afterword(heard: bool, spoke: bool) -> Array:
 	if heard and spoke:
 		return ["周远|爸周六下了早班，真陪我去找了阿姨。","周远|去晚了。画已经交上去了。","李佳|她让我问你，那根笔管，松不松？","周远|我在纸条背面写，正好。麻烦你，帮我传过去。"]

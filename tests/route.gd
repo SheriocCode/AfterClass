@@ -783,5 +783,8 @@ func run(game):
 		fail("ending mismatch")
 		return
 	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))
+	var ending_slots={"正好":"笔管","上坡":"坡底","挂历纸":"挂历","后座":"没骑出去"}
+	assert(g.ui.stack.PAIR.has(g.ui.epilogue) and ending_slots.has(g.ui.epilogue))
+	assert(g.ui.history.any(func(l):return l[1].contains(ending_slots[g.ui.epilogue])))
 	print("ROUTE_PASS choices=",choices," truth=",g.truth," heard=",g.heard," epilogue=",g.ui.epilogue)
 	await g.shutdown()
