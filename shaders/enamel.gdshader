@@ -33,15 +33,15 @@ void fragment(){
 	float wear=.11*medium+.09*grit+.065*large;
 	float ao=1.;
 	ROUGHNESS=.83;
-	SPECULAR=.19;
+	SPECULAR=.074;
 	if(finish==1){
 		vec2 uv=face*vec2(.39,5.45);
 		uv.y+=.12*medium+.33*large+.012*sin(uv.x*10.);
 		float rings=noise(uv)+.34*noise(uv*vec2(2.5,5.));
 		wear+=.35*rings+.16*noise(uv*vec2(1.,12.));
 		base+=vec3(.064,.032,.014)*smoothstep(.16,.32,rings+.16*grit);
-		ROUGHNESS=.69+.17*medium;
-		SPECULAR=.31;
+		ROUGHNESS=.81+.13*medium;
+		SPECULAR=.124;
 	}else if(finish==2){
 		float streak=noise(face*vec2(3.1,.16));
 		float old=smoothstep(.17,.36,large+.37*medium+.13*grit);
@@ -50,13 +50,17 @@ void fragment(){
 	}else if(finish==3){
 		float score=noise(face*vec2(.92,13.));
 		wear+=.16*score+.12*medium;
-		ROUGHNESS=.52+.21*grit;
-		SPECULAR=.34;
+		ROUGHNESS=.684+.18*grit;
+		SPECULAR=.185;
 	}else if(finish==4){
-		wear+=.1*noise(face*45.);
+		wear+=.14*noise(face*45.);
+		SPECULAR=.018;
+		ROUGHNESS=.951;
 	}else if(finish==5){
-		EMISSION=tone*.73;
+		EMISSION=tone*.544;
 	}else if(finish==6){
+		SPECULAR=.038;
+		ROUGHNESS=.94;
 		wear+=.19*noise(face*vec2(44.,6.))+.16*noise(face*vec2(3.,29.));
 	}else if(finish==7){
 		EMISSION=base*.058;
@@ -65,8 +69,8 @@ void fragment(){
 		float speckle=noise(face*29.);
 		wear+=.19*large+.12*grit+.28*speckle;
 		base+=vec3(.073)*smoothstep(.15,.26,speckle);
-		SPECULAR=.25;
-		ROUGHNESS=.63+.18*medium;
+		SPECULAR=.094;
+		ROUGHNESS=.792+.16*medium;
 	}
 	if(abs(p.x)<4.02 && abs(p.z)<5.01){
 		ao*=mix(.77,1.04,clamp(.48-p.x*.133,0.,1.));

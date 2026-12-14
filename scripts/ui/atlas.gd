@@ -19,7 +19,7 @@ const CHAPTERS=[
 	"ride downhill palace paper study racks uphill snack",
 	"girl book drawer orange podium door window four five home",
 	"player satchel answer roll receipt rewind return tin peel exit father saddle gate",
-	"monday exhibit stapler bags swipe walkout",
+	"monday exhibit stapler dorm bags swipe walkout",
 	"camera goodbye",
 	"lastdesk lastglass"
 ]
@@ -31,7 +31,7 @@ const INSERT=[
 	["周六","拐进背巷是下坡。","回家的时候再说。","骑车 · 写生"],
 	["午后","我爸开我的家长会。","这个座位他从没坐过。","速写本 · 家长席"],
 	["零点","我说过的话，","明早会由全校替我说一遍。","翻面 · 原带"],
-	["换座","那两声敲窗，","隔了一年又响了。","画展 · 晚自习"],
+	["换座","他们拿一张床单，","放了场电影。","画展 · 寝室 · 晚自习"],
 	["毕业","王杰托我再拍一张。","他说校刊缺张空台子的。","取景 · 留地址"],
 	["四年","谁把一张伍角车票，","塞进一张卖不出去的桌子？","老座位 · 窗"],
 	["自由","课间十分钟，可以借给谁？","雨停前有三间屋亮着灯。","西楼雨廊"]]

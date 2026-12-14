@@ -233,6 +233,25 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.dorm.ferry:
+		tap(KEY_1)
+		for i in 240:
+			if v.act==1:break
+			await tree.physics_frame
+		assert(v.act==1)
+		key(KEY_F)
+		for i in 481:
+			if v.act==2:break
+			await tree.physics_frame
+		key(KEY_F,false)
+		assert(v.act==2 and not v.uncovered)
+		tap(KEY_2)
+		for i in 498:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(g.read.ferry_port=="bridge" and g.read.ferry_hidden)
+		print("RIVER_OK ",g.read.ferry_port)
+		return
 	if v==g.night:
 		for frame in 33:await tree.physics_frame
 		if "--reverse-tape" in OS.get_cmdline_user_args():
@@ -700,6 +719,18 @@ func run(game):
 	await interact("stapler")
 	assert(g.read.has("byline")==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("全压成饼" if second else "签字得签我的")))
+	assert(g.dorm.running and g.phase=="dorm")
+	if not second:
+		await walk(712.516,-.087)
+		await interact("bottle")
+		await walk(711.63,.634)
+		await interact("bedfoot")
+		await walk(712.07,-.849)
+		await interact("theatre")
+		assert(g.read.has("bedfoot") and g.saves.read_page("dorm").read.ferry_port=="bridge")
+	await walk(712.05,2.481)
+	await interact("dorm")
+	assert(not g.dorm.running and g.night.running and g.phase=="bags")
 	await walk(580.,-9.094)
 	await interact("bags")
 	assert(g.night.running and not g.night.nodes.MyBundle.visible)

@@ -43,17 +43,21 @@ void fragment(){
 		vec3 broad=textureLod(frame,uv,4.55).rgb;
 		vec3 wide=textureLod(frame,uv,6.4).rgb;
 		vec3 bright=textureLod(frame,uv,2.85).rgb;
-		vec3 fog=.53*max(bright-.52,vec3(0.))+.61*max(broad-.46,vec3(0.))+.33*max(wide-.42,vec3(0.));
-		c+=.47*fog*mix(vec3(1.,.91,.75),vec3(.67,.85,.93),cold);
+		vec3 fog=.51*max(bright-.61,vec3(0.))+.49*max(broad-.566,vec3(0.))+.28*max(wide-.54,vec3(0.));
+		// Keep the haze in recesses. Do not re-light the whites of paper signs.
+		c+=(.293-.162*smoothstep(.544,.947,luma(c)))*fog*mix(vec3(1.,.91,.75),vec3(.67,.85,.93),cold);
 
 	}
 	float y=luma(c);
-	c=mix(vec3(y),c,.84-.13*fright-memory*.245);
+	c=mix(vec3(y),c,.836-.13*fright-memory*.205);
 	c=(c-.38)*(1.12-.07*memory)+.351;
 	vec3 toe=mix(vec3(.026,.053,.053),vec3(.014,.035,.045),cold);
 	c+=toe*(1.-smoothstep(0.,.65,y));
 	c*=mix(vec3(1.025,1.008,.982),vec3(.96,1.025,1.03),cold);
-	c=min(c,vec3(.72))+max(c-.72,vec3(0.))/(1.+max(c-.72,vec3(0.))*2.14);
+	// Roll off by luminance, keeping the colour of early and late light.
+	float peak=max(c.x,max(c.y,c.z));
+	float knee=max(0.,peak-.684);
+	c*=1.-knee*(1.-1./(1.+knee*1.98))/max(.001,peak);
 	c*=1.-smoothstep(.07,.55,edge)*(.32+fright*.43);
 	if(memory>.1){
 		c+=vec3(.024,.038,.033)*(1.-smoothstep(.02,.48,y));

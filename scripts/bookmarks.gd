@@ -9,6 +9,7 @@ const PAGES={
 	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
 	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
 	"exhibit":"七  春季作品展",
+	"dorm":"七  三〇六寝室",
 	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
 	"camera":"八  毕业照","lastdesk":"尾声  放学以后"
 }
@@ -142,6 +143,7 @@ func restore(g,id):
 	elif id=="soda":g.stage_scene("pavilion_day")
 	elif id=="proof":g.stage_scene("dawn_day")
 	elif id=="breakfast":g.meal.enter(g)
+	elif id=="dorm":g.dorm.enter(g)
 	elif id=="player":
 		restore_winter(g,"window")
 		for parent in g.room.parents: parent.hide()

@@ -6,6 +6,7 @@ const Wave=preload("res://scripts/audio/score.gd")
 const LastPic=preload("res://scripts/chapters/afterimage.gd")
 var empty_room
 var station=0
+var boat_port=""
 const PAGES=8
 const SHIFT=Vector2(-603,-361)
 const BLUE=Print.BLUE
@@ -28,6 +29,7 @@ const PLACE=[
 	["father saddle gate","2020.12.11","初雪   校门外"],
 	["monday","2020.12.14","星期一   换座"],
 	["exhibit stapler","2021.04.16","春季作品展"],
+	["dorm","2021.09.24","三〇六   下雨的晚上"],
 	["bags swipe walkout","2022.05.27    21:47","晚自习   东楼梯"],
 	["camera goodbye","2022.06","毕业照   东门"],
 	["lastdesk lastglass","2026.06","放学以后   三班"]]
@@ -132,6 +134,9 @@ func collect(g):
 		add("小纸条","十二月十四日","铅笔头","胶布缠了两圈，拇指的位置有个窝。","再写小一点，又够写一个学期了。","stub")
 	if r.has("stapler"):
 		add("校刊","四月十六日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
+	boat_port=r.get("ferry_port","")
+	if boat_port!="":
+		add("电影票","九月廿四","下雨的晚上","船从桥底下过。我们把桃儿洗干净。" if boat_port=="bridge" else "船开过了他家，他爸已经走到路口。","田昊说他看见了三条鱼。" if r.get("ferry_hidden") else "查寝的阿姨也给了一块糖。","lantern")
 	if r.has("bags"):
 		add("考试袋","五月廿七","一人一份","光是写「远」字，墨都洇到背面。","我打开它，那两根带子还是缠一起。","zip")
 	if r.has("walkout"):
@@ -261,6 +266,16 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="lantern":
+		Print.paper(ui,Rect2(-191,-98,382,198),Color("e8cb8c"))
+		label(ui,"三 〇 六     今 晚 一 场",0,-49,25,RED)
+		rule(ui,-163,-26,331,RED)
+		label(ui,"下雨的晚上",0,16,30,TEAL)
+		label(ui,"桥洞底下" if boat_port=="bridge" else "路口第二家",0,64,21,RED)
+		Print.oval(ui,Vector2(119,51),59,48,RED,2.)
+		label(ui,"已  检",117,58,19,RED)
+		Print.tape(ui,Vector2(-164,-89),127,-.119)
+		return
 	if kind=="recent":
 		Print.paper(ui,Rect2(-211,-139,422,281),Color("fcf3d9"))
 		ui.draw_texture_rect(empty_room,Rect2(-198,-126,396,222.75),false)

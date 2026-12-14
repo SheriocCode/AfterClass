@@ -45,6 +45,7 @@ func run(g):
 			"camera": ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible
 			"newmate": ok=ok and fresh.term.autumn.bag.is_visible_in_tree()
 			"duty": ok=ok and fresh.term.autumn.essay.is_visible_in_tree()
+			"dorm": ok=ok and fresh.dorm.running and fresh.dorm.nodes.Bedsheet.is_visible_in_tree() and fresh.dorm.carried==(page.read.has("bottle") and not page.read.has("bedfoot"))
 			"lastdesk":
 				if fresh.read.has("recent_pixels"):
 					ok=ok and fresh.read.recent_pixels.size()==529200 and fresh.ui.journal.LastPic.photo(fresh.read).get_image().get_data()==page.read.recent_pixels

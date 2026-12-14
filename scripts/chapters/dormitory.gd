@@ -1,0 +1,281 @@
+extends RefCounted
+# A self-contained detour on a Friday night. The door works even if the player
+# never touches the lamp. Everything can be left exactly as it was found.
+const HERE=Vector3(712.,0.,0.)
+const TARGETS={
+	"dorm":[HERE+Vector3(-.074,1.329,3.628),"下楼等爸爸","去三〇六门口。也可以再待一会儿，窗前有人搭了个小戏台。",2.27],
+	"theatre":[HERE+Vector3(.369,1.349,-2.641),"坐下来放一场电影","",2.97],
+	"bottle":[HERE+Vector3(1.853,1.168,-.327),"给暖壶换个地方","",1.96],
+	"bedfoot":[HERE+Vector3(-1.365,.489,.845),"放在田昊床脚","",1.95],
+	"parcel":[HERE+Vector3(-1.238,2.096,2.915),"看箱子上的地址","",1.94],
+	"toprail":[HERE+Vector3(-1.32,1.827,-.625),"摸摸上铺的床栏","",1.869],
+	"barsoap":[HERE+Vector3(2.301,1.621,-.681),"照一下镜子","",1.67],
+	"uniform":[HERE+Vector3(-1.391,1.964,-2.763),"摸摸校服干了没","",2.162]}
+const ORDER={"stapler":"dorm","dorm":"bags"}
+const LINES={
+	"theatre":["周远|那不是我的美术作业吗？","田昊|边儿。人家剪的是边儿。","周远|她连这个都留？",
+		"田昊|她说你知道怎么演。船得送到右边，开灯试试。","!film306"],
+	"bottle":["周远|我给你灌满了。","田昊|别，倒回去一口。","周远|你怕沉啊？","田昊|一会儿你就知道了。","!lift306"],
+	"bedfoot":["!warm306","周远|塞子突然跳了一下。","田昊|哎，这一下，昨晚上打我脚心了。","周远|我把塞子松了松，给它留了一条缝。"],
+	"parcel":["周远|纸箱上写着学校、楼号、寝室号。连上铺下铺都写上了。","田昊|我妈搁村里寄的。头一回弄快递，怕给我送错了。",
+		"周远|有一行叫雨洇了。","田昊|哦，那行是「你把秋裤穿上」。"],
+	"toprail":["周远|一溜缺口，早上划一道？","田昊|哪儿呀。王杰那回半夜翻身，铁床响，磨的。","王杰|我掉下去过一次。","周远|疼吗？",
+		"王杰|不疼。第二天起来，宿舍每个人都给我讲了一遍我是怎么掉下去的。"],
+	"barsoap":["周远|镜子右下角，有人用牙膏写了个「不」。","田昊|去年的学长，写了「不许复读」。","周远|剩下的呢？","田昊|他今年自己来擦的。"],
+	"uniform":["周远|袖子干了，兜里还是湿的。","田昊|我妈上个月缝的，左边比右边深。","周远|掏出个两毛的硬币。","田昊|两枚一毛的。别给我整出个两毛的硬币。"],
+	"dorm":["!wait306","!ding306","父亲|周远——","周远|爸，我在这儿！","父亲|行了，人家六楼的都探头了。",
+		"!leave306","!senior_day","值班老师|住校的先回宿舍。通校的同学领完考试袋，赶紧回。",
+		"王杰|周远，你那份在倒计时底下，别按号拿。有人给你写名字了。"]}
+var root
+var running=false
+var nodes={}
+var kettle
+var kept
+var projector
+var cold
+var doorway
+var elapsed=0.
+var next_bell=14.
+var sound
+var after=false
+var ferry=preload("res://scripts/play/ferry.gd").new()
+var view
+var mural
+var sheet
+var sleep_time=0.
+var carried=false
+
+func wall(w,at,size):
+	var pt=at+HERE
+	w.solid(pt.x,pt.y,pt.z,size.x,size.y,size.z)
+
+func build(g):
+	if root:return
+	var w=g.room
+	root=w.load_set("Dorm306")
+	g.add_child(root)
+	root.position=HERE
+	root.process_mode=Node.PROCESS_MODE_PAUSABLE
+	for m in root.find_children("*","MeshInstance3D",true,false):nodes[m.name]=m
+	wall(w,Vector3(0,-.088,0),Vector3(5,.176,7.772))
+	for i in [-1,1]:
+		wall(w,Vector3(i*2.434,1.59,0),Vector3(.166,3.5,7.524))
+		wall(w,Vector3(0,1.6,i*3.697),Vector3(5.,3.42,.163))
+		wall(w,Vector3(1.547*i,1.,3.246),Vector3(1.365,2.1,.788))
+		wall(w,Vector3(i*1.828,1.13,1.479),Vector3(1.067,2.2,2.112))
+		wall(w,Vector3(-.503 if i<0 else .971,.287,-1.638),Vector3(.417,.57,.431))
+	wall(w,Vector3(-1.825,1.13,-.715),Vector3(1.057,2.2,2.118))
+	wall(w,Vector3(2.021,.682,-.623),Vector3(.769,1.367,1.717))
+	wall(w,Vector3(.318,1.123,-2.481),Vector3(2.326,2.25,.941))
+	wall(w,Vector3(0,1.512,-3.096),Vector3(5.,3.2,.596))
+	wall(w,Vector3(-1.83,1.119,-2.266),Vector3(1.27,2.31,1.423))
+	for i in [-1,1]:
+		for k in 3:
+			for j in 2:
+				var word=w.ink(str((1 if i<0 else 4)+k)+("  上" if j>0 else "  下"),1.565*i+(1-k)*.435,.748+j*.945,2.837,.027,"4e5953",PI,0,root)
+				word.font=g.ui.press.hand
+	w.ink("高 三　 3 0 6",-.021,2.54,3.62,.091,"6d3426",PI,0,root).font=g.ui.press.narrow
+	w.ink("值 日",.296,1.5,3.647,.038,"604331",PI,0,root).font=g.ui.press.hand
+	w.ink("不",2.31,1.492,-.518,.081,"b1bada",-PI*.5,-.089,root).font=g.ui.press.hand
+	# Two mixed temperatures. The reading lamp only lights the surface below
+	# the sheet. The projection has a separate diffuse response and no bloom.
+	cold=w.lamp(-1.083,2.233,-2.622,.836,"93b4cb",5.901,root)
+	cold.light_specular=0.
+	cold.omni_attenuation=.874
+	w.lamp(.796,2.546,1.88,.581,"87a1c3",4.31,root).light_specular=.045
+	w.lamp(-1.323,1.354,.378,.148,"b1a288",1.862,root).light_specular=.012
+	doorway=w.lamp(.041,2.142,3.174,.948,"f49759",3.354,root)
+	doorway.light_specular=.067
+	projector=w.lamp(.338,1.182,-2.521,.56,"ffb972",2.981,root)
+	projector.light_specular=.074
+	# Damp window with real geometry and a view of the opposite building.
+	var glass=MeshInstance3D.new()
+	glass.mesh=QuadMesh.new()
+	glass.mesh.size=Vector2(3.38,1.976)
+	transparent_window(glass,w)
+	root.add_child(glass)
+	glass.position=Vector3(0,1.839,-3.711)
+	kettle=nodes.Kettle
+	kept=kettle.transform
+	if not g.snd.bank.has("rain"):g.snd.bank.rain=g.snd.synth("rain")
+	sound=g.snd.loop("rain",-26)
+	sound.stop()
+	sound.pitch_scale=.816
+	picture(g)
+	root.hide()
+	print("DORM_306_OK ",nodes.size())
+
+func transparent_window(glass,w):
+	var mat=ShaderMaterial.new()
+	mat.shader=preload("res://shaders/nightglass.gdshader")
+	mat.set_shader_parameter("dust",w.grain_map)
+	glass.material_override=mat
+	glass.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func picture(g):
+	sheet=ShaderMaterial.new()
+	sheet.shader=preload("res://shaders/pillowcase.gdshader")
+	sheet.set_shader_parameter("dust",g.room.grain_map)
+	nodes.Bedsheet.material_override=sheet
+	if DisplayServer.get_name()=="headless":return
+	mural=preload("res://scripts/play/river.gd").new()
+	view=SubViewport.new()
+	view.size=Vector2i(1248,762)
+	view.disable_3d=true
+	view.gui_disable_input=true
+	view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	root.add_child(view)
+	view.add_child(mural)
+	mural.typeface=g.ui.press.hand
+	mural.narrow=g.ui.press.narrow
+	sheet.set_shader_parameter("film",view.get_texture())
+
+func refresh(g):
+	if not view:return
+	if g.west.active or not running:
+		view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+		return
+	mural.scenario=ferry.on
+	mural.t=elapsed
+	mural.port=g.read.get("ferry_port","")
+	mural.chalk=g.read.has("byline")
+	if ferry.on:
+		mural.fish=ferry.fish
+		mural.boat=ferry.boat
+		mural.heading=ferry.facing
+		mural.dip=ferry.flick
+		mural.black=ferry.dark
+		mural.approach=ferry.beam
+		mural.inspection=ferry.inspection
+		mural.ally=ferry.ally
+		mural.drift=ferry.angle
+		mural.lightning=ferry.lightning
+		mural.got_there=ferry.arrived
+		mural.waves=ferry.waves
+		mural.to_port=ferry.port
+		mural.awake=ferry.uncovered
+	mural.queue_redraw()
+	view.render_target_update_mode=SubViewport.UPDATE_ONCE
+	var light=1.-ferry.dark*.951 if ferry.on else .88
+	sheet.set_shader_parameter("bulb",light)
+	sheet.set_shader_parameter("tick",elapsed)
+	sheet.set_shader_parameter("storm",ferry.lightning if ferry.on else 0.)
+	projector.light_energy=.368*light
+	cold.light_energy=lerpf(.443,.861,light)
+	doorway.light_energy=.889+(ferry.beam*.97 if ferry.on else .067*sin(elapsed*2.8))
+
+func move_flask(g):
+	carried=g.read.has("bottle") and not g.read.has("bedfoot")
+	if carried:
+		if kettle.get_parent()!=g.eye:kettle.reparent(g.eye,false)
+		kettle.position=Vector3(.318,-.588,-.559)
+		kettle.rotation=Vector3(.068,.511,.114)
+	else:
+		if kettle.get_parent()!=root:kettle.reparent(root,false)
+		kettle.transform=kept
+		if g.read.has("bedfoot"):
+			kettle.position=Vector3(-1.65,.472,.738)
+			kettle.rotation.y=.25
+
+func enter(g):
+	build(g)
+	g.last_bus.off()
+	g.term.street.hide()
+	g.room.hide()
+	g.dad.hide()
+	g.girl.hide()
+	g.mist.hide()
+	root.show()
+	g.late=true
+	running=true
+	g.focusing=false
+	elapsed=0.
+	sleep_time=0.
+	after=g.read.has("ferry_port")
+	if AudioServer.get_driver_name()!="Dummy":sound.play()
+	g.ui.date_card="七    三〇六    ·    2021 年 9 月 24 日"
+	g.ui.date_time=4.32
+	g.ui.band=""
+	g.ui.journal_tip=0.
+	g.snd.hum.volume_db=-38.
+	g.snd.air.volume_db=-30.
+	var env=g.room.env
+	env.ambient_light_energy=.274
+	env.ambient_light_color=Color("8195b5")
+	env.fog_density=.013
+	env.fog_light_color=Color("475663")
+	env.background_color=Color("25314a")
+	g.ui.lens.set_shader_parameter("cold",.364)
+	g.ui.lens.set_shader_parameter("fright",0.)
+	g.place(HERE+Vector3(-.128,0,2.896),HERE+Vector3(.244,1.374,-2.481))
+	move_flask(g)
+	refresh(g)
+
+func leave(g):
+	if not running:return
+	running=false
+	if kettle.get_parent()!=root:kettle.reparent(root,false)
+	kettle.transform=kept
+	carried=false
+	sound.stop()
+	if view:view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	root.hide()
+	g.ui.bike_talk=0.
+	g.ui.date_time=0.
+
+func walk(g,dt):
+	elapsed+=dt
+	if carried:
+		kettle.visible=not ferry.on
+		kettle.rotation.z=.136+sin(g.step*8.3)*.076*minf(1.,g.player.velocity.length())
+	sleep_time-=dt
+	if sleep_time<0.:
+		sleep_time=.097
+		refresh(g)
+	next_bell-=dt
+	if next_bell<0.:
+		next_bell=18.78
+		g.snd.fx("ring",-24,1.162,HERE+Vector3(.426,1.864,-3.964))
+	if g.ui.caption!="" or g.focusing:return
+	if after and not g.read.has("wetwindow") and g.player.position.z>1.61:
+		g.read["wetwindow"]=true
+		g.night.cue_voice(g,"田昊","周远，周末把船带给她。跟她说座儿满了。")
+
+func offer(g,ids):
+	if g.phase!="dorm":return
+	for k in TARGETS:
+		if k=="dorm" or (k=="bedfoot" and not carried):continue
+		if k=="theatre" and not g.read.has("ferry_port"):ids.append(k)
+		elif k!="theatre" and not g.read.has(k):ids.append(k)
+
+func event(g,cmd):
+	match cmd:
+		"lift306","warm306":
+			move_flask(g)
+			g.snd.fx("tin",-13,.742,kettle.global_position)
+			if carried:g.ui.tip("田昊在左手靠门的下铺。",5.)
+		"film306":
+			ferry.begin(g)
+			return true
+		"wait306":
+			if carried:
+				g.read["bedfoot"]=true
+				move_flask(g)
+				g.timeline.push_front("周远|临走，我把壶搁在他床脚。隔着被子试了试，不烫。")
+		"ding306":g.snd.fx("ring",-12,1.1)
+		"leave306":leave(g)
+	return false
+
+func recall(g,id):
+	if id=="theatre" and g.read.has("film_paused"):
+		g.timeline=["田昊|再给他们来一遍？","!film306"]
+	if id=="bags" and g.read.has("ferry_port"):
+		var end="桥洞底下" if g.read.ferry_port=="bridge" else "他家门口"
+		g.timeline.insert(2,"周远|袋里还夹了张电影票。终点，"+end+"。")
+	if id=="kettle" and g.read.has("bedfoot"):
+		g.timeline=["田昊|这壶还记得你。","周远|上回顶你脚心那个？","田昊|嗯。我妈给它换了个塞子。还是跳。"]
+	if id=="goodbye" and g.read.has("ferry_port"):
+		var lines=["赵小满|上次你说寝室的座儿满了。王杰说，其实一共就俩人。","周远|他光数了下铺，上铺还有俩。"] if g.read.has("wetwindow") else ["赵小满|那条鱼，你后来还演过吗？","周远|就一场。下雨那天。"]
+		if g.read.get("ferry_hidden")==true:lines+=["赵小满|你关了灯以后，鱼肚子上是不是还有点亮？","周远|嗯。","赵小满|那一小块，剪的是我旧闹钟的指针。"]
+		else:lines+=["周远|查寝的也看了。","赵小满|那她收票了没？","周远|她给了块水果糖。"]
+		g.timeline=lines+g.timeline

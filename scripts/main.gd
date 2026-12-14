@@ -27,6 +27,7 @@ var saves=preload("res://scripts/bookmarks.gd").new()
 var origin
 var west=preload("res://scripts/world/west.gd").new()
 var night=preload("res://scripts/chapters/night_study.gd").new()
+var dorm=preload("res://scripts/chapters/dormitory.gd").new()
 var meal=preload("res://scripts/chapters/refectory.gd").new()
 var notices=preload("res://scripts/play/backboard.gd").new()
 var timeline=[]
@@ -126,6 +127,9 @@ func _ready():
 	spots.merge(night.TARGETS)
 	next.merge(night.ORDER,true)
 	story.merge(night.LINES,true)
+	spots.merge(dorm.TARGETS)
+	next.merge(dorm.ORDER,true)
+	story.merge(dorm.LINES,true)
 	spots.merge(park.TARGETS)
 	next.merge(park.ORDER,true)
 	story.merge(park.LINES)
@@ -391,6 +395,11 @@ func pause_game(on):
 	if on and ui.game: ui.game.cancel_press()
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
+	# Godot resumes all pausable streams here, including sounds that were
+	# intentionally paused when the player walked into the other building.
+	if not on and west.active:
+		for p in west.paused_sounds+score.deck:
+			if is_instance_valid(p) and p.playing:p.stream_paused=true
 
 func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready(): shutdown()
@@ -441,6 +450,7 @@ func _physics_process(dt):
 		west.around(self,dt)
 		return
 	if night.running:night.walk(self,dt)
+	if dorm.running:dorm.walk(self,dt)
 	room.landing.record(self,motion,dt)
 	if meal.running:meal.advance(self,dt)
 	if phase=="player" and focusing and park.tape and park.tape.visible:park.deck.turn(-dt*5.62)
@@ -485,6 +495,7 @@ func update_target():
 		return
 	var candidates=[phase]
 	if night.running:night.offer(self,candidates)
+	if dorm.running:dorm.offer(self,candidates)
 	if meal.running:meal.offer(self,candidates)
 	notices.offer(self,candidates)
 	if not park.allowed(self): candidates.clear()
@@ -536,6 +547,7 @@ func play_lines(id):
 	notices.recall(self,id)
 	meal.recall(self,id)
 	room.landing.recall(self,id)
+	dorm.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
@@ -630,7 +642,8 @@ func cue(cmd):
 		"put_back":notices.restore(self)
 		"latch":room.landing.turn(self,false)
 		"punch_meal","lift_meal","settle_meal","food_back","flip_meal_card":return meal.event(self,cmd)
-		"senior_day","again_day","breakfast_day":
+		"lift306","warm306","film306","wait306","ding306","leave306":return dorm.event(self,cmd)
+		"senior_day","again_day","breakfast_day","dorm_day":
 			transition(cmd)
 			return true
 		"on_bag","bag_taken","at_machine","reject","window_sound","at_glass","signal","glass_answer","back_window","return_card","night_exit":
@@ -944,6 +957,7 @@ func stage_scene(id):
 		"pavilion_day","seek_day": park.enter(self,id=="seek_day")
 		"dawn_day": morning.scene(self)
 		"breakfast_day":meal.enter(self)
+		"dorm_day":dorm.enter(self)
 		"senior_day","again_day":night.enter(self,"bags" if id=="senior_day" else "walkout")
 		"newmate_day","duty_day","exam_day","saturday_day","winter_day","photo_day","adult_day":
 			if id=="exam_day":

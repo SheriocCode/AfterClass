@@ -168,7 +168,7 @@ func run(g):
 			if id=="book" and i in [0,1,4]: await shot(g,"page"+str(g.notebook.current))
 			if i==0 or (i==1 and id in ["book","return"]): await shot(g,id)
 			g.use()
-	await campaign(g,[["exhibit",1.213,3.941],["stapler",1.224,-3.08],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79]])
+	await campaign(g,[["exhibit",1.213,3.941],["stapler",1.224,-3.08],["dorm",712.,2.392],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79]])
 	print("STORY_OK ",g.phase)
 	assert(g.ui.final and g.truth)
 	await shot(g,"end")

@@ -23,7 +23,7 @@ void fragment(){
 	float wear=.13*medium+.08*grit+.09*large;
 	float ao=1.;
 	ROUGHNESS=.88;
-	SPECULAR=.23;
+	SPECULAR=.084;
 	if(surface_kind<.5){
 		// Dull enamel, metal, paper, painted trim.
 		wear+=.12*micro;
@@ -35,8 +35,8 @@ void fragment(){
 		wear+=.45*rings+.23*noise(uv*vec2(1.,13.))+.09*micro;
 		vec2 edge=min(UV,1.-UV);
 		base=mix(base,vec3(.85,.65,.42),.27*(1.-smoothstep(.002,.015,min(edge.x,edge.y))));
-		ROUGHNESS=.61+.19*medium;
-		SPECULAR=.39;
+		ROUGHNESS=.749+.16*medium;
+		SPECULAR=.122;
 	}else if(surface_kind<2.5){
 		// Chalky plaster, patched paint, dust and damp marks near skirting.
 		float drips=noise(face*vec2(4.2,.4));
@@ -60,8 +60,8 @@ void fragment(){
 		base-=vec3(.08)*(1.-smoothstep(-.32,-.185,micro));
 		vec2 edge=min(UV,1.-UV);
 		ao*=.78+.22*smoothstep(0.,.014,min(edge.x,edge.y));
-		ROUGHNESS=.49+.24*large;
-		SPECULAR=.41;
+		ROUGHNESS=.706+.226*large;
+		SPECULAR=.184;
 	}else{
 		// Old chalk on a wet-wiped blackboard.
 		float wipe=noise(face*vec2(.58,5.3)+vec2(0.,.13*sin(face.x*4.)));

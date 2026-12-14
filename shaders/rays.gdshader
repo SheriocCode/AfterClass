@@ -10,5 +10,5 @@ void fragment(){
 	float panes=.43+smoothstep(-.86,-.4,mask)*.54;
 	float falloff=smoothstep(.0,.069,q.y)*(1.-smoothstep(.016,1.,q.y));
 	ALBEDO=color;
-	ALPHA=.072*rays*panes*falloff*(.65+film);
+	ALPHA=.048*rays*panes*falloff*(.65+film);
 }

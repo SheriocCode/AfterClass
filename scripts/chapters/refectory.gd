@@ -222,18 +222,18 @@ func light(g):
 	sun=w.sun.duplicate()
 	root.add_child(sun)
 	sun.light_color=Color("ffd59b")
-	sun.light_energy=1.687
+	sun.light_energy=.998
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=36.
 	sun.look_at(sun.global_position+Vector3(1.,-.237,.34),Vector3.UP)
 	for x in [-7.57,-2.54,2.54,7.579]:
 		for z in [-2.051,2.672,6.713]:
-			var l=w.lamp(x,3.063,z,1.068 if z<0 else .813,"e1efd0" if z<2.7 else "d1edd7",5.677,root)
+			var l=w.lamp(x,3.063,z,.768 if z<0 else .558,"e1efd0" if z<2.7 else "d1edd7",5.677,root)
 			l.shadow_enabled=false
 			glow.append(l)
 	for i in range(3):
-		w.lamp(-5.68+i*5.68,2.131,-5.057,1.56,"ffe4af",3.471,root).shadow_enabled=false
-		w.lamp(-9.06,2.11,-3.176+i*4.113,1.03,"ffd8a8",5.984,root).shadow_enabled=false
+		w.lamp(-5.68+i*5.68,2.21,-4.753,.689+(.173 if i==1 else 0.),"ffe4af",3.471,root).shadow_enabled=false
+		w.lamp(-9.06,2.11,-3.176+i*4.113,.621,"ffd8a8",5.984,root).shadow_enabled=false
 	var shafts=ShaderMaterial.new()
 	shafts.shader=preload("res://shaders/rays.gdshader")
 	shafts.set_shader_parameter("grain",w.grain_map)
@@ -254,7 +254,7 @@ func sound(g):
 	if not g.snd.bank.has("hiss"):g.snd.bank.hiss=g.snd.synth("hiss")
 	var hiss=g.snd.loop("hiss",-45.)
 	hiss.pitch_scale=.757
-	hiss.stream_paused=true
+	hiss.stop()
 	streams.append(hiss)
 	for k in ["clatter","charge","spill"]:
 		if not g.snd.bank.has(k):g.snd.bank[k]=g.snd.synth(k)
@@ -279,14 +279,15 @@ func enter(g):
 	g.ui.journal_tip=0.
 	g.ui.lens.set_shader_parameter("cold",.031)
 	g.ui.lens.set_shader_parameter("fright",0.)
-	w.env.ambient_light_energy=.453
+	w.env.ambient_light_energy=.391
 	w.env.ambient_light_color=Color("cee3da")
-	w.env.fog_density=.0096
+	w.env.fog_density=.0064
 	w.env.fog_light_color=Color("ddd3b8")
 	w.env.background_color=Color("ffdfa0")
 	g.snd.air.volume_db=-33.
 	g.snd.hum.volume_db=-32.
-	for s in streams:s.stream_paused=false
+	if AudioServer.get_driver_name()!="Dummy":
+		for s in streams:s.play()
 	g.place(CENTER+Vector3(.043,0.,6.282),CENTER+Vector3(-1.586,1.558,-5.55))
 	g.eye.fov=66.
 	sounded=false
@@ -316,7 +317,7 @@ func leave(g):
 	g.ui.bike_talk=0.
 	g.ui.bike_tip=""
 	g.ui.hint_time=0.
-	for s in streams:s.stream_paused=true
+	for s in streams:s.stop()
 
 func serve(key):
 	chosen=key

@@ -367,9 +367,12 @@ func enter(g,target):
 		g.ui.fade=0.
 		g.ui.west=true
 		active=true
+		if g.dorm.running and g.dorm.carried:g.dorm.kettle.hide()
 		root.show()
 		if drizzle:drizzle.emitting=true
-		for s in streams:s.stream_paused=false
+		if AudioServer.get_driver_name()!="Dummy":
+			for s in streams:
+				if not s.playing:s.play()
 		held_umbrella=g.read.get("west_open",false)==true
 		here=0.
 		chime=9.
@@ -413,7 +416,7 @@ func leave(g):
 	for n in hidden:
 		if is_instance_valid(n):n.show()
 	hidden.clear()
-	for s in streams:s.stream_paused=true
+	for s in streams:s.stop()
 	for s in paused_sounds:
 		if is_instance_valid(s):s.stream_paused=false
 	paused_sounds.clear()
@@ -434,6 +437,7 @@ func leave(g):
 	g.eye.fov=return_state.angle
 	g.eye.cull_mask=return_state.mask
 	g.ui.west=false
+	if g.dorm.running and g.dorm.carried:g.dorm.kettle.show()
 	g.notices.update(g)
 	g.focusing=false
 	g.ui.postscript=book.echo(g)
