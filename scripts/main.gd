@@ -375,7 +375,7 @@ func _input(ev):
 	if ui.options.size()>0 and ev is InputEventMouse:
 		var index=ui.option_at(ev.position)
 		if index>=0:
-			ui.picked=index
+			ui.reply.pick(self,index)
 			if click: choose(index)
 		return
 	if ev is InputEventMouseMotion and not focusing:
@@ -386,7 +386,7 @@ func _input(ev):
 		guide()
 		return
 	if ui.options.size()>0:
-		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]: ui.picked=1-ui.picked
+		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]:ui.reply.pick(self,1-ui.picked)
 		if key in [KEY_1,KEY_2]:
 			choose(key-KEY_1)
 			return
@@ -601,6 +601,8 @@ func advance():
 		var row=timeline.pop_front()
 		if row is Array:
 			ui.options=row.slice(0,2)
+			ui.reply.since=0.
+			snd.fx("paper",-17,1.27)
 			branches=row.slice(2,4)
 			Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 			ui.picked=0
@@ -837,11 +839,14 @@ func late_cue(cmd):
 			return true
 		"form":
 			ui.form=true
+			ui.reply.form_time=0.
+			ui.written=""
 			hold_view(Vector3(60,0,-9.009),Vector3(60,1.016,-10.24))
 			snd.fx("paper")
 		"wish1","wish2":
 			wish=1 if cmd=="wish1" else 2
-			ui.written="听我把一句话说完。" if wish==1 else "进我屋之前，先敲敲门。" 
+			ui.written="听我把一句话说完。" if wish==1 else "进我屋之前，先敲敲门。"
+			ui.reply.signed_time=0.
 			snd.fx("paper",-8,.72)
 		"recall":
 			if wish==1:

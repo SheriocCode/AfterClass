@@ -275,26 +275,12 @@ func title_move(ui,step):
 	seen_mouse=ui.get_local_mouse_position()
 	nav_key=true
 
-func choice(ui,i):
-	return Rect2(ui.size.x*.5-412,ui.size.y-177+i*68,824,57)
-
 func dialogue(ui):
 	var mid=ui.size*.5
 	var h=ui.size.y
 	ui.draw_texture_rect(ui.grad,Rect2(0,h-314,ui.size.x,314),false)
 	if not ui.options.is_empty():
-		for i in ui.options.size():
-			var current=i==ui.picked
-			var area=choice(ui,i)
-			var p=area.position
-			box(ui,p+Vector2(4,4),area.size,Color("142021ab"))
-			box(ui,p,area.size,Color("eddfbf") if current else Color("192b2bf5"))
-			dashed(ui,p+Vector2(73,2),p+Vector2(73,55),Color(TEAL if current else CHALK,.5),1.,5.)
-			print_ink(ui,"0"+str(i+1),p+Vector2(36,36),24,VERMILION if current else MINT,mono,1)
-			print_ink(ui,ui.options[i],p+Vector2(103,37),27,BLACK if current else CHALK,hand,0,0,693)
-			if current:
-				var x=p+Vector2(36,28)
-				ui.draw_arc(x,21.,.3,TAU+.62,46,VERMILION,1.65,true)
+		ui.reply.sheet(ui)
 		return
 	var p=Vector2(mid.x,h-112)
 	if ui.who!="":

@@ -44,6 +44,19 @@ func run():
 	await frame("announcer")
 	g.ui.options=["每次值日，他都主动留下来。","上课总跟旁边那个女生说话。"]
 	await frame("fork")
+	g.ui.form=true
+	g.ui.caption="你希望家长回家后做的第一件事？"
+	g.ui.who="家长会回执   /   背面"
+	g.ui.options=["听我把一句话说完。","进我屋之前，先敲敲门。"]
+	g.ui.picked=1
+	await frame("slip_wish")
+	g.ui.written=g.ui.options[1]
+	g.ui.options=[]
+	g.ui.who="周远"
+	g.ui.caption="两下就行。我在屋里能听见。"
+	await frame("after_sign")
+	g.ui.written=""
+	g.ui.form=false
 	g.ui.options=[]
 	g.ui.replay.open(g)
 	await frame("recall_log",22)

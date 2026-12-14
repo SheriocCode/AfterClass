@@ -50,6 +50,7 @@ var replay=preload("res://scripts/ui/transcript.gd").new()
 var log_open=false
 var form=false
 var written=""
+var reply=preload("res://scripts/ui/reply.gd").new()
 var film=true
 var bob=true
 var sensitivity=1.
@@ -109,31 +110,11 @@ func draw_finder():
 func remember(speaker,line):
 	history.append([speaker,line])
 
-func option_at(p):
-	if options.is_empty(): return -1
-	for j in 2:
-		if choice_rect(j).has_point(p): return j
-	return -1
-
-func choice_rect(j):return press.choice(self,j)
+func option_at(p):return reply.hit(self,p)
+func choice_rect(j):return reply.pose(self)*reply.row(self,j)
 func draw_log():replay.draw(self)
 
-func form_card(mid):
-	draw_rect(Rect2(Vector2.ZERO,size),Color(.025,.036,.046,.52))
-	draw_set_transform(mid-Vector2(0,84),-.023,Vector2.ONE)
-	draw_rect(Rect2(-372,-223,756,458),Color(.035,.028,.026,.52))
-	draw_rect(Rect2(-378,-231,756,462),Color("e3d8bb"))
-	draw_rect(Rect2(-342,-133,684,322),Color("706954"),false,1.5)
-	say("家 长 会 回 执",Vector2(0,-167),38,shade,1,true)
-	for y in [-71,104]:
-		draw_line(Vector2(-342,y),Vector2(342,y),Color("6f6654"),1.4)
-	say("高二（三）班       姓名    周 远",Vector2(-314,-91),24,shade,0,true)
-	say("你希望家长回家后做的第一件事？",Vector2(-314,-21),26,shade,0,true)
-	draw_line(Vector2(-309,66),Vector2(304,66),Color("96917c"),1.5)
-	if written!="":
-		say(written,Vector2(-269,51),33,Color("2a4360"),0,true)
-	say("家长签名    ______________",Vector2(16,161),23,shade,0,true)
-	draw_set_transform(Vector2.ZERO)
+func form_card(mid):reply.receipt(self,mid)
 
 func init(r):
 	font=r.sans
@@ -162,6 +143,7 @@ func _process(dt):
 	if log_open:replay.step(dt)
 	elif paused:pass_card.advance(dt)
 	if not paused and not album:
+		if not log_open and not journal.opened:reply.advance(dt)
 		hint_time-=dt
 		touch_time-=dt
 		if not riding: bike_talk-=dt
