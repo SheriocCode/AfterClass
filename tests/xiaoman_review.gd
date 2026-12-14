@@ -1,6 +1,6 @@
 extends SceneTree
 ## Standalone asset check. Does not load or modify the story.
-const PATH = "res://assets/Xiaoman_Review.glb"
+const PATH = "res://assets/archive/Xiaoman_Review.glb"
 const OUT = "res://tools/xiaoman_v03/"
 var subject: Node3D
 var camera: Camera3D

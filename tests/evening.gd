@@ -23,7 +23,7 @@ func run():
 	g.testing=true
 	g.ui.title=false
 	g.locked=true
-	q=preload("res://scripts/night_study.gd").new()
+	q=preload("res://scripts/chapters/night_study.gd").new()
 	q.enter(g,"bags")
 	g.phase="bags"
 	await snap("evening",30)

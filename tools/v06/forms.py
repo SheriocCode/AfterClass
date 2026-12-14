@@ -140,5 +140,5 @@ def output(name,camera=(2,1.7,4),at=(0,1,0)):
             view.view_perspective='PERSP'
     bpy.context.preferences.filepaths.save_version=0
     bpy.ops.wm.save_as_mainfile(filepath=str(HERE/(name+'.blend')),compress=True)
-    bpy.ops.export_scene.gltf(filepath=str(ROOT/'assets'/(name+'.glb')),export_format='GLB',export_apply=True,export_yup=True,export_animations=False,export_vertex_color='ACTIVE',export_all_vertex_colors=True)
+    bpy.ops.export_scene.gltf(filepath=str(ROOT/'assets'/'scenes'/(name+'.glb')),export_format='GLB',export_apply=True,export_yup=True,export_animations=False,export_vertex_color='ACTIVE',export_all_vertex_colors=True)
     print(name,'EXPORTED')

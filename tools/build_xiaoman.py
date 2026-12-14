@@ -382,4 +382,4 @@ for node in [eyes,lips,head,sit,stand,body]:
     if len(parts)>1:bpy.ops.object.join()
     parts[0].name=node.name+"Geo"
 print("XIAOMAN triangles",sum(len(p.vertices)-2 for o in bpy.context.scene.objects if o.type=="MESH" for p in o.data.polygons))
-bpy.ops.export_scene.gltf(filepath=os.path.join(root,"assets","Xiaoman.glb"),export_format="GLB",export_yup=True,export_animations=False,export_cameras=False,export_lights=False,export_tangents=False,export_vertex_color='ACTIVE')
+bpy.ops.export_scene.gltf(filepath=os.path.join(root,"assets","actors","Xiaoman.glb"),export_format="GLB",export_yup=True,export_animations=False,export_cameras=False,export_lights=False,export_tangents=False,export_vertex_color='ACTIVE')

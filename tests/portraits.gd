@@ -1,4 +1,4 @@
-extends "res://scripts/review.gd"
+extends "res://scripts/actors/review.gd"
 # Same rest pose from the front and in profile. Also check expression handles
 # on an isolated face, including the junction between the neck and the collar.
 var suffix=""

@@ -345,4 +345,4 @@ for name,(vs,fs,cs,bev) in groups.items():
     print("BUILT",name,len(fs))
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(root/"tools"/"EastGate.blend"))
-bpy.ops.export_scene.gltf(filepath=str(root/"assets"/"EastGate.glb"),export_format='GLB',export_apply=True,export_yup=True)
+bpy.ops.export_scene.gltf(filepath=str(root/"assets"/"archive"/"EastGate.glb"),export_format='GLB',export_apply=True,export_yup=True)

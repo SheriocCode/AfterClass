@@ -10,4 +10,4 @@ body.name='Recorder'
 body.data.transform(Matrix.Scale(.52/body.dimensions.y,4) @ Matrix.Rotation(-math.pi/2,4,'Z') @ body.matrix_world)
 body.matrix_world=Matrix.Identity(4)
 print("RECORDER",len(body.data.polygons))
-bpy.ops.export_scene.gltf(filepath=str(root/'assets/Recorder.glb'),export_format='GLB',export_animations=False,export_tangents=True)
+bpy.ops.export_scene.gltf(filepath=str(root/'assets/props/Recorder.glb'),export_format='GLB',export_animations=False,export_tangents=True)

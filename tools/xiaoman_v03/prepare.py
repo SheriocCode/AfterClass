@@ -56,6 +56,6 @@ bpy.ops.wm.save_as_mainfile(filepath=str(folder / 'Xiaoman_Master.blend'), compr
 mod.show_viewport = mod.show_render = True
 bpy.ops.object.modifier_apply(modifier=mod.name)
 print('PREVIEW', len(mesh.vertices), len(mesh.polygons))
-bpy.ops.export_scene.gltf(filepath=str(folder.parents[1] / 'assets' / 'Xiaoman_Review.glb'),
+bpy.ops.export_scene.gltf(filepath=str(folder.parents[1] / 'assets' / 'archive' / 'Xiaoman_Review.glb'),
     export_format='GLB', export_yup=True, export_animations=False,
     export_image_format='AUTO', export_tangents=True, export_keep_originals=False)

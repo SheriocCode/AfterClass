@@ -282,7 +282,7 @@ def build(name,goal,limit):
                 im.pack()
     rig.select_set(True)
     bpy.ops.wm.save_as_mainfile(filepath=str(here/(name+'06.blend')),compress=True)
-    bpy.ops.export_scene.gltf(filepath=str(root/'assets'/(name+'06.glb')),export_format='GLB',use_selection=True,
+    bpy.ops.export_scene.gltf(filepath=str(root/'assets'/'actors'/(name+'06.glb')),export_format='GLB',use_selection=True,
         export_yup=True,export_animations=False,export_morph=True,export_morph_normal=False,export_skins=True,
         export_image_format='AUTO',export_tangents=True,export_vertex_color='ACTIVE',export_all_vertex_colors=True)
 for char,goal,limit in [('Xiaoman',55500,1.427),('Father',38500,1.49)]:

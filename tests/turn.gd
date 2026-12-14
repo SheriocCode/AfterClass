@@ -4,7 +4,7 @@ func _initialize():
 	call_deferred("run")
 
 func run():
-	var world=preload("res://scripts/winter.gd").new()
+	var world=preload("res://scripts/world/winter.gd").new()
 	world.kit("Classroom06")
 	root.add_child(world)
 	var cam=Camera3D.new()
@@ -34,7 +34,7 @@ func run():
 	fill.light_color=Color("dce4ff")
 	fill.light_energy=.42
 	for i in 3:
-		var girl=preload("res://scripts/xiaoman.gd").new()
+		var girl=preload("res://scripts/actors/xiaoman.gd").new()
 		world.add_child(girl)
 		girl.make(world)
 		girl.following=false

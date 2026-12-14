@@ -8,7 +8,7 @@ import numpy as np
 RATE = 24000
 TAU = np.pi * 2
 ROOT = Path(__file__).resolve().parents[2]
-DST = ROOT / 'assets'
+DST = ROOT / 'assets' / 'music'
 rng = np.random.default_rng(20220527)
 def clock(n):
     return np.arange(n) / RATE

@@ -7,5 +7,5 @@ if not exist "%ENGINE%" (
   pause
   exit /b 1
 )
-start "" "%ENGINE%" --path "%~dp0." --script res://scripts/review.gd
+start "" "%ENGINE%" --path "%~dp0." --script res://scripts/actors/review.gd
 endlocal

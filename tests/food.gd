@@ -18,7 +18,7 @@ func run():
 	g.ui.title=false
 	g.ui.dot=false
 	g.locked=true
-	meal=preload("res://scripts/refectory.gd").new()
+	meal=preload("res://scripts/chapters/refectory.gd").new()
 	meal.enter(g)
 	await save_img("foodhall")
 	g.ui.date_time=0.
