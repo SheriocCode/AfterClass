@@ -7,6 +7,9 @@ const LastPic=preload("res://scripts/chapters/afterimage.gd")
 var empty_room
 var station=0
 var boat_port=""
+const Scale=preload("res://scripts/play/scale.gd")
+var kg=0
+var pulled=false
 const PAGES=8
 const SHIFT=Vector2(-603,-361)
 const BLUE=Print.BLUE
@@ -145,6 +148,10 @@ func collect(g):
 	if data is PackedByteArray and data.size()==540*360*3:
 		photo=ImageTexture.create_from_image(Image.create_from_data(540,360,false,Image.FORMAT_RGB8,data))
 		add("底片","六月","编号  037","相机里最后一张。我留下来了。","寄到哪儿那一栏，一直没填。","photo")
+	if r.get("paper_bill",false):
+		pulled=r.get("paper_torn",false)
+		kg=Scale.Stand.weighed(r.get("paper_sold",[]),pulled)
+		add("旧书摊","六月","八毛钱一斤","阿姨说，这个票给你拿着。","一长条名字刚好够做书签。" if pulled else ("书包一点也没轻。" if kg==0 else "可别把钥匙卖了。"),"balance")
 	empty_room=LastPic.photo(r)
 	if empty_room:
 		add("手机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "班群好久没这么热闹了。","照片左上角，二〇二六年六月。" if r.get("recent_era")==2026 else "拍摄日期，二〇二〇年十月十六日。","recent")
@@ -266,6 +273,25 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="balance":
+		Print.paper(ui,Rect2(-211,-145,335,267),Color("eee0c1"))
+		label(ui,"东门旧书收购", -42,-89,30,RED)
+		rule(ui,-184,-65,275,RED,1.6)
+		rule(ui,-184,-60,275,RED)
+		label(ui,"净重     "+str(kg)+" 克",-45,-17,25,BLUE)
+		label(ui,"合计     %.2f 元"%(Scale.cents(kg)*.01),-45,35,25,BLUE)
+		label(ui,"2022 年 6 月   学生联",-46,86,22,RED)
+		if pulled:
+			Print.paper(ui,Rect2(104,-194,112,377),Color("d8cba8"))
+			for i in 8:
+				rule(ui,107,-151+i*46,106,Color("86765e"),1.2)
+				label(ui,["姓名","陶森","吴薇","周远","陈科","乔丹","李想","赵小满"][i],159,-163+i*46,24,BLUE)
+			Print.oval(ui,Vector2(159,-32),86,41,RED,2.)
+		else:
+			Print.oval(ui,Vector2(87,36),102,84,RED,2.)
+			label(ui,"复 核",86,45,24,RED)
+		Print.tape(ui,Vector2(-211,-127),141,-.356)
+		return
 	if kind=="lantern":
 		Print.paper(ui,Rect2(-191,-98,382,198),Color("e8cb8c"))
 		label(ui,"三 〇 六     今 晚 一 场",0,-49,25,RED)

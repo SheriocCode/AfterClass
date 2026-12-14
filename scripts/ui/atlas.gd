@@ -357,7 +357,11 @@ func traces(i):
 			if now.has("stapler"):a.append("两笔，画上两个人。" if not now.has("byline") else "写了四个字，周赵远满。")
 			if now.has("walkout"):a.append("两个人一起下的楼。" if now.has("returned_signal") else "带走了第二张通校证。")
 			return a
-		8:return ["相纸夹在错题本里。"] if now.has("class_print") else []
+		8:
+			var a=[]
+			if now.has("class_print"):a.append("相纸夹在错题本里。")
+			if now.has("paper_bill"):a.append("姓名栏做了书签。" if now.get("paper_torn") else ("书包轻了不少。" if not now.paper_sold.is_empty() else "三本书都拿回了家。"))
+			return a
 		9:return ["又见到那张伍角车票。"] if now.has("lastdesk") else []
 		10:return ["已去过雨廊。"] if now.has("west_visit") else []
 	return []

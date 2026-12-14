@@ -32,6 +32,13 @@ func read_page(id):
 	if not data.get("time") is float or not data.get("history") is Array: return {}
 	if not data.get("marks") is PackedByteArray or data.marks.size()!=512*640*4: return {}
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
+	var seen=data.read.get("paper_seen",0)
+	var sold=data.read.get("paper_sold",[])
+	if not seen is int or seen<0 or seen>7 or not sold is Array or sold.size()>3:return {}
+	for i in sold:
+		if not i is int or not i in [0,1,2] or sold.count(i)!=1:return {}
+	for k in ["paper_torn","paper_bill","paper_wait"]:
+		if not data.read.get(k,false) is bool:return {}
 	for k in ["heard","truth","praised"]:
 		if not data.get(k) is bool: return {}
 	for pair in data.history:
@@ -70,7 +77,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("west_") or key in ["recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
+		if key.begins_with("west_") or key.begins_with("paper_") or key in ["recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
@@ -127,6 +134,9 @@ func restore(g,id):
 		g.place(Vector3(100.653,0,1.35),g.spots.bus[0])
 	elif id in ["newmate","duty","rank","ride","girl","camera","lastdesk"]:
 		g.term.scene(g,id)
+	elif id=="goodbye":
+		g.term.scene(g,"camera")
+		g.place(Vector3(101.431,0,1.543),Vector3(100.619,1.159,-1.38))
 	elif id in ["bags","swipe","walkout"]:g.night.enter(g,id)
 	elif id=="soda":g.stage_scene("pavilion_day")
 	elif id=="proof":g.stage_scene("dawn_day")

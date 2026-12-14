@@ -21,6 +21,7 @@ var spring=preload("res://scripts/chapters/afterward.gd").new()
 var touch=preload("res://scripts/world/practical.gd").new()
 var last_bus=preload("res://scripts/chapters/line_7.gd").new()
 var graduation=preload("res://scripts/chapters/graduation.gd").new()
+var resale=preload("res://scripts/chapters/resale.gd").new()
 var afterphoto=preload("res://scripts/chapters/afterimage.gd").new()
 var snow=preload("res://scripts/chapters/snow_walk.gd").new()
 var saves=preload("res://scripts/bookmarks.gd").new()
@@ -127,6 +128,8 @@ func _ready():
 	spots.merge(night.TARGETS)
 	next.merge(night.ORDER,true)
 	story.merge(night.LINES,true)
+	spots.merge(resale.TARGETS)
+	story.merge(resale.LINES)
 	spots.merge(dorm.TARGETS)
 	next.merge(dorm.ORDER,true)
 	story.merge(dorm.LINES,true)
@@ -393,7 +396,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -451,6 +454,7 @@ func _physics_process(dt):
 		return
 	if night.running:night.walk(self,dt)
 	if dorm.running:dorm.walk(self,dt)
+	resale.walk(self,dt)
 	room.landing.record(self,motion,dt)
 	if meal.running:meal.advance(self,dt)
 	if phase=="player" and focusing and park.tape and park.tape.visible:park.deck.turn(-dt*5.62)
@@ -496,6 +500,7 @@ func update_target():
 	var candidates=[phase]
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
+	resale.offer(self,candidates)
 	if meal.running:meal.offer(self,candidates)
 	notices.offer(self,candidates)
 	if not park.allowed(self): candidates.clear()
@@ -548,6 +553,7 @@ func play_lines(id):
 	meal.recall(self,id)
 	room.landing.recall(self,id)
 	dorm.recall(self,id)
+	resale.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
@@ -638,6 +644,9 @@ func set_phase(id,write=true):
 
 func cue(cmd):
 	match cmd:
+		"on_scale":
+			resale.scales.begin(self)
+			return true
 		"answer_group":timeline=afterphoto.echo(self)+timeline
 		"put_back":notices.restore(self)
 		"latch":room.landing.turn(self,false)

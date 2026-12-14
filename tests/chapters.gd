@@ -42,7 +42,7 @@ func run(g):
 		ok=ok and hash(fresh.mist.marks.get_data())==hash(page.marks)
 		match page.id:
 			"bus": ok=ok and fresh.term.blocks.Closure.is_visible_in_tree() and not fresh.girl.visible
-			"camera": ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible
+			"camera","goodbye": ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible and fresh.resale.stand.root.is_visible_in_tree()
 			"newmate": ok=ok and fresh.term.autumn.bag.is_visible_in_tree()
 			"duty": ok=ok and fresh.term.autumn.essay.is_visible_in_tree()
 			"dorm": ok=ok and fresh.dorm.running and fresh.dorm.nodes.Bedsheet.is_visible_in_tree() and fresh.dorm.carried==(page.read.has("bottle") and not page.read.has("bedfoot"))

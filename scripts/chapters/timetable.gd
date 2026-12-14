@@ -43,7 +43,8 @@ const TIMES={
 	"bus":"六月 · 和平街","soda":"十月 · 放学后","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
 	"slip":"十一月 · 年级组","ride":"十一月 · 七一路","racks":"十一月 · 回程","snack":"傍晚 · 冷面摊",
 	"podium":"十二月 · 讲台","window":"十二月 · 楼道","roll":"十二月 · 操场","return":"十二月 · 散会",
-	"father":"十二月 · 初雪","exhibit":"四月 · 作品展","dorm":"九月 · 雨夜","bags":"五月 · 晚自习"
+	"father":"十二月 · 初雪","exhibit":"四月 · 作品展","dorm":"九月 · 雨夜","bags":"五月 · 晚自习",
+	"goodbye":"六月 · 站牌旁"
 }
 
 # Stop labels are short enough for the handwritten strip on the ticket.
@@ -57,7 +58,7 @@ const STOPS=[
 	[["girl","她的速写本"],["podium","换你当老师"],["window","楼道尽头"]],
 	[["player","翻面 · 旧磁带"],["roll","空椅子"],["return","家长会散场"],["father","雪地里推车"]],
 	[["monday","周一早读"],["exhibit","春天那张画"],["dorm","三〇六 · 纸影戏"],["bags","熄灯前的两声"]],
-	[["camera","散场以后"]],
+	[["camera","合影台的相机"],["goodbye","旧书摊 · 道别"]],
 	[["lastdesk","空教室 · 拍一张"]]
 ]
 
@@ -73,5 +74,5 @@ const PAGES={
 	"exhibit":"七  春季作品展",
 	"dorm":"七  三〇六寝室",
 	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
-	"camera":"八  毕业照","lastdesk":"尾声  放学以后"
+	"camera":"八  毕业照","goodbye":"八  散场以后","lastdesk":"尾声  放学以后"
 }

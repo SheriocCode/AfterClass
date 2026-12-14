@@ -11,7 +11,7 @@ const TARGETS={
  "ride":[Vector3(99.43,.84,-1.48),"试试车座","站棚旁停着一辆绿自行车",2.25],
  "snack":[Vector3(102.95,1.16,-1.16),"把烤冷面分开","马路边的红白摊子还冒着热气",2.3],
  "camera":[Vector3(104,1.56,2.36),"从取景框里看","校门前，三脚架上的相机还没收",2.14],
- "goodbye":[Vector3(102.02,1.46,-.48),"站到小满旁边","合影台左手边，小满还没走",2.24],
+ "goodbye":[Vector3(102.02,1.46,-.48),"站到小满旁边","合影台左手边是小满。站牌旁还支着一个旧书摊。",2.24],
  "lastdesk":[Vector3(147.55,.82,.11),"摸一摸桌缝","窗边第三排只剩下一张双人桌",2.24],
  "lastglass":[Vector3(146.08,1.59,1.817),"朝玻璃呵一口气","回到那扇窗前，暖气片已经凉了",2.26]
 }
@@ -234,6 +234,7 @@ func scene(g,id):
 		motor.directional_shadow_max_distance=46
 	motor.look_at(motor.global_position+Vector3(.84,-.72,-.35),Vector3.UP)
 	motor.light_color=Color("ffdfac")
+	g.resale.stand.show_at(g,id=="camera")
 	motor.light_energy=.79
 	match id:
 		"bus":
