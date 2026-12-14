@@ -1,0 +1,15 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.gd text eol=lf
+*.gdshader text eol=lf
+*.tscn text eol=lf
+*.godot text eol=lf
+*.md text eol=lf
+*.glb binary
+*.blend binary
+*.ttf binary
+*.wav binary
+*.png binary
+*.jpg binary
+*.webp binary

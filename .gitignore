@@ -1,5 +1,33 @@
+# Local work, private reference material and credentials
+/.agents/
+/.codex/
+/zj_user_test/
+.env
+.env.*
+*.pem
+*.pfx
+*.key
+
+# Godot importer, verification captures and packaged builds
 .godot/
-.test/
-build/
+.import/
+/.test/
+/build/
+/dist/
 *.zip
+*.pck
+*.exe
+*.log
 *.tmp
+*.part
+*.bundle
+export_credentials.cfg
+
+# Blender and Python scratch data
+*.blend[0-9]*
+*.blend@
+__pycache__/
+*.py[cod]
+.venv/
+Thumbs.db
+.DS_Store
