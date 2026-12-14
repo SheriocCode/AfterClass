@@ -270,6 +270,28 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.sunny.mirror:
+		for i in 13:await tree.physics_frame
+		if v.mode=="light":
+			tap(KEY_E)
+			for i in 576:
+				await tree.physics_frame
+				if v.reveal==1.:break
+			assert(v.spots==3 and v.reveal==1.)
+			tap(KEY_E)
+			assert(g.read.has("sunspot") and not g.ui.game)
+			print("LIGHT_PASS")
+		elif "--reverse-tape" in OS.get_cmdline_user_args():
+			key(KEY_SPACE)
+			for i in 292:
+				if not g.ui.game:break
+				await tree.physics_frame
+			key(KEY_SPACE,false)
+			assert(g.read.rubbed)
+		else:
+			tap(KEY_E)
+			assert(not g.read.rubbed)
+		return
 	if v==g.dorm.ferry:
 		tap(KEY_1)
 		for i in 240:
@@ -594,6 +616,14 @@ func run(game):
 	await interact("newmate")
 	assert(g.phase=="looseleaf" and g.term.autumn.leaf.is_visible_in_tree())
 	await interact("looseleaf")
+	assert(g.phase=="blink" and g.sunny.running and g.sunny.scene.root.visible)
+	if not second:
+		await interact("ray")
+		assert(g.phase=="blink" and g.read.has("sunspot"))
+	await walk(-1.196,-3.141)
+	await interact("blink")
+	assert(g.phase=="duty" and g.read.has("empty_list")==second)
+	assert(not g.sunny.running and not g.sunny.scene.root.visible)
 	assert(not g.term.autumn.leaf.visible and g.term.autumn.essay.is_visible_in_tree())
 	await walk(1.23,3.91)
 	if not second:
@@ -814,6 +844,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("开一遍同学会"))!=take_phone)
 	print("AFTERIMAGE_PASS ",g.read.get("recent_to","none"))
 	assert(g.ui.replay.picked.is_empty()==second)
+	assert(g.ui.history.any(func(l):return l[1].contains("我给你留了张底"))==(not second))
 	assert(g.ui.history.any(func(line):return line[1].contains("想答，给人抢了"))==(seat=="row"))
 	assert(g.ui.history.any(func(line):return line[1].contains("那道题我都听懂了"))==(seat=="door"))
 	assert(g.ui.epilogue==(("正好" if not second else "上坡") if go_back else ("挂历纸" if not second else "后座")))

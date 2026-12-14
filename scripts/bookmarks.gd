@@ -42,7 +42,7 @@ func read_page(id):
 	if not seen is int or seen<0 or seen>7 or not sold is Array or sold.size()>3:return {}
 	for i in sold:
 		if not i is int or not i in [0,1,2] or sold.count(i)!=1:return {}
-	for k in ["paper_torn","paper_bill","paper_wait"]:
+	for k in ["paper_torn","paper_bill","paper_wait","sunspot","rubbed","empty_list"]:
 		if not data.read.get(k,false) is bool:return {}
 	for k in ["heard","truth","praised"]:
 		if not data.get(k) is bool: return {}
@@ -82,7 +82,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("west_") or key.begins_with("paper_") or key in ["seat_for","recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
+		if key.begins_with("west_") or key.begins_with("paper_") or key in ["sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
@@ -147,6 +147,7 @@ func restore(g,id):
 	elif id=="proof":g.stage_scene("dawn_day")
 	elif id=="breakfast":g.meal.enter(g)
 	elif id=="dorm":g.dorm.enter(g)
+	elif id=="blink":g.sunny.enter(g)
 	elif id=="player":
 		restore_winter(g,"window")
 		for parent in g.room.parents: parent.hide()

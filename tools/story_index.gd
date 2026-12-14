@@ -7,7 +7,7 @@ const Memory=preload("res://scripts/play/memory.gd")
 const OUTPUT="res://docs/章节索引.md"
 const GAME=[
 	["chapters/line_7","world/conductor","play/rail_race","chapters/semester"],
-	["chapters/semester","chapters/autumn","play/backboard"],
+	["chapters/semester","chapters/autumn","play/backboard","chapters/watch","play/glint","world/under_chalk"],
 	["chapters/semester","chapters/afterward","chapters/pavilion","play/lids"],
 	["chapters/morning","chapters/refectory","chapters/semester","chapters/report"],
 	["chapters/saturday","play/charcoal","chapters/semester"],

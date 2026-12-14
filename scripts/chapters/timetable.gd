@@ -16,7 +16,7 @@ const CONTENTS=[
 
 const CHAPTERS=[
 	"stop alight bus notice",
-	"newmate looseleaf",
+	"newmate looseleaf blink",
 	"duty erase soda caps",
 	"proof breakfast rank findname slip extension",
 	"ride downhill palace paper study racks uphill snack",
@@ -28,7 +28,7 @@ const CHAPTERS=[
 ]
 const INSERT=[
 	["末班","等车到站，还是靠窗坐坐？","小时候车窗上住过一个人。","车窗 · 下车铃"],
-	["开学","她擦掉了我爸旁边的人，","橡皮屑留在袖口。","车座 · 值日表"],
+	["开学","她擦掉了我爸旁边的人，","橡皮屑留在袖口。","书包钩 · 眼保健操"],
 	["值日","粉笔线画在哪儿，","归我们俩说了算。","黑板报 · 汽水"],
 	["早读","第一题还没写完，","卷子已经发到第四十页了。","答卷 · 电话"],
 	["周六","拐进背巷是下坡。","回家的时候再说。","骑车 · 写生"],
@@ -40,6 +40,7 @@ const INSERT=[
 	["自由","课间十分钟，可以借给谁？","雨停前有三间屋亮着灯。","西楼雨廊"]]
 
 const TIMES={
+	"blink":"九月 · 下午三点十分",
 	"bus":"六月 · 和平街","soda":"十月 · 放学后","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
 	"slip":"十一月 · 年级组","ride":"十一月 · 七一路","racks":"十一月 · 回程","snack":"傍晚 · 冷面摊",
 	"podium":"十二月 · 讲台","window":"十二月 · 楼道","roll":"十二月 · 操场","return":"十二月 · 散会",
@@ -51,7 +52,7 @@ const TIMES={
 # The first item of each row is the canonical chapter opening.
 const STOPS=[
 	[["stop","末班车里"],["bus","站台上的通知"]],
-	[["newmate","窗边第三排"]],
+	[["newmate","窗边第三排"],["blink","眼操第二节"]],
 	[["duty","黑板报"],["soda","长亭 · 弹瓶盖"]],
 	[["proof","早读 · 随堂卷"],["breakfast","七点半的食堂"],["rank","座次表"],["slip","拨通分机"]],
 	[["ride","骑车下坡"],["palace","画室 · 速写"],["racks","上坡的路"],["snack","冷面摊"]],
@@ -64,6 +65,7 @@ const STOPS=[
 
 # Persistent entries may be more frequent than the public preview cuts.
 const PAGES={
+	"blink":"一  眼操第二节",
 	"bus":"序  和平街站",
 	"soda":"二  长亭汽水","proof":"三  早读","player":"六  夜间点名",
 	"breakfast":"三  一食堂",

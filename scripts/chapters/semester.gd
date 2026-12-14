@@ -15,7 +15,7 @@ const TARGETS={
  "lastdesk":[Vector3(147.55,.82,.11),"摸一摸桌缝","窗边第三排只剩下一张双人桌",2.24],
  "lastglass":[Vector3(146.08,1.59,1.817),"朝玻璃呵一口气","回到那扇窗前，暖气片已经凉了",2.26]
 }
-const ORDER={"bus":"notice","notice":"newmate","newmate":"looseleaf","looseleaf":"duty","duty":"rank","rank":"findname","snack":"girl","monday":"camera","camera":"goodbye","goodbye":"lastdesk","lastdesk":"lastglass"}
+const ORDER={"bus":"notice","notice":"newmate","newmate":"looseleaf","looseleaf":"blink","duty":"rank","rank":"findname","snack":"girl","monday":"camera","camera":"goodbye","goodbye":"lastdesk","lastdesk":"lastglass"}
 const LINES={
  "bus":["站牌|七路。下一站，图书大厦。",
  "周远|我在这儿下了车，才看见时刻表上贴了张纸。","站牌|明日起，和平街站临时西移三百米。",
@@ -31,8 +31,7 @@ const LINES={
  "赵小满|嗯。我画楼下那一排车呢。","周远|这辆怎么没车座？",
  "赵小满|让人偷了呗。你看，车主拿个塑料袋往上绑呢。","周远|……那是我爸。","赵小满|啊。",
  "赵小满|那你等会儿。我把他画高点。","!taller","周远|她拿橡皮擦了半天，把我爸旁边那个人也擦掉了。","!pass_back",
- "赵小满|你叫什么？我给你把值日排上。","周远|周远。你呢？","赵小满|赵小满。写在你旁边了。",
- "!duty_day","赵小满|你帮我看看，后头那张征文，把猫的耳朵遮没遮住？"],
+ "赵小满|你叫什么？我给你把值日排上。","周远|周远。你呢？","赵小满|赵小满。写在你旁边了。"],
  "duty":["!corner","周远|你们家猫长这样？","赵小满|学校食堂那只。它是咱班第一个交征文的。",
  "周远|题目是《我的理想》。","赵小满|它想每天吃鱼。我想每个礼拜六去画室。",
  "周远|图书大厦背后那家？","赵小满|对，七一路拐进去。上回我背画夹，公交车门关了，夹子还在外头。",

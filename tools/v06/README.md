@@ -24,6 +24,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [forms.py](forms.py) 以米为单位写 Godot 坐标，Y 向上，+Z 朝向正面。生成网格时转为 Blender 的 X、−Z、Y。保持脚底、铰链、桌面与灯光的局部原点。建模阶段看活动颜色属性 `Paint`，引擎使用[表面着色器](../../shaders/enamel.gdshader)。`Finish` 的 U 编码材质类型，0 至 8 分别对应漆面、木材、墙、金属、纸、发光物、布料、枝叶、地面。9 留给车厢吊环。
 - [stage.gd](../../scripts/world/stage.gd) 的 `load_set` 载入一整套场景，`kit` 按节点名提取原型，`module` 放置独立物件，`repeat_module` 将重复网格集中提交。层级型场景在 Godot 里找活动部件。不要把门扇、秤盘、指针、可翻的纸页、灯罩或投影面合成一个静态网格。
 - [east.py](east.py) 从 [早期东门场景](../EastGate.blend) 起步，再由 [east_detail.py](east_detail.py) 和车架部件细化。老文件名 [cycles_2014.py](cycles_2014.py) 是复用的自行车建模库。修车摊在 [lanes.py](lanes.py) 中，车窗外平移的镜头见 [conductor.gd](../../scripts/world/conductor.gd)。
+- [noon.py](noon.py) 包括停表、检查表与黑板里的第二座球场。场景在独立的 SubViewport 里，只在照黑板时渲染。[attendance.py](attendance.py) 的临时座和翻牌器在第七排拿铅笔时才读入。
 - 寝室软物在 [bedding.py](bedding.py)，旧书袋和封皮在 [bundles.py](bundles.py)，食堂餐具在 [messware.py](messware.py)。[west_rooms.py](west_rooms.py) 和 [west_yard.py](west_yard.py) 共用西楼入口。[night_props.py](night_props.py) 配合夜间走廊。这些库由场景脚本加载。
 - [actors.py](actors.py) 使用 `tools/xiaoman_v03/Xiaoman_Actor.blend` 和 `tools/father_v03/Father_Actor.blend`，输出目录是 `assets/actors/`。人物已有过渡版，等游戏定型再换。直接预览可用 [Preview-Xiaoman.cmd](../../Preview-Xiaoman.cmd)。原始 Tripo 导出只在制作库中保留。
 - [music.py](music.py) 用 NumPy 生成听力机的六首曲子。使用安装有 NumPy 的 Python，或随 Blender 安装的 Python 解释器直接运行。文件为 24 kHz、16 位立体声 PCM WAV。

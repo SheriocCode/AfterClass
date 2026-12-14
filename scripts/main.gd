@@ -30,6 +30,7 @@ var west=preload("res://scripts/world/west.gd").new()
 var night=preload("res://scripts/chapters/night_study.gd").new()
 var dorm=preload("res://scripts/chapters/dormitory.gd").new()
 var visitor=preload("res://scripts/chapters/visiting.gd").new()
+var sunny=preload("res://scripts/chapters/watch.gd").new()
 var meal=preload("res://scripts/chapters/refectory.gd").new()
 var notices=preload("res://scripts/play/backboard.gd").new()
 var timeline=[]
@@ -142,6 +143,7 @@ func _ready():
 	spots.merge(meal.TARGETS)
 	next["proof"]="breakfast"
 	next["breakfast"]="rank"
+	sunny.install(self)
 	term.scene(self,"bus")
 	if not preview_save: last_bus.install(self)
 	testing="--route" in OS.get_cmdline_user_args() or "--shots" in OS.get_cmdline_user_args() or "--check-saves" in OS.get_cmdline_user_args()
@@ -465,6 +467,7 @@ func _physics_process(dt):
 		west.around(self,dt)
 		return
 	if night.running:night.walk(self,dt)
+	if sunny.running:sunny.step(self,dt)
 	if dorm.running:dorm.walk(self,dt)
 	resale.walk(self,dt)
 	room.landing.record(self,motion,dt)
@@ -500,6 +503,7 @@ func guide():
 
 func current_clue():
 	if phase in ["lastdesk","lastglass"] and not read.has("recent_to"):return spots[phase][2]+"   ·   F 拿出手机"
+	if phase=="blink" and read.has("sunspot"):return "有人动了讲台上的检查表。"
 	if night.running:return night.clue(self)
 	if meal.running:return meal.clue()
 	if phase=="satchel" and park.band==1: return "从长亭出来，沿白鞋印走，看看起跑线上的书包"
@@ -517,6 +521,7 @@ func update_target():
 	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
+	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
 	if meal.running:meal.offer(self,candidates)
 	notices.offer(self,candidates)
@@ -575,6 +580,7 @@ func play_lines(id):
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
+	sunny.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
@@ -668,6 +674,7 @@ func set_phase(id,write=true):
 
 func cue(cmd):
 	match cmd:
+		"watch_glass","look_sheet":return sunny.event(self,cmd)
 		"count_board":
 			visitor.show_board(self)
 			return true
@@ -1000,12 +1007,14 @@ func stage_scene(id):
 		"dawn_day": morning.scene(self)
 		"breakfast_day":meal.enter(self)
 		"dorm_day":dorm.enter(self)
+		"blink_day":sunny.enter(self)
 		"senior_day","again_day":night.enter(self,"bags" if id=="senior_day" else "walkout")
 		"newmate_day","duty_day","exam_day","saturday_day","winter_day","photo_day","adult_day":
 			if id=="exam_day":
 				meal.leave(self)
 				morning.dispose(self)
 			if id=="photo_day":night.leave(self)
+			if id=="duty_day":sunny.leave(self)
 			var chapter={"newmate_day":"newmate","duty_day":"duty","exam_day":"rank","saturday_day":"ride","winter_day":"girl","photo_day":"camera","adult_day":"lastdesk"}[id]
 			spring.mark.hide()
 			term.scene(self,chapter)

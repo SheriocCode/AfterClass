@@ -12,6 +12,8 @@ var kg=0
 var pulled=false
 var arcs=[]
 var together=false
+var list_blank=false
+var wiped=false
 const PAGES=8
 const SHIFT=Vector2(-603,-361)
 const BLUE=Print.BLUE
@@ -20,6 +22,7 @@ const TEAL=Print.TEAL
 const PLACE=[
 	["stop alight bus notice","2026.06    19:30","七路  /  和平街站"],
 	["newmate looseleaf","2020.09.01","高二三班   窗边"],
+	["blink","2020.09.25    15:10","高二三班   眼操第二节"],
 	["duty erase","2020.10.16","放学后   值日"],
 	["soda caps","2020.10.16    17:06","操场   长亭"],
 	["proof rank findname","2020.11.13    07:10","早读   月考"],
@@ -83,6 +86,12 @@ func collect(g):
 		add("七路","六月","最后一班车","毕业四年，七路还在跑。","后门那个坏铃，比我坐车的年头还长。","ticket")
 	if r.has("looseleaf"):
 		add("书包钩","九月一日","今天的同桌","她把我爸画高了一点儿。","我把她的名字在值日表上抄了一遍。","duty")
+	list_blank=r.has("empty_list")
+	wiped=r.get("rubbed",false)
+	if r.has("sunspot"):
+		add("检查表","九月廿五","第二节","表蒙子一晃。黑板后面有个操场。","这一页让我擦起毛了。" if r.get("rubbed",false) else "拿指甲写下的名字，反着看。","watch")
+	elif r.has("empty_list"):
+		add("检查表","九月廿五","第二节","她去洗了把脸。我把表翻过来了。","下了操，谁也不用签字。","watch")
 	if r.has("duty"):
 		add("值日表","十月十六日","暗 号","敲两下。我先下楼，或者她先下楼。","没说过要是哪天谁都没敲，该怎么办。","knocks")
 	if r.has("cap"):
@@ -283,6 +292,32 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="watch":
+		Print.paper(ui,Rect2(-218,-141,391,289),Color("d6d8af"))
+		label(ui,"眼保健操检查记录", -18,-88,28,RED)
+		rule(ui,-195,-72,333,RED,1.5)
+		rule(ui,-195,-67,333,RED,1.)
+		for i in 5:rule(ui,-192,-45+36*i,326,TEAL)
+		for at in [-191.,-142.,-6.,55.,135.]:stroke(ui,[at,-45,at,99],TEAL,1.1)
+		label(ui,"姓名",-81,-19,22,RED)
+		if not list_blank:
+			label(ui,"周 远",-82,17,27,Color("a39874" if wiped else "565947"))
+			label(ui,"赵 小 满",-70,53,23,Color("9e9774"))
+		for y in [-85.,96.]:
+			ui.draw_rect(Rect2(65,y-87,73,158),Color("436e63"))
+			for j in 17:rule(ui,68,y-84+9*j,64,Color("67948c"),2.)
+		var p=Vector2(102,6)
+		ui.draw_circle(p,75.,TEAL)
+		ui.draw_circle(p,67.,Color("dfc387"))
+		ui.draw_circle(p,61.,Color("ede2bf"))
+		for i in 12:
+			var d=Vector2.UP.rotated(i*PI/6.)
+			ui.draw_line(p+d*49.,p+d*57.,TEAL,2.7,true)
+		stroke(ui,[139,9,102,6,142,-16],BLUE,3.6)
+		stroke(ui,[102,6,77,-36],RED,1.5)
+		ui.draw_circle(p,5.,RED)
+		Print.tape(ui,Vector2(-216,-132),102,-.166)
+		return
 	if kind in ["seated","porch"]:
 		Print.paper(ui,Rect2(-203,-167,421,322),Color("dfd7b4"))
 		label(ui,"家 长 到 会 记 录",5,-115,29,RED)

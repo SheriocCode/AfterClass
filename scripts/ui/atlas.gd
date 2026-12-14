@@ -339,7 +339,10 @@ func traces(i):
 		0:
 			if now.has("rail_wait"):return ["在栏杆上等过她。" if now.rail_wait else "栏杆断了。她在后面。"]
 			return ["和平街的站牌要搬走了。"] if now.has("bus") else []
-		1:return ["画上的自行车没有座。"] if now.has("looseleaf") else []
+		1:
+			if now.has("sunspot"):return ["黑板背后还有个操场。","记名字的人，也睁着眼。"] if not now.has("rubbed") else ["黑板背后还有个操场。","检查表的底联还在。"]
+			if now.has("empty_list"):return ["检查表上没写名字。"]
+			return ["画上的自行车没有座。"] if now.has("looseleaf") else []
 		2:return ["蓝瓶盖撞到了红的。" if now.has("bumped") else "蓝瓶盖留了一圈粉笔灰。"] if now.has("cap") else []
 		3:
 			var a=[]
@@ -350,7 +353,8 @@ func traces(i):
 		5:return ["窗上多了一辆自行车。"] if now.has("orange") else []
 		6:
 			var a=[]
-			if now.has("called"):a.append("第三十七号，答到了。")
+			if now.has("seat_for"):a.append("多出来的那声到。" if now.seat_for=="row" else "门口有人坐过。")
+			elif now.has("called"):a.append("第三十七号，答到了。")
 			if now.has("rewind"):a.append("听完了原带。")
 			elif now.has("receipt"):a.append("原带已经洗掉。")
 			return a

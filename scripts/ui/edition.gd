@@ -310,6 +310,10 @@ func dialogue(ui):
 
 func caption_card(ui):
 	var alpha=minf(1.,ui.date_time*1.5)
+	# Put a little shade behind pale date ink on sunlit windows.
+	ui.draw_set_transform(Vector2(.0,145.),PI,Vector2.ONE)
+	ui.draw_texture_rect(ui.grad,Rect2(-ui.size.x,.0,ui.size.x,145.),false,Color(1.,1.,1.,.52*alpha))
+	ui.draw_set_transform(Vector2.ZERO)
 	var x=Vector2(68,74)
 	var side=ui.date_card.split("    ·    ")
 	var w=print_ink(ui,side[0],x,29,Color(CHALK,alpha),header,0,1)

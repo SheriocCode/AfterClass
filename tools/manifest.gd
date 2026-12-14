@@ -10,6 +10,7 @@ const ROOMS={
 	"Classroom06":["classroom","窗框、课桌、玻璃和粉笔槽","world/room"],
 	"Kept06":["kept","铁盒、画本、粉笔擦和倒带铅笔","world/room"],
 	"FirstDay06":["firstday","新同桌、笔袋与橘子","chapters/autumn"],
+	"Sunspot06":["noon","眼操检查夹、停表、山影和操场","world/under_chalk"],
 	"Bulletins06":["postings","公示栏、通知和夹子","play/backboard"],
 	"Notebook06":["notebook","画本和手翻纸页","play/notebook"],
 	"Pavilion06":["pavilion","长亭、汽水摊、起跑线和书包","chapters/pavilion"],
@@ -30,7 +31,7 @@ const ROOMS={
 	"ReturnDesk06":["desktop","片尾木桌、铁盒、刨花和瓶盖","ui/keepsakes"]}
 const ACTORS=["Xiaoman06","Father06","Xiaoman"]
 const FONTS=["LXGWWenKai-Medium.ttf","SmileySans-Oblique.ttf","LXGWWenKai-OFL.txt","SmileySans-OFL.txt"]
-const CHECKS=["chapters","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","soundstage"]
+const CHECKS=["chapters","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","sunspot","soundstage"]
 
 static func scan(path,kind,items):
 	for stem in DirAccess.get_files_at("res://"+path):

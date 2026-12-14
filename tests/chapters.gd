@@ -44,6 +44,7 @@ func run(g):
 			"bus": ok=ok and fresh.term.blocks.Closure.is_visible_in_tree() and not fresh.girl.visible
 			"camera","goodbye": ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible and fresh.resale.stand.root.is_visible_in_tree()
 			"newmate": ok=ok and fresh.term.autumn.bag.is_visible_in_tree()
+			"blink":ok=ok and fresh.sunny.running and fresh.sunny.scene.root.visible and fresh.sunny.scene.notes[0].visible==page.read.has("sunspot")
 			"duty": ok=ok and fresh.term.autumn.essay.is_visible_in_tree()
 			"dorm": ok=ok and fresh.dorm.running and fresh.dorm.nodes.Bedsheet.is_visible_in_tree() and fresh.dorm.carried==(page.read.has("bottle") and not page.read.has("bedfoot"))
 			"lastdesk":

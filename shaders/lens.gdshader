@@ -6,6 +6,7 @@ uniform float fright = 0.;
 uniform float memory = 1.;
 uniform float eyelet = 0.;
 uniform float shutter = 0.;
+uniform float blink = 0.;
 
 
 float luma(vec3 c){return dot(c,vec3(.27,.61,.12));}
@@ -80,6 +81,21 @@ void fragment(){
 		c+=vec3(.05,.093,.142)*exp(-abs(rim+.073)*69.);
 		c=mix(c,edge_color+rim_light,smoothstep(.954,1.,aperture));
 		c=mix(c,edge_color,shutter);
+	}
+	if(blink>.002){
+		// Lids let the warmth through. The chalk swallow stays brighter
+		// than the rest of the after-image, even with the film effect off.
+		float arc=abs(q.y-.026)+q.x*q.x*.42;
+		float seam=smoothstep((1.-blink)*.671-.133,(1.-blink)*.671+.079,arc);
+		float mix_lid=max(.2*blink,seam*blink);
+		float grey=luma(c);
+		vec3 ink=vec3(.047,.018,.047)+vec3(.35,.11,.029)*(1.-smoothstep(.002,.261,edge));
+		ink+=vec3(.081,.073,.121)*(1.-grey);
+		ink+=vec3(.835,.886,.61)*smoothstep(.61,.896,grey)*.268;
+		ink*=1.-smoothstep(.102,.356,edge)*.89;
+		ink+=(grain(floor(FRAGCOORD.xy)+floor(TIME*9.))-.5)*.04;
+		vec3 iris=mix(ink,c,clamp(.37+.37*c.r-.87*arc,.0,.865));
+		c=mix(c,iris,mix_lid);
 	}
 	COLOR=vec4(mix(c,vec3(.025,.033,.04),darken),1.);
 }
