@@ -72,18 +72,7 @@ var album=false
 var side_trip=false
 var rain_note=false
 var leaf=4
-const CONTENTS=[
-	["stop","序","最后一班车","六月 · 末班"],
-	["newmate","一","新同桌","九月 · 开学"],
-	["duty","二","值日生","十月 · 放学后"],
-	["proof","三","月考","十一月 · 早读"],
-	["ride","四","星期六","十一月 · 画室"],
-	["girl","五","家长会那天","十二月 · 窗边"],
-	["player","六","第七排","十二月 · 夜间点名"],
-	["monday","七","换座","星期一 · 早自习"],
-	["camera","八","毕业照","六月 · 东门"],
-	["lastdesk","终","放学以后","四年后 · 旧教室"]
-]
+const CONTENTS=preload("res://scripts/chapters/timetable.gd").CONTENTS
 func title_row():return press.row(self,2)
 func start_row():return press.row(self,0)
 func resume_action(point):return press.resume_action(self,point)
@@ -169,6 +158,7 @@ func tip(s,duration=5.):
 
 func _process(dt):
 	journal.advance(dt)
+	if album:atlas.time+=dt
 	if log_open:replay.step(dt)
 	elif paused:pass_card.advance(dt)
 	if not paused and not album:

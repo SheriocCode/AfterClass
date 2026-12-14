@@ -1,0 +1,77 @@
+extends RefCounted
+# Shared source for the transit map, the title's chapter picker, the
+# checkpoint menu and tools/story_index.gd. Existing keys identify save files.
+const CONTENTS=[
+	["stop","序","最后一班车","六月 · 末班"],
+	["newmate","一","新同桌","九月 · 开学"],
+	["duty","二","值日生","十月 · 放学后"],
+	["proof","三","月考","十一月 · 早读"],
+	["ride","四","星期六","十一月 · 画室"],
+	["girl","五","家长会那天","十二月 · 窗边"],
+	["player","六","第七排","十二月 · 夜间点名"],
+	["monday","七","换座","星期一 · 早自习"],
+	["camera","八","毕业照","六月 · 东门"],
+	["lastdesk","终","放学以后","四年后 · 旧教室"]
+]
+
+const CHAPTERS=[
+	"stop alight bus notice",
+	"newmate looseleaf",
+	"duty erase soda caps",
+	"proof breakfast rank findname slip extension",
+	"ride downhill palace paper study racks uphill snack",
+	"girl book drawer orange podium door window four five home",
+	"player satchel answer roll receipt rewind return tin peel exit father saddle gate",
+	"monday exhibit stapler dorm bags swipe walkout",
+	"camera goodbye",
+	"lastdesk lastglass"
+]
+const INSERT=[
+	["末班","一张明天才会贴的告示，","怎么被今晚的雨打湿了？","按铃 · 校门"],
+	["开学","她擦掉了我爸旁边的人，","橡皮屑留在袖口。","车座 · 值日表"],
+	["值日","粉笔线画在哪儿，","归我们俩说了算。","黑板报 · 汽水"],
+	["早读","第一题还没写完，","卷子已经发到第四十页了。","答卷 · 电话"],
+	["周六","拐进背巷是下坡。","回家的时候再说。","骑车 · 写生"],
+	["午后","我爸开我的家长会。","这个座位他从没坐过。","速写本 · 家长席"],
+	["零点","我说过的话，","明早会由全校替我说一遍。","翻面 · 原带"],
+	["换座","他们拿一张床单，","放了场电影。","画展 · 寝室 · 晚自习"],
+	["毕业","王杰托我再拍一张。","他说校刊缺张空台子的。","取景 · 留地址"],
+	["四年","谁把一张伍角车票，","塞进一张卖不出去的桌子？","老座位 · 窗"],
+	["自由","课间十分钟，可以借给谁？","雨停前有三间屋亮着灯。","西楼雨廊"]]
+
+const TIMES={
+	"bus":"六月 · 和平街","soda":"十月 · 放学后","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
+	"slip":"十一月 · 年级组","ride":"十一月 · 七一路","racks":"十一月 · 回程","snack":"傍晚 · 冷面摊",
+	"podium":"十二月 · 讲台","window":"十二月 · 楼道","roll":"十二月 · 操场","return":"十二月 · 散会",
+	"father":"十二月 · 初雪","exhibit":"四月 · 作品展","dorm":"九月 · 雨夜","bags":"五月 · 晚自习"
+}
+
+# Stop labels are short enough for the handwritten strip on the ticket.
+# The first item of each row is the canonical chapter opening.
+const STOPS=[
+	[["stop","末班车里"],["bus","站台上的通知"]],
+	[["newmate","窗边第三排"]],
+	[["duty","黑板报"],["soda","长亭 · 弹瓶盖"]],
+	[["proof","早读 · 随堂卷"],["breakfast","七点半的食堂"],["rank","座次表"],["slip","拨通分机"]],
+	[["ride","骑车下坡"],["palace","画室 · 速写"],["racks","上坡的路"],["snack","冷面摊"]],
+	[["girl","她的速写本"],["podium","换你当老师"],["window","楼道尽头"]],
+	[["player","翻面 · 旧磁带"],["roll","空椅子"],["return","家长会散场"],["father","雪地里推车"]],
+	[["monday","周一早读"],["exhibit","春天那张画"],["dorm","三〇六 · 纸影戏"],["bags","熄灯前的两声"]],
+	[["camera","散场以后"]],
+	[["lastdesk","空教室 · 拍一张"]]
+]
+
+# Persistent entries may be more frequent than the public preview cuts.
+const PAGES={
+	"bus":"序  和平街站",
+	"soda":"二  长亭汽水","proof":"三  早读","player":"六  夜间点名",
+	"breakfast":"三  一食堂",
+	"newmate":"一  新同桌","duty":"二  值日生","rank":"三  月考","ride":"四  星期六",
+	"slip":"三  高二年级组","palace":"四  画室","racks":"四  回程","snack":"四  冷面摊","girl":"五  家长会那天",
+	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
+	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
+	"exhibit":"七  春季作品展",
+	"dorm":"七  三〇六寝室",
+	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
+	"camera":"八  毕业照","lastdesk":"尾声  放学以后"
+}

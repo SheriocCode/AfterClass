@@ -1,18 +1,6 @@
 extends RefCounted
 # Each page is independent. Returning to an earlier chapter leaves the other pages intact.
-const PAGES={
-	"bus":"序  和平街站",
-	"soda":"二  长亭汽水","proof":"三  早读","player":"六  夜间点名",
-	"breakfast":"三  一食堂",
-	"newmate":"一  新同桌","duty":"二  值日生","rank":"三  月考","ride":"四  星期六",
-	"slip":"三  高二年级组","palace":"四  画室","racks":"四  回程","snack":"四  冷面摊","girl":"五  家长会那天",
-	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
-	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
-	"exhibit":"七  春季作品展",
-	"dorm":"七  三〇六寝室",
-	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
-	"camera":"八  毕业照","lastdesk":"尾声  放学以后"
-}
+const PAGES=preload("res://scripts/chapters/timetable.gd").PAGES
 var prefix="user://afterclass06_"
 var index=0
 var last_page=""

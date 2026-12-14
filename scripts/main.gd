@@ -214,13 +214,13 @@ func go_west(target):
 
 # Selected chapters play in their own scene. Keep the real scene in memory
 # so even an unsaved spot, drawing and dialogue history can be restored.
-func revisit_chapter(ch):
+func revisit_chapter(ch,where=""):
 	if locked:return
 	locked=true
 	ui.hint_time=0.
-	open_preview.call_deferred(ch)
+	open_preview.call_deferred(ch,where)
 
-func open_preview(ch):
+func open_preview(ch,where=""):
 	var tree=get_tree()
 	var swapped=get_script().new()
 	swapped.preview_save=true
@@ -235,7 +235,7 @@ func open_preview(ch):
 	swapped.testing=testing
 	swapped.score.copy_preferences(self,swapped)
 	swapped.ui.can_return=swapped.origin!=null
-	swapped.saves.preview(swapped,ui.CONTENTS[ch][0])
+	swapped.saves.preview(swapped,ui.CONTENTS[ch][0] if where=="" else where)
 	if swapped.ui.can_return:swapped.ui.tip("选读    ·    退格键可回到刚才的位置",5.)
 
 func resume_preview():
@@ -1114,6 +1114,7 @@ func shutdown():
 	locked=true
 	set_process_input(false)
 	score.stop()
-	for p in snd.get_children(): p.stop()
+	for p in find_children("*","AudioStreamPlayer",true,false):p.stop()
+	for p in find_children("*","AudioStreamPlayer3D",true,false):p.stop()
 	await get_tree().create_timer(.12,true,false,true).timeout
 	get_tree().quit()
