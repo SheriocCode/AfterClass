@@ -1,0 +1,153 @@
+# Windows PowerShell 5.1 / PowerShell 7. Run from any working directory.
+[CmdletBinding()]
+param(
+    [string] $Console = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe',
+    [string] $Runtime = '',
+    [switch] $NoZip,
+    [switch] $Captures,
+    [switch] $ReviewOnly
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$consolePath = (Resolve-Path -LiteralPath $Console).Path
+if ($ReviewOnly) { $NoZip = $true }
+if (!$Runtime) { $Runtime = $consolePath -replace '_console\.exe$', '.exe' }
+$runtimePath = (Resolve-Path -LiteralPath $Runtime).Path
+if ($runtimePath -eq $consolePath) { throw 'Specify the windowed Godot runtime using -Runtime.' }
+$project = Get-Content -LiteralPath (Join-Path $root 'project.godot') -Raw -Encoding UTF8
+if ($project -notmatch '(?m)^config/version="(\d+\.\d+\.\d+)"') { throw 'Missing project version.' }
+$version = $Matches[1]
+$name = "AfterClass-v$version"
+$folder = Join-Path $root "build\$name"
+$archive = Join-Path $root "$name-Windows.zip"
+$exe = Join-Path $folder 'AfterClass.exe'
+if (!$NoZip -and (Test-Path -LiteralPath $archive)) { throw "Already exists: $archive. Use -NoZip to test or move the archive first." }
+$run = Join-Path $root ('.test\release-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+[void](New-Item -ItemType Directory -Path $run)
+$manual = [string]([char]0x8bd5) + [char]0x73a9 + [char]0x8bf4 + [char]0x660e + '.txt'
+$files = @('AfterClass.exe','AfterClass.pck','Godot-LICENSE.txt','LXGWWenKai-OFL.txt','SmileySans-OFL.txt',$manual)
+function Test-ReleaseFolder {
+    if (Test-Path -LiteralPath $folder) {
+        foreach ($item in Get-ChildItem -LiteralPath $folder -Force) {
+            if ($item.PSIsContainer -or $item.Name -cnotin $files -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "Unexpected file in release folder: $($item.FullName)"
+            }
+        }
+    }
+}
+function Invoke-GodotCheck {
+    param([string]$Label, [string[]]$Options, [string[]]$Required, [switch]$Source)
+    $log = Join-Path $run "$Label.log"
+    $base = $run
+    $binary = $exe
+    $arguments = @('--log-file',('"' + $log + '"'))
+    if ($Source) {
+        $binary = $consolePath
+        $base = $root
+        $arguments += @('--path','.')
+    }
+    $arguments += $Options
+    Write-Host "-> $Label"
+    $process = Start-Process -FilePath $binary -WorkingDirectory $base -WindowStyle Hidden -ArgumentList $arguments -PassThru -Wait
+    if (!(Test-Path -LiteralPath $log)) { throw "No output from $Label, exit $($process.ExitCode)" }
+    $data = Get-Content -LiteralPath $log -Raw -Encoding UTF8
+    if (!$data -or $process.ExitCode -ne 0 -or $data -match '(?i)ERROR|WARNING|_FAIL|SCRIPT ERROR|Assertion failed') {
+        Get-Content -LiteralPath $log -Encoding UTF8 -Tail 25
+        throw "Failed $Label, see $log"
+    }
+    if ($data -notmatch 'Godot Engine v4\.6\.1\.stable') { throw "Expected Godot 4.6.1 in $log" }
+    foreach ($item in $Required) {
+        if ($data -notmatch $item) { throw "Missing $item in $log" }
+    }
+    $data -split '\r?\n' | Where-Object { $_ -match 'PACKED |ROUTE_PASS |RESUME_PASS|CHAPTER_PASS|SEAT_PASS|PAGES_PASS|TIMETABLE_OK|ASSETS_OK|STATION_RETURN_PASS|ROUTE_BOOK_PASS|WEST_ALL_OK|_RESTORED' }
+}
+Write-Host "$name   logs: $run"
+Test-ReleaseFolder
+$head = @('--headless','--fixed-fps','60','--quit-after')
+Invoke-GodotCheck 'chapters' ($head + @('320','--script','res://tools/story_index.gd','--','--photos','--verify')) @('TIMETABLE_OK 10 .*stops=28 pages=29') -Source
+Invoke-GodotCheck 'assets' ($head + @('320','--script','res://tools/asset_index.gd','--','--photos','--verify')) @('ASSETS_OK') -Source
+if ($Captures -or $ReviewOnly) {
+    $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
+    Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','STORY_OK lastglass') -Source
+    Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) @('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200','RESUME_PASS 29','CHAPTER_PASS 10') -Source
+    $checks = [ordered]@{
+        printshop='PRINTSHOP_OK'
+        comfort='COMFORT_PASS'
+        stations='STATION_RETURN_PASS'
+        receiver='RADIO_PASS'
+        corrections='JOURNAL_PASS'
+        soundstage='SOUNDSTAGE_PASS'
+        window_ride='WINDOW_RACE_PASS'
+        sunspot='SWALLOWS_PASS'
+        pavilion='PARK_PASS'
+        morning='PROOF_PASS'
+        trays='SOUP_OK'
+        staff='SLIP_OK'
+        film='SATURDAY_PHOTOS_OK'
+        landing='EYELET_PASS'
+        evening='EVENING_OK'
+        visiting='CHAIR_PASS'
+        dorm='DORM_PASS'
+        resale='RESALE_PASS'
+        afterimage='LAST_PHOTO_PASS'
+        keepsakes='STILL_LIFE_PASS'
+        notes='FIELD_PASS'
+        west_walk='WEST_ALL_OK'
+        rain='WEST_CAMERA_OK'
+        bench='BENCH_OK after'
+    }
+    foreach ($check in $checks.GetEnumerator()) {
+        $label = $check.Key
+        $opt = $camera + @('7500','--script',"res://tests/$label.gd",'--','--photos')
+        Invoke-GodotCheck "view-$label" $opt @($check.Value) -Source
+    }
+    Write-Host "REVIEW_OK $($checks.Count) scenes, full walk, saves and images in .test"
+    if ($ReviewOnly) { return }
+}
+Invoke-GodotCheck 'pack' ($head + @('25','--script','res://tools/pack_demo.gd')) @("PACKED \d+ files for $([regex]::Escape($version))") -Source
+Copy-Item -LiteralPath $runtimePath -Destination $exe
+Test-ReleaseFolder
+foreach ($file in $files) {
+    if ((Get-Item -LiteralPath (Join-Path $folder $file)).Length -le 0) { throw "Empty $file" }
+}
+# The working directory for these launches contains neither assets nor project.godot.
+# The four full routes intentionally share only the QA prefix. Restore before other tests.
+$required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','ROUTE_PASS choices=8')
+$story = $head + @('40000','--','--route')
+Invoke-GodotCheck 'first' $story ($required + 'truth=true heard=true')
+Invoke-GodotCheck 'second' ($story + '--second') ($required + 'truth=false heard=false')
+Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','SEAT_PASS door 48'))
+Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','SEAT_PASS row 49'))
+Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) @('RESUME_PASS 29','CHAPTER_PASS 10')
+Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @('ROUTE_BOOK_PASS 28','STATION_RETURN_PASS')
+Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
+Invoke-GodotCheck 'west' ($head + @('6500','--script','res://tests/west_walk.gd','--','--west')) @('WEST_ALL_OK')
+Invoke-GodotCheck 'title' @('--quit-after','95','--','--photos') @('LINE7_OK','EAST_GATE_OK','OpenGL')
+Write-Host "BUILD_CHECKED $folder"
+if ($NoZip) { return }
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+Test-ReleaseFolder
+[IO.Compression.ZipFile]::CreateFromDirectory($folder,$archive,[IO.Compression.CompressionLevel]::Fastest,$true)
+$reader = [IO.Compression.ZipFile]::OpenRead($archive)
+try {
+    if ($reader.Entries.Count -ne $files.Count) { throw 'Unexpected entry count' }
+    $seen = @{}
+    foreach ($entry in $reader.Entries) {
+        if ($entry.Name -cnotin $files -or $seen.ContainsKey($entry.Name) -or $entry.FullName.Replace('\','/') -cne "$name/$($entry.Name)") {
+            throw "Unexpected path $($entry.FullName)"
+        }
+        $seen[$entry.Name] = $true
+        $hash = [Security.Cryptography.SHA256]::Create()
+        $stream = $entry.Open()
+        try { $bytes = $hash.ComputeHash($stream) } finally { $stream.Dispose(); $hash.Dispose() }
+        $sum = [BitConverter]::ToString($bytes).Replace('-','')
+        if ($sum -ne (Get-FileHash -LiteralPath (Join-Path $folder $entry.Name) -Algorithm SHA256).Hash) {
+            throw "Mismatched $($entry.Name)"
+        }
+        Write-Host "VERIFIED $($entry.Name)"
+    }
+} finally { $reader.Dispose() }
+$zipHash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash
+[IO.File]::WriteAllText(($archive+'.sha256'),($zipHash.ToLowerInvariant()+'  '+[IO.Path]::GetFileName($archive)+[Environment]::NewLine),[Text.Encoding]::ASCII)
+Write-Host "ZIP_CHECKED $archive SHA256 $zipHash"
