@@ -30,6 +30,7 @@ var touch_name=""
 var touch_voice=""
 var revisit=false
 var final = false
+var stack=preload("res://scripts/ui/keepsakes.gd").new()
 var turning=false
 var dial=false
 var dial_again=false
@@ -144,6 +145,7 @@ func _process(dt):
 	elif paused:pass_card.advance(dt)
 	if not paused and not album:
 		if not log_open and not journal.opened:reply.advance(dt)
+		if final and not journal.opened:stack.step(dt)
 		hint_time-=dt
 		touch_time-=dt
 		if not riding: bike_talk-=dt
@@ -177,7 +179,7 @@ func _draw():
 		draw_log()
 		return
 	if paused or final:
-		if final:press.ending(self)
+		if final:stack.draw(self)
 		else:press.paused(self)
 		return
 	if title:

@@ -346,31 +346,5 @@ func margin(ui):
 		print_ink(ui,["剧情地图","错题本"][i],p+Vector2(43,-1),21,ink,narrow,0,1)
 		p.x+=152.
 
-func veil(ui):
-	ui.draw_rect(Rect2(Vector2.ZERO,ui.size),Color("081b21da"))
-	var a=ui.size*.5-Vector2(594,357)
-	rule(ui,a,a+Vector2(1188,0),Color(MINT,.6))
-	rule(ui,a+Vector2(0,709),a+Vector2(1188,709),Color(MINT,.6))
-	return a
-
-
 func paused(ui):
 	ui.pass_card.draw(ui)
-
-func ending(ui):
-	var at=veil(ui)
-	var p=ui.size*.5
-	var quote=ui.replay.picked
-	var got=not quote.is_empty()
-	if got:
-		masthead(ui,p-Vector2(177,284),.89)
-		print_ink(ui,ui.epilogue,p-Vector2(0,127),35,OCHRE,hand,1)
-		ui.draw_set_transform(p+Vector2(0,22),-.038)
-		ui.replay.ticket(ui,quote,647.)
-		ui.draw_set_transform(Vector2.ZERO)
-	else:
-		masthead(ui,p-Vector2(236,211),1.14)
-		print_ink(ui,ui.epilogue,p+Vector2(0,23),34,OCHRE,header,1)
-	if ui.postscript!="":print_ink(ui,ui.postscript,p+Vector2(0,189 if got else 86),24,CHALK,hand,1)
-	print_ink(ui,"夏   ·   二〇二六     /     完",p+Vector2(0,236 if got else 167),22,MINT,hand,1)
-	print_ink(ui,"M   剧情地图         B   错题本         R   回到标题         Q   退出",at+Vector2(594,682),21,CHALK,narrow,1)

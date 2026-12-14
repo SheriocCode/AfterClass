@@ -85,8 +85,13 @@ func run():
 	g.ui.journal.open(g)
 	await frame("kept",26)
 	g.ui.journal.close(g)
-	g.ui.final=true
-	g.ui.epilogue="正好"
-	await frame("fin")
+	g.heard=true
+	g.truth=true
+	g.stage_scene("end")
+	await frame("fin",67)
+	g.ui.stack.turn(g,1)
+	await frame("postcard",29)
+	g.ui.stack.behind(g)
+	await frame("address",36)
 	print("PRINTSHOP_OK")
 	await g.shutdown()

@@ -304,6 +304,9 @@ func _input(ev):
 	if ui.log_open:
 		ui.replay.input(self,ev,key,click)
 		return
+	if ui.final:
+		key=ui.stack.event(self,ev,key,click)
+		if key<0:return
 	if key==KEY_BACKSPACE and origin and (can_browse() or ui.paused) and not report.dialing:
 		resume_preview.call_deferred()
 		return
@@ -1124,6 +1127,7 @@ func stage_scene(id):
 			ui.epilogue=("正好" if truth else "上坡") if heard else ("挂历纸" if truth else "后座")
 			ui.postscript=west.book.echo(self)
 			ui.final=true
+			ui.stack.collect(self)
 			Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 			snd.fx("note",-10,.75 if truth else .667)
 			locked=false

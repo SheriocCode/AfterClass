@@ -441,6 +441,7 @@ func leave(g):
 	g.notices.update(g)
 	g.focusing=false
 	g.ui.postscript=book.echo(g)
+	if g.ui.final:g.ui.stack.collect(g,false)
 	if title_walk:
 		title_walk=false
 		g.ui.title=true
