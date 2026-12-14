@@ -1,0 +1,778 @@
+extends Node3D
+const Father=preload("res://scripts/father.gd")
+const Story=preload("res://scripts/story.gd")
+var room=preload("res://scripts/court.gd").new()
+var ui=preload("res://scripts/hud.gd").new()
+var snd=preload("res://scripts/sound.gd").new()
+var mist=preload("res://scripts/mist.gd").new()
+var girl=preload("res://scripts/xiaoman.gd").new()
+var dad=Father.new()
+var player:=CharacterBody3D.new()
+var eye:=Camera3D.new()
+var phase="bus"
+var term=preload("res://scripts/semester.gd").new()
+var saves=preload("res://scripts/bookmarks.gd").new()
+var timeline=[]
+var branches=[]
+var story={}
+var next={"girl":"book","book":"drawer","drawer":"orange","orange":"podium","podium":"door","door":"window"}
+var spots={
+"girl":[Vector3(-2.1,1.13,.55),"跟小满说话","去窗边找别着黄发卡的小满",2.16],
+"book":[Vector3(-2.09,.86,.14),"翻开速写本","看看小满手边的红色速写本",1.82],
+"drawer":[Vector3(-2.8,.66,.25),"藏进自己的抽屉","把本子藏进小满旁边靠窗的课桌",2.18],
+"orange":[Vector3(-3.74,.89,1.65),"剥开橘子","去靠后那扇窗下的暖气片拿橘子",2.18],
+"podium":[Vector3(0,1.13,-3.88),"站到讲台前","去黑板前的讲台，陪小满演一回",1.8],
+"door":[Vector3(4,1.4,-4.08),"去门口接爸爸","去黑板右侧的前门",1.93],
+"clock":[Vector3(0,2.95,-4.78),"看钟","",3.4],
+"sheet":[Vector3(3.19,1.96,-4.83),"看课程表","",2.1],
+"board":[Vector3(0,2.05,4.79),"看板报","",2.5],
+"glass":[Vector3(-3.95,1.67,-1.08),"擦一擦窗玻璃","",2.4],
+"seat":[Vector3(-2.8,.84,.16),"看纸条","",1.9],
+"window":[Vector3(4,1.66,.46),"隔着窗户往里看","沿楼道走到第三排外面，往教室里看",2.0]
+}
+var active=""
+var pending=""
+var locked=false
+var focusing=false
+var step=0.0
+var foot=0.
+var ticks=0.
+var idle=0.
+var testing=false
+var preview_save=false
+var read={}
+var late=false
+const Memory=preload("res://scripts/memory.gd")
+var praised=false
+var heard=false
+
+func _ready():
+	process_mode=Node.PROCESS_MODE_ALWAYS
+	get_tree().auto_accept_quit=false
+	story=Story.BEATS.duplicate(true)
+	story.merge(Story.EXTRAS)
+	add_child(room)
+	room.build()
+	room.add_child(mist)
+	mist.prep(self)
+	add_child(snd)
+	add_child(girl)
+	girl.make(room)
+	add_child(dad)
+	dad.make(room,true)
+	dad.gift=room.pivot(Vector3(-.23,.98,.23),dad)
+	var gift=dad.gift
+	room.oval(0,.023,0,.142,.077,.081,"733b21",gift,Vector3(.12,0,-.27))
+	room.oval(.051,.042,0,.061,.052,.067,"b06a28",gift)
+	room.part("pad",Vector3(-.022,.005,0),Vector3(.118,.085,.098),"bc925d",gift,Vector3(.06,.08,-.23))
+	for i in 3:
+		room.box(-.05+.031*i,.006,.049,.002,.081,.002,"997448",gift,Vector3(0,.09,-.21))
+	gift.hide()
+	dad.visible=false
+	girl.position=Vector3(-2.1,0,.575)
+	girl.rotation.y=PI
+	dad.position=Vector3(-2.78,0,.575)
+	dad.rotation.y=PI
+	dad.following=false
+	add_child(player)
+	var collider=CollisionShape3D.new()
+	var body=CapsuleShape3D.new()
+	body.radius=.183
+	body.height=1.65
+	collider.shape=body
+	collider.position.y=.825
+	player.add_child(collider)
+	player.add_child(eye)
+	eye.near=.038
+	eye.fov=66
+	eye.current=true
+	place(Vector3(1.19,0,3.14),Vector3(-1.25,1,-1))
+	var canvas=CanvasLayer.new()
+	add_child(canvas)
+	canvas.add_child(ui)
+	ui.init(room)
+	setup_late()
+	term.build(self)
+	spots.merge(term.TARGETS)
+	next.merge(term.ORDER)
+	story.merge(term.LINES)
+	term.scene(self,"bus")
+	testing="--route" in OS.get_cmdline_user_args() or "--shots" in OS.get_cmdline_user_args() or "--check-saves" in OS.get_cmdline_user_args()
+	saves.scan(self,testing)
+	for child in [room,girl,dad,snd]: child.process_mode=Node.PROCESS_MODE_PAUSABLE
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	if preview_save: return
+	if "--check-saves" in OS.get_cmdline_user_args():
+		await preload("res://tests/chapters.gd").new().run(self)
+		return
+	if "--route" in OS.get_cmdline_user_args():
+		testing=true
+		await preload("res://tests/route.gd").new().run(self)
+	elif "--shots" in OS.get_cmdline_user_args():
+		testing=true
+		await preload("res://tests/walk.gd").new().run(self)
+
+func place(at,look):
+	player.position=at
+	player.velocity=Vector3.ZERO
+	var rel=look-(at+Vector3.UP*1.58)
+	player.rotation.y=atan2(-rel.x,-rel.z)
+	eye.position.y=1.58
+	eye.rotation.x=atan2(rel.y,Vector2(rel.x,rel.z).length())
+
+func _input(ev):
+	var key=ev.keycode if ev is InputEventKey and ev.pressed and not ev.echo else 0
+	var click=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT
+	if key==KEY_F11:
+		var w=get_window()
+		w.mode=Window.MODE_WINDOWED if w.mode==Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		return
+	if key==KEY_F6:
+		memory_mode=not memory_mode
+		ui.film=memory_mode
+		ui.lens.set_shader_parameter("memory",1. if memory_mode else 0.)
+		ui.tip("旧镜头已"+("开启" if memory_mode else "关闭"),2.)
+		return
+	if key==KEY_F7:
+		bob=not bob
+		ui.bob=bob
+		ui.tip("走路晃动已"+("开启" if bob else "关闭"),2.)
+		return
+	if key in [KEY_MINUS,KEY_EQUAL,KEY_KP_ADD,KEY_KP_SUBTRACT]:
+		sens=clampf(sens+(-.1 if key in [KEY_MINUS,KEY_KP_SUBTRACT] else .1),.3,2.2)
+		ui.sensitivity=sens
+		ui.tip("鼠标灵敏度  "+str(roundi(sens*100))+"%",2.)
+		return
+	if ui.log_open:
+		if key in [KEY_TAB,KEY_ESCAPE]:
+			ui.log_open=false
+			pause_game(false)
+			return
+		var wheel=ev.button_index if ev is InputEventMouseButton and ev.pressed else -1
+		if key==KEY_UP or wheel==MOUSE_BUTTON_WHEEL_UP:
+			ui.offset=mini(maxi(0,ui.history.size()-10),ui.offset+2)
+		if key==KEY_DOWN or wheel==MOUSE_BUTTON_WHEEL_DOWN: ui.offset=maxi(0,ui.offset-2)
+		return
+	if not ui.paused and key==KEY_TAB and not ui.title and not locked and not ui.final and not mist.open:
+		ui.log_open=true
+		ui.offset=0
+		pause_game(true)
+		return
+	if ui.paused or ui.final:
+		if key==KEY_Q: shutdown()
+		if key==KEY_R:
+			get_tree().paused=false
+			get_tree().reload_current_scene()
+		if key==KEY_ESCAPE and ui.paused: pause_game(false)
+		return
+	if key==KEY_ESCAPE:
+		pause_game(true)
+		return
+	if locked: return
+	if mist.open:
+		mist.event(ev,key)
+		return
+	if ui.title:
+		if key in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			saves.select(self,-1 if key in [KEY_LEFT,KEY_UP] else 1)
+			return
+		if key==KEY_ENTER and not saves.pages.is_empty():
+			saves.resume(self)
+			return
+		if click or key in [KEY_SPACE,KEY_ENTER,KEY_E]:
+			ui.title=false
+			ui.date_time=4.
+			term.rush.show()
+			snd.fx("engine",-12,.91)
+			var departing=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+			departing.tween_property(term.rush,"position:x",12.,4.1).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			departing.tween_callback(term.rush.hide)
+			if not testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+			ui.tip("W A S D  走动       E  互动       H  提示",5.)
+			snd.fx("paper",-8,.93,spots["bus"][0])
+			snd.fx("pipe",-23)
+		return
+	if ui.options.size()>0 and ev is InputEventMouse:
+		var index=ui.option_at(ev.position)
+		if index>=0:
+			ui.picked=index
+			if click: choose(index)
+		return
+	if ev is InputEventMouseMotion and not focusing and ui.page<0:
+		var scale_fac=sens*.0019*eye.fov/66.
+		player.rotate_y(-ev.relative.x*scale_fac)
+		eye.rotation.x=clampf(eye.rotation.x-ev.relative.y*scale_fac,-1.35,1.35)
+	if key==KEY_H and ui.caption=="":
+		guide()
+		return
+	if ui.options.size()>0:
+		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]: ui.picked=1-ui.picked
+		if key in [KEY_1,KEY_2]:
+			choose(key-KEY_1)
+			return
+	if click or key in [KEY_E,KEY_SPACE,KEY_ENTER]:
+		use()
+
+func pause_game(on):
+	ui.paused=on
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or mist.open or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	get_tree().paused=on
+
+func _notification(what):
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready(): shutdown()
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not testing and not ui.title and not ui.final:
+		pause_game(true)
+
+func _physics_process(dt):
+	if get_tree().paused or locked or mist.open or ui.title or ui.final: return
+	var walk=Vector3.ZERO
+	if ui.caption=="" and not focusing:
+		walk.x=float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))
+		walk.z=float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))
+	var zoom=Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) or Input.is_physical_key_pressed(KEY_C)
+	var target_fov=43. if ui.offering else (37. if zoom or focusing else 66.)
+	eye.fov=lerpf(eye.fov,target_fov,1-exp(-dt*11))
+	var speed=1.06 if zoom else 2.33
+	var dir=player.basis*walk.normalized()*speed
+	player.velocity=player.velocity.move_toward(dir,dt*16.)
+	player.move_and_slide()
+	var motion=player.get_position_delta().length()
+	step+=motion
+	foot+=motion
+	if foot>.78:
+		foot=0
+		snd.fx("step",-13,randf_range(.88,1.13))
+	eye.position.y=lerpf(eye.position.y,1.58+(sin(step*8)*minf(.012,motion*.5) if bob else 0.),.25)
+	ticks+=dt
+	if ticks>=1:
+		ticks-=1
+		snd.fx("tick",-23,1.0,Vector3(0,2.9,-4.77))
+	if ui.caption!="" or focusing: return
+	idle+=dt
+	if idle>=32 and idle-dt<32 and active=="": ui.tip("H    想想接下来去哪儿",3.)
+	update_target()
+	ambience(dt)
+
+func guide():
+	idle=0.
+	if ui.tape_choice:
+		ui.tip("前面是签字的桌子。身后第二排，录音机还亮着。",6.)
+		return
+	ui.tip(spots[phase][2],6.)
+
+func update_target():
+	active=""
+	var candidates=[phase]
+	if phase=="receipt" and not heard: candidates.append("rewind")
+	if not late:
+		for k in Story.EXTRAS:
+			if spots.has(k) and not read.has(k) and (k!="seat" or phase=="girl"): candidates.append(k)
+	var best=-1.
+	for k in candidates:
+		var data=spots[k]
+		var diff=data[0]-eye.global_position
+		var score=-eye.global_basis.z.dot(diff.normalized())
+		var safety=.78 if k in ["girl","door","podium","window","father","exit","roll","rewind"] else .90
+		if diff.length()<=data[3] and score>safety and score>best and (k!="door" or player.position.x>2.1):
+			best=score
+			active=k
+			if k==phase: break
+	ui.action=spots[active][1] if active!="" else ""
+	ui.guide=Vector2.ZERO
+	if ui.hint_time>0 and ui.hint==spots[phase][2] and active!=phase:
+		var local=eye.to_local(spots[phase][0])
+		ui.guide=Vector2(local.x,-local.y) if local.z<0 else Vector2(signf(local.x) if local.x!=0 else 1.,0)
+
+func use():
+	if locked: return
+	if ui.options.size()>0:
+		choose(ui.picked)
+	elif ui.caption!="":
+		advance()
+	elif active!="":
+		read[active]=true
+		pending=next.get(active,phase)
+		play_lines(active)
+
+func play_lines(id):
+	timeline=story[id].duplicate(true)
+	if id=="receipt" or id=="rewind":
+		ui.tape_choice=false
+		room.tape_light.visible=false
+		if id=="receipt" and not heard: timeline.push_front("校内广播|核对完毕。原带可以洗掉了。")
+	if id=="tin" and heard:
+		timeline=timeline.slice(0,4)+story["heard_tin"]
+	if id=="tell" and heard:
+		timeline[1]="周远|第三张也给我看过。她连纸条上写的什么都没画。"
+		timeline[3]="父亲|……你在门口说到第二张，就不往下说了。"
+		timeline[4]="周远|我怕你问我纸条上写的什么。"
+	ui.hint_time=0.
+	ui.guide=Vector2.ZERO
+	ui.action=""
+	active=""
+	advance()
+
+func choose(i):
+	var to=branches[i]
+	ui.remember("周远",ui.options[i])
+	if not testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
+	ui.options=[]
+	play_lines(to)
+
+func advance():
+	girl.speaking=false
+	dad.speaking=false
+	ui.caption=""
+	ui.who=""
+	while timeline.size()>0:
+		var row=timeline.pop_front()
+		if row is Array:
+			ui.options=row.slice(0,2)
+			branches=row.slice(2,4)
+			Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+			ui.picked=0
+			ui.who="周远"
+			ui.caption="……"
+			return
+		if row.begins_with("!"):
+			if cue(row.substr(1)): return
+			continue
+		var words=row.split("|")
+		ui.who=words[0]
+		ui.caption=words[1]
+		ui.remember(ui.who,ui.caption)
+		girl.speaking=ui.who=="赵小满"
+		dad.speaking=ui.who=="父亲"
+		return
+	set_phase(pending)
+
+func set_phase(id,write=true):
+	phase=id
+	held=0.
+	if id=="receipt" and not heard: ui.tape_choice=true
+	if id=="receipt" and heard: snd.fx("knock",-6,.82,spots["receipt"][0])
+	if id=="door":
+		dad.show()
+		dad.stand(true)
+		dad.position=Vector3(4.31,0,-4.14)
+		dad.rotation.y=-1.18
+		dad.following=true
+	ui.page=-1
+	idle=0.
+	update_target()
+	if write: saves.save(self)
+
+func cue(cmd):
+	match cmd:
+		"praise": praised=true
+		"broadcast":
+			room.stub.hide()
+			room.call_names(snd)
+			room.face_cards(player.position)
+			ui.lens.set_shader_parameter("fright",.68)
+			snd.fx("bell",-10,.82)
+		"splice":
+			timeline=Memory.splice(praised)+timeline
+			snd.fx("tick",-9,.5)
+		"reverse":
+			ui.lens.set_shader_parameter("fright",.30)
+			room.tape_light.show()
+			snd.fx("rewind",-4,.85,spots["rewind"][0])
+			snd.fx("knock",-4,.67,spots["rewind"][0])
+		"playback":
+			heard=true
+			room.called=false
+			for row in room.roll_cards: row.hide()
+			snd.fx("rewind",-8)
+			ui.lens.set_shader_parameter("fright",.06)
+			room.env.fog_light_color=Color("947d6d")
+			room.env.ambient_light_color=Color("e7cba6")
+			room.env.ambient_light_energy=.48
+		"testify":
+			timeline=story["witness" if heard else "deny"]+timeline
+		"pencil":
+			snd.fx("paper",-13,.88)
+			hold_view(Vector3(-2.08,0,-.414),room.stub.global_position,37.)
+		"afterword":
+			timeline=Memory.afterword(heard,truth)+timeline
+		"clean":
+			room.orange.hide()
+			snd.fx("paper")
+		"mist","revisit":
+			mist.enter(cmd=="revisit")
+			return true
+		"paper": snd.fx("paper")
+		"page0","page1","page2":
+			snd.fx("paper")
+			ui.page=int(cmd.right(1))
+		"take":
+			ui.page=-1
+			room.book.visible=false
+			girl.hold_item = ""
+			snd.fx("paper")
+		"stash":
+			room.book.position=Vector3(-2.77,.722,.15)
+			room.book.visible=true
+			snd.fx("paper")
+		"peel":
+			room.orange.get_child(-1).hide()
+			snd.fx("paper",-8,.81)
+		"focus":
+			focusing=true
+			place(Vector3(-.1,0,-3.19),Vector3(-2.78,1.16,.58))
+		"release": focusing=false
+		"key": snd.fx("key",-5,1.0,Vector3(4.4,1,-4))
+		"join":
+			play_lines("join")
+			return true
+		_:
+			return late_cue(cmd)
+	return false
+
+const Winter=preload("res://scripts/second_half.gd")
+var truth=false
+var pulse=0.0
+var wish=0
+var yard_row=-1
+var memory_mode=true
+var bob=true
+var sens=1.0
+var held=0.
+var dad_collider
+
+func setup_late():
+	room.expand()
+	room.dress()
+	room.assembly()
+	spots.merge(Winter.TARGETS)
+	spots.merge(Memory.SPOTS)
+	story.merge(Memory.LINES)
+	next.merge(Winter.ORDER)
+	story.merge(Winter.LINES)
+	dad_collider=room.solid(31.27,.9,-3.72,.6,1.8,.54)
+	room.shade(31.27,.001,-3.72,1.43,.8)
+
+func ambience(dt):
+	if not late: return
+	held+=dt
+	if phase=="findname":
+		term.echo_time+=dt
+		if term.echo_time>=3.2:
+			term.echo_time=0.
+			term.event(self,"knock_twice")
+	if phase in ["roll","receipt"]:
+		room.face_cards(player.position)
+		var row=clampi(int((9.06-player.position.z)/1.64),0,10)
+		if row>yard_row:
+			yard_row=row
+			var pitch=1.16-row*.042
+			var at=Vector3(60+(-1 if row%2 else 1)*2.34,.59,8.14-row*1.64)
+			snd.fx("chair",-10,pitch,at)
+			if row in [3,7,10]: snd.fx("knock",-8,pitch,Vector3(60,1,-14.5))
+		room.env.fog_density=lerpf(.032,.047,clampf((player.position.z+10.)/20.,0.,1.))
+	if phase in ["four","five","home"]:
+		var mix_amount=clampf((player.position.z-2.)/6.,0.,1.)
+		room.env.ambient_light_color=Color("9aafd0").lerp(Color("b8b8a0"),mix_amount)
+		room.env.ambient_light_energy=.33-.091*mix_amount
+		room.env.fog_light_color=Color("566681").lerp(Color("716959"),mix_amount)
+		room.env.fog_density=.015+mix_amount*.018
+		ui.lens.set_shader_parameter("cold",.66-.56*mix_amount)
+		pulse+=dt
+		var tension=clampf((player.position.z-1.)/15.,0.,1.)
+		ui.lens.set_shader_parameter("fright",tension*.74)
+		snd.hum.volume_db=-29.+tension*9.
+		room.hallway_light[0].light_energy=.38+.045*sin(pulse*26)
+		room.hallway_light[1].light_energy=.26+.062*sin(pulse*13)
+		if pulse>5:
+			snd.fx("key",-10,.91,spots[phase][0])
+			pulse=0
+	if phase in ["window","return","father","roll","monday"] and held>=3. and held-dt<3.:
+		snd.fx("key" if phase=="father" else "chair",-10,.84,spots[phase][0])
+
+func dusk():
+	late=true
+	room.specks.hide()
+	room.glass.set_shader_parameter("dusk",1.)
+	mist.material_override.set_shader_parameter("haze",Color("8297aa"))
+	ui.lens.set_shader_parameter("cold",.66)
+	room.env.background_color=Color("405370")
+	room.env.fog_light_color=Color("566681")
+	room.env.fog_density=.015
+	room.env.ambient_light_color=Color("9aafd0")
+	room.env.ambient_light_energy=.33
+	room.sun.light_color=Color("709cff")
+	room.sun.light_energy=.25
+	room.light_mat.albedo_color=Color("edf9ff")
+	room.clock_hand.rotation.z=-2.95
+	room.hour_hand.rotation.z=.52
+	for l in room.tubes:
+		l.light_color=Color("d4eaff")
+		l.light_energy=1.16
+	snd.hum.volume_db=-31.
+	snd.air.volume_db=-24.
+
+func hold_view(at,look,fov=37):
+	focusing=true
+	place(at,look)
+	eye.fov=fov
+
+func late_cue(cmd):
+	match cmd:
+		"meeting","cut","yard","alone","outside","leave","end","chair","frost","new_day":
+			transition(cmd)
+			return true
+		"form":
+			ui.form=true
+			hold_view(Vector3(60,0,-9.009),Vector3(60,1.016,-10.24))
+			snd.fx("paper")
+		"wish1","wish2":
+			wish=1 if cmd=="wish1" else 2
+			ui.written="听我把一句话说完。" if wish==1 else "进我屋之前，先敲敲门。" 
+			snd.fx("paper",-8,.72)
+		"recall":
+			if wish==1:
+				timeline.push_front("父亲|……行。你说完，我再说。")
+				timeline.push_front("周远|这回能不能让我把话说完？")
+			elif wish==2:
+				timeline.push_front("父亲|……知道了。你屋那锁，我也给你修修。")
+				timeline.push_front("周远|爸，你以后进我屋，先敲下门行吗？")
+		"watch":
+			var z=spots[phase][0].z
+			hold_view(Vector3(4.54,0,z-(.98 if phase=="window" else .71)),Vector3(-2.78,1.26,z+.12))
+			var actor=dad if phase=="window" else room.copies[0 if phase=="four" else 1]
+			actor.watch()
+			if phase!="window": snd.fx("knock",-11,.64)
+		"rustle":
+			room.book.position=Vector3(-2.76,.879,.146)
+			room.book.rotation.x=-.36
+			snd.fx("paper",-5,.89)
+		"listen","echo","doornoise":
+			focusing=false
+			var dest=spots[pending][0]
+			snd.fx("door" if cmd=="doornoise" else "key",-6,.87,dest)
+			if cmd=="listen":
+				for n in room.parents: n.hide()
+				for n in room.copies: n.show()
+		"knocks":
+			snd.fx("knock",-5,.7)
+			snd.fx("key",-9,.58)
+		"accuse":
+			hold_view(Vector3(5.98,0,-3.48),Vector3(4.14,1.45,-3.78))
+			girl.show()
+			girl.stand(true)
+			girl.position=Vector3(3.64,0,-2.92)
+			girl.rotation.y=1.6
+			girl.following=false
+			room.book.show()
+			room.book.position=Vector3(4.59,1.24,-4.08)
+			room.book.rotation=Vector3(1.1,.8,0)
+			dad.lift=.9
+		"silence":
+			snd.fx("paper",-5,.71)
+			room.book.hide()
+			dad.lift=0
+		"face":
+			hold_view(Vector3(-1.50,0,-.57),Vector3(-2.07,.932,.277),43)
+			ui.offering=true
+			offer_tin()
+		"receive":
+			receive_tin()
+			return true
+		"give":
+			snd.fx("chair",-12,1.43)
+			girl.following=false
+		"truth": truth=true
+		"separate","potato","wake":
+			if cmd=="potato" and dad.rig:
+				dad.offering=true
+				dad.gift.show()
+				snd.fx("paper",-12,.84)
+			play_lines(cmd)
+			return true
+		"walk":
+			dad.gift.hide()
+			dad.offering=false
+			dad.following=false
+			dad.rotation.y=-1.92
+			snd.fx("paper")
+		_: return term.event(self,cmd)
+	return false
+
+func offer_tin():
+	locked=true
+	var t=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	t.set_trans(Tween.TRANS_SINE)
+	t.tween_property(room.tin,"position",Vector3(-2.043,.836,.087),.035 if testing else .78)
+	snd.fx("slide",-9)
+	await t.finished
+	locked=false
+
+func receive_tin():
+	locked=true
+	ui.offering=false
+	girl.hold_item=""
+	var t=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	t.set_trans(Tween.TRANS_SINE)
+	# Lift clear of the desk before drawing the box towards the camera.
+	t.tween_interval(.02 if testing else .18)
+	t.tween_property(room.tin,"position",Vector3(-1.94,1.015,-.014),.02 if testing else .32)
+	t.parallel().tween_property(room.tin,"rotation",Vector3(.26,-.26,.09),.02 if testing else .32)
+	t.tween_property(room.tin,"position",eye.to_global(Vector3(.11,-.31,-.34)),.02 if testing else .43)
+	t.parallel().tween_property(eye,"rotation:x",atan2(1.125-1.58,Vector2(.6,1.11).length()),.02 if testing else .43)
+	t.parallel().tween_property(eye,"fov",37.,.02 if testing else .43)
+	t.tween_callback(func(): snd.fx("tin",-12))
+	await t.finished
+	room.tin.hide()
+	locked=false
+	advance()
+
+func transition(id):
+	locked=true
+	ui.dot=false
+	var seconds=.015 if testing else (.99 if id=="end" else .41)
+	var anim=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	anim.tween_property(ui,"fade",1.,seconds)
+	await anim.finished
+	stage_scene(id)
+	if id=="end": return
+	if not testing: await get_tree().create_timer(.32,false).timeout
+	eye.fov=66
+	anim=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	anim.tween_property(ui,"fade",0.,seconds)
+	await anim.finished
+	ui.dot=true
+	locked=false
+	advance()
+
+func stage_scene(id):
+	focusing=false
+	match id:
+		"newmate_day","duty_day","exam_day","saturday_day","winter_day","photo_day","adult_day":
+			var chapter={"newmate_day":"newmate","duty_day":"duty","exam_day":"rank","saturday_day":"ride","winter_day":"girl","photo_day":"camera","adult_day":"lastdesk"}[id]
+			term.scene(self,chapter)
+			snd.fx("bell" if chapter in ["newmate","rank","camera"] else "note",-17,.92)
+		"later":
+			term.motor.light_color=Color("ffc084")
+			term.motor.light_energy=.69
+			term.keylight.show()
+			girl.position=Vector3(101.73,0,-.62)
+			girl.rotation.y=.66
+			place(Vector3(102.5,0,1.18),Vector3(102.61,1.34,-1.07))
+			snd.fx("paper",-12)
+		"frost":
+			girl.position=Vector3(-3.47,0,2.63)
+			girl.rotation.y=2.72
+			girl.stand(true)
+			room.window_fill=room.lamp(-2.94,1.86,2.16,.42,"ffe7c9",1.4)
+			mist.bicycle()
+			mist.show()
+			place(Vector3(-2.42,0,.96),Vector3(-3.77,1.51,2.09))
+			snd.fx("note",-16,1.19,mist.position)
+		"chair":
+			snd.fx("chair")
+			room.window_fill.queue_free()
+			girl.position=Vector3(-2.78,0,.575)
+			girl.rotation.y=PI
+			girl.stand(false)
+		"meeting":
+			dusk()
+			girl.hide()
+			dad.stand(false)
+			dad.position=Vector3(-2.78,0,.575)
+			dad.rotation.y=PI
+			dad.following=false
+			dad.show()
+			for n in room.parents: n.show()
+			place(Vector3(5.4,0,-3.96),Vector3(4.12,1.46,.53))
+			snd.fx("chair",-13,.77)
+		"yard":
+			ui.date_card="六    第七排"
+			ui.date_time=4.
+			room.toggle_yard(true)
+			place(Vector3(60,0,10.9),Vector3(60,4.28,-14.78))
+			room.env.ambient_light_color=Color("8894d2")
+			room.env.ambient_light_energy=.39
+			room.env.background_color=Color("6873a2")
+			room.env.fog_light_color=Color("414666")
+			ui.lens.set_shader_parameter("cold",.72)
+			room.env.fog_density=.047
+			snd.hum.volume_db=-37
+			snd.air.volume_db=-11
+			ui.lens.set_shader_parameter("fright",.30)
+			snd.fx("chair",-8,.58,Vector3(62,1,6))
+		"cut":
+			ui.form=false
+			room.toggle_yard(false)
+			dusk()
+			snd.fx("door",-7)
+			for n in room.copies: n.hide()
+			for l in room.hallway_light: l.light_energy=.93
+			snd.hum.volume_db=-33
+			room.book.hide()
+			ui.lens.set_shader_parameter("fright",0.)
+			place(Vector3(5.48,0,3.73),Vector3(4.24,1.53,-3.98))
+			dad.stand(true)
+			dad.lift=0
+			dad.position=Vector3(4.26,0,-4.23)
+			dad.rotation.y=.8
+		"alone":
+			dad.hide()
+			girl.hold_item="tin"
+			girl.stand(false)
+			girl.following=true
+			girl.position=Vector3(-2.1,0,.575)
+			girl.rotation.y=PI
+			room.tin.show()
+			room.barrier.set_deferred("disabled",true)
+			room.hall_end.set_deferred("disabled",false)
+			place(Vector3(3.19,0,-3.64),Vector3(-2.1,1.02,.54))
+			room.tubes[0].light_energy=.24
+			snd.fx("chair",-15,.78)
+		"leave":
+			girl.hide()
+			snd.fx("door",-19,.96,Vector3(4,1,-4))
+			snd.fx("pipe",-19,.78,Vector3(-3.73,1,1.6))
+			room.tubes[1].light_energy=.51
+		"outside":
+			room.sun.light_energy=.13
+			dad.show()
+			dad.stand(true)
+			dad.following=true
+			dad.position=Vector3(31.27,0,-3.72)
+			dad.rotation.y=-.44
+			room.env.ambient_light_energy=.48
+			room.env.fog_density=.036
+			room.env.background_color=Color("24344d")
+			room.env.fog_light_color=Color("384368")
+			room.flakes.show()
+			room.flakes.emitting=true
+			place(Vector3(30.4,0,4.68),Vector3(30.73,1.2,-3.86))
+			snd.air.volume_db=-9
+			snd.hum.volume_db=-60
+		"new_day":
+			term.page_date("十二月","15","星期一","冬 日 来 信")
+			ui.date_card="七    换座    ·    12 月 15 日"
+			ui.date_time=4.
+			dad.hide()
+			room.morning()
+			mist.hide()
+			ui.lens.set_shader_parameter("cold",.18)
+			ui.lens.set_shader_parameter("fright",0.)
+			place(Vector3(1.21,0,-.42),Vector3(-2.1,1.08,.4))
+			snd.fx("bell",-15,1.08)
+			snd.air.volume_db=-33
+			snd.hum.volume_db=-38
+		"end":
+			ui.epilogue=("正好" if truth else "上坡") if heard else ("挂历纸" if truth else "后座")
+			ui.final=true
+			Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+			snd.fx("note",-10,.75 if truth else .667)
+			locked=false
+			return
+
+func shutdown():
+	locked=true
+	set_process_input(false)
+	for p in snd.get_children(): p.stop()
+	await get_tree().create_timer(.12,true,false,true).timeout
+	get_tree().quit()

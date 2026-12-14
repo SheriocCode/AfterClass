@@ -1,0 +1,57 @@
+shader_type canvas_item;
+uniform sampler2D frame : hint_screen_texture, filter_linear_mipmap;
+uniform float cold = 0.;
+uniform float darken = 0.;
+uniform float fright = 0.;
+uniform float memory = 1.;
+
+
+float luma(vec3 c){return dot(c,vec3(.27,.61,.12));}
+float grain(vec2 p){
+	vec3 q=fract(p.xyx*vec3(.1031,.103,.0973));
+	q+=dot(q,q.yzx+33.33);
+	return fract((q.x+q.y)*q.z);
+}
+void fragment(){
+	vec2 uv=SCREEN_UV;
+	vec2 q=uv-.5;
+	float edge=dot(q,q);
+	// A single sampling grid for scenery, actors and props. Captions draw afterwards.
+	vec2 grid=vec2(round(405.*SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x),405.);
+	if(memory>.1) uv=(floor(uv*grid)+.5)/grid;
+	float blur=memory*(.52+edge*1.25);
+	vec2 shift=q*edge*(.004*memory+.008*fright);
+	vec3 c=textureLod(frame,uv,0.).rgb;
+	if(memory>.1){
+		vec3 smear=textureLod(frame,uv,1.65).rgb;
+		c=mix(c,smear,.22+.29*edge);
+		c.r=mix(c.r,textureLod(frame,uv+shift,blur).r,.57);
+		c.b=mix(c.b,textureLod(frame,uv-shift,blur).b,.65);
+		vec3 broad=textureLod(frame,uv,4.55).rgb;
+		vec3 wide=textureLod(frame,uv,6.4).rgb;
+		vec3 bright=textureLod(frame,uv,2.85).rgb;
+		vec3 fog=.53*max(bright-.52,vec3(0.))+.61*max(broad-.46,vec3(0.))+.33*max(wide-.42,vec3(0.));
+		c+=.47*fog*mix(vec3(1.,.91,.75),vec3(.67,.85,.93),cold);
+
+	}
+	float y=luma(c);
+	c=mix(vec3(y),c,.84-.13*fright-memory*.245);
+	c=(c-.38)*(1.12-.07*memory)+.351;
+	vec3 toe=mix(vec3(.026,.053,.053),vec3(.014,.035,.045),cold);
+	c+=toe*(1.-smoothstep(0.,.65,y));
+	c*=mix(vec3(1.025,1.008,.982),vec3(.96,1.025,1.03),cold);
+	c=min(c,vec3(.72))+max(c-.72,vec3(0.))/(1.+max(c-.72,vec3(0.))*2.14);
+	c*=1.-smoothstep(.07,.55,edge)*(.32+fright*.43);
+	if(memory>.1){
+		c+=vec3(.024,.038,.033)*(1.-smoothstep(.02,.48,y));
+		c*=mix(vec3(.965,.983,.977),vec3(.96,1.017,.97),cold);
+		// Dither at the scene resolution. Keep noise finer than the picture.
+		float grain_cell=grain(floor(uv*grid));
+		c=floor(c*57.+grain_cell)/57.;
+		float t=floor(TIME*18.);
+		float film=grain(floor(FRAGCOORD.xy)+t);
+		float chroma=grain(floor(FRAGCOORD.xy*.47)-t);
+		c+=((film-.5)*.026+(chroma-.5)*.015)*(.8+.4*fright);
+	}
+	COLOR=vec4(mix(c,vec3(.025,.033,.04),darken),1.);
+}
