@@ -98,7 +98,7 @@ func build(g):
 		if child is Label3D and child.text in ["冬 日 来 信","十二月    12","12","星期五"]:
 			calendar[child.text]=child
 	grade=world.pivot(Vector3.ZERO)
-	var names="陈晨 林飞 赵岩 马宁 吕晓 何静 薛宁 周松 许昕 田静 邓莉 蒋涛 李佳 方方 伍平 杜岚 钟倩 王杰 董亮 贺馨 陆正 周平 陈欣 曹奇 郑慧 戴昊 马成 于嘉 朱丽 秦夏 石雷 万敏 章雨 姚华 陶森 吴薇 周远 陈科 乔丹 李想 赵小满 张宁 冯伟 程航 高兴 徐立 林星 杨涵".split(" ")
+	var names="陈晨 林飞 赵岩 马宁 吕晓 何静 薛宁 周松 许昕 田静 邓莉 蒋涛 李佳 方方 伍平 杜岚 钟倩 王杰 董亮 贺馨 陆正 周平 陈欣 曹奇 郑慧 田昊 马成 于嘉 朱丽 秦夏 石雷 万敏 章雨 姚华 陶森 吴薇 周远 陈科 乔丹 李想 赵小满 张宁 冯伟 程航 高兴 徐立 林星 杨涵".split(" ")
 	for i in 6:
 		world.box((i-2.5)*.55,1.73,-4.674,.508,.754,.013,"e7ddbd",grade)
 		var row=""
@@ -113,10 +113,10 @@ func build(g):
 		world.ink("第 37 名\n".repeat(6),(j-3)*.685,1.83,-4.623,.13,"832521",0,0,scores)
 	scores.hide()
 	var poses=[]
-	for row in 6:
-		for x in [-2.45,0.,2.45]:
-			for side in [-.346,.346]:
-				poses.append(Transform3D(Basis.from_scale(Vector3(.656,.775,1.)),Vector3(x+side,1.138,-2.65+row*1.38)))
+	for row in world.PLAN.size():
+		for col in world.SEATS.size():
+			var span=.59 if col in [2,3,4] else .656
+			poses.append(Transform3D(Basis.from_scale(Vector3(span,.775,1.)),world.seat_position(row,col)+Vector3.UP*1.138))
 	desks=world.name_row(poses,world.plate_material("第 37 名"),world)
 	desks.hide()
 	autumn.build(world)
@@ -194,6 +194,7 @@ func scene(g,id):
 	grade.visible=id=="rank"
 	scores.hide()
 	autumn.arrange(id)
+	if not road:world.set_month({"newmate":9,"duty":10,"rank":11}.get(id,12))
 	if id=="girl": world.arrange_fruit(false)
 	g.ui.lens.set_shader_parameter("fright",0.)
 	g.ui.lens.set_shader_parameter("cold",.0)

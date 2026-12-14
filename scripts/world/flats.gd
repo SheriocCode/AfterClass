@@ -82,9 +82,9 @@ func construct(w):
 
 func visitors(w):
 	# These five silent figures are attached to actual chair centres.
-	var seats=[[-2.112,3,1],[-.343,1,0],[2.101,0,2],[-2.114,1,2],[.322,4,1]]
+	var seats=[[1,3,1],[2,1,0],[5,0,2],[1,1,2],[4,4,1]]
 	for seat in seats:
-		var person=w.module("Visitor"+str(seat[2]),Vector3(seat[0],0,-2.65+seat[1]*1.38+.473),w,Vector3(0,PI+.038*sin(seat[0]),0))
+		var person=w.module("Visitor"+str(seat[2]),w.chair_position(seat[1],seat[0]),w,Vector3(0,PI+.038*sin(seat[0]),0))
 		w.parents.append(person)
 		person.hide()
 

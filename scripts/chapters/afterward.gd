@@ -96,6 +96,7 @@ func spring(g):
 	var w=g.room
 	apply_page(g)
 	g.term.scene(g,"newmate")
+	w.set_month(4)
 	g.ui.date_card="七    换座    ·    2021 年 4 月 16 日"
 	g.ui.date_time=4.
 	g.late=true

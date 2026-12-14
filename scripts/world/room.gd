@@ -60,6 +60,7 @@ func build():
 		ALPHA=.61*(1.-smoothstep(.18,1.1,length(q)));
 	}"""
 	kit("Classroom06")
+	kit("Seatwork06")
 	kit("Kept06")
 	kit("FirstDay06")
 	kit("Notebook06")
@@ -68,9 +69,7 @@ func build():
 	kit("Yard06")
 	kit("Snowgate06")
 	shell_room()
-	for row in 6:
-		for x in [-2.45,0,2.45]:
-			pair(x,-2.65+row*1.38,row==2 and x<0)
+	arrange_class()
 	flush_modules(self)
 	board()
 	batch()
@@ -155,41 +154,76 @@ func satchel(x,z,c,side):
 	var type="RedBag" if c in ["643841","2b3e50"] else "OliveBag"
 	repeat_module(type,Vector3(x+side*.334,.625,z+.12),PI if side<0 else 0.,.89)
 
-func pair(x:float,z:float,special:bool):
-	solid(x,.42,z+.17,1.35,.84,.86)
-	shade(x,.001,z+.25,2.4,1.78)
-	for side in [-1,1]:
-		var dx = x+side*.345
-		var pale=pick(wood) in ["cd935a","c58c50"]
-		var close=special or (x>0 and z< -2.55 and side<0)
-		var shelf_y=.687 if close else .585
-		repeat_module("Deskmate" if close else ("AshDesk" if pale else "OakDesk"),Vector3(dx,0,z))
-		var chair_turn=0. if special else sin(dx*3.2+z*4.74)*.058
-		repeat_module("Companion" if close else ("AshChair" if pale else "OakChair"),Vector3(dx,0,z+.475),chair_turn)
-		box(dx,shelf_y+(.018 if close else .045),z+.01,.4,.01 if close else .06,.32,pick(pages))
-		for i in rand.randi_range(0,7) if not special else 2:
-			var y = .81+i*.026
-			var bx = dx+rand.randf_range(-.027,.027)-.147
-			if special: bx=dx-.228
-			var width=.183 if special else .233
-			box(bx,y,z-.095,width,.024,.22,pick(pages))
-			box(bx,y+.013,z-.095,width+.003,.004,.221,pick(covers))
-		box(dx+.127,.8,z+.007,.228,.005,.307,pick(pages),null,Vector3(0,rand.randf_range(-.15,.15),0))
-		for i in 7:
-			box(dx+.127,.803,z-.07+i*.023,.171,.001,.002,"8c9796")
-		box(dx+.19,.809,z+.083,.152,.011,.012,pick(covers),null,Vector3(0,.38,0))
-		if rand.randf() < .31 and not special:
-			tube(Vector3(dx+.26,.8,z-.16),Vector3(dx+.26,1.025,z-.16),.071,pick(covers))
-			box(dx+.26,1.032,z-.16,.068,.023,.069,"a7b3ad")
-		if special:
-			ink("赵小满" if side==1 else "周 远",dx,.805,z-.104,.036,"252c37",0,-PI/2)
-		elif rand.randf() < .55:
-			var coat = pick(["384460","2b3e50","643841","354147","364b50"])
-			satchel(dx,z,coat,side)
+# Three banks share the two through aisles. Every phase reads the same
+# positions, including the class register, the visitors and the floating 37s.
+const SEATS=[-2.795,-2.105,-.608,0.,.608,2.105,2.795,3.485]
+const DESKS=["LanguageNotes","LooseProof","LateReturn","ExamStack","Vocabulary","WarmWater","OpenReader","LibraryLoan","ZhousNotes","ZhaosNotes"]
+const PLAN=[
+	[0,3,7,4,-1, 1,0,5],
+	[4,5,2,0, 1, 3,6,2],
+	[8,9,6,3, 5, 7,1,4],
+	[7,2,0,1, 4,-1,3,6],
+	[1,6,4,5, 7, 0,2,3],
+	[5,0,3,2, 6, 4,7,-1]]
+const REACHED=[5,9,10,16,17,25,36]
+
+func seat_position(row,col):
+	var depth=0. if (row*8+col) in REACHED else sin(col*7.4-row*3.44)*.021
+	return Vector3(SEATS[col],0.,-2.65+row*1.38+depth)
+
+func chair_position(row,col):
+	var v=seat_position(row,col)
+	if row*8+col in REACHED: return v+Vector3(0,0,.473)
+	return v+Vector3(sin(2.783*(row*8+col))*.037,0,.427+.059*sin(row*3.669+col*2.1))
+
+func arrange_class():
+	for row in PLAN.size():
+		for group in [[0,1],[2,4],[5,7]]:
+			var first=group[0]
+			var last=group[1]
+			var width=SEATS[last]-SEATS[first]+(.584 if first==2 else .667)
+			var x=(SEATS[first]+SEATS[last])*.5
+			var z=-2.65+row*1.38
+			solid(x,.42,z+.17,width,.84,.86)
+			shade(x,.001,z+.25,width+.87,1.61)
+			for col in range(first,last+1):
+				set_seat(row,col)
+
+func set_seat(row,col):
+	var v=seat_position(row,col)
+	var x=v.x
+	var z=v.z
+	var key=row*8+col
+	var special=key in [16,17]
+	var close=special or key==5
+	var pale=pick(wood) in ["cd935a","c58c50"]
+	var sx=.866 if col in [2,3,4] else 1.
+	var angle=0. if key in REACHED else .012*sin(x*12.+3.*z)
+	var chair_turn=0. if key in REACHED else sin(x*3.2+z*4.74)*.132
+	if key in [11,24,37,45]:chair_turn+=.21
+	repeat_module("Deskmate" if close else ("AshDesk" if pale else "OakDesk"),v,angle,1.,sx)
+	repeat_module("Companion" if close else ("AshChair" if pale else "OakChair"),chair_position(row,col),chair_turn)
+	var item=PLAN[row][col]
+	if item>=0:
+		var yaw=angle if close else angle+.042*cos(key*7.71)
+		repeat_module(DESKS[item],v+Vector3.UP*.796,yaw,1.,sx)
 	if special:
-		book = pivot(Vector3(x+.36,.823,z+.025))
-		module("RedSketchbook",Vector3.ZERO,book)
-		ink("速 写",0,.021,-.05,.036,"fff3d9",0,-PI/2,book)
+		ink("赵小满" if col==1 else "周 远",x+.091,.8002,z-.082,.027,"293342",0,-PI/2)
+		if col==1:
+			book=pivot(Vector3(x+.015,.823,z+.025))
+			module("RedSketchbook",Vector3.ZERO,book)
+			ink("速 写",0,.021,-.05,.036,"fff3d9",0,-PI/2,book)
+	elif col in [0,1,5] and key in [0,9,13,21,24,33,45]:
+		satchel(x,z,"2b3e50" if key%2==0 else "354147",1 if col==1 else -1)
+	elif col in [3,6] and key not in [11,19,22]:
+		satchel(x,z-.052,"384460" if key%3 else "364b50",1)
+	if item>=0 or row%2==1:
+		var y=.687 if close else .585
+		var thick=.016 if close else rand.randf_range(.022,.081)
+		var width=rand.randf_range(.29,.426)
+		var base=x+rand.randf_range(-.051,.045)
+		box(base,y+thick*.5,z+.01,width,thick,.318,pick(pages))
+		box(base,y+thick+.002,z+.019,width+.005,.004,.33,pick(covers))
 
 var shadows:=[]
 func shade(x,y,z,w,d):
@@ -247,26 +281,30 @@ func board():
 	ink("本期板报    赵小满    李佳",0,1.58,4.79,.095,"e2b390",PI)
 	# Individual notices are attached after the custom typefaces are available.
 
+var quarter=[]
+var month=12
+var tree_mat
+
 func exterior():
-	# Neighbouring workers' housing and bare poplars
-	for i in 5:
-		var z = -27 + i*12
-		var x = -25-rand.randf_range(0,8)
-		var h = rand.randf_range(3,10)
-		box(x,h-8,z,6,16,11.6,"9e8372")
-		box(x,h,z,6.4,.2,12,"f6e3cf")
-		for j in 5:
-			for k in 5:
-				box(x+3.02,h-1.6-j*3,z-4+k*2,.1,1.6,1.32,pick(["40495a","464b51","56616c","f4be79"]))
-				box(x+3.05,h-1.6-j*3,z-4+k*2,.14,1.62,.064,"ae9885")
-	for i in 12:
-		var p = Vector3(-rand.randf_range(9,17),-6,rand.randf_range(-15,16))
-		var top = p+Vector3(.3,rand.randf_range(9,14),-.15)
-		tube(p,top,.172,"473938")
-		for j in 13:
-			var a = p.lerp(top,rand.randf_range(.39,.93))
-			var b = a+Vector3(rand.randf_range(-1,1),1.26,rand.randf_range(-1.5,1.5))
-			tube(a,b,.049,"503d39")
-			tube(b,b+Vector3(.1,1.21,.3),.023,"514442")
-			tube(b,b+Vector3(.18,.85,-.4),.021,"514442")
-	box(-15,-5.9,0,34,.2,62,"d7dbde")
+	# The school lane, wires, rooftop heaters and all three strata of leaves
+	# share one Blender source. Walls across the road do not cast on this room.
+	kit("Quarter06")
+	for item in ["FamilyHousing","WireStaves","SchoolPoplars"]:
+		var fixed=module(item,Vector3.ZERO,self)
+		if item=="FamilyHousing":fixed.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	tree_mat=enamel.duplicate()
+	for item in ["ShadeOutside","CopperLeaves","LastBranch"]:
+		var branch=module(item,Vector3.ZERO,self)
+		branch.material_override=tree_mat
+		quarter.append(branch)
+	set_month(12)
+
+func set_month(named):
+	month=named
+	quarter[0].visible=month==9
+	quarter[1].visible=month in [4,9,10]
+	quarter[2].visible=month!=12
+	tree_mat.set_shader_parameter("breeze",.93 if month in [4,9] else 1.62)
+	tree_mat.set_shader_parameter("leaf_tint",{
+		4:Vector3(1.05,1.2,1.22),9:Vector3(.843,1.07,1.05),
+		10:Vector3(1.52,1.121,.692),11:Vector3(1.35,.944,.565)}.get(month,Vector3.ONE))

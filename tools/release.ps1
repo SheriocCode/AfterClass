@@ -80,6 +80,7 @@ if ($Captures -or $ReviewOnly) {
         soundstage='SOUNDSTAGE_PASS'
         window_ride='WINDOW_RACE_PASS'
         sunspot='SWALLOWS_PASS'
+        seatwork='SEATING_PASS 48'
         pavilion='PARK_PASS'
         morning='PROOF_PASS'
         trays='SOUP_OK'

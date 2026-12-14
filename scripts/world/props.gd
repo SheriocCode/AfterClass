@@ -7,7 +7,6 @@ var ropes=[]
 var school_sign
 var lamp_glass=[]
 var hall_shade
-var season:=0.
 var air_t=0.
 
 func satchel(x,z,c,side):
@@ -37,33 +36,18 @@ func satchel(x,z,c,side):
 		tube(Vector3(x+.19,h-.05,z+.76),Vector3(x+.19,h+.094,z+.76),.067,"abb7a4")
 		tube(Vector3(x+.19,h+.094,z+.76),Vector3(x+.19,h+.116,z+.76),.052,"74342c")
 
-func detail_desk(x,z,special):
-	for j in rand.randi_range(2,9):
-		var px=x+rand.randf_range(-.28,.28)
-		var pz=z+rand.randf_range(-.205,.204)
-		box(px,.796,pz,rand.randf_range(.022,.113),.0006,.0018,pick(old_paint),null,Vector3(0,rand.randf_range(-.68,.68),0))
-	for j in rand.randi_range(0,5):
-		box(x+rand.randf_range(-.29,.29),rand.randf_range(.751,.79),z+.2382,rand.randf_range(.014,.068),.004,.001,pick(old_paint))
-	if special: return
-	if rand.randf()<.36:
-		var dx=x-.153
-		part("pad",Vector3(dx,.818,z+.141),Vector3(.245,.042,.079),pick(covers))
-		box(dx,.84,z+.141,.191,.005,.008,"99876e")
-		box(dx-.078,.846,z+.15,.012,.009,.024,"554943")
-	if rand.randf()<.34:
-		var bx=x+.113
-		box(bx,.815,z-.036,.121,.016,.174,"dbbf8e")
-		box(bx,.825,z-.036,.123,.004,.177,pick(["aba88a","cab498","abc2bb"]))
-		box(bx-.051,.827,z-.036,.004,.002,.17,"4e5953")
-		box(bx+.01,.828,z-.068,.054,.002,.012,"695c4d")
-		for j in 3:
-			box(bx+.008,.828,z+.009+j*.011,.066,.002,.0015,"6a4d31")
-
 func dress():
 	rand.seed=141212
-	for row in 6:
-		for x in [-2.45,0,2.45]:
-			for side in [-1,1]: detail_desk(x+.345*side,-2.65+row*1.38,row==2 and x<0)
+	for row in PLAN.size():
+		for col in SEATS.size():
+			var p=seat_position(row,col)
+			var jolt=.88 if col in [2,3,4] else 1.
+			for j in rand.randi_range(2,7):
+				var px=p.x+rand.randf_range(-.265,.265)*jolt
+				var pz=p.z+rand.randf_range(-.205,.204)
+				box(px,.7959,pz,rand.randf_range(.02,.089),.0006,.0017,pick(old_paint),null,Vector3(0,rand.randf_range(-.68,.68),0))
+			for j in rand.randi_range(0,5):
+				box(p.x+rand.randf_range(-.26,.26)*jolt,rand.randf_range(.751,.79),p.z+.2382,rand.randf_range(.014,.066),.003,.002,pick(old_paint))
 	for x in [-2.45,0,2.45]:
 		box(x,3.537,0,.023,.02,9.93,"9e9581")
 		for z in [-2.6,2.6]:
@@ -103,14 +87,14 @@ func dress():
 		tube(Vector3(-3.77,0,4.62+i*.103),Vector3(-3.77,3.57,4.62+i*.103),.083,"c2b6a0")
 		for y in [.14,.8,2.5]: box(-3.824,y,4.62+i*.103,.165,.037,.103,"6e6b5e")
 	for j in 3:
-		var x=3.22+j*.17
+		var x=-3.529+j*.116
 		tube(Vector3(x,.235,4.486),Vector3(x-.12,1.65+j*.086,4.79),.032,"9a6843")
 		for k in 12:
 			tube(Vector3(x+rand.randf_range(-.12,.12),.021,4.47+rand.randf_range(-.04,.04)),Vector3(x,.295,4.51),.029,pick(["907342","998352","c2a062"]))
 		box(x,.237,4.51,.092,.057,.092,"8e3830")
-	tube(Vector3(2.86,.025,4.46),Vector3(2.86,.408,4.46),.37,"2d6966")
-	tube(Vector3(2.86,.381,4.46),Vector3(2.86,.42,4.46),.39,"538278")
-	tube(Vector3(2.86,.421,4.46),Vector3(2.86,.426,4.46),.353,"193331")
+	tube(Vector3(-3.285,.025,4.279),Vector3(-3.285,.408,4.279),.37,"2d6966")
+	tube(Vector3(-3.285,.381,4.279),Vector3(-3.285,.42,4.279),.39,"538278")
+	tube(Vector3(-3.285,.421,4.279),Vector3(-3.285,.426,4.279),.353,"193331")
 	# Calendar, duty roster and merit certificates
 	for j in 2:
 		var x=-3.36
@@ -134,7 +118,6 @@ func dress():
 	batch()
 	decorate_hall()
 	batch()
-	district()
 	atmosphere()
 
 func plant(x,y,z):
@@ -227,32 +210,6 @@ func lettering(words,z,y):
 			var yy=y+rand.randf_range(-.176,.176)
 			box(6.648,yy,pos+rand.randf_range(-.154,.151),.001,rand.randf_range(.002,.009),rand.randf_range(.003,.018),"a59581")
 
-func district():
-	for z in [-8,4]:
-		tube(Vector3(-7.1,-5.91,z),Vector3(-7.1,5.77,z),.21,"736956")
-		box(-7.1,4.84,z,2.55,.119,.112,"403e37")
-	for j in 5:
-		for k in 16:
-			var x=-8.15+j*.453
-			var z=-18+k*2.2
-			tube(Vector3(x,4.86-j*.436-.6*cos(z*.32),z),Vector3(x,4.86-j*.436-.6*cos((z+2.2)*.32),z+2.2),.019,"37342d")
-	for i in 2:
-		var z=-6+i*13
-		box(-19,-2.63,z,4.32,15.2,11.3,"96796a")
-		for j in 5:
-			for k in 4:
-				var y=3.31-j*2.79
-				var zz=z-4.105+k*2.66
-				box(-16.799,y,zz,.16,1.82,1.738,pick(["4c5553","5c6261","57605b","856b4e"]))
-				box(-16.654,y,zz,.12,1.85,.074,"b7b099")
-				box(-16.654,y+.397,zz,.133,.076,1.83,"c2b8a2")
-				box(-16.683,y-.94,zz,.48,.092,1.91,"b4ab98")
-				if rand.randf()<.45:
-					box(-16.517,y-.632,zz+1.12,.49,.55,.85,"aba793")
-					box(-16.258,y-.635,zz+1.12,.026,.455,.52,"655f56")
-					for a in 5: box(-16.233,y-.811+.084*a,zz+1.12,.035,.026,.496,"90897a")
-		for j in 2: box(-16.615,-2.53,z-5.14+j*10.42,.139,15.2,.125,"c5bbaa")
-	batch()
 
 func atmosphere():
 	glass=ShaderMaterial.new()

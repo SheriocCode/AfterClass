@@ -3,6 +3,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D grain_map : repeat_enable, filter_linear_mipmap;
 uniform float breeze = 0.0;
+uniform vec3 leaf_tint=vec3(1.0);
 uniform float coast=0.0;
 uniform float sway=0.0;
 varying vec3 world_pos;
@@ -72,6 +73,7 @@ void fragment(){
 		ROUGHNESS=.94;
 		wear+=.19*noise(face*vec2(44.,6.))+.16*noise(face*vec2(3.,29.));
 	}else if(finish==7){
+		base*=leaf_tint;
 		EMISSION=base*.058;
 		wear+=.18*medium;
 	}else if(finish==8){

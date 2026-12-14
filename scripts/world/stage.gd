@@ -195,9 +195,9 @@ func module(id:String,at:Vector3,parent:Node3D,rot:=Vector3.ZERO):
 	part.rotation=rot
 	return part
 
-func repeat_module(id:String,at:Vector3,angle:=0.0,scale_factor:=1.0):
+func repeat_module(id:String,at:Vector3,angle:=0.0,scale_factor:=1.0,width:=1.):
 	if not repeats.has(id): repeats[id]=[]
-	repeats[id].append(Transform3D(Basis(Vector3.UP,angle).scaled(Vector3.ONE*scale_factor),at))
+	repeats[id].append(Transform3D(Basis(Vector3.UP,angle).scaled_local(Vector3(width,1,1)*scale_factor),at))
 
 func flush_modules(parent:Node3D):
 	for key in repeats:

@@ -81,7 +81,8 @@ func begin(g):
 	texture=null
 	pushing=false
 	g.eye.fov=68.
-	saved=[g.room.visible,g.room.sun.visible,g.room.fan_setting]
+	saved=[g.room.visible,g.room.sun.visible,g.room.fan_setting,g.room.month]
+	g.room.set_month(10)
 	g.room.sun.hide()
 	g.room.show()
 	g.room.fan_setting=.467
@@ -168,6 +169,7 @@ func finish(g,index):
 	g.room.visible=saved[0]
 	g.room.sun.visible=saved[1]
 	g.room.fan_setting=saved[2]
+	g.room.set_month(saved[3])
 	g.ui.game=null
 	g.focusing=false
 	g.eye.fov=66.

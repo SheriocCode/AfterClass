@@ -8,6 +8,8 @@ const ROOMS={
 	"BusWindow06":["passing","和平街、隔离栏和修车摊","world/conductor"],
 	"EastGate06":["east","铁门、站牌、毕业照、搬空的教室","chapters/semester"],
 	"Classroom06":["classroom","窗框、课桌、玻璃和粉笔槽","world/room"],
+	"Seatwork06":["seatwork","课桌上的作业、口罩、水壶和借书证","world/room"],
+	"Quarter06":["quarter","家属楼、晾衣杆、喜鹊与四季杨树","world/room"],
 	"Kept06":["kept","铁盒、画本、粉笔擦和倒带铅笔","world/room"],
 	"FirstDay06":["firstday","新同桌、笔袋与橘子","chapters/autumn"],
 	"Sunspot06":["noon","眼操检查夹、停表、山影和操场","world/under_chalk"],
