@@ -64,6 +64,7 @@ var dim_flash=true
 var large=false
 var game
 var grain
+var pocket=preload("res://scripts/ui/pocket.gd").new()
 var journal=preload("res://scripts/ui/corrections.gd").new()
 var journal_tip=0.
 var band=""
@@ -145,7 +146,8 @@ func _process(dt):
 	journal.advance(dt)
 	if title and not album and not paused:sleeve.advance(self,dt)
 	if album:atlas.time+=dt
-	if log_open:replay.step(dt)
+	if pocket.opened:pocket.prop.step(dt)
+	elif log_open:replay.step(dt)
 	elif paused:pass_card.advance(dt)
 	if not paused and not album:
 		if not log_open and not journal.opened:reply.advance(dt)
@@ -185,6 +187,9 @@ func _draw():
 		return
 	if log_open:
 		draw_log()
+		return
+	if pocket.opened:
+		pocket.draw(self)
 		return
 	if paused or final:
 		if final:stack.draw(self)
@@ -242,5 +247,7 @@ func _draw():
 		return
 	if form: form_card(mid)
 	if caption!="":press.dialogue(self)
-	elif dot:press.action(self)
+	elif dot:
+		press.action(self)
+		if not hands and not riding and not drawing and not sketching and not form and band=="" and bike_talk<=0.:pocket.hem(self)
 

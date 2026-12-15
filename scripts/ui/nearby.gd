@@ -1,0 +1,545 @@
+extends RefCounted
+# One field sketch of the *current* walk. It shares the verb list and the
+# world coordinates of the viewfinder. Nothing on this page starts a cut.
+const Things=preload("res://scripts/play/things.gd")
+const Hatch=preload("res://scripts/ui/doodles.gd")
+const PLACE=preload("res://scripts/ui/corrections.gd").PLACE
+const Gold=Color("ffdaa0")
+const Sage=Color("b6c9c2")
+const Chalk=Color("e5e4d9")
+const White=Color("fff5db")
+const Wall=Color("a6bfb7ae")
+const Graphite=Color("abc6c050")
+const Back=Color("122327")
+const Fog=Color("a8c2c497")
+const LEFT=Rect2(45,190,777,431)
+const BIND=Rect2(898,580,533,92)
+const ITEM=Rect2(875,493,527,81)
+const LIMIT=7
+const TITLES={
+	"seatglass":"车窗    还有一个空座","stop":"下车铃","alight":"后门","bus":"有人改过的时刻表","notice":"校门口的通知",
+	"westdoor":"西楼的蓝纸通知","pinhole":"黑板报上的针眼","relay":"接力棒","lanyard":"一根挂绳",
+	"sheet":"成绩单","seat":"夹在书下的纸条","girl":"小满","clock":"挂钟","board":"黑板报","glass":"窗户","door":"前门","return":"前门",
+	"study":"小满对面的画架","extension":"绿电话","slip":"桌上的便签","tin":"铁盒","father":"等在车棚的人",
+	"invite":"栏杆边的小满","theatre":"床单后面的电影","griddle":"左边窗口","millet":"右边窗口","tofu":"中间窗口",
+	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
+	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
+	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
+	"tapglass":"有人敲了两下","swipe":"铁皮打卡钟","walkout":"下楼的门","monday":"以前的座位","blink":"做操的音乐",
+	"exit":"前门","window":"第三间的窗户","jug":"水壶","bedfoot":"床脚","stand":"还拍子的地方","folding":"志愿表",
+	"erase":"黑板擦","soda":"小卖部的窗口","books":"旧书摊","duty":"后黑板","newmate":"新来的同桌","rank":"座次表",
+	"lastdesk":"剩下的那张桌子","lastglass":"老窗户","camera":"王杰的相机","raincheck":"放伞的地方","blackrag":"最后一块值日布"}
+var slots=[]
+var selected=0
+var first=0
+var anchor=Vector2.ZERO
+var angle=.0
+var ink_scale=1.
+var origin=Vector2.ZERO
+var bound=Rect2()
+var fixed=Vector2.ZERO
+var direction=Vector2.ZERO
+var tail=[]
+var lines=[]
+var shapes=[]
+var small=[]
+var room_name=""
+var day=""
+var quiet=false
+var active=false
+var last_mouse=Vector2(-100,-100)
+
+func flat(point):
+	return Vector2(point.x,point.z)-anchor
+
+func world(p):
+	return origin+p.rotated(angle)*ink_scale
+
+func stroke(x,z,v,w,c=Wall,size=1.38):
+	lines.append([Vector2(x,z),Vector2(v,w),c,size])
+
+func box(x,z,w,h,ink=Graphite,fill=.0):
+	shapes.append([Rect2(x-w*.5,z-h*.5,w,h),ink,fill])
+
+func text(s,x,z):
+	small.append([s,Vector2(x,z)])
+
+func paper(x,z,w,h,rot=.0):
+	angle=rot
+	bound=Rect2(x,z,w,h)
+
+func draw_room(g,bare):
+	paper(-4.32,-5.16,10.04,10.41)
+	box(0,0,8.07,9.795,Wall)
+	for side in [-1,1]:
+		stroke(-1.9,4.84*side,1.91,4.84*side,Wall,4.57)
+		for i in [1,2,3]:
+			var p=(i-2)*3.
+			stroke(3.824*side,p-1.,3.824*side,p+1.,Fog,2.96)
+	# Classroom layout comes from the same transforms as the seats and mark slips.
+	for i in g.term.seats.size():
+		if bare and i not in [16,17]:continue
+		var q=g.term.seats[i].origin
+		box(q.x,q.z,.603,.432,Graphite,.09)
+		stroke(q.x-.158,q.z+.417,q.x+.176,q.z+.417,Graphite,1.64)
+	if not bare:
+		box(.06,-3.97,1.59,.57,Wall,.16)
+		box(4.91,0,1.77,9.76,Graphite)
+		for i in [-1,1]:stroke(4.01,4.42*i,4.01,3.36*i,Color("182528"),4.)
+		text("走 廊",6.93,2.8)
+	# Three window ledges, the pot plants, and a crooked broom at the back.
+	for j in range(3):
+		var z=j*3.-2.58
+		box(-3.698,z,.283,1.41,Graphite,.092)
+		var x=-4.39
+		stroke(x-.201,z,x-.282,z+.36,Wall)
+		stroke(x-.206,z,x+.239,z+.051,Wall)
+		stroke(x+.218,z+.049,x+.183,z+.363,Wall)
+		stroke(x-.282,z+.36,x+.183,z+.363,Wall)
+		stroke(x,z+.014,x-.35,z-.33,Wall)
+		stroke(x,z+.014,x+.028,z-.454,Wall)
+		stroke(x,z-.021,x+.24,z-.224,Wall)
+	if not bare:
+		for j in 3:stroke(-3.71+.084*j,4.66,-3.56+j*.08,3.891,Fog,1.792)
+		stroke(-3.491,4.07,-3.261,3.491)
+	text("窗", -5.22,-1.92)
+	text("黑 板", -5.53,-4.45)
+
+func room_plan(g):
+	anchor=Vector2.ZERO
+	var phase=Things.day(g)
+	for label in PLACE:
+		if phase in label[0].split(" "):
+			day=label[1]
+			room_name=label[2]
+			break
+	quiet=phase in Things.FEVER
+	match phase:
+		"west":
+			day="课间十分钟"
+			room_name="西楼    雨廊"
+			anchor=Vector2(g.west.CENTER.x,g.west.CENTER.z)
+			paper(-16.62,-10.52,33.24,21.44)
+			box(0,.1,32.37,21.,Wall)
+			for i in [-1,0,1]:
+				var x=10.8*i
+				box(x,-6.226,10.656,8.82,Wall)
+				stroke(x-1.3,-1.871,x+1.3,-1.871,Back,4.6)
+				text(["阅览室","广播站","暗房"][i+1],x,-9.153)
+				box(x,-6.56,4.,1.67,Graphite,.21)
+			box(10.8,6.721,1.51,2.74,Wall,.124)
+			box(-10.7,5.17,4.484,1.836,Wall,.096)
+			stroke(-16.07,2.57,16.07,2.57)
+			stroke(-1.16,10.58,1.15,10.58,Back,4.23)
+			text("雨棚",3.056,8.63)
+		"stop","alight":
+			anchor=Vector2(100,3.77)
+			room_name="七路车厢"
+			paper(-5.62,-2.05,11.27,4.479)
+			box(0,0,10.448,2.487,Wall,.04)
+			for i in 11:
+				var x=-3.769+i*.833
+				stroke(x-.37,1.15,x+.36,1.15,Fog,3.3)
+				for s in [-1,1]:
+					if s==-1 and (i in [4,5,6,7]):continue
+					box(x,.814*s,.49,.55,Graphite,.125)
+					stroke(x+.23,.538*s,x+.23,1.09*s)
+			stroke(.48,-1.25,1.82,-1.25,Back,6.4)
+			text("司机",-4.67,-.74)
+			text("县中站",1.11,-1.93)
+		"bus","notice","ride","snack","camera","goodbye":
+			anchor=Vector2(100,0)
+			paper(-7.5,-6.,15.,10.1)
+			stroke(-7.5,-4.81,-1.8,-4.81)
+			stroke(1.71,-4.81,7.5,-4.81)
+			for i in [-1,1]:box(i*1.848,-4.75,.57,.62,Wall,.251)
+			box(-3.2,-1.634,3.48,1.297,Wall,.078)
+			stroke(-7.5,-.95,7.5,-.95,Graphite)
+			for i in 11:stroke(i*1.42-7.,2.82,i*1.42-6.281,2.82,Graphite,2.4)
+			text("东 门",0.,-5.31)
+			text("车 棚",-3.517,-2.985)
+			if phase in ["camera","goodbye"]:text("旧书摊",1.569,-2.025)
+		"father","saddle","gate":
+			anchor=Vector2(30,0)
+			paper(-6.,-8.,12.,13.)
+			box(0,0,10.17,14.,Graphite)
+			box(3.65,.1,2.927,7.13,Wall,.041)
+			text("车 棚",3.55,-4.891)
+			text("校 门",-2.492,-6.936)
+			for i in 8:stroke(2.984,i*.764-2.616,4.628,i*.764-2.616,Graphite,2.761)
+		"slip","extension":
+			anchor=Vector2(260.,0.)
+			paper(-4.47,-3.2,8.94,6.4)
+			box(0.,0.,8.68,5.956,Wall)
+			for i in [-1.,1.]:
+				box(1.701*i,-1.26,2.041,.838,Wall,.1)
+				box(1.701*i,-2.176,.561,.561)
+			text("年级组",.0,1.69)
+		"breakfast":
+			anchor=Vector2(g.meal.CENTER.x,.0)
+			paper(-10.,-6.55,20.,16.68)
+			box(0,1.759,19.41,15.743,Wall)
+			for x in [-5.63,.1,5.71]:
+				box(x,-5.84,4.,.59,Wall,.23)
+			for v in g.meal.SEATS:
+				box(v.x,v.z,2.982,1.09,Wall,.13)
+				for i in [-1,1]:
+					stroke(v.x-1.16,v.z+i*.977,v.x+1.16,v.z+i*.977,Graphite,3.)
+			text("窗口",.11,-3.47)
+			text("回 班",7.019,-.899)
+		"palace","paper","study","racks":
+			anchor=Vector2(220.,-29.)
+			paper(-8.,-7.,16.,16.)
+			box(0.,-1.79,12.,9.9,Wall)
+			stroke(-1.251,3.159,1.201,3.159,Back,4.111)
+			stroke(-7.,7.,7.,7.)
+			box(4.94,-1.59,1.,2.31,Wall,.136)
+			box(3.07,3.711,3.12,1.29)
+			text("画 室",0.,-5.5)
+			text("坡 道",-4.6,6.31)
+		"dub","dub_gate":
+			anchor=Vector2(g.booth.HERE.x,.0)
+			paper(-3.56,-3.7,7.12,7.37)
+			box(0.,0.,6.6,6.838,Wall)
+			stroke(-.29,3.41,1.114,3.41,Back,4.9)
+			box(0.,-1.456,3.67,.783,Wall,.15)
+			for s in [-1.,1.]:
+				box(s*2.842,.0,.583,4.6,Wall,.07)
+				for i in 6:stroke(2.6*s,-1.89+.77*i,3.08*s,-1.89+.77*i,Graphite)
+			text("后 街",1.84,3.018)
+		"soda","caps","player","satchel","answer":
+			anchor=Vector2(310.,0.)
+			paper(-9.,-9.,18.,17.)
+			box(-.38,-1.48,7.73,4.5,Wall,.091)
+			for j in [-1,1]:
+				stroke(-3.61,j*1.62-1.481,2.98,j*1.62-1.481,Wall,4.8)
+			box(5.84,5.99,4.74,3.119,Wall,.085)
+			text("长 亭",-.321,-4.95)
+			text("操 场",-5.39,5.282)
+		"bags","swipe","walkout":
+			anchor=Vector2(g.night.HERE.x,0)
+			paper(-4.,-11.97,8.,24.14,PI*.5)
+			box(0,.0,4.,22.789,Wall,.04)
+			for i in 9:
+				stroke(1.864,-10.88+i*2.49,1.864,-9.02+i*2.49,Wall,2.98)
+				if i%2:stroke(-2.08,-10.41+i*2.49,-2.08,-9.21+i*2.49,Back,5.92)
+			box(.0,-10.134,2.31,.76,Wall,.09)
+			text("楼 梯",-3.,10.348)
+			text("窗",3.03,.0)
+		"stand":
+			anchor=Vector2(g.pe.P.x,g.pe.P.z)
+			paper(-10.,-4.,20.,10.68)
+			for j in 4:stroke(-9.,.56+j*1.244,9.,.56+j*1.244,Wall,1.08)
+			for j in 3:stroke(-9.75,-2.9+j*.53,9.75,-2.9+j*.53,Graphite)
+			for s in [-1,1]:stroke(s*2.36,.48,s*2.36,4.26)
+			text("跑 道",.0,-2.425)
+			text("还拍子",1.89,5.39)
+		"dorm":
+			anchor=Vector2(g.dorm.HERE.x,.0)
+			paper(-2.934,-3.94,5.868,8.)
+			box(.0,.0,5.12,7.64,Wall)
+			for s in [-1,1]:
+				for j in 3:
+					box(s*1.873,j*2.06-2.113,1.08,1.965,Wall,.08)
+					box(s*1.87,j*2.06-2.741,.722,.397,Graphite,.2)
+			stroke(-.91,-3.74,.914,-3.74,Wall,4.16)
+			text("窗",.008,-3.291)
+		"village","hill","apricot":
+			anchor=Vector2(g.north.P.x,g.north.P.z)
+			village(g)
+		"roll","receipt","rewind":
+			anchor=Vector2(60,0)
+			paper(-10.5,-12.,21.,20.)
+			for i in 7:
+				for j in 7:box((i-3)*2.,2.-j*1.33,1.08,.68,Graphite)
+		"four","five","home","window":
+			paper(.0,-5.,9.,27.,PI*.5)
+			for i in 3:
+				box(1.846,8.*i,4.3,7.834,Graphite,.086)
+				stroke(3.93,-1.4+8*i,3.93,1.38+8*i,Wall,3.73)
+			stroke(6.,-5.,6.,21.)
+			text("一 楼",5.1,-3.51)
+		_:
+			if phase in ["lastdesk","lastglass"]:anchor=Vector2(150,0)
+			if phase in ["blackrag","raincheck"]:anchor=Vector2(g.june.Here.x,0)
+			draw_room(g,phase in ["lastdesk","lastglass"])
+func village(g):
+	paper(-14.,-49.1 if g.phase=="hill" else -17.74,27.,66.5 if g.phase=="hill" else 35.2,PI*.5)
+	box(-7.296,-6.482,10.01,8.324,Wall,.065)
+	box(-7.611,-8.986,6.991,2.631,Wall,.112)
+	stroke(-2.29,-6.43,-2.29,-4.231,Back,4.9)
+	for side in [-1.,1.]:
+		for j in 12:
+			var a=j*2.-12.
+			stroke(a,5.779+side*1.61+cos(j*.74)*.416,a+2.,5.779+side*1.61+cos((j+1)*.74)*.416,Fog,1.36)
+		stroke(-1.+side*1.12,8.875,-1.+side*1.12,2.652,Wall,2.18)
+		stroke(.27+side*1.214,2.652,.27+side*1.214,-15.78)
+	for j in 9:stroke(-1.99,3.39+j*.548,.041,3.39+j*.548,Graphite)
+	box(8.61,12.501,3.138,7.17,Wall,.08)
+	for j in 4:box(4.41,-2.78-3.059*j,3.768,2.679,Wall,.048)
+	text("北 巷",.19,-11.72)
+	for x in [-1,1]:
+		for j in [1.19,4.59,7.41]:
+			stroke(j,5.34+.641*x,j+1.089,5.271+.641*x,Fog)
+	for pos in [Vector2(-4.41,-10.244),Vector2(-7.23,-2.906),Vector2(-12.,-3.682),Vector2(3.676,-11.934),Vector2(3.258,14.21)]:
+		var x=pos.x
+		var z=pos.y
+		stroke(x-.58,z+.873,x+.04,z+.567)
+		stroke(x+1.156,z+.58,x+.02,z+.061)
+		stroke(x-.039,z-.416,x+1.156,z+.58)
+		stroke(x-.039,z-.416,x+.166,z+.524)
+	text("河",8.152,5.27)
+	text("小 卖 部",9.04,13.017)
+	if g.phase!="hill":return
+	for side in [-1.,1.]:
+		stroke(.27+side*1.214,-15.78,-.531+side*1.844,-29.693)
+		stroke(-.531+side*1.844,-29.693,.061+side*1.142,-38.74)
+	for i in 14:stroke(-1.451,-17.991-i*1.346,.777,-17.991-i*1.346,Graphite)
+	box(.13,-44.,7.12,4.19,Wall,.1)
+	text("坡 上",7.21,-28.)
+
+func add_mark(id,title,p,use_id="",item="",info=""):
+	var pos=flat(p)
+	if not bound.grow(2.).has_point(pos):return
+	var entry={"id":id,"title":title,"at":p,"point":pos,"use":use_id,"item":item,"note":info}
+	slots.append(entry)
+
+func enter(g):
+	active=true
+	first=0
+	selected=0
+	lines.clear()
+	shapes.clear()
+	small.clear()
+	slots.clear()
+	tail.clear()
+	day=""
+	room_name=""
+	quiet=false
+	last_mouse=g.ui.get_local_mouse_position()
+	room_plan(g)
+	var pocket=g.ui.pocket
+	pocket.ensure(g)
+	pocket.watch(g)
+	fixed=flat(g.player.position)
+	bound=bound.expand(fixed)
+	direction=Vector2.UP.rotated(-g.player.rotation.y+angle)
+	if not quiet:
+		for id in pocket.actions.values():
+			var act=Things.USES[id]
+			add_mark(act[2],act[3],pocket.at(g,act[2]),id,act[1],act[4])
+		if g.west.active:
+			for id in g.west.OBJECTS:
+				var obj=g.west.OBJECTS[id]
+				var name=obj[1]
+				if id=="exit":name="从雨棚回去"
+				if id=="umbrella" and g.west.held_umbrella:name="还伞"
+				add_mark(id,name,pocket.at(g,id))
+		else:
+			for id in g.offered():
+				if not g.spots.has(id):continue
+				var obj=g.spots[id]
+				if obj[1]=="":continue
+				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",obj[1])
+	for j in slots.size():
+		var it=slots[j]
+		bound=bound.expand(it.point)
+		if pocket.pin.is_empty():
+			if it.use==pocket.hot and it.use!="":selected=j
+			elif it.id==(g.west.station if g.west.active else g.active) and pocket.hot=="" and it.use=="":selected=j
+		elif is_pinned(pocket,j):selected=j
+	choose(selected)
+	var envelope=bound.size.rotated(angle).abs()
+	ink_scale=minf(LEFT.size.x/envelope.x,LEFT.size.y/envelope.y)
+	origin=LEFT.get_center()-bound.get_center().rotated(angle)*ink_scale
+	# Give two gestures on the same desk two distinct marks, preserving
+	# the exact position with a short stem back to the furniture.
+	var pins=[world(fixed)]
+	for it in slots:
+		var p=world(it.point)
+		var pos=p
+		var radius=32. if it.item!="" else 25.
+		for attempt in 55:
+			var fine=true
+			for pin in pins:
+				if pos.distance_to(pin)<radius:
+					fine=false
+					break
+			if fine:break
+			var r=ceilf((attempt+.1)/11.)*(radius+2.)
+			pos=p+Vector2.UP.rotated(.317+.5712*attempt)*r
+			pos=pos.clamp(LEFT.position-Vector2(7,7),LEFT.end+Vector2(12,21))
+		pins.append(pos)
+		it.pin=pos
+	for point in pocket.crumbs:
+		var p=flat(point)
+		if bound.grow(.52).has_point(p):tail.append(world(p))
+
+func choose(index):
+	if slots.is_empty():return
+	selected=posmod(index,slots.size())
+	first=selected/LIMIT*LIMIT
+
+func is_pinned(pocket,j):
+	if pocket.pin.is_empty() or j>=slots.size():return false
+	return pocket.pin.tag==slots[j].id and pocket.pin.use==slots[j].use
+
+func list_hit(j):
+	return Rect2(898.,188.+(j-first)*43.,523.,42.)
+
+func pick(g,a):
+	var p=g.ui.pocket
+	if not slots.is_empty():
+		var pin=slots[selected]
+		if is_pinned(p,selected):p.pin.clear()
+		else:p.flag(g,pin.at,pin.title,pin.id,pin.use)
+		g.idle=.0
+	a.close(g)
+
+func inspect(g,a):
+	var name="" if slots.is_empty() else slots[selected].item
+	a.close(g)
+	g.ui.pocket.open(g,name)
+
+func input(g,a,e,k,click,p):
+	if k in [KEY_ENTER,KEY_SPACE,KEY_E]:pick(g,a);return
+	if k in [KEY_HOME,KEY_END]:choose(0 if k==KEY_HOME else -1)
+	if k in [KEY_W,KEY_UP]:choose(selected-1)
+	if k in [KEY_S,KEY_DOWN]:choose(selected+1)
+	if k in [KEY_LEFT,KEY_A,KEY_RIGHT,KEY_D]:
+		var by=1 if k in [KEY_D,KEY_RIGHT] else -1
+		if slots.size()>LIMIT:
+			choose(posmod(first/LIMIT+by,ceili(float(slots.size())/LIMIT))*LIMIT)
+		else:choose(selected+by)
+	if not e is InputEventMouse:return
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index==MOUSE_BUTTON_WHEEL_UP:choose(selected-1);return
+		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:choose(selected+1);return
+	if not click and e.position.distance_to(last_mouse)<1.:return
+	last_mouse=e.position
+	if click:
+		if BIND.has_point(p):pick(g,a);return
+		if ITEM.has_point(p) and not slots.is_empty() and slots[selected].item!="":inspect(g,a);return
+		if slots.size()>LIMIT and Rect2(1233,104,172,70).has_point(p):
+			input(g,a,null,KEY_RIGHT if p.x>1319. else KEY_LEFT,false,p)
+			return
+	var best=21.
+	var next=-1
+	for j in slots.size():
+		var dist=slots[j].pin.distance_to(p)
+		if j>=first and j<first+LIMIT and list_hit(j).has_point(p):dist=0.
+		if dist<best:
+			best=dist
+			next=j
+	if next>=0:
+		choose(next)
+		if click:pick(g,a)
+
+func plan(u,a):
+	for shape in shapes:
+		var rect=shape[0]
+		var r=Rect2(world(rect.position),Vector2.ZERO).expand(world(rect.end)).abs()
+		if shape[2]:u.draw_rect(r,Color(shape[1],shape[2]))
+		for start in [r.position,r.end]:
+			u.reply.pencil(u,start,Vector2(r.get_center().x*2.-start.x,start.y),shape[1],1.24)
+			u.reply.pencil(u,start,Vector2(start.x,r.get_center().y*2.-start.y),shape[1],1.04)
+	for s in lines:u.reply.pencil(u,world(s[0]),world(s[1]),s[2],s[3])
+	for entry in small:
+		var at=world(entry[1])
+		var can_write=at.x>52 and at.x<813
+		for slot in slots:
+			if at.distance_to(slot.pin)<38.:can_write=false
+		if can_write:a.mark(u,entry[0],at+Vector2(0,8),20,Color(Sage,.73),1)
+	for j in range(1,tail.size()):
+		var pos=tail[j]
+		var delta=pos-tail[j-1]
+		if delta.length()<.99:continue
+		var tint=Color(Sage,.16+.563*float(j)/tail.size())
+		var step=delta.normalized()
+		u.draw_line(pos-step*2.,pos+step*2.,tint,1.61,true)
+	var here=world(fixed)
+	if not quiet:
+		for i in slots.size():
+			var slot=slots[i]
+			var point=world(slot.point)
+			var hot=selected==i
+			var warm=is_pinned(u.pocket,i)
+			var c=Gold if hot else (Color("d4b189") if warm else Chalk)
+			if point.distance_to(slot.pin)>2.:
+				u.reply.pencil(u,point,slot.pin,Color(c,.619),1.18)
+				u.draw_circle(point,2.,Color(c,.67),true,-1,true)
+			var p=slot.pin
+			if hot:
+				var tip=here-p
+				if tip.length()>75.:
+					var rc=Color(Gold,.378)
+					# A faint bearing, not a path through walls.
+					var n=tip.normalized()
+					for h in range(3):u.draw_line(p+n*(25.+8.*h),p+n*(29.+8.*h),rc,1.78,true)
+			if slot.item!="":
+				u.draw_circle(p,17.,Color(Back,.844),true,-1,true)
+				Hatch.mark(u,slot.item,p,c,.696 if hot else .605,-.169)
+			else:
+				u.draw_circle(p,6.5,Back,true,-1,true)
+				u.draw_circle(p,5.2,c,hot or warm,-1. if hot or warm else 1.7,true)
+			if hot or warm:
+				var size=(20. if slot.item!="" else 12.)+.745*sin(a.time*3.)
+				u.draw_arc(p,size,-1.4,4.34,41,c,1.67,true)
+				u.draw_arc(p+Vector2(1,2),size+.643,-1.9,1.37,19,Color(c,.62),1.06,true)
+	# Point of the chalk arrow follows the actual camera, even on the
+	# sideways pages used for long halls and the river.
+	var path=PackedVector2Array()
+	for q in [Vector2(0,-14),Vector2(8,9),Vector2(0,5),Vector2(-8,9),Vector2(0,-14)]:
+		path.append(here+q.rotated(direction.angle()+PI*.5))
+	u.draw_polyline(path,Back,4.,true)
+	u.draw_colored_polygon(path.slice(0,4),Gold)
+	u.draw_polyline(path,White,1.1,true)
+
+func draw(u,a,cursor):
+	plan(u,a)
+	a.mark(u,room_name,Vector2(56,146),35,White,0,489)
+	a.mark(u,day,Vector2(803,143),22,Sage,2,268,u.press.narrow)
+	if quiet:
+		a.mark(u,"这张图，画过了。",Vector2(916,203),35,Gold)
+		a.mark(u,"走到拐角的时候，",Vector2(919,287),26)
+		a.mark(u,"墙上又贴了一张。",Vector2(919,334),26)
+		a.mark(u,"H    想想下一步",Vector2(1393,555),23,Sage,2)
+	elif slots.is_empty():
+		a.mark(u,"再走两步，看看。",Vector2(918,278),32,Gold)
+	else:
+		var pocket=u.pocket
+		var entry=slots[selected]
+		var carried=entry.item!=""
+		var pointed=is_pinned(pocket,selected)
+		a.mark(u,"这附近",Vector2(916,148),32,Chalk)
+		if slots.size()>LIMIT:
+			var label="‹    "+str(1+first/LIMIT)+" / "+str(ceili(float(slots.size())/LIMIT))+"    ›"
+			a.mark(u,label,Vector2(1318,143),22,Sage,1,167,u.press.narrow)
+		for i in range(first,mini(first+LIMIT,slots.size())):
+			var pos=list_hit(i).position+Vector2(58,29)
+			var slot=slots[i]
+			var on=i==selected
+			var ink=Gold if on else (Color("d4b189") if is_pinned(pocket,i) else Chalk)
+			if on:u.press.corner(u,pos-Vector2(51,9),ink)
+			if slot.item!="":Hatch.mark(u,slot.item,pos-Vector2(18,8),ink,.638,-.147)
+			else:
+				var xy=pos-Vector2(18,8)
+				u.draw_circle(xy,3.883,ink,on,-1. if on else 1.27,true)
+			a.mark(u,slot.title,pos+Vector2(17,0),28 if on else 24,ink,0,398)
+			if is_pinned(pocket,i):a.mark(u,"记",Vector2(1393,pos.y),21,Sage,2)
+		var delta=flat(entry.at)-fixed
+		var steps=roundi(delta.length()/.644)
+		var dest="就在跟前" if steps<=2 else "隔着大约 "+str(steps)+" 步"
+		a.mark(u,dest,Vector2(803,674),20,Sage,2)
+		var help=entry.note
+		if carried:
+			Hatch.mark(u,entry.item,Vector2(951,527),Gold,1.091,-.16)
+			a.mark(u,Things.OBJECT[entry.item][0],Vector2(996,531),24,Gold,0,255)
+			a.mark(u,"I   翻看",Vector2(1393,527),21,Gold if ITEM.has_point(cursor) else Sage,2)
+			a.mark(u,help,Vector2(996,568),23,Chalk,0,404)
+		elif help!="" and entry.title!=help:
+			a.mark(u,help,Vector2(1393,548),24,Sage,2,464)
+		else:a.mark(u,"走近了，再看一眼。",Vector2(1393,548),23,Sage,2)
+	a.mark(u,"箭头是我，虚线是来路。" if tail.size()>2 else "箭头是我，圆圈是可以停下的地方。",Vector2(58,674),22,Sage)
+	var word="收起" if slots.is_empty() else ("擦掉标记" if is_pinned(u.pocket,selected) else "记住方向")
+	a.mark(u,"E    "+word,Vector2(1393,632),29,Gold if BIND.has_point(cursor) else Chalk,2)

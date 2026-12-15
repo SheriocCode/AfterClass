@@ -300,6 +300,9 @@ func drop_preview():
 func _input(ev):
 	var key=ev.keycode if ev is InputEventKey and ev.pressed and not ev.echo else 0
 	var click=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT
+	if ui.pocket.opened and key!=KEY_F11:
+		ui.pocket.input(self,ev,key,click)
+		return
 	if ui.paused and not ui.album and not ui.log_open and not ui.journal.opened and not ui.final:
 		key=ui.pass_card.respond(self,ev,key,click)
 		if key==-1:return
@@ -351,15 +354,23 @@ func _input(ev):
 	if key==KEY_BACKSPACE and origin and (can_browse() or ui.paused) and not report.dialing:
 		resume_preview.call_deferred()
 		return
-	if key in [KEY_M,KEY_G] and can_browse():
+	if (key in [KEY_M,KEY_G] or (key==KEY_N and not ui.final and not focusing)) and can_browse():
 		ui.atlas.open(self)
 		if key==KEY_G:ui.atlas.page(self,3)
+		if key==KEY_N:ui.atlas.page(self,4)
 		return
 	if key==KEY_X and can_browse():
 		if west.active:west.leave(self)
 		else:go_west(0)
 		return
-	if key in [KEY_B,KEY_I] and can_browse():
+	if key==KEY_F4 and not ui.title:
+		ui.pocket.change_mode(self)
+		return
+	if key==KEY_I and can_browse() and not ui.final:
+		ui.pocket.open(self)
+		return
+	if key==KEY_R and not ui.title and not ui.paused and not ui.final and ui.pocket.act(self):return
+	if key==KEY_B and can_browse():
 		ui.journal.open(self)
 		return
 	if not ui.paused and key==KEY_TAB and not ui.title and not locked and not ui.final and not report.dialing and not mist.open and not saturday.sketch.drawing and not snow.tying and not graduation.aiming and touch.mode=="" and not ui.game:
@@ -516,6 +527,7 @@ func _physics_process(dt):
 	eye.position.y=lerpf(eye.position.y,1.58+(sin(step*8)*minf(.012,motion*.5) if bob else 0.),.25)
 	if west.active:
 		west.around(self,dt)
+		ui.pocket.tick(self,dt)
 		return
 	if night.running:night.walk(self,dt)
 	if sunny.running:sunny.step(self,dt)
@@ -530,12 +542,15 @@ func _physics_process(dt):
 	if ticks>=1:
 		ticks-=1
 		snd.fx("tick",-23,1.0,Vector3(0,2.9,-4.77))
-	if ui.caption!="" or focusing: return
+	if ui.caption!="" or focusing:
+		ui.pocket.visible=false
+		return
 	visitor.step(self,dt,motion)
 	if snow.rolling: snow.walk(self,dt)
 	idle+=dt
 	if idle>=32 and idle-dt<32 and active=="": ui.tip("H    想想接下来去哪儿",3.)
 	update_target()
+	ui.pocket.tick(self,dt)
 	ambience(dt)
 
 func guide():
@@ -566,11 +581,7 @@ func current_clue():
 		return "脚要踩在白线上。跟着地上的小鞋印走" if park.band else "按 F 回到有脚印的早晨，站上白线"
 	return spots[phase][2]
 
-func update_target():
-	active=""
-	if saturday.mounted or saturday.sketch.drawing:
-		ui.action=""
-		return
+func offered():
 	var candidates=[phase]
 	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
@@ -590,6 +601,14 @@ func update_target():
 	if not late:
 		for k in Story.EXTRAS:
 			if spots.has(k) and not read.has(k) and (k!="seat" or phase=="girl"): candidates.append(k)
+	return candidates
+
+func update_target():
+	active=""
+	if saturday.mounted or saturday.sketch.drawing:
+		ui.action=""
+		return
+	var candidates=offered()
 	var best=-1.
 	for k in candidates:
 		var data=spots[k]
@@ -617,6 +636,7 @@ func update_target():
 
 func use():
 	if locked: return
+	if ui.caption=="" and not ui.pocket.pin.is_empty() and ui.pocket.pin.use=="" and ui.pocket.pin.tag==(west.station if west.active else active):ui.pocket.pin.clear()
 	if ui.options.size()>0:
 		choose(ui.picked)
 	elif ui.caption!="":
@@ -646,6 +666,7 @@ func play_lines(id):
 	visitor.recall(self,id)
 	sunny.recall(self,id)
 	results.recall(self,id)
+	ui.pocket.Notes.echo(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
@@ -706,7 +727,8 @@ func advance():
 		dad.speaking=ui.who=="父亲" and phase not in ["four","five"]
 		if phase in ["four","five"]:room.copies[0 if phase=="four" else 1].speaking=ui.who=="父亲"
 		return
-	if west.active:west.book.finish(self)
+	if ui.pocket.talking:ui.pocket.finish(self)
+	elif west.active:west.book.finish(self)
 	else:set_phase(pending)
 
 func set_phase(id,write=true):

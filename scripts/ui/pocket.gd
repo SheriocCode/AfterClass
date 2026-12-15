@@ -1,0 +1,362 @@
+extends RefCounted
+# The visible edge is deliberately small. The pocket only lights up for
+# side conversations, never to demand a particular route.
+const Notes=preload("res://scripts/play/things.gd")
+const Hatch=preload("res://scripts/ui/doodles.gd")
+const Honey=Color("ffdda2")
+const Milk=Color("e4e2d5")
+const Faint=Color("b9c9c1")
+const Lip=Rect2(424,-387,238,71)
+const TURN=Rect2(197,143,292,70)
+const MEASURE=Rect2(47,-334,565,468)
+const ACT=Rect2(18,301,601,92)
+const ROAD=Rect2(-680,303,202,85)
+const BACK=Rect2(-465,303,187,85)
+var prop=preload("res://scripts/ui/touchable.gd").new()
+var opened=false
+var mode=1
+var talking=false
+var old_key=""
+var list=[]
+var actions={}
+var hot=""
+var cursor=0
+var remember=""
+var visible=false
+var near_ink=false
+var switch_time=.0
+var item_name=""
+var over=-1
+var pin={}
+var aim=.0
+var on_screen=true
+var anchoring=""
+var carried=""
+var fade=.0
+var scope=""
+var crumbs=[]
+
+func pending(item):
+	return actions.get(item,"")
+
+static func at(g,id):
+	if g.west.active and id in g.west.OBJECTS:return g.west.CENTER+g.west.OBJECTS[id][0]
+	return g.spots[id][0]
+
+func ensure(g):
+	var current=Notes.day(g)
+	var modified=current+"."+str(g.read.size())
+	if modified==old_key:return
+	old_key=modified
+	var before=list.duplicate()
+	list=Notes.carry(g)
+	actions.clear()
+	for id in Notes.USES:
+		var def=Notes.USES[id]
+		if current not in def[0].split(" "):continue
+		if g.read.has(Notes.key(id)) or def[1] not in list:continue
+		if current=="west" and not def[2] in g.west.OBJECTS:continue
+		if current!="west" and not g.spots.has(def[2]):continue
+		actions[def[1]]=id
+	if current!=scope or (pin.has("use") and pin.use!="" and not pin.use in actions.values()):
+		if current!=scope:crumbs.clear()
+		pin.clear()
+		hot=""
+		scope=current
+		if remember not in list:remember=""
+	carried=g.read.get("pouch_keep","")
+	if carried!="" and carried in list:
+		list.erase(carried)
+		list.push_front(carried)
+	if not before.is_empty() and mode==1:
+		for id in list:
+			if id not in before:
+				switch_time=3.52
+				item_name=Notes.OBJECT[id][0]
+				break
+
+func watch(g):
+	hot=""
+	var best=-1.
+	for id in actions.values():
+		var def=Notes.USES[id]
+		var p=at(g,def[2])
+		var delta=p-g.eye.global_position
+		var limit=(g.west.OBJECTS[def[2]][2] if g.west.active else g.spots[def[2]][3])+.18
+		if delta.length()>limit:continue
+		var dot=-g.eye.global_basis.z.dot(delta.normalized())
+		if dot<(.5 if delta.length()<1.16 else .818):continue
+		if dot>best:
+			best=dot
+			hot=id
+
+func flag(g,where,words,spot,use_id=""):
+	pin={"at":where,"tag":spot,"name":words,"use":use_id,"day":Notes.day(g)}
+	point(g)
+
+func point(g):
+	if pin.is_empty():return
+	if pin.day!=Notes.day(g):
+		pin.clear()
+		return
+	var d=pin.at-g.eye.global_position
+	aim=wrapf(atan2(-d.x,-d.z)-g.player.rotation.y,-PI,PI)
+	var end=pin.tag
+	near_ink=(pin.use==hot if pin.use!="" else (g.west.station if g.west.active else g.active)==end)
+
+func tick(g,dt):
+	var u=g.ui
+	visible=g.can_browse() and not u.final and not g.focusing and not g.visitor.waiting_for(g)
+	on_screen=visible and not Notes.day(g) in Notes.FEVER
+	if not visible:return
+	ensure(g)
+	if on_screen and (crumbs.is_empty() or crumbs.back().distance_to(g.player.position)>.544):
+		crumbs.append(g.player.position)
+		if crumbs.size()>64:crumbs.pop_front()
+	watch(g)
+	point(g)
+	fade=minf(fade+dt*2.5,1.)
+	switch_time=maxf(0.,switch_time-dt)
+
+func select(g,n):
+	var step_by=signi(n-cursor)
+	anchoring=""
+	cursor=posmod(n,list.size())
+	remember=list[cursor]
+	over=-1
+	prop.select(g,remember,step_by)
+	g.ui.journal.rustle()
+
+func open(g,item=""):
+	ensure(g)
+	watch(g)
+	opened=true
+	if item!="" and item in list:remember=item
+	elif hot!="":remember=Notes.USES[hot][1]
+	anchoring=""
+	select(g,list.find(remember) if remember in list else 0)
+	g.pause_game(true)
+
+func close(g):
+	if not opened:return
+	opened=false
+	prop.drag=false
+	if prop.view:prop.view.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	g.pause_game(false)
+	if g.ui.final:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+
+func change_mode(g):
+	mode=(mode+1)%3
+	g.score.store_settings(g)
+	g.ui.tip(["口袋藏好了，按 I 仍能翻。","走动时露出口袋。","只在物件能用的时候提醒。"][mode],2.76)
+
+func act(g):
+	if not g.can_browse() or g.ui.final or g.focusing or g.visitor.waiting_for(g):return false
+	ensure(g)
+	watch(g)
+	if hot=="":return false
+	var def=Notes.USES[hot]
+	var id=hot
+	var spot=at(g,def[2])
+	if pin.get("use")==id:pin.clear()
+	g.read[Notes.key(id)]=true
+	g.snd.fx(def[5],-13.,.996,spot)
+	g.ui.action=""
+	g.ui.bike_talk=0.
+	g.ui.guide=Vector2.ZERO
+	g.ui.hint_time=0.
+	g.ui.journal_tip=.0
+	g.ui.date_time=.0
+	g.idle=0.
+	talking=true
+	g.pending=g.phase
+	g.timeline=Notes.action(id,g.read)
+	hot=""
+	g.advance()
+	return true
+
+func finish(g):
+	talking=false
+	old_key=""
+	g.saves.remember_walk(g)
+	g.ui.caption=""
+	if not g.west.active:g.update_target()
+
+func keep(g):
+	var name=list[cursor]
+	var same=carried==name
+	g.read["pouch_keep"]="" if same else name
+	old_key=""
+	ensure(g)
+	g.saves.remember_walk(g)
+	select(g,list.find(name))
+	anchoring="放回里层了。" if same else "这件就搁在外兜。"
+
+func press(g):
+	var name=list[cursor]
+	var use_id=pending(name)
+	if use_id=="":
+		keep(g)
+		return
+	var again=pin.get("use")==use_id
+	close(g)
+	var def=Notes.USES[use_id]
+	if hot==use_id:
+		act(g)
+	elif again:pin.clear()
+	else:flag(g,at(g,def[2]),def[3],def[2],use_id)
+
+func where(g):
+	var id=Notes.OBJECT[list[cursor]][3]
+	if list[cursor]=="Note" and g.phase in ["dub","dub_gate","bags","swipe","walkout"]:id=g.phase
+	if g.west.active:id="west"
+	var atlas=g.ui.atlas
+	close(g)
+	atlas.open(g)
+	atlas.page(g,3)
+	atlas.county.enter(atlas,id)
+	atlas.county.belonging=list[cursor]
+	atlas.county.stuck_to=atlas.county.current_id()
+
+func row(n):
+	return Rect2(-642.,-158.+n*73.,512.,70.)
+
+func input(g,e,k,click):
+	var wheel=e.button_index if e is InputEventMouseButton and e.pressed else 0
+	if k in [KEY_I,KEY_ESCAPE,KEY_TAB] or wheel==MOUSE_BUTTON_RIGHT:
+		close(g)
+		return
+	if k==KEY_N:
+		close(g)
+		g.ui.atlas.open(g)
+		g.ui.atlas.page(g,4)
+		return
+	if k in [KEY_M,KEY_G]:
+		where(g)
+		return
+	if k==KEY_B:
+		close(g)
+		g.ui.journal.open(g)
+		return
+	if k==KEY_F4:change_mode(g)
+	if k in [KEY_W,KEY_A,KEY_UP,KEY_LEFT] or wheel==MOUSE_BUTTON_WHEEL_UP:select(g,cursor-1)
+	if k in [KEY_S,KEY_D,KEY_DOWN,KEY_RIGHT] or wheel==MOUSE_BUTTON_WHEEL_DOWN:select(g,cursor+1)
+	if k in [KEY_E,KEY_ENTER]:
+		press(g)
+		return
+	if k==KEY_SPACE:keep(g)
+	if k==KEY_F:prop.flip()
+	if not e is InputEventMouse:return
+	var p=e.position-g.ui.size*.5
+	if prop.drag:
+		if e is InputEventMouseMotion:prop.spin(p)
+		elif e is InputEventMouseButton and not e.pressed and e.button_index==MOUSE_BUTTON_LEFT:
+			prop.drag=false
+			if not prop.shifted:prop.flip()
+		return
+	over=-1
+	for i in list.size():
+		if row(i).has_point(p):
+			over=i
+			if click:select(g,i)
+			return
+	if not click:return
+	if Lip.has_point(p):close(g)
+	elif ROAD.has_point(p):where(g)
+	elif BACK.has_point(p):
+		close(g)
+		g.ui.journal.open(g)
+	elif ACT.has_point(p):press(g)
+	elif TURN.has_point(p):prop.flip()
+	elif MEASURE.has_point(p):prop.handle(p)
+
+func draw(u):
+	var p=u.press
+	var whole=Rect2(Vector2.ZERO,u.size)
+	u.draw_texture_rect(p.shadow,whole,false)
+	u.draw_rect(whole,Color("121a20b8"))
+	u.draw_set_transform(u.size*.5)
+	prop.paint(u)
+	u.draw_set_transform(Vector2.ZERO)
+	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.604,u.size.x,u.size.y*.396),false,Color(1,1,1,.73))
+	var mid=u.size*.5
+	var mouse=u.get_local_mouse_position()-mid
+	u.draw_set_transform(mid)
+	var item=list[cursor]
+	var data=Notes.OBJECT[item]
+	p.print_ink(u,"口 袋",Vector2(-604,-269),53,Milk,p.hand,0,1)
+	p.print_ink(u,"出门前摸一摸。",Vector2(-601,-215),23,Faint,p.hand,0,1)
+	p.print_ink(u,"I    收起来",Vector2(623,-339),23,Honey if Lip.has_point(mouse) else Faint,p.hand,2,1)
+	for j in list.size():
+		var name=list[j]
+		var base=row(j).position+Vector2(63,42)
+		var active=j==cursor
+		var tint=Honey if active or j==over else Milk
+		Hatch.mark(u,name,base-Vector2(8,10),tint,1.024 if active else .919,[-.121,.214,-.213,.177,-.228,.14][j%6])
+		if active:p.corner(u,base-Vector2(49,7),tint)
+		p.print_ink(u,Notes.OBJECT[name][0],base+Vector2(54,0),32 if active else 28,tint,p.hand,0,1,216)
+		var detail=""
+		var quest=pending(name)
+		if quest!="":detail=Notes.USES[quest][3]
+		elif name==carried:detail="外兜"
+		if detail!="":p.print_ink(u,detail,base+Vector2(365,-1),21,Honey if active or quest==hot and quest!="" else Faint,p.hand,1,1,156)
+	var spin="F   看背面" if not prop.verso else "F   看正面"
+	p.print_ink(u,spin,Vector2(338,185),23,Honey if TURN.has_point(mouse) else Faint,p.hand,1,1)
+	var phrase=data[2 if prop.verso else 1]
+	if item=="Ride" and prop.verso and prop.quote!="":phrase=prop.quote
+	if item=="Daily" and scope in ["stand","bags","swipe","walkout","camera","goodbye"]:phrase="高二的证，沿用到高三。" if not prop.verso else "去年粘上去的胶，遇热就开。"
+	if item=="Note" and scope in ["dub","dub_gate"]:phrase="这句得弹给她听。" if prop.verso else "夹在一块钱一张的歌纸里。"
+	if anchoring!="":phrase=anchoring
+	var lines=p.wrap_line(phrase,p.hand,31,624.)
+	for j in lines.size():p.print_ink(u,lines[j],Vector2(334,259+j*36-16*(lines.size()-1)),31,Milk,p.hand,1,1,637)
+	var id=pending(item)
+	var todo="放回里兜" if item==carried else "放在外兜"
+	if id!="":
+		var words=Notes.USES[id]
+		if id==hot:todo=words[4]
+		elif pin.get("use")==id:todo="先不去这儿了"
+		else:todo="记住"+words[3]+"的位置"
+	p.print_ink(u,"E    "+todo,Vector2(337,354),28,Honey if ACT.has_point(mouse) or id!="" else Milk,p.hand,1,1,576)
+	p.print_ink(u,"G    图上找",Vector2(-596,352),24,Honey if ROAD.has_point(mouse) else Milk,p.hand,0,1)
+	p.print_ink(u,"B    错题本",Vector2(-417,352),24,Honey if BACK.has_point(mouse) else Milk,p.hand,0,1)
+	p.print_ink(u,"↑ ↓   换一件     拖动   翻看     空格   换内外兜",Vector2(-601,273),22,Faint,p.narrow,0,1,592)
+	u.draw_set_transform(Vector2.ZERO)
+
+func hem(u):
+	if not on_screen or list.is_empty() or not visible or (mode==0 and pin.is_empty()):return
+	if mode==2 and hot=="" and pin.is_empty():return
+	var d=u.press
+	var near=hot!=""
+	var rise=114. if u.action=="" and u.hint_time>0. else 0.
+	var at=u.size-Vector2(71,53+rise)
+	var lower=Color("0a141bcc")
+	var idle=Color(Milk,.77*fade)
+	if near or mode==1:
+		var show=list.slice(0,3)
+		if near:
+			var item=Notes.USES[hot][1]
+			show.erase(item)
+			show.push_front(item)
+			show=show.slice(0,3)
+		var clear=not near and switch_time<=.0
+		var begin=at-Vector2(12.,54.)
+		for i in show.size():
+			var x=begin-Vector2(i*44.,[.0,3.,-.3][i])
+			var angle=[.124,-.153,.141][i]
+			var ink=Honey if near and i==0 else Color(idle,.825 if i==0 else .611)
+			Hatch.mark(u,show[i],x+Vector2(1,2),lower,.824,angle)
+			Hatch.mark(u,show[i],x,ink,.834,angle)
+		var note="N   身边      I   口袋"
+		if near:note="R    "+Notes.USES[hot][4]
+		elif not clear:note=item_name+"    ·    I"
+		d.print_ink(u,note,at,24 if near else 22,Honey if near else idle,d.hand,2,2,364)
+	if not pin.is_empty() and not near_ink:
+		var pos=Vector2(84,u.size.y-59.-rise)
+		var c=Color(Honey,.91)
+		var v=Vector2.UP.rotated(-aim)
+		var lead=pos+Vector2(-12,-8)
+		for s in [-1,1]:
+			var a=lead+v*10.
+			d.rule(u,a,a-v.rotated(s*.6)*13.,lower,3.9)
+			d.rule(u,a,a-v.rotated(s*.6)*13.,c,1.82)
+		d.print_ink(u,pin.name,pos+Vector2(13,0),23,c,d.hand,0,2,282)

@@ -334,6 +334,10 @@ func select(n):
 		rustle()
 func input(g,ev,key,click):
 	var wheel=ev.button_index if ev is InputEventMouseButton and ev.pressed else -1
+	if key==KEY_I and not g.ui.final:
+		close(g)
+		g.ui.pocket.open(g)
+		return
 	if key in [KEY_B,KEY_I,KEY_ESCAPE,KEY_TAB] or wheel==MOUSE_BUTTON_RIGHT:
 		close(g)
 		return

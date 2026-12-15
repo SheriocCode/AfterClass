@@ -55,6 +55,8 @@ func read_file(path,id,brief,legacy):
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
 	if not preload("res://scripts/play/three_seconds.gd").valid(data.read):return {}
 	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
+	var keep=data.read.get("pouch_keep","")
+	if not keep is String or (keep!="" and not keep in preload("res://scripts/play/things.gd").OBJECT):return {}
 	if data.read.has("slate_keep") and (not data.read.slate_keep is int or data.read.slate_keep not in [0,1,2,3]):return {}
 	if data.read.get("seat_for","") not in ["","row","door"]:return {}
 	for field in ["recent_pixels","west_negative","class_print","charcoal"]:
@@ -131,7 +133,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("north_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):

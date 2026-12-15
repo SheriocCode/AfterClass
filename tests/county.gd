@@ -28,6 +28,7 @@ func run():
 	root.add_child(g)
 	current_scene=g
 	g.testing=true
+	g.set_process_input(false)
 	u=g.ui
 	a=u.atlas
 	map=a.county

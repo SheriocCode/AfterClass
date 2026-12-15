@@ -106,6 +106,8 @@ if ($Captures -or $ReviewOnly) {
         afterimage='LAST_PHOTO_PASS'
         keepsakes='STILL_LIFE_PASS'
         notes='FIELD_PASS'
+        pocket='POCKET_PASS 16 30'
+        nearby='NEAR_PASS 65 phases / 30 uses'
         west_walk='WEST_ALL_OK'
         rain='WEST_CAMERA_OK'
         bench='BENCH_OK after'

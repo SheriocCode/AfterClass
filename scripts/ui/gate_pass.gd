@@ -154,9 +154,10 @@ func respond(g,event,k,click):
 		cursor=posmod(cursor+(1 if k in [KEY_S,KEY_DOWN] else -1),actions.size())
 		return -1
 	if k==KEY_ENTER:k=EV[actions[cursor]]
-	if k==KEY_I:k=KEY_B
-	if k in [KEY_M,KEY_B,KEY_G]:
-		if not EV.find(KEY_M if k==KEY_G else k) in actions:return -1
+	if k==KEY_I and not u.title and 2 in actions:
+		g.pause_game(false)
+	if k in [KEY_M,KEY_B,KEY_G,KEY_N]:
+		if not EV.find(KEY_M if k in [KEY_G,KEY_N] else k) in actions:return -1
 		g.pause_game(false)
 	return k
 
@@ -211,6 +212,7 @@ func settings(u):
 	# The instructions read like marginalia. Only the controls above accept clicks.
 	d.print_ink(u,"WASD   走动　　　 右键   凑近看　　 H   想想往哪走",Vector2(-220,248),21,dim,d.hand,0,1,536)
 	d.print_ink(u,"E / 左键   互动　　 Tab   回看对话　　 X   去西楼",Vector2(-220,286),21,dim,d.hand,0,1,536)
+	d.print_ink(u,"I  口袋　 R  用物件　 N  身边　 F4  口袋提示",Vector2(-220,324),21,dim,d.hand,0,1,531)
 	u.draw_set_transform(Vector2.ZERO)
 
 func draw(u):

@@ -12,6 +12,9 @@ const PATH=[
 	Vector2(139,671)]
 const SHIFT=Vector2(-720,-380)
 const CAMPUS=Rect2(776,22,181,67)
+const AROUND=Rect2(1177,22,234,67)
+var near=preload("res://scripts/ui/nearby.gd").new()
+var can_look=false
 const TOWN=Rect2(983,22,177,67)
 var county=preload("res://scripts/ui/county.gd").new()
 const PERSON=Rect2(539,22,213,67)
@@ -51,6 +54,8 @@ var mode=0
 var time=0.
 
 func sync(g):
+	near.active=false
+	can_look=not g.ui.title and not g.ui.final and not g.focusing
 	branch=0
 	thread=false
 	here=g.phase if not g.ui.title else ""
@@ -90,6 +95,7 @@ func open(g,plan=false):
 	campus=plan or wet
 	g.ui.album=true
 	if index>=0:g.ui.leaf=index
+	elif g.saves.pages.is_empty():g.ui.leaf=clampi(g.ui.leaf,0,9)
 	elif not g.saves.pages.is_empty():g.ui.leaf=maxi(0,ThreadBook.root_of(g.saves.pages[g.saves.index].id))
 	if not campus:
 		var here_now=county.opening(here if here!="" or g.saves.pages.is_empty() else g.saves.pages[g.saves.index].id)
@@ -141,6 +147,7 @@ func row(i,total=4):
 
 func act(g):
 	var u=g.ui
+	if near.active:near.pick(g,self);return
 	if not campus and not thread and u.leaf==10:
 		campus=true
 		site=0
@@ -162,23 +169,28 @@ func change(u,i):
 		u.leaf=i
 
 func page(g,n):
+	if n==4 and not can_look:return
 	var point="west"
 	var list=stops(g.ui)
-	if county.active:
+	if near.active:
+		point="west" if wet else county.opening(here)
+	elif county.active:
 		point=county.current_id()
 	elif not campus and not list.is_empty():
 		point=list[clampi(branch,0,list.size()-1)][0]
+		if not thread and branch==0 and here in Book.PAGES and ThreadBook.root_of(here)==g.ui.leaf and not list.any(func(row_info):return row_info[0]==here):
+			point=here
 	var from_town=county.active
+	var from_here=near.active
 	campus=n==2
 	thread=n==1
 	county.active=n==3
+	near.active=n==4
 	branch=0
-	if county.active:
-		# A save-only scene (e.g. the hilltop) also has a place on the map.
-		if not campus and point!="west" and ThreadBook.root_of(here)==g.ui.leaf and here in Book.PAGES and not STOPS[g.ui.leaf].any(func(row_info):return row_info[0]==here) and branch==0:point=here
-		county.enter(self,point)
-	elif from_town and point!="west" and n==0:
-		g.ui.leaf=ThreadBook.root_of(point)
+	if near.active:near.enter(g)
+	elif county.active:county.enter(self,point)
+	elif n==0 and point!="west" and (from_town or from_here):
+		g.ui.leaf=maxi(0,ThreadBook.root_of(point))
 		list=stops(g.ui)
 		for j in list.size():
 			if list[j][0]==point:branch=j
@@ -189,7 +201,19 @@ func input(g,ev,k,click):
 	if k in [KEY_ESCAPE,KEY_M] or ev is InputEventMouseButton and ev.button_index==MOUSE_BUTTON_RIGHT and ev.pressed:
 		close(g)
 		return
+	if k==KEY_N and can_look:
+		if near.active:close(g)
+		else:page(g,4)
+		return
+	if k==KEY_I and can_look:
+		if near.active:near.inspect(g,self)
+		else:
+			var name=county.belonging if county.active else ""
+			close(g)
+			g.ui.pocket.open(g,name)
+		return
 	if k==KEY_X:
+		near.active=false
 		if wet:
 			close(g)
 			g.west.leave(g)
@@ -213,13 +237,17 @@ func input(g,ev,k,click):
 		if click:
 			if CLOSE.has_point(p):close(g);return
 			if TOWN.has_point(p):page(g,0 if county.active else 3);return
-			if not county.active and ENTER.has_point(p):act(g);return
+			if can_look and AROUND.has_point(p):page(g,4);return
+			if not county.active and not near.active and ENTER.has_point(p):act(g);return
 			if CAMPUS.has_point(p):page(g,0 if campus else 2);return
 			if PERSON.has_point(p):page(g,0 if thread else 1);return
 			if CHAPTER.has_point(p):page(g,0);return
 			if Rect2(-12,680,240,80).has_point(p):
 				input(g,null,KEY_X,false)
 				return
+		if near.active:
+			near.input(g,self,ev,k,click,p)
+			return
 		if county.active:
 			county.input(g,self,ev,k,click,p)
 			return
@@ -241,6 +269,9 @@ func input(g,ev,k,click):
 						if click and not thread and i==10:act(g)
 					return
 		if ev is InputEventMouseButton:local=pt.x>0.
+	if near.active and not (k>=KEY_0 and k<=KEY_9):
+		near.input(g,self,ev,k,click,Vector2(-40,-40))
+		return
 	if county.active and not (k>=KEY_0 and k<=KEY_9):
 		county.input(g,self,ev,k,click,Vector2(-40,-40))
 		return
@@ -256,6 +287,7 @@ func input(g,ev,k,click):
 		else:change(u,posmod((who if thread else u.leaf)+inc,total))
 	if k>=KEY_0 and k<=KEY_9:
 		county.active=false
+		near.active=false
 		campus=false
 		thread=false
 		change(u,k-KEY_0)
@@ -425,6 +457,10 @@ func route(u):
 		station(u,pos,active,seen)
 		mark(u,name,pos-Vector2(0,29),29 if active else 24,LIT if active else MILK,1,width)
 		if at==here:mark(u,"此刻",pos+Vector2(-6,36),19,LIT,1)
+		var obj=county.KEEPS.get(at,"")
+		if obj!="" and (active or seen):
+			var point=pos+Vector2(-46 if at==here else -21,25 if at==here else 31)
+			county.Hatch.mark(u,obj,point,LIT if active else Color(FAR,.736),.644 if active else .539,-.186+.091*(j%3))
 	var words=ThreadBook.QUESTION.get(id,Book.INSERT[n][1])
 	mark(u,words,Vector2(127,554),28,MILK,0,850)
 	detail(u,id,n)
@@ -480,25 +516,28 @@ func draw(u):
 	u.draw_set_transform_matrix(takeoff(u))
 	var d=u.press
 	mark(u,"剧情地图",Vector2(26,73),38)
-	var tab=3 if county.active else (2 if campus else (1 if thread else 0))
+	var tab=4 if near.active else (3 if county.active else (2 if campus else (1 if thread else 0)))
 	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
-	for j in 4:
-		var area=[CHAPTER,PERSON,CAMPUS,TOWN][j]
+	for j in (5 if can_look else 4):
+		var area=[CHAPTER,PERSON,CAMPUS,TOWN,AROUND][j]
 		var on=j==tab
-		var text=["旧事","人物","西楼","县城"][j]
-		var key=["0 — 9","Tab","F","G"][j]
+		var text=["旧事","人物","西楼","县城","身边"][j]
+		var key=["0 — 9","Tab","F","G","N"][j]
 		var c=LIT if on or area.has_point(cursor) else FAR
 		var p=area.get_center()+Vector2(0,12)
 		mark(u,text,p,28 if on else 25,c,1)
 		mark(u,key,p+Vector2(48,-1),19,c,0,84,d.narrow)
 		if on:d.corner(u,p-Vector2(48,9),LIT)
 	var help=""
-	if county.active:
-		mark(u,"实心  ·  到过",Vector2(1394,64),20,FAR,2,216,d.narrow)
+	if near.active:
+		near.draw(u,self,cursor)
+		help="↑ ↓   选地方        左右翻页        I   口袋" if near.slots.size()>near.LIMIT else ("↑ ↓    选地方          I    口袋" if not near.quiet else "合上图以后，按 H")
+	elif county.active:
+		if not can_look:mark(u,"实心  ·  到过",Vector2(1394,64),20,FAR,2,216,d.narrow)
 		county.draw(u,self,cursor)
 		help="← →    换地方          ↑ ↓    选往事          Home    回到我这儿"
 	else:
-		if not campus:
+		if not campus and not can_look:
 			mark(u,"细枝  ·  另一条路",Vector2(1394,64),20,FAR,2,216,d.narrow)
 		if campus:floor_plan(u)
 		else:route(u)

@@ -322,7 +322,7 @@ func action(ui):
 
 func margin(ui):
 	var ink=Color(CHALK,minf(1.,ui.journal_tip)*.88)
-	print_ink(ui,"M   旧事      G   县城      B   错题本",Vector2(ui.size.x-68,74),22,ink,narrow,2,1)
+	print_ink(ui,"I   口袋      M   地图      B   错题本",Vector2(ui.size.x-68,74),22,ink,narrow,2,1)
 
 func paused(ui):
 	ui.pass_card.draw(ui)

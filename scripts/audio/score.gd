@@ -53,6 +53,8 @@ func prepare(g):
 		volume=clampi(int(cfg.get_value("listen","volume",9)),0,10)
 		g.bob=cfg.get_value("eye","bob",true)==true
 		g.memory_mode=cfg.get_value("eye","lens",true)==true
+		var hem=cfg.get_value("eye","pocket",1)
+		if hem is int and hem in [0,1,2]:g.ui.pocket.mode=hem
 		g.ui.large=cfg.get_value("eye","large",false)==true
 		g.ui.dim_flash=cfg.get_value("eye","dim_flash",true)==true
 		g.sens=clampf(float(cfg.get_value("eye","sensitivity",1.)),.3,2.2)
@@ -84,6 +86,7 @@ func store_settings(g):
 	cfg.set_value("eye","bob",g.bob)
 	cfg.set_value("eye","lens",g.memory_mode)
 	cfg.set_value("eye","large",g.ui.large)
+	cfg.set_value("eye","pocket",g.ui.pocket.mode)
 	cfg.set_value("eye","dim_flash",g.ui.dim_flash)
 	cfg.set_value("eye","sensitivity",g.sens)
 	if cfg.save(PATH)!=OK:g.ui.tip("设置本次有效，没能写进硬盘。",3.)
@@ -96,6 +99,7 @@ func copy_preferences(another,g):
 	g.memory_mode=another.memory_mode
 	g.ui.dim_flash=another.ui.dim_flash
 	g.ui.large=another.ui.large
+	g.ui.pocket.mode=another.ui.pocket.mode
 	set_levels(g)
 
 func wave(id):

@@ -35,7 +35,7 @@ const TO_GATE=[
 	[Vector2(239,190),Vector2(276,244),Vector2(342,316),Vector2(372,388),Vector2(557,385),Vector2(594,416)],
 	[Vector2(339,265),Vector2(373,388),Vector2(557,385),Vector2(594,416)],
 	[Vector2(529,444),Vector2(589,416)],
-	[Vector2(868,229),Vector2(817,269),Vector2(790,314),Vector2(766,333),Vector2(717,366)],
+	[Vector2(816,221),Vector2(807,259),Vector2(790,314),Vector2(766,333),Vector2(717,366)],
 	[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)]]
 const RIVER=[Vector2(623,106),Vector2(673,144),Vector2(697,196),Vector2(720,263),Vector2(771,326),Vector2(859,354),Vector2(874,386),Vector2(940,447),Vector2(955,533),Vector2(947,644)]
 const WALL=[Vector2(49,144),Vector2(233,116),Vector2(568,134),Vector2(632,159),Vector2(664,280),Vector2(690,393)]
@@ -43,6 +43,8 @@ const SIDE=[Vector2(684,447),Vector2(570,506),Vector2(316,534),Vector2(110,552),
 const STREET=[Vector2(46,661),Vector2(142,612),Vector2(287,605),Vector2(363,623),Vector2(446,605),Vector2(562,564),Vector2(633,568),Vector2(708,498),Vector2(778,526),Vector2(894,572)]
 const END=Rect2(996,590,427,91)
 var active=false
+var belonging=""
+var stuck_to=""
 var place=0
 var selected=0
 var home=0
@@ -51,7 +53,7 @@ var age=0.
 var focus=-1
 # Printed dates on the flyleaf come from the same ledger as the notebook.
 var dates={}
-const YOU=[Vector2(19,-21),Vector2(21,-23),Vector2(-45,-6),Vector2(21,23),Vector2(19,24),Vector2(4,30),Vector2(27,9),Vector2(25,15),Vector2(-45,1),Vector2(28,11),Vector2(-6,37)]
+const YOU=[Vector2(14,-29),Vector2(21,-23),Vector2(-45,-6),Vector2(28,30),Vector2(19,24),Vector2(4,30),Vector2(27,9),Vector2(25,15),Vector2(-45,1),Vector2(28,11),Vector2(-6,37)]
 var inked=[]
 var last_time=-1.
 var current=""
@@ -96,6 +98,7 @@ func sync(a):
 		inked.append(seen)
 
 func enter(a,id):
+	belonging=""
 	active=true
 	focus=-1
 	var index=pick(opening(id))
@@ -144,11 +147,17 @@ func current_id():
 	return lines[place][selected][0]
 
 func input(g,a,ev,k,click,p):
+	if click and a.can_look and Rect2(534,608,420,79).has_point(p) and keepsake(current_id())==belonging and belonging!="":
+		a.close(g)
+		g.ui.pocket.open(g,belonging)
+		return
 	if k in [KEY_E,KEY_ENTER,KEY_SPACE] or click and END.has_point(p):
 		board(g,a)
 		return
 	var amount=0
 	if ev is InputEventMouse:
+		if ev is InputEventMouseMotion and ev.position.distance_to(a.last_mouse)<1.33:return
+		a.last_mouse=ev.position
 		focus=-1
 		for i in PLACES.size():
 			if ev is InputEventMouseButton and not click:break
@@ -172,7 +181,11 @@ func input(g,a,ev,k,click,p):
 	if k in [KEY_D,KEY_RIGHT]:next=posmod(place+1,PLACES.size())
 	if k in [KEY_UP,KEY_W]:amount=-1
 	if k in [KEY_DOWN,KEY_S]:amount=1
-	if k==KEY_HOME:next=home
+	if k==KEY_HOME:
+		select_place(home)
+		if home!=WEST:selected=maxi(0,pick(current).y)
+		focus=-1
+		return
 	if next!=place:
 		select_place(next)
 		focus=-1
@@ -230,6 +243,120 @@ func runnel(u,t):
 		var p=Vector2(774,326)+Vector2(-7.6,7.74)*j
 		u.draw_line(p-Vector2(10,9),p+Vector2(10,9),Color(CHALK,.61),1.7,true)
 
+# Short notes in the margins change when we return with someone else's things.
+const Hatch=preload("res://scripts/ui/doodles.gd")
+const Items=preload("res://scripts/play/things.gd")
+const KEEPS={
+	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
+	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
+	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","player":"Tape","roll":"Tape",
+	"return":"Tape","father":"Sugar","monday":"Rubber","exhibit":"Stub","village":"Ride","apricot":"Key","hill":"Key",
+	"dorm":"Sugar","stand":"Plane","bags":"Daily","swipe":"Daily","walkout":"Note","camera":"Film","goodbye":"Film",
+	"blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
+const VOICES=[
+	["moon","有人要司机停下捡月亮。","下车铃在黄杆上。"],
+	["lyrics","小满憋了整整一首歌。","小满说她记得前半段。"],
+	["take","王杰也挤进来了。","有人没往镜头这边看。"],
+	["borrow","窗边那张桌子是借的。","窗台上多搁了一把椅子。"],
+	["meter","没拨号，爸爸就接了。","车间的分机写在纸上。"],
+	["aim","小满给我指了火车站。","看台底下总能捡到球。"],
+	["coin","她只看了半场。","他们在等一束手电光。"],
+	["wed","只让人看见卡号。","有人端着一碗粥站着。"],
+	["stairs","我带走的那张写着零。","有人会替你留着灯。"],
+	["bells","她进门叫了一声奶奶。","小满在河对面等车。"],
+	["silk","前一个人只等下课铃。","广播站里还亮着灯。"]]
+func keepsake(id):
+	if belonging!="" and id==stuck_to:return belonging
+	return KEEPS.get(id,"")
+
+func details(u,a):
+	var hi=Color("f3d7a9")
+	var shade=Color("aecac6a2")
+	var dim=Color("b6c5c180")
+	var wire=Color("9dbbb696")
+	# Low roofs at the bend, with a little courtyard and a television aerial.
+	var ink=hi if place==9 else shade
+	bend(u,[Vector2(698,196),Vector2(734,135),Vector2(783,159),Vector2(842,103),Vector2(888,132),Vector2(930,119),Vector2(970,156)],Color(ink,.301))
+	pencil(u,[Vector2(834,215),Vector2(853,196),Vector2(899,196),Vector2(919,211),Vector2(869,211),Vector2(853,196)],ink)
+	pencil(u,[Vector2(841,209),Vector2(841,228),Vector2(913,225),Vector2(913,212)],ink)
+	for j in 3:
+		var x=872+j*15
+		pencil(u,[Vector2(x,219),Vector2(x,215),Vector2(x+9,215),Vector2(x+9,220)],ink)
+		if j==0 and a.now.has("eve_paper"):u.draw_circle(Vector2(x+4,218),2.43,Color("d98671"))
+	pencil(u,[Vector2(856,226),Vector2(856,214),Vector2(863,214),Vector2(863,226)],ink)
+	pencil(u,[Vector2(898,196),Vector2(898,178),Vector2(890,181),Vector2(908,177)],ink)
+	pencil(u,[Vector2(720,464),Vector2(731,460),Vector2(735,463),Vector2(741,457)],wire)
+	# The east gate is hinged, the three storeys are pencilled in behind it.
+	ink=hi if place==2 else wire
+	for j in 2:
+		var x=665+j*24
+		pencil(u,[Vector2(x,396),Vector2(x-4,384),Vector2(x+1,382),Vector2(x+5,394),Vector2(x+1,395)],ink)
+	pencil(u,[Vector2(655,397),Vector2(681,388),Vector2(699,384)],wire)
+	ink=hi if place in [3,8] else shade
+	pencil(u,[Vector2(397,424),Vector2(401,400),Vector2(480,394),Vector2(496,402),Vector2(496,425),Vector2(474,422)],ink)
+	pencil(u,[Vector2(398,423),Vector2(455,422),Vector2(454,394)],ink)
+	for j in 2:
+		for k in 8:
+			var x=405+k*9.85
+			var y=408.4+j*8.-k*.6
+			u.draw_line(Vector2(x,y),Vector2(x+4.71,y-.227),ink,1.826,true)
+	pencil(u,[Vector2(431,397),Vector2(431,375),Vector2(449,378),Vector2(448,385),Vector2(432,383)],Color("ce846cba"),1.542)
+	# Bunk beds, the first canteen window and the drooping line over the yard.
+	for i in [6,7]:
+		ink=hi if place==i else shade
+		var b=Vector2(183,219) if i==6 else Vector2(267,216)
+		pencil(u,[b,b+Vector2(0,-25),b+Vector2(40,-25),b+Vector2(40,0),b],ink)
+		if i==6:
+			for j in 3:
+				for k in 4:
+					var top=b+Vector2(4.+k*9.38,j*6.68-19.)
+					u.draw_line(top,top+Vector2.RIGHT*4.91,hi if j+k==3 else ink,1.987,true)
+		else:
+			for j in 4:
+				var pt=b+Vector2(4.+j*9.5,0.)
+				u.draw_line(pt,pt+Vector2.UP*12.,ink,1.327,true)
+			for j in 2:
+				var f=b+Vector2(22+8*j,-29)
+				bend(u,[f,f+Vector2(3,-4),f+Vector2(-2,-8),f+Vector2(4,-13)],ink,1.158)
+	bend(u,[Vector2(531,513),Vector2(610,537),Vector2(717,508)],dim)
+	for pt in [Vector2(531,504),Vector2(717,499)]:pencil(u,[pt+Vector2(-2,41),pt,pt+Vector2(2,13),pt-Vector2(10,-11),pt+Vector2(12,11)],wire)
+	# A sagging awning and the striped pole at the barber's.
+	ink=hi if place==1 else shade
+	pencil(u,[Vector2(345,604),Vector2(343,579),Vector2(404,569),Vector2(405,597)],ink)
+	pencil(u,[Vector2(335,591),Vector2(342,577),Vector2(404,569),Vector2(414,578),Vector2(335,591)],ink)
+	for j in 7:
+		var x=348+8*j
+		u.draw_line(Vector2(x,577-j),Vector2(x-2,588-j),ink,1.1,true)
+	u.draw_line(Vector2(334,571),Vector2(335,597),Color("ba7563af"),4.21,true)
+	for j in 5:pencil(u,[Vector2(329,574+5*j),Vector2(338,571+5*j)],ink)
+	# A seven at the terminus, with a small, soft pencil line of exhaust.
+	var offset=Vector2(1.71*sin(a.time*1.537),.5*cos(a.time*2.313)) if u.bob else Vector2.ZERO
+	var base=Vector2(817,497)+offset
+	ink=hi if place==0 else shade
+	pencil(u,[Vector2(1,20),Vector2(4,-6),Vector2(65,-4),Vector2(72,10),Vector2(72,22),Vector2(1,20)],ink,1.48,base)
+	for j in 5:
+		var x=9+10*j
+		pencil(u,[Vector2(x,0),Vector2(x+7,.6),Vector2(x+7,9),Vector2(x,8),Vector2(x,0)],ink,1.09,base)
+	for j in [14,57]:
+		u.draw_circle(base+Vector2(j,21),5.,INK,true,-1,true)
+		u.draw_arc(base+Vector2(j,21),4.91,.126,TAU,16,ink,1.52,true)
+	pencil(u,[Vector2(58,-1),Vector2(66,.4),Vector2(61,11)],ink,1.41,base)
+	pencil(u,[Vector2(-16,16),Vector2(-3,14)],dim,.94,base)
+
+func keeps(u,a):
+	var id=keepsake(current_id())
+	var b=Vector2(569,638)
+	var line=VOICES[place]
+	var after=a.now.has(Items.key(line[0]))
+	var source=id!="" and belonging==id
+	var c=WINDOW if after or source else HAZY
+	if id!="":Hatch.mark(u,id,b+Vector2(3,3),c,.991,-.145)
+	if source:
+		a.mark(u,Items.OBJECT[id][0]+"    ·    I   再翻一翻",b+Vector2(42,-4),22,WINDOW)
+	else:a.mark(u,"写在图边上的字",b+Vector2(42,-4),20,HAZY)
+	a.mark(u,line[1 if after else 2],b+Vector2(42,32),24,c,0,355)
+
+
 func outline(u,a):
 	# An imperfect survey drawn from the gate, not a geographic background.
 	pencil(u,WALL,LEAD)
@@ -263,11 +390,11 @@ func outline(u,a):
 	pencil(u,[q,q-Vector2(13,24),q-Vector2(16,28),q-Vector2(7,28)],ink)
 	pencil(u,[p+Vector2(18,1),p+Vector2(3,-23),p-Vector2(4,23)],ink)
 	a.mark(u,"回家是上坡",Vector2(258,665),21,HAZY,1)
-	a.mark(u,"县  中",Vector2(451,222),22,Color(HAZY,.83),1)
+	a.mark(u,"县  中",Vector2(445,216),22,Color(HAZY,.83),1)
 	for j in 2:
 		var x=850+j*23
 		pencil(u,[Vector2(x-19,264),Vector2(x,231+j*4),Vector2(x+26,265)],LEAD)
-	a.mark(u,"北巷",Vector2(918,260),21,HAZY,1)
+	a.mark(u,"北巷",Vector2(923,267),21,HAZY,1)
 	for v in [Vector2(84,196),Vector2(112,458),Vector2(598,178),Vector2(676,550),Vector2(103,476),Vector2(632,363),Vector2(365,471),Vector2(799,182)]:
 		for j in 2:
 			var t=v+Vector2(9*j,4*sin(v.x)*j)
@@ -281,6 +408,8 @@ func draw(u,a,mouse):
 	last_time=a.time
 	runnel(u,a.time)
 	outline(u,a)
+	details(u,a)
+	keeps(u,a)
 	path(u,a)
 	for j in PLACES.size():
 		var hot=place==j

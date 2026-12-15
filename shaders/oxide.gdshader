@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,ambient_light_disabled,specular_disabled;
+uniform bool cloth=false;
 uniform sampler2D grain_map : repeat_enable, filter_linear_mipmap;
 varying vec3 ink;
 varying vec3 here;
@@ -43,6 +44,14 @@ void fragment(){
 	float under=length(max(edge,vec2(.0)));
 	float ao=mix(.49,1.,smoothstep(.0,.0084,under));
 	if(here.y>.001)ao=1.;
+	if(cloth){
+		ao=.95;
+		if(finish==14){
+			float warp=n(p*vec2(11.,105.))+.511*n(p*vec2(72.,4.5));
+			base*=.938+.187*warp+.096*n(p*37.);
+			base*=.59+.41*smoothstep(-.02,.067,abs(p.x)-.029+abs(p.y)*.4);
+		}
+	}
 	// Daylight falls off before the back of the desk. No self-lit plastic.
 	vec2 sun=p+here.y*vec2(-.56,.43);
 	float threshold=sun.x+.554*sun.y+.0045*smear;
@@ -52,6 +61,10 @@ void fragment(){
 	float leaves=smoothstep(.011,.243,n(p*.86)+.464*n(p*2.36)+.093*smear);
 	shade*=1.-.54*leaves;
 	float mist=.38+.62*(1.-smoothstep(.021,.128,length((p+vec2(.012,.0))*vec2(1.,.917))));
+	if(cloth && finish!=14){
+		shade=.714+.286*shade;
+		mist=1.;
+	}
 	ALBEDO=base*ao*shade*mist;
 	EMISSION=base*ao*vec3(.364,.45,.492)*mist+vec3(.018,.027,.033);
 	ROUGHNESS=1.;
