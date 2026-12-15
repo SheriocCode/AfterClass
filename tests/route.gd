@@ -314,7 +314,7 @@ func notes(after):
 		assert(j.entries.any(func(a):return a[0]=="原带")==g.heard)
 		if g.read.has("class_print"):assert(j.photo and j.photo.get_image().get_data()==g.read.class_print)
 	else:
-		assert(j.entries[last][5]=="caps" and j.photo==null and j.art==null)
+		assert(j.entries[last][5]=="keyboard" and j.entries.any(func(e):return e[5]=="caps") and j.photo==null and j.art==null)
 	tap(KEY_A)
 	assert(j.cursor==last-1)
 	tap(KEY_HOME)
@@ -341,6 +341,31 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.lab.sample:
+		if second:
+			tap(KEY_RIGHT)
+			tap(KEY_RIGHT)
+		elif not "--reverse-tape" in OS.get_cmdline_user_args():tap(KEY_ENTER)
+		tap(KEY_E)
+		assert(g.read.has("lab_space"))
+		return
+	if v==g.lab.game:
+		var extra="--reverse-tape" in OS.get_cmdline_user_args()
+		if not second:
+			if extra:tap(KEY_X)
+			else:
+				for keycode in [KEY_W,KEY_W,KEY_W,KEY_W,KEY_W,KEY_LEFT]:tap(keycode)
+				tap(KEY_E)
+		else:
+			var route=v.Way
+			for d in route.solve(0,v.p):tap(v.KEYS[d][0])
+			tap(KEY_E)
+			if not extra:
+				for d in route.solve(1,v.p,true):tap(v.KEYS[d][0])
+				tap(KEY_E)
+			else:tap(KEY_X)
+		assert(not g.ui.game)
+		return
 	if v==g.market.table:
 		if v.mode=="chairs":
 			for k in [KEY_F,KEY_Z,KEY_RIGHT,KEY_SPACE,KEY_RIGHT,KEY_SPACE]:tap(k)
@@ -540,6 +565,21 @@ func autumn():
 	await walk(310.235,.843)
 	await walk(309.72,-.446)
 	await interact("caps")
+	assert(g.phase=="terminal" and g.lab.running)
+	await walk(3000.,2.237)
+	await walk(3002.271,2.247)
+	await interact("terminal")
+	var code=g.lab.Way
+	var extra="--reverse-tape" in OS.get_cmdline_user_args()
+	assert(g.phase=="send_17" and code.valid(g.read) and g.lab.room.form)
+	var result=code.result(g.read)
+	assert(result==(("home" if extra else "bell") if second else ("lend" if extra else "clock")))
+	await walk(3000.,2.231)
+	await walk(3000.,-3.67)
+	await interact("send_17")
+	assert(not g.lab.running and not g.lab.room.node.visible)
+	assert(code.screen(g.read)==(("windows" if extra else "pair") if second else "private"))
+	print("COMPUTER_ROUTE_PASS ",result," ",code.screen(g.read))
 	assert(g.read.cap and g.phase=="proof" and g.room.visible and not g.park.ground.visible)
 	notes(false)
 	await interact("proof")
@@ -1072,7 +1112,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
-	if not g.ui.final or g.truth==second or choices!=((13 if held else 12) if second else 14) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
+	if not g.ui.final or g.truth==second or choices!=((14 if held else 13) if second else 15) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
 		fail("ending mismatch")
 		return
 	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))

@@ -50,11 +50,18 @@ func load_chime(g):
 			voices.append(key)
 	for j in 4:voices[j].stream=g.snd.bank.rerecord if j<2 else g.snd.bank.tine
 
+var trace=preload("res://scripts/ui/soft_disk.gd").new()
+
 func stop():
+	trace.stop()
 	beat=-1
 	for voice in voices:voice.stop()
 
 func play(g):
+	if entries[cursor][5]=="keyboard":
+		folded_back=false
+		trace.play(day_read)
+		return
 	if entries[cursor][5]!="duet" or tune.size()!=8:return
 	var running=beat>=0
 	stop()
@@ -148,6 +155,9 @@ func collect(g):
 		add("路线表","十月十三日","一式两联","我画到站牌，她在旁边又添了一条。","蓝的交了。红的还在这里。","way")
 	if r.has("cap"):
 		add("蓝瓶盖","十月十三日","压线算到","我把她的红盖撞出去了。" if r.has("bumped") else ("这一回是我自己弹中的。" if r.has("landed") else "她拿指甲比了一下，叫我轻点儿弹。"),"她把校门往前挪了一指头，正好。","caps")
+	if r.has("lab_keys"):
+		var record=trace.note(r)
+		add("十七号机",trace.DATE,record[0],record[1],record[2],"keyboard")
 	if r.get("frequency") is int and r.frequency>=0 and r.frequency<6:
 		station=r.frequency
 		add("听力卷","试音","留到散场","英语老师怕我们把电池装反。","我怕她开机就听见我点的歌。","fm")
@@ -347,7 +357,7 @@ func input(g,ev,key,click):
 		if click:
 			if over>=0:select(over)
 			elif REMINDER.has_point(pos):reveal=not reveal
-			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5]=="duet":play(g)
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard"]:play(g)
 			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
 			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
 			elif ribbon:turn_over()
@@ -361,6 +371,7 @@ func advance(dt):
 	flip=maxf(0.,flip-dt)
 	now+=dt
 	play_step(dt)
+	trace.tick(dt)
 
 func label(ui,words,x,y,px=25,col=BLUE,centre=true):
 	Print.ink(ui,words,Vector2(x,y),px,col,centre)
@@ -406,6 +417,9 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="keyboard":
+		trace.draw(ui,day_read)
+		return
 	if kind=="lunch":
 		Ledger.draw(ui,day_read)
 		return
@@ -896,8 +910,8 @@ func draw(ui):
 	ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y*.61,ui.size.x,ui.size.y*.39),false,Color(1,1,1,.67))
 	ui.draw_set_transform(base)
 	d.print_ink(ui,"错题本",Vector2(2,62),49,milky,d.hand,0,2)
-	d.print_ink(ui,"周　远",Vector2(205,59),24,gray,d.hand,0,1)
-	d.print_ink(ui,date,Vector2(449,58),22,gray,d.narrow,2,1,180)
+	d.print_ink(ui,"周　远",Vector2(181,59),23,gray,d.hand,0,1)
+	d.print_ink(ui,date,Vector2(483,58),22,gray,d.narrow,2,1,203)
 	if reveal:
 		var wrapped=d.wrap_line(hint,d.hand,23,519.)
 		for i in wrapped.size():d.print_ink(ui,wrapped[i],Vector2(7,130+i*33),23,glow,d.hand,0,1,552)
@@ -918,6 +932,8 @@ func draw(ui):
 	d.print_ink(ui,"往前翻",Vector2(2,661),23,gray if start==0 else milky,d.hand,0,1)
 	d.print_ink(ui,"往后翻",Vector2(450,661),23,gray if start+PAGES>=entries.size() else milky,d.hand,2,1)
 	d.print_ink(ui,"%d   /   %d"%[cursor+1,entries.size()],Vector2(222,660),21,gray,d.narrow,1,1)
+	if note[5]=="keyboard" and not day_read.lab_keys.is_empty():
+		d.print_ink(ui,"R    停在这儿" if trace.time>=.0 else "R    重走一遍",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="duet":
 		d.print_ink(ui,"R    听到这儿" if beat>=0 else "R    听听这两句",Vector2(583,707),23,glow,d.hand,1,1)
 	d.print_ink(ui,"F    翻回正面" if folded_back else "F    看背面的字",Vector2(SHEET.x,707),23,ink,d.hand,1,1)

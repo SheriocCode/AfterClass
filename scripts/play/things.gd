@@ -26,6 +26,7 @@ const DAYS=[
 	["newmate looseleaf blink","Rubber Pen Daily"],
 	["duty erase","Chalk Pen Rubber Daily"],
 	["soda caps","Change Chalk Pen"],
+	["terminal send_17","Rubber Daily Pen"],
 	["proof rank findname","Rubber Pen Meal"],
 	["breakfast","Meal Change Pen"],
 	["slip extension","Note Change Pen"],
@@ -54,6 +55,9 @@ const DAYS=[
 # Scope, item, anchor, landmark, gesture, nearby sound and incident.
 # Two different items may lead to the same place, but never compete for R.
 const USES={
+	"cover":["terminal send_17","Pen","lab_print","针式打印机","在纸条上点两颗点","pencil",[
+		"周远|我从纸边上撕下来一截，照她的窗户点了两个点。","赵小满|你把它扣起来，圆成一个圈。",
+		"周远|两颗点刚好挨在一起。","赵小满|给我，放软盘套里。"]],
 	"wedge":["noontable","Rubber","latch","北窗的插销","垫住松动的窗扇","green_bead",[
 		"周远|我把橡皮往底下一塞。","赵小满|好了？","周远|好了。","赵小满|……再拿出来一下。",
 		"周远|窗子又响了。","赵小满|嗯，还是你垫上吧。等会儿我妈回来了，你再给她演一回。"]],

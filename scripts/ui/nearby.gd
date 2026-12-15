@@ -17,6 +17,7 @@ const BIND=Rect2(898,580,533,92)
 const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
+	"terminal":"十七号机","send_17":"演示键","lab_retry":"再走那两条路","lab_shoes":"丢下的鞋套","lab_clock":"不走的挂钟","lab_leaf":"窗台的槐叶","lab_log":"上机簿","lab_print":"打印机","lab_names":"另一台电脑",
 	"noontable":"门边小黑板","sit_four":"两张矮桌","counting":"红算珠","stitching":"脚踏缝纫机","reopen":"签到本",
 	"shift_book":"值班表","seam_today":"桌边的布兜","fifth_bowl":"第五只碗","latch":"松动的窗扇","little_apron":"小围裙",
 	"seatglass":"车窗    还有一个空座","stop":"下车铃","alight":"后门","bus":"有人改过的时刻表","notice":"校门口的通知",
@@ -248,6 +249,27 @@ func room_plan(g):
 					box(s*1.87,j*2.06-2.741,.722,.397,Graphite,.2)
 			stroke(-.91,-3.74,.914,-3.74,Wall,4.16)
 			text("窗",.008,-3.291)
+		"terminal","send_17":
+			var lab=preload("res://scripts/world/terminal_room.gd")
+			anchor=Vector2(lab.HERE.x,lab.HERE.z)
+			paper(-5.33,-5.91,10.66,11.82)
+			box(0.,0.,10.08,11.36,Wall)
+			text("黑 板",.0,-5.379)
+			box(.0,-4.671,3.83,.918,Graphite,.16)
+			text("鞋 架",-.279,5.267)
+			box(2.6,5.214,2.73,.518,Wall,.11)
+			box(-2.6,5.214,2.73,.518,Wall,.11)
+			for r in lab.LINE:
+				for s in [-1.,1.]:
+					var x=s*2.278
+					box(x,r+.035,3.811,.97,Graphite,.08)
+					for k in [-1,0,1]:
+						var mid=x+1.267*k
+						box(mid,r,.5,.332,Wall,.275)
+						for j in [-1.,1.]:box(mid+j*.242,r+.671,.338,.344,Fog,.09)
+			stroke(-4.996,-5.031,-4.996,5.113,Fog,3.)
+			stroke(-4.096,-2.143,-1.037,-2.143,Wall,1.37)
+			text("17",2.27,1.98)
 		"noontable","reopen":
 			anchor=Vector2(g.market.P.x,0.)
 			paper(-4.33,-3.89,8.66,7.841)

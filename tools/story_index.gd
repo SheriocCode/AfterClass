@@ -10,7 +10,7 @@ const OUTPUT="res://docs/章节索引.md"
 const GAME=[
 	["chapters/line_7","world/conductor","play/rail_race","chapters/semester"],
 	["chapters/semester","chapters/autumn","play/backboard","chapters/watch","play/glint","world/under_chalk"],
-	["chapters/semester","chapters/afterward","chapters/pavilion","play/walk_form","play/lids"],
+	["chapters/semester","chapters/afterward","chapters/pavilion","play/walk_form","play/lids","chapters/computer_class","world/terminal_room","play/two_doors","play/home_keys","play/blank_form","ui/keyboard_lane","ui/soft_disk","audio/computer_keys"],
 	["chapters/morning","chapters/refectory","chapters/semester","chapters/face_down","world/return_slip","chapters/report"],
 	["chapters/saturday","chapters/booth","audio/tin_keys","play/duet","play/trial","play/charcoal","chapters/semester"],
 	["chapters/story","play/mist","chapters/second_half","chapters/landing"],
@@ -72,6 +72,18 @@ func run():
 	var atlas=game.ui.atlas
 	var threads=preload("res://scripts/ui/threads.gd")
 	for site in atlas.county.PLACES:
+		if site.size()!=6 or not site[5] is Dictionary or not site[5].has_all(["lane","me","paste","margin"]):
+			require(false,"Missing county pin information for "+site[0])
+			continue
+		var meta=site[5]
+		require(meta.margin is Array and meta.margin.size()==3 and atlas.county.Items.USES.has(meta.margin[0]),"No pocket margin for "+site[0])
+		require(meta.me is Vector2 and meta.paste is Vector2 and meta.lane is Array and meta.lane.all(func(p):return p is Vector2 and p.is_finite()),"Bad county coordinates "+site[0])
+		var pos=site[2]+meta.paste
+		require(atlas.ink.BOUNDS.has_point(pos),"Outside photo margin "+site[0])
+		for other in atlas.county.PLACES:
+			var half=Vector2(14*other[0].length(),18)
+			var label=Rect2(other[2]+other[3]-Vector2(0,9)-half,half*2.)
+			require(not label.intersects(Rect2(pos-Vector2(47,36),Vector2(94,72))),site[0]+" photo overlaps "+other[0])
 		for key in site[1].split(" ",false):
 			require(not places.has(key) and (Book.PAGES.has(key) or key=="stop"),"misplaced stop on county map "+key)
 			places[key]=site[0]

@@ -23,6 +23,12 @@ static func entries(who):
 # A player's own words, not a progress grade. The second line is the untravelled fork.
 static func forks(key,r):
 	match key:
+		"terminal","send_17":
+			match preload("res://scripts/play/two_doors.gd").screen(r):
+				"private":return ["她把软盘塞进我袖口。","要是陪她站上去呢？"]
+				"windows":return ["一根绳上亮起好多灯。","再陪她走一回早读。"]
+				"pair":return ["她在全班面前念了我的名字。","只把这张盘留给我。"]
+			if r.has("lab_keys"):return ["门牌上有两个地址。","还没轮到我上去。"]
 		"noontable","reopen":
 			var work=preload("res://scripts/play/noon_work.gd")
 			var how=work.result(r)

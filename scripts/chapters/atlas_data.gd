@@ -7,6 +7,7 @@ const PLACE=[
 	["blink","2000.09.22    15:10","高二三班   眼操第二节"],
 	["duty erase","2000.10.13","放学后   值日"],
 	["soda caps","2000.10.13    17:06","操场   长亭"],
+	["terminal send_17","2000.10.30    14:15","微机室   两人一台"],
 	["proof rank findname","2000.11.10    07:10","早读   月考"],
 	["breakfast","2000.11.10    07:37","早饭   一食堂"],
 	["slip extension","2000.11.10","高二年级组"],
@@ -31,28 +32,44 @@ const PLACE=[
 	["blackrag raincheck","2002.06.28","最后一次值日   三班"],
 	["lastdesk lastglass","2006.06","放学以后   三班"]]
 
+# Keep the existing place order. Older route slips store the index.
+# Each pin owns its path to the gate, label, position tag and photo seat.
 const PLACES=[
-	["县中站","stop bus",Vector2(778,526),Vector2(10,63),"听见刹车声就得跑。"],
-	["后街","ride palace racks dub snack",Vector2(446,605),Vector2(-12,51),"下坡。两家理发店挨着。"],
-	["东门","father camera goodbye",Vector2(692,419),Vector2(59,9),"从这儿出去才算放学。"],
-	["三班","newmate blink duty proof rank monday",Vector2(440,310),Vector2(-19,-29),"靠窗第三排。"],
-	["年级组","slip girl podium window return",Vector2(560,235),Vector2(-4,-31),"走廊那头就是办公室。"],
-	["大操场","soda player roll stand",Vector2(170,402),Vector2(61,9),"绕五圈，就够一节早读。"],
-	["宿舍","dorm",Vector2(145,207),Vector2(-7,-27),"一楼三盏灯，三楼一盏灯。"],
-	["一食堂","breakfast",Vector2(337,194),Vector2(-9,-24),"门口常年停着辆三轮。"],
-	["教学楼","exhibit bags swipe walkout blackrag raincheck lastdesk",Vector2(487,435),Vector2(2,47),"往上两层，往前四年。"],
-	["河湾村","snowcut nightline firelight village apricot hill",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。"],
-	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。"],
-	["旧菜站","noontable reopen",Vector2(634,578),Vector2(-9,56),"有人从里面推开了北窗。"]]
+	["县中站","stop bus",Vector2(778,526),Vector2(10,63),"听见刹车声就得跑。",
+		{"margin":["moon","有人要司机停下捡月亮。","下车铃在黄杆上。"],"me":Vector2(14,-29),"paste":Vector2(66,-2),"lane":[Vector2(736,499),Vector2(699,475)]}],
+	["后街","ride palace racks dub snack",Vector2(446,605),Vector2(-12,51),"下坡。两家理发店挨着。",
+		{"margin":["lyrics","小满憋了整整一首歌。","小满说她记得前半段。"],"me":Vector2(21,-23),"paste":Vector2(50,-70),"lane":[Vector2(563,563),Vector2(598,509),Vector2(626,471)]}],
+	["东门","father camera goodbye",Vector2(692,419),Vector2(59,9),"从这儿出去才算放学。",
+		{"margin":["take","王杰也挤进来了。","有人没往镜头这边看。"],"me":Vector2(-45,-6),"paste":Vector2(54,-58),"lane":[]}],
+	["三班","newmate blink duty proof rank monday",Vector2(440,310),Vector2(-19,-29),"靠窗第三排。",
+		{"margin":["borrow","窗边那张桌子是借的。","窗台上多搁了一把椅子。"],"me":Vector2(28,30),"paste":Vector2(66,-18),"lane":[Vector2(490,327),Vector2(582,332),Vector2(620,408)]}],
+	["年级组","slip girl podium window return",Vector2(560,235),Vector2(-4,-31),"走廊那头就是办公室。",
+		{"margin":["meter","没拨号，爸爸就接了。","车间的分机写在纸上。"],"me":Vector2(19,24),"paste":Vector2(90,-42),"lane":[Vector2(620,254),Vector2(610,350),Vector2(639,408)]}],
+	["大操场","soda player roll stand",Vector2(170,402),Vector2(61,9),"绕五圈，就够一节早读。",
+		{"margin":["aim","小满给我指了火车站。","看台底下总能捡到球。"],"me":Vector2(4,30),"paste":Vector2(58,66),"lane":[Vector2(243,490),Vector2(345,499),Vector2(383,410),Vector2(556,388),Vector2(594,416)]}],
+	["宿舍","dorm",Vector2(145,207),Vector2(-7,-27),"一楼三盏灯，三楼一盏灯。",
+		{"margin":["coin","她只看了半场。","他们在等一束手电光。"],"me":Vector2(27,9),"paste":Vector2(71,-9),"lane":[Vector2(239,190),Vector2(276,244),Vector2(342,316),Vector2(372,388),Vector2(557,385),Vector2(594,416)]}],
+	["一食堂","breakfast",Vector2(337,194),Vector2(-9,-24),"门口常年停着辆三轮。",
+		{"margin":["wed","只让人看见卡号。","有人端着一碗粥站着。"],"me":Vector2(25,15),"paste":Vector2(63,24),"lane":[Vector2(339,265),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
+	["教学楼","exhibit bags swipe walkout blackrag raincheck lastdesk",Vector2(487,435),Vector2(2,47),"往上两层，往前四年。",
+		{"margin":["stairs","我带走的那张写着零。","有人会替你留着灯。"],"me":Vector2(-45,1),"paste":Vector2(-94,42),"lane":[Vector2(529,444),Vector2(589,416)]}],
+	["河湾村","snowcut nightline firelight village apricot hill",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。",
+		{"margin":["bells","她进门叫了一声奶奶。","小满在河对面等车。"],"me":Vector2(-39,-6),"paste":Vector2(14,134),"lane":[Vector2(816,221),Vector2(807,259),Vector2(790,314),Vector2(766,333),Vector2(717,366)]}],
+	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。",
+		{"margin":["silk","前一个人只等下课铃。","广播站里还亮着灯。"],"me":Vector2(-6,37),"paste":Vector2(66,26),"lane":[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
+	["旧菜站","noontable reopen",Vector2(634,578),Vector2(-9,56),"有人从里面推开了北窗。",
+		{"margin":["wedge","那块橡皮卡在窗框里。","挂钟快走到十二点了。"],"me":Vector2(29,-26),"paste":Vector2(-59,-35),"lane":[Vector2(625,538),Vector2(651,516),Vector2(684,447)]}],
+	["微机室","terminal send_17",Vector2(293,303),Vector2(-7,-39),"两张凳子，一副方向键。",
+		{"margin":["cover","圆起来，两个点就挨上了。","十七号的鼠标底下压着张纸。"],"me":Vector2(-22,25),"paste":Vector2(49,29),"lane":[Vector2(308,315),Vector2(344,317),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}]]
 
 const THREAD=[
-	["赵小满","不顺路","newmate duty palace dub snack return noontable village apricot goodbye raincheck reopen"],
+	["赵小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot goodbye raincheck reopen"],
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
-	["李佳","没署名","duty rank monday exhibit camera blackrag"],
+	["李佳","没署名","duty terminal rank monday exhibit camera blackrag"],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
-	["小时候","过了桥","stop blink player roll snowcut village apricot lastdesk"]]
+	["小时候","过了桥","stop blink terminal player roll snowcut village apricot lastdesk"]]
 
 # Defaults only hint at the loose end, and never assert a choice that wasn't made.
 const QUESTION={
@@ -62,6 +79,7 @@ const QUESTION={
 	"blink":"闭眼的人里头，怎么会有人看见我？",
 	"duty":"后黑板有篇征文，讲台上压着两张表。",
 	"soda":"红的压了线。算谁赢？",
+	"terminal":"两个人，怎么只给一副方向键？","send_17":"给全班看哪一页？",
 	"proof":"答卷的背面，也要填上自己的姓名。",
 	"breakfast":"老师端着一碗粥，找不到地方坐。",
 	"rank":"分数条折得那么窄，一路上谁打开过？",

@@ -14,19 +14,6 @@ const Way=preload("res://scripts/play/waybill.gd")
 const PLACES=Way.PLACES
 # Connector polylines give each trail its own bends. The point below the
 # playground is also the turn off the main street where the bikes ran free.
-const TO_GATE=[
-	[Vector2(736,499),Vector2(699,475)],
-	[Vector2(563,563),Vector2(598,509),Vector2(626,471)],
-	[],
-	[Vector2(490,327),Vector2(582,332),Vector2(620,408)],
-	[Vector2(620,254),Vector2(610,350),Vector2(639,408)],
-	[Vector2(243,490),Vector2(345,499),Vector2(383,410),Vector2(556,388),Vector2(594,416)],
-	[Vector2(239,190),Vector2(276,244),Vector2(342,316),Vector2(372,388),Vector2(557,385),Vector2(594,416)],
-	[Vector2(339,265),Vector2(373,388),Vector2(557,385),Vector2(594,416)],
-	[Vector2(529,444),Vector2(589,416)],
-	[Vector2(816,221),Vector2(807,259),Vector2(790,314),Vector2(766,333),Vector2(717,366)],
-	[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)],
-	[Vector2(625,538),Vector2(651,516),Vector2(684,447)]]
 const RIVER=[Vector2(623,106),Vector2(673,144),Vector2(697,196),Vector2(720,263),Vector2(771,326),Vector2(859,354),Vector2(874,386),Vector2(940,447),Vector2(955,533),Vector2(947,644)]
 const WALL=[Vector2(49,144),Vector2(233,116),Vector2(568,134),Vector2(632,159),Vector2(664,280),Vector2(690,393)]
 const SIDE=[Vector2(684,447),Vector2(570,506),Vector2(316,534),Vector2(110,552),Vector2(64,357),Vector2(49,144)]
@@ -42,7 +29,6 @@ var age=0.
 var focus=-1
 # Printed dates on the flyleaf come from the same ledger as the notebook.
 var dates={}
-const YOU=[Vector2(14,-29),Vector2(21,-23),Vector2(-45,-6),Vector2(28,30),Vector2(19,24),Vector2(4,30),Vector2(27,9),Vector2(25,15),Vector2(-45,1),Vector2(-39,-6),Vector2(-6,37),Vector2(29,-26)]
 var inked=[]
 var last_time=-1.
 var current=""
@@ -56,7 +42,7 @@ func _init():
 		var people=[]
 		for key in PLACES[j][1].split(" ",false):people.append([key,ThreadBook.title(key)])
 		lines.append(people)
-		var trail=[PLACES[j][2]]+TO_GATE[j].duplicate()+[PLACES[2][2]]
+		var trail=[PLACES[j][2]]+PLACES[j][5].lane.duplicate()+[PLACES[2][2]]
 		pins.append(trail)
 
 func pick(page):
@@ -239,21 +225,9 @@ const KEEPS={
 	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
 	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","player":"Tape","roll":"Tape",
-	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","noontable":"Rubber","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key",
+	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","terminal":"Pen","send_17":"Daily","noontable":"Rubber","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key",
 	"dorm":"Sugar","stand":"Plane","bags":"Daily","swipe":"Daily","walkout":"Note","camera":"Film","goodbye":"Film",
 	"blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
-const VOICES=[
-	["moon","有人要司机停下捡月亮。","下车铃在黄杆上。"],
-	["lyrics","小满憋了整整一首歌。","小满说她记得前半段。"],
-	["take","王杰也挤进来了。","有人没往镜头这边看。"],
-	["borrow","窗边那张桌子是借的。","窗台上多搁了一把椅子。"],
-	["meter","没拨号，爸爸就接了。","车间的分机写在纸上。"],
-	["aim","小满给我指了火车站。","看台底下总能捡到球。"],
-	["coin","她只看了半场。","他们在等一束手电光。"],
-	["wed","只让人看见卡号。","有人端着一碗粥站着。"],
-	["stairs","我带走的那张写着零。","有人会替你留着灯。"],
-	["bells","她进门叫了一声奶奶。","小满在河对面等车。"],
-	["silk","前一个人只等下课铃。","广播站里还亮着灯。"]]
 func keepsake(id):
 	if belonging!="" and id==stuck_to:return belonging
 	return KEEPS.get(id,"")
@@ -290,6 +264,14 @@ func details(u,a):
 			var y=408.4+j*8.-k*.6
 			u.draw_line(Vector2(x,y),Vector2(x+4.71,y-.227),ink,1.826,true)
 	pencil(u,[Vector2(431,397),Vector2(431,375),Vector2(449,378),Vector2(448,385),Vector2(432,383)],Color("ce846cba"),1.542)
+	# Behind the classroom, one CRT is still on at the back of row three.
+	var computer=Vector2(293,303)
+	ink=hi if place==12 else shade
+	for col in [-1.,1.]:
+		var pt=computer+Vector2(27.*col,3.-col*4.)
+		pencil(u,[pt+Vector2(-10,-11),pt+Vector2(9,-12),pt+Vector2(10,3),pt+Vector2(-9,4),pt+Vector2(-10,-11)],ink)
+		pencil(u,[pt+Vector2(0,4),pt+Vector2(0,9),pt+Vector2(7,9),pt+Vector2(-7,10)],ink)
+		if col>0 and a.now.has("lab_keys"):u.draw_rect(Rect2(pt+Vector2(-6,-9),Vector2(12,9)),Color(hi,.45))
 	# Bunk beds, the first canteen window and the drooping line over the yard.
 	for i in [6,7]:
 		ink=hi if place==i else shade
@@ -334,16 +316,14 @@ func details(u,a):
 
 func keeps(u,a):
 	var id=keepsake(current_id())
-	var b=Vector2(569,638)
-	var line=VOICES[place]
+	var b=Vector2(547,673)
+	var line=PLACES[place][5].margin
 	var after=a.now.has(Items.key(line[0]))
 	var source=id!="" and belonging==id
 	var c=WINDOW if after or source else HAZY
 	if id!="":Hatch.mark(u,id,b+Vector2(3,3),c,.991,-.145)
-	if source:
-		a.mark(u,Items.OBJECT[id][0]+"    ·    I   再翻一翻",b+Vector2(42,-4),22,WINDOW)
-	else:a.mark(u,"写在图边上的字",b+Vector2(42,-4),20,HAZY)
-	a.mark(u,line[1 if after else 2],b+Vector2(42,32),24,c,0,355)
+	var memory=Items.OBJECT[id][0]+"    ·    I   再翻一翻" if source else line[1 if after else 2]
+	a.mark(u,memory,b+Vector2(39,8),23,c,0,356)
 
 
 func outline(u,a):
@@ -419,8 +399,8 @@ func draw(u,a,mouse):
 		u.draw_circle(at,7.6,INK,true,-1,true)
 		u.draw_circle(at,5.24,ink,on,-1. if on else 1.68,true)
 		u.press.print_ink(u,m[0],label,29 if hot else 25,ink,u.press.hand,1,3 if not a.ink.marks.is_empty() else 1)
-		if j==home and a.mode!=1:a.mark(u,"我",at+YOU[j],19,Color("ffbd8c"),1)
-		elif j==home and a.anchor_id!="":a.bookmark(u,at+YOU[j],a.anchor_id)
+		if j==home and a.mode!=1:a.mark(u,"我",at+m[5].me,19,Color("ffbd8c"),1)
+		elif j==home and a.anchor_id!="":a.bookmark(u,at+m[5].me,a.anchor_id)
 	if a.ink.active:return
 	var notes=PLACES[place]
 	var list=lines[place]

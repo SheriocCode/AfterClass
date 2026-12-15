@@ -8,6 +8,9 @@ const Kit=preload("res://scripts/play/things.gd")
 const OUTPUT="res://docs/场次与分歧.md"
 const Market=preload("res://scripts/chapters/market_day.gd")
 const Work=Market.Work
+const Lab=preload("res://scripts/chapters/computer_class.gd")
+const Way=Lab.Way
+const Disk=preload("res://scripts/ui/soft_disk.gd")
 const Lunch=preload("res://scripts/ui/lunch_copy.gd")
 var replies={}
 var failures=[]
@@ -58,6 +61,7 @@ func register_events():
 	cues_for("chapters/north_lane","event","north_")
 	cues_for("chapters/eve","event")
 	cues_for("chapters/market_day","event")
+	cues_for("chapters/computer_class","event")
 
 func check_lines(s,id,rows,owner):
 	var people=[]
@@ -195,11 +199,78 @@ func check_anchors(s):
 	if s.lines.has("after_may"):
 		require(s.lines.after_may.has("!north_summer"),"Missing July invitation")
 
+func check_lab(s):
+	var chapter_path=s.origins.get("terminal","scripts/chapters/computer_class.gd")
+	for name in ["lab_intro","lab_close","lab_keep","lab_give","lab_retry","send_17","terminal"]:
+		require(s.lines.has(name),"Missing computer scene "+name)
+	for name in ["lab_keep","lab_give"]:
+		require(s.lines.has(name) and not s.lines[name].is_empty() and s.lines[name][-1]=="!lab_end","No bell after "+name)
+	if s.lines.has("lab_close"):require(s.lines.lab_close.has("!dawn_day"),"Missing next period after computer class")
+	if s.lines.has("send_17"):require(not s.lines.send_17.is_empty() and s.lines.send_17[-1] is Array and s.lines.send_17[-1].slice(2)==["lab_keep","lab_give"],"Broken presentation choice")
+	if s.lines.has("terminal"):
+		var rows=s.lines.terminal
+		var sequence=["!lab_walk","!lab_steps","!lab_dark","!lab_paperwork","!lab_rows","!lab_lift"]
+		var prev=-1
+		for key in sequence:
+			var at=rows.find(key)
+			require(at>prev and rows.count(key)==1,"Wrong keyboard cue order "+key)
+			prev=at
+	for result in Way.RESULT:
+		if require(Lab.FIRST.has(result) and Disk.TURN.has(result),"Missing walk response "+result):
+			check_lines(s,"lab."+result,Lab.FIRST[result],chapter_path)
+	for cut in Way.CUTS:
+		if require(Lab.WORKSHOP.has(cut) and Disk.NAME.has(cut) and Disk.WORD.has(cut),"Missing showing "+cut):
+			check_lines(s,"report."+cut,[Lab.WORKSHOP[cut]],chapter_path)
+		if cut!="private" and require(Lab.SHOW.has(cut),"No image at "+cut):check_lines(s,"project."+cut,Lab.SHOW[cut],chapter_path)
+	for setting in [0,1,-1]:
+		var key=Lab.Register.kind(setting)
+		if require(Lab.Register.RESPONSES.has(key) and Lab.Register.DECEMBER.has(key),"No blank form branch "+key):
+			check_lines(s,"form."+key,Lab.Register.RESPONSES[key],"scripts/play/blank_form.gd")
+			check_lines(s,"receipt."+key,Lab.Register.DECEMBER[key],"scripts/play/blank_form.gd")
+
+func lab_report(s):
+	outputs.append("")
+	outputs.append("## 十七号机")
+	outputs.append("")
+	outputs.append("十月底，两个人用一副方向键。表格里的路线从[同一对起点和砖路](../scripts/play/two_doors.gd)走出来，接到[微机课台本](../scripts/chapters/computer_class.gd)和[错题本](../scripts/ui/soft_disk.gd)。可以中途松手。上台前能回原机重走，仍以最后一次为准。")
+	outputs.append("")
+	outputs.append("| 键盘留下的路 | 例子 | 一起讲时她选的画 | 周远自己讲 |")
+	outputs.append("| --- | --- | --- | --- |")
+	var first=PackedByteArray(Way.solve(0,Way.start(0)))
+	var walks=[[],[PackedByteArray([0,0,0,0,0,1,1])],[PackedByteArray([0,0,0,0,0,3])],[first]]
+	for same in [false,true]:walks.append([first,PackedByteArray(Way.solve(1,Way.start(1),same))])
+	for index in walks.size():
+		var strips=walks[index]
+		var r={"lab_keys":strips,"lab_copy":"give"}
+		var name=Way.result(r)
+		require(Way.valid(r) and name==Way.RESULT[index],"Keyboard example no longer reaches "+Way.RESULT[index])
+		var line=Disk.note(r)
+		var steps=[]
+		for keys in strips:
+			var arrows=""
+			for d in keys:arrows+=Way.ARROW[d]
+			steps.append(arrows)
+		r.lab_copy="keep"
+		outputs.append("| %s | %s | %s | %s |"%[line[1],"接着上学".join(steps) if steps else "把键盘让给她",line[0],Disk.note(r)[0]])
+	outputs.append("")
+	outputs.append("选择「"+s.lines.send_17[-1][0]+"」或「"+s.lines.send_17[-1][1]+"」。到了十二月，车间电话之后的小满会接着讲。")
+	outputs.append("")
+	for cut in Way.CUTS:outputs.append("- "+Disk.NAME[cut]+"　"+Lab.WORKSHOP[cut].get_slice("|",1))
+	outputs.append("")
+	outputs.append("另一条支线来自[登记样表](../scripts/play/blank_form.gd)。上台前还可以去别的电脑改。放下样表不写，不替玩家补出一张。")
+	outputs.append("")
+	outputs.append("| 样表 | 当时 | 家长会前 |")
+	outputs.append("| --- | --- | --- |")
+	for setting in [0,1,-1]:
+		var key=Lab.Register.kind(setting)
+		outputs.append("| %s | %s | %s |"%[{"blank":"留空","rows":"另起一行","wide":"越过纸边"}[key],Lab.Register.RESPONSES[key][0].get_slice("|",1),Lab.Register.DECEMBER[key][0].get_slice("|",1)])
+
 func check(s):
 	register_events()
 	check_graph(s)
 	for id in s.lines:check_lines(s,id,s.lines[id],s.origins[id])
 	check_anchors(s)
+	check_lab(s)
 	check_data(s)
 	return failures.is_empty()
 
@@ -259,6 +330,7 @@ func build(s):
 	for pick in choices:
 		var row=pick[2]
 		outputs.append("| %s | %s | %s | %s | %s | %s |"%[link(pick[3],pick[0]),pick[1],row[0],link(s.origins[row[2]],row[2]),row[1],link(s.origins[row[3]],row[3])])
+	lab_report(s)
 	flow_report(s)
 	outputs.append("")
 	outputs.append("## 走到哪里")

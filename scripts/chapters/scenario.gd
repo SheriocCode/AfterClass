@@ -9,6 +9,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/afterward.gd"),
 	preload("res://scripts/chapters/morning.gd"),
 	preload("res://scripts/chapters/pavilion.gd"),
+	preload("res://scripts/chapters/computer_class.gd"),
 	preload("res://scripts/chapters/report.gd"),
 	preload("res://scripts/chapters/refectory.gd"),
 	preload("res://scripts/chapters/saturday.gd"),

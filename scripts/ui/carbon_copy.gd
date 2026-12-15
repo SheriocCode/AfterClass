@@ -150,7 +150,7 @@ func print_form(p,d,w,copy):
 		p.draw_polyline(Transform2D(.0,Vector2(5,4))*PackedVector2Array(run),Color(TEAL,.28),1.,true)
 	for j in Map.PLACES.size():
 		if j in [2,9]:continue
-		var line=[Map.PLACES[j][2]]+Map.TO_GATE[j]+[Map.PLACES[2][2]]
+		var line=[Map.PLACES[j][2]]+Map.PLACES[j][5].lane+[Map.PLACES[2][2]]
 		p.draw_polyline(line,Color(TEAL,.19),1.62,true)
 	d.print_ink(p,"三班",Vector2(57,725),26,TEAL,d.header)
 	d.print_ink(p,"姓名",Vector2(172,725),23,TEAL,d.header)

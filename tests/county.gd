@@ -39,6 +39,12 @@ func run():
 	assert(map.active and map.current_id()=="dub")
 	var ids=[]
 	for j in map.PLACES.size():
+		var place=map.PLACES[j]
+		assert(place[5].margin.size()==3 and map.Items.USES.has(place[5].margin[0]))
+		var coord=place[2]+place[5].paste
+		assert(a.ink.BOUNDS.has_point(coord))
+		assert(a.ink.tuck(map,"keys",place[2])==coord,place[0])
+		assert(a.ink.tuck(map,"keys",place[2]+place[3])==coord,place[0])
 		for k in range(j):assert(not map.zone(k).intersects(map.zone(j)),"%d and %d overlap"%[j,k])
 		assert(Rect2(Vector2.ZERO,u.size).encloses(a.takeoff(u)*map.zone(j)))
 		for item in map.lines[j]:
@@ -57,6 +63,8 @@ func run():
 		assert(map.place==j)
 		for i in map.lines[j].size():
 			assert(map.selected==i and map.current_id()==map.lines[j][i][0])
+			if map.current_id()=="noontable":await snap("county_market")
+			if map.current_id()=="terminal":await snap("county_pair")
 			if map.current_id()=="raincheck":await snap("county_slate")
 			key(KEY_DOWN)
 		key(KEY_RIGHT)

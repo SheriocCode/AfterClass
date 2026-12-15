@@ -28,10 +28,12 @@ func _initialize():
 	rejected(func(b):b.lines.goodbye.erase(b.anchors.still_drawing[1]),"Lost or repeated line")
 	rejected(func(b):b.lines.plan_carry.pop_back(),"cannot rejoin summer")
 	rejected(func(b):b.lines.lastglass.erase("!end"),"replace the end")
+	rejected(func(b):b.lines.terminal.erase("!lab_walk"),"Wrong keyboard")
+	rejected(func(b):b.lines.lab_keep.pop_back(),"No bell after")
 	var clean=Audit.Scenario.new()
 	clean.load_chapters()
 	s.points["girl"][0]=Vector3.ZERO
 	s.lines["looseleaf"].clear()
 	assert(not clean.lines["looseleaf"].is_empty() and clean.points["girl"][0]!=Vector3.ZERO)
-	print("SCENARIO_PASS 10 mutations and guest isolation")
+	print("SCENARIO_PASS 12 mutations and guest isolation")
 	quit()

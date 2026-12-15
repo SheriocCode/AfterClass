@@ -27,7 +27,6 @@ const MATERIALS={
 	"stamp":["橡皮刻的字","哈口气再往纸上摁。"]}
 const LIMIT=56
 const SEGMENTS=224
-const SEATS=[Vector2(66,-2),Vector2(50,-70),Vector2(54,-58),Vector2(66,-18),Vector2(90,-42),Vector2(58,66),Vector2(66,38),Vector2(-30,62),Vector2(-94,42),Vector2(14,134),Vector2(66,26)]
 var active=false
 var ready=false
 var changed=false
@@ -198,7 +197,7 @@ func erase(a,p):
 	say(a,"右键碰一下，擦掉一整笔。")
 
 func anchor(c):
-	return c.PLACES[c.place][2]+SEATS[c.place]
+	return c.PLACES[c.place][2]+c.PLACES[c.place][5].paste
 
 # A photo put right on top of a stop tucks beside its name. Keep all of
 # the paste inside the drawing even when a player clicks the very edge.
@@ -211,7 +210,7 @@ func tuck(c,key,point):
 		var label=pin[2]+pin[3]-Vector2(0,9)
 		var area=Rect2(label-Vector2(14*pin[0].length(),18),Vector2(28*pin[0].length(),36))
 		if area.intersects(Rect2(at-pad,pad*2.)) or at.distance_to(pin[2])<27.:
-			return c.PLACES[i][2]+SEATS[i]
+			return c.PLACES[i][2]+pin[5].paste
 	return at
 
 func by_key(a):

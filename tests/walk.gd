@@ -19,7 +19,7 @@ func run(g):
 	await shot(g,"route7")
 	g.place(Vector3(100.653,0,1.35),g.spots.bus[0])
 	await shot(g,"station")
-	await campaign(g,[["bus",97.53,.37],["notice",104.2,-3.48],["newmate",-1.22,-.42],["looseleaf",-1.194,-.411],["blink",-.72,-3.08],["duty",1.23,3.91],["erase",1.18,-3.13],["soda",314.106,4.447],["caps",309.72,-.446],["proof",-1.182,-.437],["griddle",674.27,-4.066],["hairpin",673.884,-.873],["breakfast",688.27,-1.256],["rank",-1.22,-3.28],["findname",-1.22,-.42],["slip",258.79,-.42],["extension",262.106,-.462],["ride",99.49,-.17],["palace",217.15,-23.917],["paper",224.837,-29.367],["study",220.023,-31.276],["racks",222.928,-23.791],["dub",1900.,-.14],["dub_gate",1900.31,2.198],["snack",103,.18]])
+	await campaign(g,[["bus",97.53,.37],["notice",104.2,-3.48],["newmate",-1.22,-.42],["looseleaf",-1.194,-.411],["blink",-.72,-3.08],["duty",1.23,3.91],["erase",1.18,-3.13],["soda",314.106,4.447],["caps",309.72,-.446],["terminal",3002.278,2.236],["send_17",3000.416,-3.633],["proof",-1.182,-.437],["griddle",674.27,-4.066],["hairpin",673.884,-.873],["breakfast",688.27,-1.256],["rank",-1.22,-3.28],["findname",-1.22,-.42],["slip",258.79,-.42],["extension",262.106,-.462],["ride",99.49,-.17],["palace",217.15,-23.917],["paper",224.837,-29.367],["study",220.023,-31.276],["racks",222.928,-23.791],["dub",1900.,-.14],["dub_gate",1900.31,2.198],["snack",103,.18]])
 	await shot(g,"sun")
 	g.place(Vector3(-1.396,0,-.428),Vector3(-2.125,1.091,.524))
 	g.girl.speaking=true
@@ -189,6 +189,20 @@ func playground(g):
 	await campaign(g,[["answer",306.661,-7.414]])
 func paper_and_cap(g):
 	var v=g.ui.game
+	if v==g.lab.sample:
+		v.input(g,null,KEY_DOWN,false)
+		v.input(g,null,KEY_DOWN,false)
+		await shot(g,"form_rows")
+		v.input(g,null,KEY_E,false)
+		return
+	if v==g.lab.game:
+		for d in v.Way.solve(v.page,v.p):v.input(g,null,v.KEYS[d][0],false)
+		await settle(g)
+		await shot(g,"keycaps")
+		v.input(g,null,KEY_E,false)
+		for d in v.Way.solve(v.page,v.p,true):v.input(g,null,v.KEYS[d][0],false)
+		v.input(g,null,KEY_E,false)
+		return
 	if v==g.eve.scissors:
 		v.input(g,null,KEY_F,false)
 		for i in 28:await g.get_tree().physics_frame
@@ -322,6 +336,6 @@ func campaign(g,items):
 			if id=="lastdesk" and (g.ui.caption.contains("两条鱼旁边") or g.ui.caption.contains("旁边，有个很小")):
 				await settle(g)
 				await shot(g,"ticket")
-			if id=="snack" and g.ui.options.size()>0: g.ui.picked=1
+			if id in ["snack","send_17"] and g.ui.options.size()>0: g.ui.picked=1
 			g.use()
 		g.ui.dot=true

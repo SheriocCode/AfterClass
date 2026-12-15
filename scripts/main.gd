@@ -18,6 +18,7 @@ var park=preload("res://scripts/chapters/pavilion.gd").new()
 var morning=preload("res://scripts/chapters/morning.gd").new()
 var results=preload("res://scripts/chapters/face_down.gd").new()
 var route_form=preload("res://scripts/play/walk_form.gd").new()
+var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var market=preload("res://scripts/chapters/market_day.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
 var june=preload("res://scripts/chapters/june.gd").new()
@@ -421,7 +422,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==market.table or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -444,6 +445,7 @@ func _physics_process(dt):
 	if june.running and not west.active:june.tick(self,dt)
 	if eve.running and not west.active:eve.tick(self,dt)
 	if market.running and not west.active:market.tick(self,dt)
+	if lab.running and not west.active:lab.tick(self,dt)
 	if not west.active:visitor.tick(self,dt)
 	if north.running and ui.game:north.tick(self,dt)
 	if west.active and ui.game:west.around(self,dt)
@@ -549,6 +551,7 @@ func offered():
 	if june.running:june.offer(self,candidates)
 	if eve.running:eve.offer(self,candidates)
 	if market.running:market.offer(self,candidates)
+	if lab.running:lab.offer(self,candidates)
 	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
 	results.candidate(self,candidates)
@@ -623,6 +626,7 @@ func play_lines(id):
 	june.recall(self,id)
 	eve.recall(self,id)
 	market.recall(self,id)
+	lab.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
@@ -727,6 +731,7 @@ func cue(cmd):
 	if cmd in ["shop_day","shop_later"]:
 		transition(cmd)
 		return true
+	if cmd.begins_with("lab_") and cmd!="lab_day":return lab.event(self,cmd)
 	if cmd.begins_with("shop_"):return market.event(self,cmd)
 	if cmd=="route_form":
 		route_form.begin(self)
@@ -1061,7 +1066,10 @@ func stage_scene(id):
 	focusing=false
 	match id:
 		"pavilion_day","seek_day": park.enter(self,id=="seek_day")
-		"dawn_day": morning.scene(self)
+		"lab_day":lab.enter(self,"terminal")
+		"dawn_day":
+			lab.leave(self)
+			morning.scene(self)
 		"breakfast_day":meal.enter(self)
 		"shop_day","shop_later":market.enter(self,id=="shop_later")
 		"july_day":

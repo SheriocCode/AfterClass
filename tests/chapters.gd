@@ -70,6 +70,7 @@ func run(g):
 			"dub":ok=ok and fresh.booth.running and fresh.girl.visible and fresh.booth.root.is_visible_in_tree() and not fresh.saturday.mounted
 			"palace","racks": ok=ok and fresh.saturday.parked.is_visible_in_tree() and fresh.girl.visible and not fresh.saturday.mounted
 			"snack": ok=ok and fresh.term.blocks.Cart.is_visible_in_tree() and fresh.read.has("charcoal")
+			"terminal","send_17":ok=ok and fresh.lab.running and fresh.lab.room.node.is_visible_in_tree() and fresh.lab.room.form==(page.id=="send_17") and fresh.lab.Way.valid(fresh.read)
 			"soda":ok=ok and fresh.park.ground.is_visible_in_tree() and fresh.girl.visible
 			"bags","swipe","walkout":ok=ok and fresh.night.running and fresh.night.root.is_visible_in_tree() and fresh.night.dark==(page.id=="walkout") and fresh.night.nodes.MyBundle.visible==(page.id=="bags")
 			"proof":ok=ok and fresh.morning.pile.is_visible_in_tree() and fresh.read.has("cap")

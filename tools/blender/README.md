@@ -39,6 +39,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [satchel.py](satchel.py) 做口袋里的票、工具和册子。磁带取自 [oxide.py](oxide.py)，倒带和近看用同一盘。[receiver.py](receiver.py) 做听力机、挎带和调台旋钮。不要把三套模型的支点归到世界原点。
 - [winter_room.py](winter_room.py) 做冬季堂屋，夏天使用北巷的外墙和窗框。两处都要能显示 [rosette.gd](../../scripts/play/rosette.gd) 从玩家下剪位置折出的窗花。
 
+- [terminal_room.py](terminal_room.py) 用 [cathode.py](cathode.py) 做机房的显像管、键盘、凳子和讲台。[机房场景](../../scripts/world/terminal_room.gd)给屏幕指定共用的画面。移动十七号机时一起检查镜头、屏幕局部坐标和两侧的通道。
 - [north_window.py](north_window.py) 载入 [treadle.py](treadle.py) 做菜站。双手轮、针杆、脚踏板、四把凳子、五颗算珠和两根钟针各有本地旋转中心。开场摆四个碗，后来那次只留下靠门这排的餐具，第一排放签到簿和周日的东西。[market.gd](../../scripts/world/market.gd) 设置两个年份的光、门店与陈设。
 - [blue_bowl.py](blue_bowl.py) 使用菜站的碗沿和花纹函数，可独立运行。碗底圈是支点，沿口有缺，胶布和粉笔头只在教室出现。[borrowed_bowl.gd](../../scripts/world/borrowed_bowl.gd) 翻碗时把底字一起带过来。
 

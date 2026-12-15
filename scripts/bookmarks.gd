@@ -59,6 +59,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/three_seconds.gd").valid(data.read):return {}
 	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/noon_work.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/two_doors.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
 		if data.read.get("pouch_route")!=true:return {}
@@ -211,6 +212,7 @@ func restore(g,id):
 		g.place(Vector3(101.431,0,1.543),Vector3(100.619,1.159,-1.38))
 	elif id in ["bags","swipe","walkout"]:g.night.enter(g,id)
 	elif id=="soda":g.stage_scene("pavilion_day")
+	elif id in ["terminal","send_17"]:g.lab.enter(g,id)
 	elif id=="proof":g.stage_scene("dawn_day")
 	elif id=="breakfast":g.meal.enter(g)
 	elif id=="dorm":g.dorm.enter(g)

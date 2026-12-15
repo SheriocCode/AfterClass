@@ -158,7 +158,7 @@ func run():
 		for spot in c.PLACES:
 			var extent=Vector2(spot[0].length()*14.,18)
 			var caption=Rect2(spot[2]+spot[3]-Vector2(0,9)-extent,extent*2.)
-			assert(not caption.intersects(Rect2(fixed-Vector2(47,36),Vector2(94,72))))
+			assert(not caption.intersects(Rect2(fixed-Vector2(47,36),Vector2(94,72))),"Photo at "+c.PLACES[j][0]+" hides "+spot[0])
 		assert(pen.marks[-1][1][0]!=pt and Ink.valid(pen.marks))
 		key(KEY_BACKSPACE)
 	assert(pen.marks==original)
