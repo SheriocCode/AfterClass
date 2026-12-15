@@ -129,12 +129,14 @@ func collect(g,reset=true):
 	if g.ui.replay.safe_quote(quote):
 		add("quote","抄在票上的一句话","07",["这句我倒回去听过。","原来过了这么久，我连停顿都记得。"],quote.duplicate())
 	ink.reset()
-	if not r.get("map_marks",[]).is_empty():
+	state.way=r.get("pouch_way",[])
+	if not r.get("map_marks",[]).is_empty() or not state.way.is_empty():
 		ink.prepare(g,r)
 		county.place=-1
 		county.inked.resize(county.PLACES.size())
 		county.inked.fill(true)
-		add("county","同学录的最后一页","2000 — 2006",ink.on_back(county))
+		var note=ink.on_back(county) if not ink.marks.is_empty() else ["县中站。她在我的线边上描了一趟。","我上了车，才想起来该往后窗看。"]
+		add("county","同学录的最后一页","2000 — 2006",note)
 	add("ticket","夹在桌缝里的车票","伍角",["她画的坡就这么一点儿长。","推着车走，得走二十分钟。"])
 	if reset:
 		front=true
@@ -329,6 +331,7 @@ func foldout(u):
 	county.runnel(u,.0)
 	county.outline(u,u.atlas)
 	county.details(u,{"time":.0,"now":{} if ink.cut.is_empty() else {"eve_paper":true}})
+	if not state.way.is_empty():county.Way.trace(u,state.way)
 	ink.draw(u,Vector2.ZERO)
 	for place in county.PLACES:
 		var pt=place[2]

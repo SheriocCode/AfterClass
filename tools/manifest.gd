@@ -35,6 +35,7 @@ const ROOMS={
 	"ByWeight":["weight","散场旧书、收据与弹簧秤","world/salvage"],
 	"WestWing06":["west","西楼雨廊、三间屋和球台","world/west"],
 	"Homeroom06":["tape_deck","回听用的磁带机","play/deck"],
+	"WalkForm06":["walk_form","讲台上的两联路线表、复写纸和钢笔","play/walk_form"],
 	"Pocket06":["satchel","校服口袋与十五件旧物，另借用 Oxide06 的磁带","ui/touchable"],
 	"Oxide06":["oxide","倒带用旧磁带、两盘卷芯、半支木铅笔和刻字课桌","ui/oxide"],
 	"Receiver06":["receiver","晚自习试音桌、收音机、旧挎带、天线与可拨动的旋钮","ui/fm_set"],

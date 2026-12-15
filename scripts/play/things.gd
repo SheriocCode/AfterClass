@@ -60,6 +60,8 @@ const USES={
 	"borrow":["newmate looseleaf blink","Rubber","seat","窗边课桌","在课桌上盖个「借」","tick",[
 		"周远|哈一口气，往桌上一按。","赵小满|借什么？","周远|这张桌子。借我两年。",
 		"赵小满|不行，少算了。暑假你又不在。","周远|那借到什么时候？","赵小满|等我想要的时候跟你说。"]],
+	"route":["duty erase","Pen","walkform","讲台上的表","和小满画放学路线","pencil",[
+		"赵小满|借你笔用用。这个要交两张。","周远|从学校到家，路上经过哪儿也得给他写？","赵小满|你写你的。他们收底下那张。","!route_form"]],
 	"five":["duty erase","Chalk","duty","后黑板","在值日栏多添一笔","pencil",[
 		"周远|值日时间，四点五十到五点。","赵小满|你给那个零添了根小尾巴。","周远|五点零六。",
 		"赵小满|行，谁问就说是我写的。","周远|为什么？","赵小满|我写的零，收笔就是这样。"]],
@@ -173,6 +175,7 @@ static func action(id,d):
 	return words
 
 static func echo(g,id):
+	preload("res://scripts/play/waybill.gd").voice(g,id)
 	var d=g.read
 	if id=="lastglass" and d.has(key("moon")):g.timeline.insert(1,ECHO.moon[0])
 	if id=="walkout" and d.has(key("stairs")):g.timeline.push_front("周远|从那一把纸里我只拿了一张。下楼才看清，是个零。")

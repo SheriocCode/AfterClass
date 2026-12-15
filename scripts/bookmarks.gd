@@ -58,6 +58,10 @@ func read_file(path,id,brief,legacy):
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
 	if not preload("res://scripts/play/three_seconds.gd").valid(data.read):return {}
 	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
+	if data.read.has("pouch_way"):
+		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
+		if data.read.get("pouch_route")!=true:return {}
+	else:data.read.erase("pouch_route")
 	var keep=data.read.get("pouch_keep","")
 	if not keep is String or (keep!="" and not keep in preload("res://scripts/play/things.gd").OBJECT):return {}
 	if not preload("res://scripts/ui/map_ink.gd").valid(data.read.get("map_marks",[])):return {}

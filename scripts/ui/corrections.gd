@@ -169,6 +169,8 @@ func collect(g):
 		add("检查表","九月廿二","第二节","她去洗了把脸。我把表翻过来了。","下了操，谁也不用签字。","watch")
 	if r.has("duty"):
 		add("值日表","十月十三日","暗 号","敲两下。我先下楼，或者她先下楼。","没说过要是哪天谁都没敲，该怎么办。","knocks")
+	if r.has("pouch_way"):
+		add("路线表","十月十三日","一式两联","我画到站牌，她在旁边又添了一条。","蓝的交了。红的还在这里。","way")
 	if r.has("cap"):
 		add("蓝瓶盖","十月十三日","压线算到","我把她的红盖撞出去了。" if r.has("bumped") else ("这一回是我自己弹中的。" if r.has("landed") else "她拿指甲比了一下，叫我轻点儿弹。"),"她把校门往前挪了一指头，正好。","caps")
 	if r.get("frequency") is int and r.frequency>=0 and r.frequency<6:
@@ -425,6 +427,20 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="way":
+		var way=preload("res://scripts/play/waybill.gd")
+		for j in 2:
+			var ink=BLUE if not j else TEAL
+			var pts=way.sheet(day_read.pouch_way,j==1)
+			var row=-81.+124.*j
+			label(ui,"学校那张" if j else "我们俩",0,row-31,24,ink)
+			for i in pts.size():
+				var a=Vector2(lerpf(-184.,184.,float(i)/(pts.size()-1)),row)
+				if i>0:ui.draw_line(a-Vector2(368./(pts.size()-1),0),a,ink,1.5,true)
+				ui.draw_circle(a,5.25,ink,true,-1,true)
+				label(ui,way.PLACES[pts[i]][0],a.x,row+38,26,ink)
+			if not j:stroke(ui,[-188,row+8,-55,row+7,103,row+5,194,row+8,170,row+13],RED,1.64)
+		return
 	if kind=="rosette":
 		var pattern=preload("res://scripts/play/rosette.gd")
 		pattern.draw_ink(ui,new_year,Vector2(2,4),104.,Color("a7794e68"),-.037)

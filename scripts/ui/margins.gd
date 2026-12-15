@@ -7,6 +7,7 @@ const NOTES={
 	"ticket":["司机师傅","前门坏了半个月了。","谁要是光等它开，","就得再跟我跑一趟。"],
 	"duty":["小满的小字","坐窗边，值日不用倒垃圾。","为什么？","你再仔细看看分工，是我写的。"],
 	"watch":["课间检查","这星期不算分。","考勤表印错了。","把没睁眼的记到底下来了。"],
+	"way":["红笔字","咱俩都往前走的时候，","能不能慢点儿。","往回走就我一个人了。"],
 	"knocks":["写给同桌","敲一声，你先走。","敲两声，等我。","敲三声是我把粉笔弄掉了。"],
 	"caps":["裁判记录","蓝方把易拉罐拉环也拿来了。","红方不同意。","双方去找小卖部阿姨评理。"],
 	"fm":["英语老师","收台的同学先别收。","门外那个孩子的耳机坏了。","等他听完最后一道题。"],
@@ -50,6 +51,10 @@ const NOTES={
 	"return":["课桌背面","螺丝帽一个，断掉的三角板一块。","有个钩子，一直往外翘。","上头挂过两个书包。"],
 	"underline":["我抄下的","写到一半，突然忘了是谁先说的。","想再听一遍。","往前翻，能找到那天的日子。"]}
 static func note(kind,facts):
+	if kind=="way" and facts.has("pouch_way") and not facts.pouch_way[0].is_empty():
+		var s=preload("res://scripts/play/waybill.gd").ANSWERS[facts.pouch_way[0][0]]
+		var parts=s.split("。",false)
+		return ["后来",parts[0]+"。",parts[1]+"。","上车后，她还在站牌底下。"]
 	if kind=="tracing":
 		var slate=preload("res://scripts/play/slate_face.gd")
 		var n=facts.get("slate_keep",3)

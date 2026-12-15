@@ -29,7 +29,7 @@ const TITLES={
 	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
 	"tapglass":"有人敲了两下","swipe":"铁皮打卡钟","walkout":"下楼的门","monday":"以前的座位","blink":"做操的音乐",
 	"exit":"前门","window":"第三间的窗户","jug":"水壶","bedfoot":"床脚","stand":"还拍子的地方","folding":"志愿表",
-	"erase":"黑板擦","soda":"小卖部的窗口","books":"旧书摊","duty":"后黑板","newmate":"新来的同桌","rank":"座次表",
+	"erase":"黑板擦","soda":"小卖部的窗口","books":"旧书摊","duty":"后黑板上的征文","newmate":"新来的同桌","rank":"座次表",
 	"lastdesk":"剩下的那张桌子","lastglass":"老窗户","camera":"王杰的相机","raincheck":"放伞的地方","blackrag":"最后一块值日布"}
 var slots=[]
 var selected=0
@@ -356,7 +356,7 @@ func enter(g):
 				add_mark(id,name,pocket.at(g,id))
 		else:
 			for id in g.offered():
-				if not g.spots.has(id):continue
+				if id=="walkform" or not g.spots.has(id):continue
 				var obj=g.spots[id]
 				if obj[1]=="":continue
 				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",obj[1])

@@ -16,7 +16,7 @@ const QUESTION={
 	"bus":"今晚，老楼最迟几点关门？",
 	"newmate":"她头一张画里，车后座怎么空着？",
 	"blink":"闭眼的人里头，怎么会有人看见我？",
-	"duty":"黑板报上要写两个人的名字。",
+	"duty":"后黑板有篇征文，讲台上压着两张表。",
 	"soda":"红的压了线。算谁赢？",
 	"proof":"答卷的背面，也要填上自己的姓名。",
 	"breakfast":"老师端着一碗粥，找不到地方坐。",
@@ -71,6 +71,10 @@ static func entries(who):
 # A player's own words, not a progress grade. The second line is the untravelled fork.
 static func forks(key,r):
 	match key:
+		"duty":
+			if r.has("pouch_way"):
+				var hidden=preload("res://scripts/play/waybill.gd").hidden(r.pouch_way)
+				return ["有一段路没印上。","留在底联上。"] if hidden!=-1 else ["学校收走了底联。","抽开那张蓝纸。"]
 		"stop":
 			if r.has("rail_wait"):return ["我等了她。","先跑到下一站。"] if r.rail_wait else ["我先跑了。","等一等后面那个。"]
 		"blink":

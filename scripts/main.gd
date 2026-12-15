@@ -17,6 +17,7 @@ var report=preload("res://scripts/chapters/report.gd").new()
 var park=preload("res://scripts/chapters/pavilion.gd").new()
 var morning=preload("res://scripts/chapters/morning.gd").new()
 var results=preload("res://scripts/chapters/face_down.gd").new()
+var route_form=preload("res://scripts/play/walk_form.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
 var june=preload("res://scripts/chapters/june.gd").new()
 var booth=preload("res://scripts/chapters/booth.gd").new()
@@ -140,6 +141,7 @@ func _ready():
 	next.merge(spring.ORDER,true)
 	story.merge(spring.LINES,true)
 	spots.merge(eve.TARGETS)
+	spots["walkform"]=[route_form.HERE+Vector3.UP*.01,"和小满画放学路线","",2.14]
 	next.merge(eve.ORDER,true)
 	story.merge(eve.LINES)
 	spots.merge(night.TARGETS)
@@ -477,7 +479,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -594,6 +596,7 @@ func current_clue():
 
 func offered():
 	var candidates=[phase]
+	if phase in ["duty","erase"] and not read.has("pouch_route"):candidates.append("walkform")
 	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
@@ -655,6 +658,7 @@ func use():
 		advance()
 	elif west.active:west.use(self)
 	elif visitor.interact(self):return
+	elif active=="walkform":ui.pocket.act(self,"route")
 	elif active==results.TAG:results.start(self)
 	elif active in notices.IDS:notices.use(self,active)
 	elif meal.running and active in meal.TARGETS:meal.use(self,active)
@@ -746,6 +750,8 @@ func advance():
 
 func set_phase(id,write=true):
 	phase=id
+	route_form.table(self)
+	if id=="erase" and not read.has("pouch_route"):ui.tip("讲台上还压着两张路线表。",4.4)
 	if id=="receipt":visitor.start(self)
 	held=0.
 	match id:
@@ -773,6 +779,9 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
+	if cmd=="route_form":
+		route_form.begin(self)
+		return true
 	if cmd.begins_with("eve_") and cmd!="eve_day":return eve.event(self,cmd)
 	if cmd in ["pass_rag","grow_forms","come_back","stand_again","chalk_echo"]:return june.event(self,cmd)
 	if cmd in ["dub_keys","dub_trial","dub_echo","dub_listen"]:return booth.event(self,cmd)

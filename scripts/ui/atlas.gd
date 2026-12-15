@@ -373,7 +373,9 @@ func traces(i):
 			if now.has("sunspot"):return ["黑板背后还有个操场。","记名字的人，也睁着眼。"] if not now.has("rubbed") else ["黑板背后还有个操场。","检查表的底联还在。"]
 			if now.has("empty_list"):return ["检查表上没写名字。"]
 			return ["画上的自行车没有座。"] if now.has("looseleaf") else []
-		2:return ["蓝瓶盖撞到了红的。" if now.has("bumped") else "蓝瓶盖留了一圈粉笔灰。"] if now.has("cap") else []
+		2:
+			if now.has("pouch_way"):return ["我俩的路，描了两道。"]
+			return ["蓝瓶盖撞到了红的。" if now.has("bumped") else "蓝瓶盖留了一圈粉笔灰。"] if now.has("cap") else []
 		3:
 			var a=[]
 			if now.has("meal_place"):a.append(["窗边留了一个座。","算了三百碗绿豆粥。","老师也要家长签字。","带走了一杯早饭。"][clampi(int(now.meal_place),0,3)])

@@ -160,11 +160,12 @@ func change_mode(g):
 	g.score.store_settings(g)
 	g.ui.tip(["口袋藏好了，按 I 仍能翻。","走动时露出口袋，滚轮翻一翻。","只在物件能用的时候提醒。"][mode],2.76)
 
-func act(g):
+func act(g,forced=""):
 	if not g.can_browse() or g.ui.final or g.focusing or g.visitor.waiting_for(g):return false
 	ensure(g)
 	watch(g)
-	if hot=="":return false
+	if forced!="" and forced in actions.values() and g.active==Notes.USES[forced][2]:hot=forced
+	if hot=="" or (forced!="" and hot!=forced):return false
 	var def=Notes.USES[hot]
 	var id=hot
 	var spot=at(g,def[2])
@@ -436,7 +437,7 @@ func hem(u):
 			Hatch.mark(u,show[i],x+Vector2(1,2),lower,.824,angle)
 			Hatch.mark(u,show[i],x,ink,.834,angle)
 		var note="N   身边      I   口袋"
-		if near:note="R    "+Notes.USES[hot][4]
+		if near:note="R    "+Notes.USES[hot][4] if Notes.USES[hot][4]!=u.action else Notes.OBJECT[Notes.USES[hot][1]][0]+"    ·    I"
 		elif not clear:note=item_name+"    ·    I"
 		d.print_ink(u,note,at,(27 if near else 24)+(3 if u.large else 0),Honey if near else idle,d.hand,2,3,364)
 	if not pin.is_empty() and not near_ink:
