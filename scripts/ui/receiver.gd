@@ -48,7 +48,9 @@ var desk_note=""
 var ref=[]
 var peak=0.
 
-func open(g):
+var direct=false
+func open(g,from_title=false):
+	direct=from_title
 	active=true
 	age=0.
 	elapsed=0.
@@ -81,6 +83,9 @@ func close(g):
 	velocity=0
 	drag=""
 	g.score.silence_receiver()
+	if direct:
+		direct=false
+		g.pause_game(false)
 	g.ui.journal.rustle()
 
 func find_channel(g):

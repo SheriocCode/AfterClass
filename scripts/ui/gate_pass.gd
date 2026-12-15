@@ -51,7 +51,7 @@ func open(g):
 	if u.title:chapter="和平街   末班车"
 	scene_line=chapter.replace("   ","   ·   ").replace(" / "," · ")
 	if u.side_trip:scene_line+="    /    选读"
-	note="下课休息"
+	note="乘车须知" if u.title else "下课休息"
 	if u.west:note="雨还没停"
 	if u.caption!="":note="话说到一半"
 	show_all=g.can_browse() or u.title
@@ -426,7 +426,7 @@ func draw(u):
 		var tone=MANGO if chosen else d.CHALK
 		var z=a+Vector2(38 if chosen else 0,5)
 		var font=d.sign if chosen else d.hand
-		var w=d.print_ink(u,LABEL[n],z,38 if chosen else 33,tone,font)
+		var w=d.print_ink(u,"合上通校证" if n==0 and u.title else LABEL[n],z,38 if chosen else 33,tone,font)
 		var p=z+Vector2(w+44,-3)
 		d.print_ink(u,K[n],p,22,tone if chosen else d.MINT,d.mono if n!=3 else d.narrow)
 		if chosen:

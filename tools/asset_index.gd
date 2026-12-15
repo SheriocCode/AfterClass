@@ -59,7 +59,7 @@ func describe(asset,reason,source,builder,runner):
 func gather():
 	var scan=RegEx.new()
 	var rooms=RegEx.new()
-	scan.compile('res://(?:assets|shaders|scripts|tests|scenes)/[a-zA-Z0-9_/.-]+\\.(?:glb|ttf|webp|tscn|wav|gdshader|gd)\\b')
+	scan.compile('res://(?:assets|shaders|scripts|tests|scenes)/[a-zA-Z0-9_/.-]+\\.(?:glb|ttf|png|webp|tscn|wav|gdshader|gd)\\b')
 	rooms.compile('(?:kit|load_set)\\("([A-Za-z0-9_]+)"')
 	var pack=Catalog.files()
 	for path in pack:
@@ -82,7 +82,7 @@ func gather():
 	for folder in ["scenes","actors","props","music","fonts"]:
 		var folder_res="assets/"+folder
 		for each in DirAccess.get_files_at("res://"+folder_res):
-			if each.get_extension() in ["wav","glb","ttf","otf","webp"]:expect(runtime.has(folder_res+"/"+each),"unlisted resource "+each)
+			if each.get_extension() in ["wav","glb","ttf","otf","webp","png"]:expect(runtime.has(folder_res+"/"+each),"unlisted resource "+each)
 	for file in DirAccess.get_files_at("res://tools/v06/"):
 		if file.get_extension()!="blend":continue
 		var stem=file.get_basename()
@@ -124,6 +124,20 @@ func relate_prints():
 	lines.append("%s · %d 个书签，%d × %d 像素一格。%s 从对应场景重新取景，%s 负责裁格和反面对白。"%[link(sheet),Prints.CUTS.size(),Prints.FRAME.x,Prints.FRAME.y,link("tools/contact_print.gd"),link("scripts/ui/sleeve.gd")])
 	lines.append("")
 
+func startup():
+	for name in ["NightBus","Fare"]:
+		var path="assets/props/"+name+".png"
+		var key="application/boot_splash/image" if name=="NightBus" else "application/config/icon"
+		expect(ProjectSettings.get_setting(key,"")=="res://"+path,"project setting "+key)
+		var mark=Image.new()
+		expect(mark.load_png_from_buffer(FileAccess.get_file_as_bytes("res://"+path))==OK,path)
+		expect(mark.get_size()==(Vector2i(840,440) if name=="NightBus" else Vector2i(256,256)),path+" shape")
+	exists("tools/cold_start.gd")
+	lines.append("## 乘车前")
+	lines.append("")
+	lines.append("启动用的[末班站牌](../assets/props/NightBus.png)和[车头图标](../assets/props/Fare.png)由 [cold_start.gd](../tools/cold_start.gd) 绘制。引擎启动期间直接读取两张 PNG。")
+	lines.append("")
+
 func _initialize():
 	gather()
 	lines.append("# 放学以后 · 资源目录")
@@ -147,6 +161,7 @@ func _initialize():
 	lines.append("")
 	lines.append("共 %d 个场景文件，%.2f MiB。生成方法及依赖见 [Blender 制作说明](../tools/v06/README.md)。"%[Catalog.ROOMS.size(),sc_bytes/1048576.])
 	lines.append("")
+	startup()
 	relate_prints()
 	lines.append("## 听力机")
 	lines.append("")

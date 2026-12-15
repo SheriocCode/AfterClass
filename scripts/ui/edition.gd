@@ -243,6 +243,31 @@ func ticket(ui,n,pos,selected):
 	print_ink(ui,shortcut,left+Vector2(448,44),29 if n!=1 else 21,ink if selected else Color(CHALK,.93),sign if n!=1 else mono,1)
 	if selected:preload("res://scripts/ui/paper_ink.gd").oval(ui,left+Vector2(448,34),61 if n==1 else 43,44,Color(ink,.84),1.58,-.12)
 
+func service_row(ui,tune):
+	var anchor=strip(ui)
+	var floor_y=anchor.y+(243. if ui.resume_label=="" else 325.)
+	return Rect2(anchor.x+(-14. if tune else 172.),floor_y-26.,174. if tune else 255.,58.)
+
+func service_sign(ui,point,tune):
+	var rect=service_row(ui,tune)
+	var over=rect.has_point(point)
+	var c=OCHRE if over else Color(MINT,.926)
+	var corner=rect.position+Vector2(18,27)
+	if tune:
+		for r in [7.,13.,19.]:ui.draw_arc(corner,r,-.84,.84,11,c,1.75,true)
+		ui.draw_circle(corner,2.7,c)
+	else:
+		var p=corner+Vector2(7,0)
+		ui.draw_arc(p,11.,0.,TAU,22,c,1.88,true)
+		ui.draw_arc(p,5.,0.,TAU,14,c,1.68,true)
+		for i in 6:
+			var arm=Vector2.from_angle(i*PI/3.+.183)
+			rule(ui,p+arm*10.,p+arm*16.,c,2.)
+	var label="F8" if tune else "Esc"
+	print_ink(ui,label,corner+Vector2(36,7),20,c,mono)
+	var w=print_ink(ui,"听力机" if tune else "画面与按键",corner+Vector2(70 if tune else 85,8),23,c,hand)
+	if over:rule(ui,corner+Vector2(32,16),corner+Vector2((70 if tune else 85)+w,14),c,1.52)
+
 func title(ui):
 	var pos=strip(ui)
 	var whole=Rect2(Vector2.ZERO,ui.size)
@@ -276,6 +301,9 @@ func title(ui):
 	for j in 5:ui.draw_circle(pt+Vector2(-184+j*46,-20),3.1,c)
 	print_ink(ui,"图书大厦   —   和平街",pt+Vector2(0,15),23,c,hand,2)
 	if focus==1:ui.sleeve.render(ui)
+	service_sign(ui,mouse,true)
+	service_sign(ui,mouse,false)
+	if ui.hint_time>0.:print_ink(ui,ui.hint,Vector2(ui.size.x-75,70),24,OCHRE,hand,2,2,482)
 func title_move(ui,step):
 	var idx=posmod(maxi(cursor,0)+step,4)
 	if idx==1 and ui.resume_label=="":idx+=step

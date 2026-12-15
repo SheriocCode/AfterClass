@@ -73,6 +73,7 @@ if ($Captures -or $ReviewOnly) {
     Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) @('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200','RESUME_PASS 30','CHAPTER_PASS 10') -Source
     $checks = [ordered]@{
         printshop='PRINTSHOP_OK'
+        first_look='FIRST_LOOK_PASS 5'
         comfort='COMFORT_PASS'
         stations='STATION_RETURN_PASS'
         receiver='RADIO_PASS'

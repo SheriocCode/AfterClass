@@ -182,6 +182,15 @@ func can_browse():
 	return not ui.title and not ui.paused and not locked and (ui.caption=="" or ui.final) and not ui.game and not report.dialing and not mist.open and not saturday.sketch.drawing and not saturday.mounted and not snow.tying and not graduation.aiming and touch.mode==""
 
 func title_event(ev,key,click):
+	if click and ui.press.service_row(ui,false).has_point(ev.position):
+		pause_game(true)
+		ui.pass_card.reverse=true
+		ui.pass_card.position=1.
+		return
+	if click and ui.press.service_row(ui,true).has_point(ev.position):
+		pause_game(true)
+		ui.pass_card.tuner.open(self,true)
+		return
 	if ui.sleeve.respond(self,ev,key,click):return
 	if key in [KEY_DOWN,KEY_UP,KEY_S,KEY_W]:
 		ui.press.title_move(ui,1 if key in [KEY_DOWN,KEY_S] else -1)
@@ -193,7 +202,7 @@ func title_event(ev,key,click):
 	if key==KEY_SPACE:selection=maxi(ui.press.cursor,0)
 	if key==KEY_E:selection=0
 	if key==KEY_ENTER:
-		selection=ui.press.cursor if ui.press.nav_key and ui.press.cursor>=0 else (1 if not saves.pages.is_empty() else maxi(ui.press.cursor,0))
+		selection=ui.press.cursor if ui.press.cursor>=0 else (1 if not saves.pages.is_empty() else 0)
 	if key in [KEY_M,KEY_TAB]:selection=2
 	if key==KEY_X:selection=3
 	match selection:
@@ -275,7 +284,7 @@ func _input(ev):
 		if key==-1:return
 	if key==KEY_F8 and not locked and not ui.final and not ui.album and not ui.log_open and not ui.journal.opened:
 		pause_game(true)
-		ui.pass_card.tuner.open(self)
+		ui.pass_card.tuner.open(self,ui.title)
 		return
 	if key==KEY_F11:
 		var w=get_window()
@@ -339,6 +348,9 @@ func _input(ev):
 		return
 	if key==KEY_ESCAPE:
 		pause_game(true)
+		if ui.title:
+			ui.pass_card.reverse=true
+			ui.pass_card.position=1.
 		return
 	if locked: return
 	if ui.game:
