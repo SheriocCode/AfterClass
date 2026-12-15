@@ -18,6 +18,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/snow_walk.gd"),
 	preload("res://scripts/chapters/night_study.gd"),
 	preload("res://scripts/chapters/eve.gd"),
+	preload("res://scripts/chapters/market_day.gd"),
 	preload("res://scripts/chapters/north_lane.gd"),
 	preload("res://scripts/chapters/dormitory.gd"),
 	preload("res://scripts/chapters/last_pe.gd"),
@@ -33,6 +34,7 @@ var next={}
 var origins={}
 var landmarks={}
 var extensions={}
+var anchors={}
 var errors=[]
 
 func add_table(table,owners,source,rows):
@@ -43,9 +45,37 @@ func add_table(table,owners,source,rows):
 		owners[id]=source
 		table[id]=rows[id].duplicate(true)
 
+func index_cues():
+	# A single named row can be edited without changing anyone's callback.
+	# Expand it once, before previews and conditional insertions, so the
+	# runtime still owns an ordinary array of strings and choices.
+	for scene in lines:
+		var rows=lines[scene]
+		for i in rows.size():
+			var mark=rows[i]
+			if not mark is Dictionary:continue
+			if mark.size()!=1 or not mark.keys()[0] is String or not mark.values()[0] is String:
+				errors.append("Bad reply anchor in "+scene+" at "+str(i))
+				continue
+			var id=mark.keys()[0]
+			var line=mark[id]
+			if not id.is_valid_identifier() or anchors.has(id) or line.begins_with("!"):
+				errors.append("Bad or repeated anchor "+id+" in "+scene)
+				continue
+			anchors[id]=[scene,line]
+			rows[i]=line
+
+func anchor(timeline,id):
+	if not anchors.has(id):
+		push_error("Unknown dialogue anchor "+id)
+		return -1
+	var offset=timeline.find(anchors[id][1])
+	if offset<0:push_error("Missing dialogue anchor "+id+" in "+anchors[id][0])
+	return offset
+
 func load_chapters():
 	# A preview cannot inherit another scene's changed targets or dialogue.
-	for table in [lines,points,next,origins,landmarks,extensions]:table.clear()
+	for table in [lines,points,next,origins,landmarks,extensions,anchors]:table.clear()
 	errors.clear()
 	var more={}
 	for unit in SOURCES:
@@ -57,6 +87,7 @@ func load_chapters():
 	for id in more:
 		if lines.has(id):lines[id].append_array(more[id])
 		else:errors.append("Unknown continuation "+id+" in "+extensions[id])
+	index_cues()
 	var edges=Book.routes()
 	for id in edges:next[id]=edges[id][0]
 	for detail in errors:push_error(detail)

@@ -6,6 +6,10 @@ const Book=Scenario.Book
 const Atlas=preload("res://scripts/chapters/atlas_data.gd")
 const Kit=preload("res://scripts/play/things.gd")
 const OUTPUT="res://docs/场次与分歧.md"
+const Market=preload("res://scripts/chapters/market_day.gd")
+const Work=Market.Work
+const Lunch=preload("res://scripts/ui/lunch_copy.gd")
+var replies={}
 var failures=[]
 var cue_names={}
 var choices=[]
@@ -53,6 +57,7 @@ func register_events():
 	cues_for("chapters/semester","event")
 	cues_for("chapters/north_lane","event","north_")
 	cues_for("chapters/eve","event")
+	cues_for("chapters/market_day","event")
 
 func check_lines(s,id,rows,owner):
 	var people=[]
@@ -95,7 +100,7 @@ func check_graph(s):
 			require(not chapter.has(id),"Repeated phase "+id)
 			chapter[id]=i
 			require(s.points.has(id),"No action point "+id)
-			if id!="lastglass":require(destinations.has(id),"Missing exit "+id)
+			if id not in Book.ENDINGS:require(destinations.has(id),"Missing exit "+id)
 	for origin in destinations:
 		require(s.points.has(origin) or s.lines.has(origin),"Unknown entrance "+origin)
 		var unique={}
@@ -116,10 +121,10 @@ func check_graph(s):
 		require(reached.has(id) or id=="rewind","Unreachable phase "+id)
 		var cursor=id
 		var walked={}
-		while cursor!="lastglass" and s.next.has(cursor) and not walked.has(cursor):
+		while cursor not in Book.ENDINGS and s.next.has(cursor) and not walked.has(cursor):
 			walked[cursor]=true
 			cursor=s.next[cursor]
-		require(cursor=="lastglass","Blocked default route at "+id+" -> "+cursor)
+		require(cursor in Book.ENDINGS,"Blocked default route at "+id+" -> "+cursor)
 
 func check_data(s):
 	for row in Atlas.PLACE:
@@ -152,15 +157,92 @@ func check_data(s):
 			require((key=="west" or gear.has(key)) and act[1] in Kit.carry(visit),"Unavailable "+act[1]+" for "+id+" / "+key)
 		check_lines(s,"I · "+id,act[6],"scripts/play/things.gd")
 
+func check_anchors(s):
+	# Consumer files are discovered from code. Don't maintain a second hand
+	# list of every line, and don't let raw Chinese prose be used as a key.
+	var rx=RegEx.new()
+	rx.compile('scenario\\.anchor\\((?:g\\.)?timeline,\\s*"([a-z_0-9]+)"\\)')
+	var lookup=RegEx.new()
+	lookup.compile('timeline\\.find\\(\\s*"[^"!]*\\|')
+	var files=[]
+	preload("res://tools/manifest.gd").scan("scripts","gd",files)
+	files.sort()
+	for path in files:
+		var content=FileAccess.get_file_as_string("res://"+path)
+		require(lookup.search(content)==null,"Prose as a dialogue key in "+path)
+		for found in rx.search_all(content):
+			var k=found.get_string(1)
+			require(s.anchors.has(k),"Unknown reply anchor "+k+" in "+path)
+			if not replies.has(k):replies[k]=[]
+			if path not in replies[k]:replies[k].append(path)
+	for k in s.anchors:
+		var record=s.anchors[k]
+		require(s.lines.has(record[0]) and s.lines[record[0]].count(record[1])==1,"Lost or repeated line "+k+" in "+record[0])
+		require(replies.has(k),"Unused reply anchor "+k)
+	for name in ["hold_chalk","offer_return","may_first","after_may","leave_seats","bead_four","bead_five","bead_other","seam_page","seam_fold","seam_spoons"]:
+		require(s.lines.has(name),"Missing insert "+name)
+	for who in ["help_out","give_chalk"]:
+		if s.lines.has(who):require(s.lines[who].size()==1,"Action drops extra text "+who)
+	for route in Work.LABEL:
+		require(Market.AFTER.has(route) and Market.TONIGHT.has(route) and Work.NOTICE.has(route) and Lunch.TITLE.has(route) and Lunch.BEFORE.has(route) and Lunch.LATER.has(route),"Missing market response "+route)
+		if route!="guest":
+			var id="plan_"+route
+			require(Work.RESULT.has(route) and s.lines.has(id) and not s.lines[id].is_empty() and s.lines[id][-1]=="!shop_july","Market plan cannot rejoin summer "+id)
+		if Market.AFTER.has(route):check_lines(s,"after."+route,Market.AFTER[route],s.origins.noontable)
+		if Market.TONIGHT.has(route):check_lines(s,"night."+route,Market.TONIGHT[route],s.origins.noontable)
+	if s.lines.has("offer_return") and s.lines.has("lastglass"):
+		require(s.lines.lastglass.has("!end") and s.lines.lastglass[-1]=="!end","Market visit must replace the end of lastglass")
+	if s.lines.has("after_may"):
+		require(s.lines.after_may.has("!north_summer"),"Missing July invitation")
+
 func check(s):
 	register_events()
 	check_graph(s)
 	for id in s.lines:check_lines(s,id,s.lines[id],s.origins[id])
+	check_anchors(s)
 	check_data(s)
 	return failures.is_empty()
 
 func link(path,id):
 	return "[`"+id+"`](../"+path+")"
+
+func flow_report(s):
+	outputs.append("")
+	outputs.append("## 小满的北窗")
+	outputs.append("")
+	outputs.append("在旧菜站可以径直走去挂黑板。以下用[实际玩法判定](../scripts/play/noon_work.gd)算出代表走法，接到[台本和后来](../scripts/chapters/market_day.gd)与[错题本和洗印](../scripts/ui/lunch_copy.gd)。次数、先后和算盘没有隐藏的好感分。")
+	outputs.append("")
+	outputs.append("| 门口怎么答 | 之前做了什么 | 牌子 | 七月之前 | 2006 年翻开本子 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	var line=PackedByteArray()
+	for i in Work.POINTS:line.append(roundi(Work.CENTER+Work.width_at(i)))
+	for option in 2:
+		for sample in 2:
+			var r={"noon_voice":"help" if option==0 else "chalk"}
+			var note="不动凳子" if option==0 else "没留能放下一整张画的兜"
+			if sample and option==0:
+				r.noon_seats=Work.swap(Work.START,1,2)
+				note=Work.marks(r)[0]
+			if sample and option==1:
+				r.noon_stitch=line
+				note=Work.marks(r)[0]
+			var how=Work.result(r)
+			var phrase=Market.LINES.noontable[-1][option]
+			outputs.append("| %s | %s | %s | %s | %s |"%[phrase,note,Work.LABEL[how],Work.RESULT[how],Market.AFTER[how][0].get_slice("|",1)])
+	outputs.append("")
+	outputs.append("五月写过牌子的人，在毕业前的教室里看见装粉笔头的碗，成年后可以拜托门卫捎回，或去旧菜站。在北窗前又能选择等到换班或约明早。直接选读尾声、旧版存档没有这段经历时，不加这份记忆。单独选读北窗有独立开场。")
+	outputs.append("")
+	outputs.append("## 插入回话的位置")
+	outputs.append("")
+	outputs.append("台本在原句处写一对名称和台词，程序凭名称找到插入点。改动句子后请检查右栏的回应是否依然读得通。")
+	outputs.append("")
+	outputs.append("| 场次 | 位置 | 紧邻的台词 | 可能回应的脚本 |")
+	outputs.append("| --- | --- | --- | --- |")
+	for id in s.anchors:
+		var row=s.anchors[id]
+		var files=[]
+		for path in replies[id]:files.append(link(path,path.get_file().get_basename()))
+		outputs.append("| %s | `%s` | %s | %s |"%[link(s.origins[row[0]],row[0]),id,row[1].replace("|","　")," · ".join(files)])
 
 func build(s):
 	var meta=numbers(choices.size(),seen.size(),chapter.size())
@@ -177,6 +259,7 @@ func build(s):
 	for pick in choices:
 		var row=pick[2]
 		outputs.append("| %s | %s | %s | %s | %s | %s |"%[link(pick[3],pick[0]),pick[1],row[0],link(s.origins[row[2]],row[2]),row[1],link(s.origins[row[3]],row[3])])
+	flow_report(s)
 	outputs.append("")
 	outputs.append("## 走到哪里")
 	outputs.append("")
@@ -189,7 +272,8 @@ func build(s):
 		outputs.append("| --- | --- | --- | --- | ---: | --- |")
 		for id in Book.CHAPTERS[i].split(" ",false):
 			var path=link(s.origins.get(id,s.landmarks[id]),id)
-			var to=destinations.get(id,[])
+			var to=destinations.get(id,[]).duplicate()
+			if id in Book.ENDINGS and not to.is_empty():to.append("收束")
 			if s.extensions.has(id):path+=" · "+link(s.extensions[id],"续")
 			outputs.append("| %s | %s | %s | %s | %d | %s |"%[path,anchors[id][0],anchors[id][1],"、".join(actors.get(id,[])),counts.get(id,[0])[0]," 或 ".join(to) if to.size() else "收束"])
 	outputs.append("")

@@ -321,7 +321,7 @@ func recall(g,id):
 		elif r.eve_paper==Paper.LEAF:g.timeline.insert(2,"周远|奶奶让我留宽点儿。就这朵没掉。")
 		else:g.timeline.insert(2,"周远|我剪了"+str(r.get("eve_petals",9-r.eve_paper.count(0)))+"处。其他那几瓣都是跟着出来的。")
 	if id=="june_window" and r.has("summer_window"):
-		var slot=g.timeline.find("赵小满|你先来给我修修窗子吧。把这块儿垫底下，看还响不响。")
+		var slot=g.scenario.anchor(g.timeline,"loose_window")
 		if slot>=0:g.timeline.insert(slot,"赵小满|我说的那间屋，窗花我可剪不来。过年还得上你家去。")
 
 func tick(g,dt):

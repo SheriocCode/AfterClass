@@ -17,6 +17,8 @@ const BIND=Rect2(898,580,533,92)
 const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
+	"noontable":"门边小黑板","sit_four":"两张矮桌","counting":"红算珠","stitching":"脚踏缝纫机","reopen":"签到本",
+	"shift_book":"值班表","seam_today":"桌边的布兜","fifth_bowl":"第五只碗","latch":"松动的窗扇","little_apron":"小围裙",
 	"seatglass":"车窗    还有一个空座","stop":"下车铃","alight":"后门","bus":"有人改过的时刻表","notice":"校门口的通知",
 	"westdoor":"西楼的蓝纸通知","pinhole":"黑板报上的针眼","relay":"接力棒","lanyard":"一根挂绳",
 	"sheet":"成绩单","seat":"夹在书下的纸条","girl":"小满","clock":"挂钟","board":"黑板报","glass":"窗户","door":"前门","return":"前门",
@@ -246,6 +248,21 @@ func room_plan(g):
 					box(s*1.87,j*2.06-2.741,.722,.397,Graphite,.2)
 			stroke(-.91,-3.74,.914,-3.74,Wall,4.16)
 			text("窗",.008,-3.291)
+		"noontable","reopen":
+			anchor=Vector2(g.market.P.x,0.)
+			paper(-4.33,-3.89,8.66,7.841)
+			box(.0,.06,7.826,6.407,Wall)
+			for z in [-1.15,.45]:box(.0,z,2.18,.694,Graphite,.171)
+			for i in g.read.get("noon_seats",g.market.Work.START):
+				var chair=g.market.Shop.perch(i)
+				box(chair.x,chair.z,.37,.293,Sage,.231)
+			box(-2.448,-2.184,1.522,.639,Graphite,.219)
+			box(3.49,-.371,.696,2.121,Graphite,.219)
+			box(-2.431,2.811,2.32,.674,Graphite,.168)
+			stroke(-3.58,-3.174,.82,-3.174,Sage,4.1)
+			stroke(2.26,-3.143,3.291,-3.143,Back,5.)
+			text("早 市",-1.03,-3.573)
+			text("厨房",.0,3.558)
 		"snowcut","nightline","firelight":
 			anchor=Vector2(g.eve.HERE.x,.0)
 			paper(-3.73,-3.047,7.46,6.094)

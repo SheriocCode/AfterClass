@@ -70,6 +70,7 @@ Write-Host "$name   logs: $run"
 $head = @('--headless','--fixed-fps','60','--quit-after')
 $docs = @('--','--photos')
 if (!$UpdateDocs) { $docs += '--verify' }
+Invoke-GodotCheck 'lay-table' ($head + @('120','--script','res://tests/noon_rules.gd')) @('TABLE_RULES_PASS layouts=360 swaps=8640 needs=16 spare=8 stitch=201') -Source
 Invoke-GodotCheck 'contract' ($head + @('70','--script','res://tests/scenario.gd')) @('SCENARIO_PASS') -Source
 Invoke-GodotCheck 'chapters' ($head + @('320','--script','res://tools/story_index.gd') + $docs) @('TIMETABLE_OK','STORY_COUNTS') -Source
 $stats = Get-Content -LiteralPath (Join-Path $run 'chapters.log') -Encoding UTF8 | Where-Object { $_ -match '^STORY_COUNTS ' }
@@ -91,6 +92,8 @@ if ($Captures -or $ReviewOnly) {
         threads="THREADS_PASS $($stats.people)\b"
         county='COUNTY_PASS'
         walk_form='CARBON_WAY_PASS'
+        noon='NOON_PASS'
+        market='MARKET_SURVEY_OK'
         personal='MAP_CLIP_PASS'
         map_ink='MAP_INK_PASS'
         comfort='COMFORT_PASS'
@@ -148,14 +151,15 @@ foreach ($file in $files) {
 # The four full routes intentionally share only the QA prefix. Restore before other tests.
 $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','ROUTE_PASS choices=\d+')
 $story = $head + @('40000','--','--route')
-Invoke-GodotCheck 'first' $story ($required + 'truth=true heard=true')
-Invoke-GodotCheck 'second' ($story + '--second') ($required + 'truth=false heard=false')
-Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
-Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
+Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','MAY_RETURN_PASS stay'))
+Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','MAY_RETURN_PASS send'))
+Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','MAY_RETURN_PASS stay','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
+Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','MAY_RETURN_PASS pass','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
 Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) $restoreCheck
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @("ROUTE_BOOK_PASS $($stats.stops)\b",'STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
+Invoke-GodotCheck 'market' ($head + @('5100','--script','res://tests/noon.gd','--','--west')) @('NOON_PASS') -Source
 Invoke-GodotCheck 'copy' ($head + @('1250','--script','res://tests/walk_form.gd','--','--west')) @('CARBON_WAY_PASS') -Source
 Invoke-GodotCheck 'personal' ($head + @('1100','--script','res://tests/personal.gd','--','--west')) @('MAP_CLIP_PASS') -Source
 Invoke-GodotCheck 'map-ink' ($head + @('1250','--script','res://tests/map_ink.gd','--','--west')) @('MAP_INK_PASS') -Source

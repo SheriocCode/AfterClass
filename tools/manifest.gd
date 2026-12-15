@@ -5,6 +5,8 @@ static var VERSION:String:
 	get:return str(ProjectSettings.get_setting("application/config/version"))
 const Score=preload("res://scripts/audio/score.gd")
 const ROOMS={
+	"BlueBowl07":["blue_bowl","小满的搪瓷碗，豁口、胶布和半截粉笔","world/borrowed_bowl"],
+	"NorthWindow07":["north_window","旧菜站，北窗小饭桌、四把凳子、示教算盘和脚踏缝纫机","world/market"],
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
 	"Bleachers06":["sports","西看台、跑道、铁路线和两架纸飞机","world/sports_day"],
 	"NorthLane06":["north_lane","暑假北巷、河湾、十二号院、黄黄与社庙","world/village"],

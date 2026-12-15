@@ -25,7 +25,8 @@ const TO_GATE=[
 	[Vector2(339,265),Vector2(373,388),Vector2(557,385),Vector2(594,416)],
 	[Vector2(529,444),Vector2(589,416)],
 	[Vector2(816,221),Vector2(807,259),Vector2(790,314),Vector2(766,333),Vector2(717,366)],
-	[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)]]
+	[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)],
+	[Vector2(625,538),Vector2(651,516),Vector2(684,447)]]
 const RIVER=[Vector2(623,106),Vector2(673,144),Vector2(697,196),Vector2(720,263),Vector2(771,326),Vector2(859,354),Vector2(874,386),Vector2(940,447),Vector2(955,533),Vector2(947,644)]
 const WALL=[Vector2(49,144),Vector2(233,116),Vector2(568,134),Vector2(632,159),Vector2(664,280),Vector2(690,393)]
 const SIDE=[Vector2(684,447),Vector2(570,506),Vector2(316,534),Vector2(110,552),Vector2(64,357),Vector2(49,144)]
@@ -41,7 +42,7 @@ var age=0.
 var focus=-1
 # Printed dates on the flyleaf come from the same ledger as the notebook.
 var dates={}
-const YOU=[Vector2(14,-29),Vector2(21,-23),Vector2(-45,-6),Vector2(28,30),Vector2(19,24),Vector2(4,30),Vector2(27,9),Vector2(25,15),Vector2(-45,1),Vector2(-39,-6),Vector2(-6,37)]
+const YOU=[Vector2(14,-29),Vector2(21,-23),Vector2(-45,-6),Vector2(28,30),Vector2(19,24),Vector2(4,30),Vector2(27,9),Vector2(25,15),Vector2(-45,1),Vector2(-39,-6),Vector2(-6,37),Vector2(29,-26)]
 var inked=[]
 var last_time=-1.
 var current=""
@@ -238,7 +239,7 @@ const KEEPS={
 	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
 	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","player":"Tape","roll":"Tape",
-	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","village":"Ride","apricot":"Key","hill":"Key",
+	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","noontable":"Rubber","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key",
 	"dorm":"Sugar","stand":"Plane","bags":"Daily","swipe":"Daily","walkout":"Note","camera":"Film","goodbye":"Film",
 	"blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
 const VOICES=[

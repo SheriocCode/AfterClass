@@ -1,6 +1,7 @@
 extends RefCounted
 # Before July exams the same room has become an examination hall.
 const Here=Vector3(2100.,0.,0.)
+var china=preload("res://scripts/world/borrowed_bowl.gd").new()
 const Face=preload("res://scripts/play/slate_face.gd")
 const TARGETS={
 	"blackrag":[Here+Vector3(.084,1.591,-4.7),"接过湿抹布","前黑板底下搭着块带红边的抹布。",2.27],
@@ -17,7 +18,7 @@ const LINES={
 	"wet_reply":["!chalk_echo","广播|第三考场。检查墙面、桌面、桌斗。","广播|确认无个人物品后，方可离开。","!grow_forms","赵小满|周远。你看我桌上。","周远|有块牌子……你那儿看不见？","赵小满|连课桌缝里的自动铅都给我抠走了。咱俩坐了两年呢。"],
 	"raincheck":["周远|楼道里，一桶水从一头提到另一头。","周远|我故意没倒干净。上来的时候，桶就不乱晃。","!adult_day","门卫|小伙子，最后一间了。拿完把灯关上。"],
 	"june_window":["!come_back","赵小满|你看，窗子朝哪儿？","周远|操场。","赵小满|北边。北窗好，早上画个石膏鼻子，画到下午，阴影还在这儿。","周远|开个铺子就画鼻子？",
-		"赵小满|一半给我妈，开个小饭桌。她做饭，我教画画。","赵小满|有时候她上完夜班，还得骑车送我去上课。我俩谁都撑不住。","周远|那我去干点儿什么啊？","赵小满|你还真的来呀。","周远|小满把一块橡皮从那头慢慢推过来。","赵小满|你先来给我修修窗子吧。把这块儿垫底下，看还响不响。","!stand_again"],
+		{"plan":"赵小满|一半给我妈，开个小饭桌。她做饭，我教画画。"},"赵小满|有时候她上完夜班，还得骑车送我去上课。我俩谁都撑不住。","周远|那我去干点儿什么啊？","赵小满|你还真的来呀。","周远|小满把一块橡皮从那头慢慢推过来。",{"loose_window":"赵小满|你先来给我修修窗子吧。把这块儿垫底下，看还响不响。"},"!stand_again"],
 	"june_cards":["周远|同学录最后一栏，二十年后想在哪里见面。","赵小满|我写了学校。他们嫌我偷懒。","周远|那我跟你写一样的。","赵小满|这样，你写学校，我写几点。","周远|她拿蓝笔在我的「县中」后面，写了个「第二节下课」。"],
 	"june_books":["周远|好多书搁在后头，说是留给下届。","李佳|二楼那个学妹还专门找我要错题本。","周远|你给了？","李佳|我说等我考完。要考得不好，人家凭什么照着我错一遍。","周远|书架下边，铅笔写着她的考号。后头又添了「借，九月还」。"],
 	"june_left":["考场安排|第一排从门口起，单人、单桌、单行。","周远|三号位和四号位隔着条过道，各有各的一套卷。","李佳|哎，明年新生一来，还得有人把这些桌子往一块儿拼呢。"],
@@ -149,6 +150,8 @@ func rainfall(place):
 func enter(g,id):
 	build(g)
 	root.show()
+	if g.read.has("noon_voice"):china.put(g,root,Vector3(-1.358,.743,-4.636),true,true)
+	elif china.node:china.node.hide()
 	running=true
 	g.late=true
 	g.last_bus.off()
@@ -275,5 +278,5 @@ func recall(g,id):
 		if g.read.has("june_window"):
 			g.timeline.insert(3,"周远|窗框下面那块橡皮，还真得靠它。这扇窗一点也不响。")
 		if g.read.has("june_cards"):
-			var cut=g.timeline.find("门卫|还有人吗？")
+			var cut=g.scenario.anchor(g.timeline,"anyone")
 			if cut>=0:g.timeline.insert(cut,"周远|还有十六年。我们约的第二节下课，得上哪儿去等？")

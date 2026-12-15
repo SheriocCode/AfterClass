@@ -22,9 +22,9 @@ const CHAPTERS=[
 	"ride downhill palace paper study racks uphill dub dub_gate snack",
 	"girl book drawer orange podium door window four five home",
 	"player satchel answer roll receipt rewind return tin peel exit father saddle gate",
-	"monday snowcut nightline firelight exhibit stapler village apricot hill dorm stand bags swipe walkout",
+	"monday snowcut nightline firelight exhibit stapler noontable village apricot hill dorm stand bags swipe walkout",
 	"camera goodbye blackrag raincheck",
-	"lastdesk lastglass"
+	"lastdesk lastglass reopen"
 ]
 const INSERT=[
 	["末班","等车到站，还是靠窗坐坐？","小时候车窗上住过一个人。","车窗 · 下车铃"],
@@ -34,7 +34,7 @@ const INSERT=[
 	["周六","拐进背巷是下坡。","回家的时候再说。","骑车 · 写生 · 合奏"],
 	["午后","我爸开我的家长会。","这个座位他从没坐过。","速写本 · 家长席"],
 	["零点","我说过的话，","明早会由全校替我说一遍。","翻面 · 原带"],
-	["换座","去一趟她没去过的地方。","录一段三秒钟的暑假。","窗花 · 暑假 · 放飞"],
+	["换座","去一趟她没去过的地方。","录一段三秒钟的暑假。","剪纸 · 北窗 · 河湾 · 放飞"],
 	["毕业","王杰托我再拍一张。","他说校刊缺张空台子的。","取景 · 同学录 · 擦黑板"],
 	["四年","谁把一张伍角车票，","塞进一张卖不出去的桌子？","老座位 · 窗"],
 	["自由","课间十分钟，可以借给谁？","雨停前有三间屋亮着灯。","西楼雨廊"]]
@@ -44,7 +44,7 @@ const TIMES={
 	"bus":"六月 · 县中","soda":"十月 · 放学后","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
 	"slip":"十一月 · 年级组","ride":"十一月 · 后街口","racks":"十一月 · 回程","dub":"十一月 · 后街","snack":"傍晚 · 冷面摊",
 	"podium":"十二月 · 讲台","window":"十二月 · 楼道","roll":"十二月 · 操场","return":"十二月 · 散会",
-	"father":"十二月 · 初雪","snowcut":"除夕 · 堂屋","nightline":"除夕 · 电话","firelight":"除夕 · 门边","exhibit":"四月 · 作品展","village":"七月 · 北巷","apricot":"七月 · 奶奶家","hill":"七月 · 庙坡","dorm":"九月 · 雨夜","stand":"四月 · 西看台","bags":"五月 · 晚自习","swipe":"五月 · 东楼梯","walkout":"五月 · 熄灯后",
+	"father":"十二月 · 初雪","snowcut":"除夕 · 堂屋","nightline":"除夕 · 电话","firelight":"除夕 · 门边","exhibit":"四月 · 作品展","noontable":"五一 · 旧菜站","reopen":"六月 · 旧菜站","village":"七月 · 北巷","apricot":"七月 · 奶奶家","hill":"七月 · 庙坡","dorm":"九月 · 雨夜","stand":"四月 · 西看台","bags":"五月 · 晚自习","swipe":"五月 · 东楼梯","walkout":"五月 · 熄灯后",
 	"goodbye":"六月 · 站牌旁","blackrag":"六月 · 雷雨","raincheck":"六月 · 晚自习"
 }
 
@@ -58,9 +58,9 @@ const STOPS=[
 	[["ride","骑车下坡"],["palace","画室 · 速写"],["racks","上坡的路"],["dub","音像店 · 合奏"],["snack","冷面摊"]],
 	[["girl","她的速写本"],["podium","换你当老师"],["window","楼道尽头"]],
 	[["player","翻面 · 旧磁带"],["roll","空椅子"],["return","家长会散场"],["father","雪地里推车"]],
-	[["monday","周一早读"],["snowcut","除夕 · 剪窗花"],["exhibit","春天那张画"],["village","暑假 · 一起回村"],["apricot","北巷十二号"],["dorm","三〇六 · 纸影戏"],["stand","体育课 · 纸飞机"],["bags","熄灯前的两声"]],
+	[["monday","周一早读"],["snowcut","除夕 · 剪窗花"],["exhibit","春天那张画"],["noontable","五一 · 第五只碗"],["village","暑假 · 一起回村"],["apricot","北巷十二号"],["dorm","三〇六 · 纸影戏"],["stand","体育课 · 纸飞机"],["bags","熄灯前的两声"]],
 	[["camera","合影台的相机"],["goodbye","旧书摊 · 道别"],["blackrag","最后一次值日"],["raincheck","等雨停"]],
-	[["lastdesk","空教室 · 拍一张"]]
+	[["lastdesk","空教室 · 拍一张"],["reopen","北窗 · 后来"]]
 ]
 
 # Persistent entries may be more frequent than the public preview cuts.
@@ -74,22 +74,23 @@ const PAGES={
 	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
 	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
 	"snowcut":"七  除夕 · 剪窗花","nightline":"七  电话接力","firelight":"七  院里的旺火",
-	"exhibit":"七  春季作品展",
+	"exhibit":"七  春季作品展","noontable":"七  第五只碗",
 	"village":"七  河湾村口","apricot":"七  北巷十二号","hill":"七  社庙的石阶",
 	"dorm":"七  三〇六寝室","stand":"七  体育课",
 	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
-	"camera":"八  毕业照","goodbye":"八  散场以后","blackrag":"八  最后一次值日","raincheck":"八  等雨停","lastdesk":"尾声  放学以后"
+	"camera":"八  毕业照","goodbye":"八  散场以后","blackrag":"八  最后一次值日","raincheck":"八  等雨停","lastdesk":"尾声  放学以后","reopen":"尾声  北窗 · 后来"
 }
 
 # Standard order comes entirely from CHAPTERS. A detour rejoins at the
 # indicated point. More than one exit is an explicit choice, never a
 # last-writer-wins merge. The first destination is the default for use().
+const ENDINGS=["lastglass","reopen"]
 const RIDING=["downhill","uphill"]
 const EXITS={
 	"ray":["blink"],"seatglass":["stop"],
 	"downhill":["palace"],"uphill":["snack","dub"],
 	"receipt":["return"],"rewind":["receipt"],
-	"stapler":["village","dorm"]}
+	"noontable":["village","dorm"]}
 
 static func routes():
 	var order=PackedStringArray()

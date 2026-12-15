@@ -22,6 +22,41 @@ func fail(s):
 	push_error(str("ROUTE FAILED ",s," at ",g.player.position," phase ",g.phase))
 	tree.quit(2)
 
+func market_day():
+	assert(g.market.running and g.phase=="noontable" and not g.market.adult)
+	var alternate="--reverse-tape" in OS.get_cmdline_user_args()
+	if alternate:
+		if second:
+			await walk(2598.459,2.043)
+			await walk(2598.126,-1.087)
+			await interact("stitching")
+			assert(g.market.Work.pocket(g.read)=="page")
+			await walk(2598.036,1.844)
+		else:
+			await walk(2600.023,1.844)
+			await interact("sit_four")
+			assert(g.market.Work.free_window(g.read.noon_seats))
+			assert(g.read.noon_rank)
+	await walk(2601.806,1.825)
+	await walk(2601.82,-1.622)
+	await interact("noontable")
+	var expect=("post" if alternate else "nap") if second else ("teach" if alternate else "carry")
+	assert(g.market.Work.result(g.read)==expect)
+	assert(not g.market.running)
+	print("MAY_ROUTE_PASS ",expect)
+
+func return_to_market():
+	if second and not "--reverse-tape" in OS.get_cmdline_user_args():
+		assert(g.read.noon_after=="send" and not g.market.running)
+	else:
+		assert(g.phase=="reopen" and g.market.adult and g.market.running)
+		await walk(2598.334,1.865)
+		await walk(2598.248,-.961)
+		await interact("reopen")
+		assert(g.read.noon_after==("pass" if second else "stay"))
+		assert(g.ui.history.any(func(row):return row[1].contains("六点半，来人换班")))
+	print("MAY_RETURN_PASS ",g.read.noon_after)
+
 func summer():
 	assert(g.north.running and g.phase=="village")
 	var base=g.north.land.P.x
@@ -306,6 +341,19 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.market.table:
+		if v.mode=="chairs":
+			for k in [KEY_F,KEY_Z,KEY_RIGHT,KEY_SPACE,KEY_RIGHT,KEY_SPACE]:tap(k)
+			assert(v.draft==[3,2,5,0])
+		else:
+			assert(v.mode=="sew")
+			tap(KEY_F)
+			for frame in 700:
+				if v.cloth.finished():break
+				await tree.physics_frame
+			assert(v.cloth.finished())
+		tap(KEY_E)
+		return
 	if v==g.eve.scissors:
 		if second:tap(KEY_F)
 		else:
@@ -672,6 +720,7 @@ func interact(id):
 				mouse.button_index=MOUSE_BUTTON_LEFT
 				mouse.position=g.ui.choice_rect(1 if second else 0).get_center()
 				g._input(mouse)
+			elif id=="lastglass" and "--reverse-tape" in OS.get_cmdline_user_args():tap(KEY_1)
 			else: tap(KEY_2 if second else KEY_1)
 			choices+=1
 		else: tap(KEY_E)
@@ -925,6 +974,7 @@ func run(game):
 	await interact("exhibit")
 	await walk(1.224,-3.08)
 	await interact("stapler")
+	await market_day()
 	if not second:await summer()
 	else:assert(g.read.has("north_shift") and not g.read.has("north_fare"))
 	assert(g.read.has("byline")==(not second))
@@ -976,7 +1026,9 @@ func run(game):
 	assert(g.june.running and g.phase=="blackrag")
 	await walk(2100.676,-3.331)
 	await walk(2100.08,-3.531)
+	assert(g.june.china.node.visible and g.june.china.sticks.visible)
 	await interact("blackrag")
+	assert(g.ui.history.any(func(r):return r[1].contains("白粉笔拣出来")))
 	assert(g.read.slate_keep==3)
 	if not second:
 		await walk(2097.99,-3.542)
@@ -1003,6 +1055,7 @@ func run(game):
 	await walk(146.47,-1.08)
 	await walk(146.47,1.79)
 	await interact("lastglass")
+	await return_to_market()
 	var held="--reverse-tape" in OS.get_cmdline_user_args()
 	assert(g.ui.history.any(func(row):return row[1].contains("你手心折的"))==held)
 	assert(g.ui.history.any(func(row):return row[1].contains("面和得比我软。昨天"))==(held and not second))
@@ -1019,7 +1072,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
-	if not g.ui.final or g.truth==second or choices!=(10 if second else 11) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
+	if not g.ui.final or g.truth==second or choices!=((13 if held else 12) if second else 14) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
 		fail("ending mismatch")
 		return
 	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))

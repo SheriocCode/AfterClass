@@ -58,6 +58,7 @@ func read_file(path,id,brief,legacy):
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
 	if not preload("res://scripts/play/three_seconds.gd").valid(data.read):return {}
 	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/noon_work.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
 		if data.read.get("pouch_route")!=true:return {}
@@ -143,7 +144,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
@@ -202,6 +203,7 @@ func restore(g,id):
 		g.place(Vector3(100.653,0,1.35),g.spots.bus[0])
 	elif id in ["newmate","duty","rank","ride","girl","camera","lastdesk"]:
 		g.term.scene(g,id)
+	elif id in ["noontable","reopen"]:g.market.enter(g,id=="reopen")
 	elif id in ["snowcut","nightline","firelight"]:g.eve.enter(g,id)
 	elif id in ["blackrag","raincheck"]:g.june.enter(g,id)
 	elif id=="goodbye":

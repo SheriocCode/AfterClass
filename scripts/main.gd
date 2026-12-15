@@ -18,6 +18,7 @@ var park=preload("res://scripts/chapters/pavilion.gd").new()
 var morning=preload("res://scripts/chapters/morning.gd").new()
 var results=preload("res://scripts/chapters/face_down.gd").new()
 var route_form=preload("res://scripts/play/walk_form.gd").new()
+var market=preload("res://scripts/chapters/market_day.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
 var june=preload("res://scripts/chapters/june.gd").new()
 var booth=preload("res://scripts/chapters/booth.gd").new()
@@ -420,7 +421,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==market.table or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -442,6 +443,7 @@ func _physics_process(dt):
 	if not west.active:booth.tick(self,dt)
 	if june.running and not west.active:june.tick(self,dt)
 	if eve.running and not west.active:eve.tick(self,dt)
+	if market.running and not west.active:market.tick(self,dt)
 	if not west.active:visitor.tick(self,dt)
 	if north.running and ui.game:north.tick(self,dt)
 	if west.active and ui.game:west.around(self,dt)
@@ -546,6 +548,7 @@ func offered():
 	if booth.running:booth.offer(self,candidates)
 	if june.running:june.offer(self,candidates)
 	if eve.running:eve.offer(self,candidates)
+	if market.running:market.offer(self,candidates)
 	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
 	results.candidate(self,candidates)
@@ -619,6 +622,7 @@ func play_lines(id):
 	booth.recall(self,id)
 	june.recall(self,id)
 	eve.recall(self,id)
+	market.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
@@ -629,7 +633,7 @@ func play_lines(id):
 		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
 			exchange=["赵小满|你那天站楼梯口，又在摸校服的侧缝。","周远|这回真有兜儿。","赵小满|那你在里面装什么了？","周远|两张通校证。你的和我的。"]
-		var cut=timeline.find("周远|你还画画吗？")
+		var cut=scenario.anchor(timeline,"still_drawing")
 		timeline=timeline.slice(0,cut)+exchange+timeline.slice(cut)
 	if id=="lastdesk" and read.has("bags"):
 		timeline.insert(1,"周远|包里那张通校证，是我自己的。我都毕业四年了，照片上还穿着长袖校服。" if read.has("unanswered") else "周远|我找了半天，在当年那个考试袋里找到一把钥匙。名字早蹭没了，最后那一捺还在。")
@@ -720,6 +724,10 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
+	if cmd in ["shop_day","shop_later"]:
+		transition(cmd)
+		return true
+	if cmd.begins_with("shop_"):return market.event(self,cmd)
 	if cmd=="route_form":
 		route_form.begin(self)
 		return true
@@ -1055,7 +1063,10 @@ func stage_scene(id):
 		"pavilion_day","seek_day": park.enter(self,id=="seek_day")
 		"dawn_day": morning.scene(self)
 		"breakfast_day":meal.enter(self)
-		"july_day":north.july(self)
+		"shop_day","shop_later":market.enter(self,id=="shop_later")
+		"july_day":
+			market.leave(self)
+			north.july(self)
 		"village_day":north.enter(self,"village")
 		"dub_day":booth.enter(self)
 		"june_day":june.enter(self,"blackrag")

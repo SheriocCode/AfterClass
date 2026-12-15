@@ -47,7 +47,7 @@ func recall(g,id):
 		else:says+=["周远|我选的 D。","赵小满|那道我没念完。","周远|嗯？","赵小满|下边还有，等谁。"]
 		# Keep the exit line by the shutter. This is a chance to talk,
 		# before either person feels obliged to say goodbye.
-		var n=g.timeline.find("周远|你还画画吗？")
+		var n=g.scenario.anchor(g.timeline,"still_drawing")
 		g.timeline=g.timeline.slice(0,n)+says+g.timeline.slice(n)
 	if id=="lastdesk":
 		var lines=[]

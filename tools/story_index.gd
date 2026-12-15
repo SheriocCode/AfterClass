@@ -15,9 +15,9 @@ const GAME=[
 	["chapters/saturday","chapters/booth","audio/tin_keys","play/duet","play/trial","play/charcoal","chapters/semester"],
 	["chapters/story","play/mist","chapters/second_half","chapters/landing"],
 	["chapters/pavilion","world/court","chapters/visiting","play/memory","chapters/second_half","chapters/snow_walk"],
-	["play/memory","chapters/eve","play/shears","play/rosette","chapters/afterward","chapters/north_lane","world/village","world/footpath","play/river_day","play/shoal","play/shells","play/sunshower","play/three_seconds","audio/field_record","chapters/dormitory","play/ferry","chapters/last_pe","world/sports_day","play/paper_flight","play/airflow","chapters/night_study"],
+	["play/memory","chapters/eve","play/shears","play/rosette","chapters/afterward","chapters/market_day","world/market","world/borrowed_bowl","ui/lunch_copy","play/market_table","play/noon_work","play/treadle","ui/noon_notes","chapters/north_lane","world/village","world/footpath","play/river_day","play/shoal","play/shells","play/sunshower","play/three_seconds","audio/field_record","chapters/dormitory","play/ferry","chapters/last_pe","world/sports_day","play/paper_flight","play/airflow","chapters/night_study"],
 	["chapters/graduation","chapters/resale","play/scale","chapters/semester","chapters/june","play/duster","play/slate_face"],
-	["chapters/semester","chapters/afterimage","ui/keepsakes"]]
+	["chapters/semester","chapters/market_day","chapters/afterimage","ui/keepsakes"]]
 var failed=false
 var game
 var report=PackedStringArray()
@@ -94,7 +94,7 @@ func run():
 			var name=things.OBJECT[act[1]][0]
 			uses[key].append(name+" · "+act[3])
 	for id in all:
-		if id=="lastglass":continue
+		if id in Book.ENDINGS:continue
 		if game.next.has(id):require(all.has(game.next[id]),"unlisted destination for "+id)
 	report.append("# 放学以后 · 章节与回读索引")
 	report.append("")

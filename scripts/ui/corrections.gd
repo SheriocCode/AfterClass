@@ -22,6 +22,7 @@ const BLUE=Print.BLUE
 const RED=Print.RED
 const TEAL=Print.TEAL
 const PLACE=preload("res://scripts/chapters/atlas_data.gd").PLACE
+const Ledger=preload("res://scripts/ui/lunch_copy.gd")
 const Back=preload("res://scripts/ui/margins.gd")
 const Keys=preload("res://scripts/audio/tin_keys.gd")
 const SHEET=Vector2(936,330)
@@ -217,6 +218,10 @@ func collect(g):
 		add("电话旁","除夕","三十八号","初六改初四。","退了六名，家长也来。" if r.eve_message=="note" else "一响铃我就接。","errand")
 	if r.has("stapler"):
 		add("校刊","四月十三日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
+	if Ledger.real(r):
+		var entry=Ledger.front(r)
+		var event=Ledger.Work.result(r)
+		add("小饭桌","五月一日",Ledger.TITLE[event],entry[0],entry[1],"lunch")
 	clippings.clear()
 	latest=r.get("north_cut","")
 	for id in Summer.SUBJECTS:
@@ -401,6 +406,9 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="lunch":
+		Ledger.draw(ui,day_read)
+		return
 	if kind=="way":
 		var way=preload("res://scripts/play/waybill.gd")
 		for j in 2:

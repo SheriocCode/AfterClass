@@ -100,7 +100,7 @@ func test_preview():
 	tap(g,KEY_DOWN)
 	tap(g,KEY_DOWN)
 	await snap("fold_seven")
-	var p=a.stub(g.ui)*a.row(5,a.STOPS[7].size()).get_center()
+	var p=a.stub(g.ui)*a.row(a.STOPS[7].map(func(link):return link[0]).find("dorm"),a.STOPS[7].size()).get_center()
 	mouse(g,p)
 	await yield_frames()
 	var d=current_scene

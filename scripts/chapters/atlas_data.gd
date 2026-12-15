@@ -21,6 +21,8 @@ const PLACE=[
 	["monday","2000.12.18","星期一   换座"],
 	["snowcut nightline firelight","2001.01.23","除夕   北巷十二号"],
 	["exhibit stapler","2001.04.13","春季作品展"],
+	["noontable","2001.05.01","旧菜站   第五只碗"],
+	["reopen","2006.06","旧菜站   北窗"],
 	["village apricot hill","2001.07.26","北巷   一起回村"],
 	["dorm","2001.09.21","三〇六   下雨的晚上"],
 	["stand","2002.04","西看台   体育课"],
@@ -40,10 +42,11 @@ const PLACES=[
 	["一食堂","breakfast",Vector2(337,194),Vector2(-9,-24),"门口常年停着辆三轮。"],
 	["教学楼","exhibit bags swipe walkout blackrag raincheck lastdesk",Vector2(487,435),Vector2(2,47),"往上两层，往前四年。"],
 	["河湾村","snowcut nightline firelight village apricot hill",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。"],
-	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。"]]
+	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。"],
+	["旧菜站","noontable reopen",Vector2(634,578),Vector2(-9,56),"有人从里面推开了北窗。"]]
 
 const THREAD=[
-	["赵小满","不顺路","newmate duty palace dub snack return village apricot goodbye raincheck"],
+	["赵小满","不顺路","newmate duty palace dub snack return noontable village apricot goodbye raincheck reopen"],
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
@@ -92,4 +95,6 @@ const QUESTION={
 	"goodbye":"那些书卖完以后，还能剩下几个字？",
 	"blackrag":"等考完了，最想做什么？",
 	"raincheck":"第四把伞应该在我的书包里。",
+	"noontable":"四个孩子，架子上怎么多出一只碗？",
+	"reopen":"有个人，给我签了好几年的到。",
 	"lastdesk":"替他带一张，还是给自己留一张？"}

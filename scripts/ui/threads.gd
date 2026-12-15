@@ -23,6 +23,12 @@ static func entries(who):
 # A player's own words, not a progress grade. The second line is the untravelled fork.
 static func forks(key,r):
 	match key:
+		"noontable","reopen":
+			var work=preload("res://scripts/play/noon_work.gd")
+			var how=work.result(r)
+			if how!="guest":return [work.LABEL[how],"再去一趟旧菜站。"]
+			var marks=work.marks(r)
+			if marks.size():return [marks[0]+"。","想改还有时间。"]
 		"duty":
 			if r.has("pouch_way"):
 				var hidden=preload("res://scripts/play/waybill.gd").hidden(r.pouch_way)

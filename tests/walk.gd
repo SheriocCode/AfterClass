@@ -168,7 +168,7 @@ func run(g):
 			if id=="book" and i in [0,1,4]: await shot(g,"page"+str(g.notebook.current))
 			if i==0 or (i==1 and id in ["book","return"]): await shot(g,id)
 			g.use()
-	await campaign(g,[["snowcut",2299.527,1.087],["nightline",2300.741,-.945],["firelight",2302.219,-.973],["exhibit",1.213,3.941],["stapler",1.224,-3.08],["village",1709.19,-5.354],["apricot",1709.517,-14.612],["hill",1714.763,-42.047],["dorm",712.,2.392],["stand",1248.655,3.73],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["blackrag",2100.067,-3.377],["raincheck",2103.791,-3.687],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79]])
+	await campaign(g,[["snowcut",2299.527,1.087],["nightline",2300.741,-.945],["firelight",2302.219,-.973],["exhibit",1.213,3.941],["stapler",1.224,-3.08],["noontable",2601.82,-1.622],["village",1709.19,-5.354],["apricot",1709.517,-14.612],["hill",1714.763,-42.047],["dorm",712.,2.392],["stand",1248.655,3.73],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["blackrag",2100.067,-3.377],["raincheck",2103.791,-3.687],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79],["reopen",2598.248,-.961]])
 	print("STORY_OK ",g.phase)
 	assert(g.ui.final and g.truth)
 	await shot(g,"end")
@@ -308,6 +308,9 @@ func campaign(g,items):
 				await settle(g)
 				await shot(g,"signature")
 			if id=="exhibit" and i==2: await shot(g,"april")
+			if id in ["lastglass","blackrag"] and (g.ui.caption.contains("有个蓝边碗") or g.ui.caption.contains("粉笔头扔了")):
+				await settle(g)
+				await shot(g,id+"_bowl")
 			if id=="stapler" and i==3:
 				await settle(g)
 				await shot(g,"spring")

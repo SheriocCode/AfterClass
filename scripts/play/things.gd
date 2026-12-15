@@ -40,6 +40,8 @@ const DAYS=[
 	["monday","Rubber Pen Daily"],
 	["snowcut nightline firelight","Sugar Note Stub"],
 	["exhibit stapler","Stub Rubber Pen"],
+	["noontable","Rubber Pen Sugar"],
+	["reopen","Ride Film Note"],
 	["village","Ride Sugar Change"],
 	["apricot hill","Key Sugar Ride"],
 	["dorm","Sugar Pen Daily"],
@@ -52,6 +54,11 @@ const DAYS=[
 # Scope, item, anchor, landmark, gesture, nearby sound and incident.
 # Two different items may lead to the same place, but never compete for R.
 const USES={
+	"wedge":["noontable","Rubber","latch","北窗的插销","垫住松动的窗扇","green_bead",[
+		"周远|我把橡皮往底下一塞。","赵小满|好了？","周远|好了。","赵小满|……再拿出来一下。",
+		"周远|窗子又响了。","赵小满|嗯，还是你垫上吧。等会儿我妈回来了，你再给她演一回。"]],
+	"market_note":["reopen","Note","sign_today","牌子背后","把路上抄的字别进去","paper",[
+		"周远|我把纸摊开，背面朝外，别进黑板缝里。","周远|上面有两个电话号码。当年我给厂里打一个，她给我拨一个。"]],
 	"moon":["stop alight","Ride","seatglass","车窗边","把票贴在玻璃上","paper",[
 		"周远|票角的豁口正好缺一小块。我拿它套住窗外的月亮。","周远|一拐弯，没套住。",
 		"小孩|师傅，往回开一点点儿。","司机|又怎么啦？","小孩|有个人把月亮掉路上了。"]],

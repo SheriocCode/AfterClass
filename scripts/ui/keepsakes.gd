@@ -1,6 +1,7 @@
 extends RefCounted
 # A still life, not a checklist. The photographs, dust marks and handwriting
 # are the player's. No picture is synthesized when a slot is absent.
+const Ledger=preload("res://scripts/ui/lunch_copy.gd")
 const Paper=preload("res://scripts/ui/paper_ink.gd")
 const Tracks=preload("res://scripts/audio/score.gd")
 const Blue=Color("254566")
@@ -116,6 +117,10 @@ func collect(g,reset=true):
 			for raw in strip:
 				var negative=summer.develop(raw)
 				if negative:loop.append(negative)
+	if Ledger.real(r):
+		state.noon=Ledger.keep(r)
+		var label=Ledger.TITLE[Ledger.Work.result(r)]
+		add("ledger",label,"2001.05.01",Ledger.post(r))
 	var img=g.spring.read_drawing(r.get("charcoal"))
 	if not img.is_empty():
 		var byline="周远  赵小满" if state.both else "一长一短"
@@ -344,7 +349,14 @@ func foldout(u):
 func front_side(u,page):
 	var d=u.press
 	paper(u,SIZE.x,SIZE.y,Color("e6dcc0") if page.key=="sketch" else Color("ede5cf"))
-	if page.key=="county":foldout(u)
+	if page.key=="ledger":
+		d.print_ink(u,"小 饭 桌     ·     午 后",Vector2(-283,-184),26,Print,d.hand)
+		d.print_ink(u,"值班   吴秋兰",Vector2(284,-185),22,Sepia,d.hand,2)
+		d.rule(u,Vector2(-285,-165),Vector2(282,-167),Color(Print,.76),1.6)
+		d.rule(u,Vector2(-278,165),Vector2(284,161),Color(Print,.66),1.)
+		d.rule(u,Vector2(-279,170),Vector2(283,166),Color(Print,.56),1.)
+		Ledger.draw(u,state.noon)
+	elif page.key=="county":foldout(u)
 	elif page.key=="quote":
 		u.replay.ticket(u,page.texture,597.)
 	elif page.key in ["rail","ticket"]:draw_art(u,page)

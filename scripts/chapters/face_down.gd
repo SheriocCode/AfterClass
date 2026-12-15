@@ -243,7 +243,7 @@ func recall(g,id):
 	if not sealed:return
 	if id=="findname":
 		var exchange=["周远|我的呢？","赵小满|在我这儿。我没看。","周远|折了几道啊，小这么多？","赵小满|你那会儿一直拿手盖着。我就照着你手心折的。"]
-		var at=g.timeline.find("赵小满|不记得。")+1
+		var at=g.scenario.anchor(g.timeline,"dont_remember")+1
 		g.timeline=g.timeline.slice(0,at)+exchange+g.timeline.slice(at)
 	if id=="parcel" and sealed&1:
 		g.timeline+=["田昊|奶奶这回在下面写了个名字，挺熟吧？" if seen&1 else "田昊|你看底下那个名儿。田桂香，我奶奶。","周远|这是第四遍？" if seen&1 else "周远|写得真齐整。","田昊|她一笔一划教我写字，到头来我以为她不会。"]
