@@ -10,6 +10,9 @@ const Market=preload("res://scripts/chapters/market_day.gd")
 const Work=Market.Work
 const Lab=preload("res://scripts/chapters/computer_class.gd")
 const Way=Lab.Way
+const Ringer=preload("res://scripts/chapters/clock_street.gd")
+const Beat=Ringer.Beat
+const Slip=preload("res://scripts/ui/clock_stub.gd")
 const Disk=preload("res://scripts/ui/soft_disk.gd")
 const Lunch=preload("res://scripts/ui/lunch_copy.gd")
 var replies={}
@@ -61,6 +64,7 @@ func register_events():
 	cues_for("chapters/north_lane","event","north_")
 	cues_for("chapters/eve","event")
 	cues_for("chapters/market_day","event")
+	cues_for("chapters/clock_street","event")
 	cues_for("chapters/computer_class","event")
 
 func check_lines(s,id,rows,owner):
@@ -265,12 +269,62 @@ func lab_report(s):
 		var key=Lab.Register.kind(setting)
 		outputs.append("| %s | %s | %s |"%[{"blank":"留空","rows":"另起一行","wide":"越过纸边"}[key],Lab.Register.RESPONSES[key][0].get_slice("|",1),Lab.Register.DECEMBER[key][0].get_slice("|",1)])
 
+func check_clock(s):
+	var path=s.origins.get("watchdesk","scripts/chapters/clock_street.gd")
+	for id in ["take_watch","watchdesk","clock_door","clock_then","clock_school","bell_unhook","nap_old","nap_new"]:
+		require(s.lines.has(id),"Missing watchmaker scene "+id)
+	for key in ["watchdesk","clock_door"]:
+		require(s.next.get(key)=="noontable" and s.next.get("take_watch")=="watchdesk","Cannot return the clock from "+key)
+	require("watchdesk" in destinations.get("noontable",[]),"Clock not reachable before chalk")
+	var expected={"clock_door":"!clock_back","bell_unhook":"!clock_back","take_watch":"!clock_day","watchdesk":"!clock_test","plan_nap":"!clock_nap"}
+	for id in expected:require(s.lines.has(id) and s.lines[id].count(expected[id])==1,"Watchmaker cue "+expected[id]+" missing from "+id)
+	if s.lines.has("clock_school"):
+		var wall=s.lines.clock_school
+		require(wall.count("!clock_same")==1 and wall.count("!clock_loose")==1 and wall.find("!clock_same")<wall.find("!clock_loose"),"Missing reset after class signal")
+	for series in [Beat.DIAL,Beat.FACE,Beat.SEAT,Beat.WORDS,Ringer.SALE,Ringer.JUNE,Ringer.WAIT,Ringer.PHOTO,Slip.NOTES,Slip.RESPONSES]:
+		require(series.size()==Beat.TIMES.size(),"Unmatched alarm time")
+	for row in Way.CUTS+[""]:
+		if require(Ringer.WINDOWS.has(row),"Missing window for "+row):check_lines(s,"clock.window."+row,Ringer.WINDOWS[row],path)
+	if not failures.is_empty():return
+	for i in Beat.TIMES.size():
+		var k=str(Beat.TIMES[i])
+		var info={"watch_time":Beat.TIMES[i]}
+		require(Beat.valid(info) and Beat.index(info)==i and Slip.back(info)!=Slip.RESPONSES[i],"Forgot the early stub at "+k)
+		info.noon_voice="help"
+		require(Slip.back(info)==Slip.RESPONSES[i] and Slip.note(info)==Slip.NOTES[i],"Wrong lunch at "+k)
+		check_lines(s,"clock.lunch."+k,Ringer.SALE[i],path)
+		check_lines(s,"clock.last."+k,Ringer.JUNE[i],path)
+		check_lines(s,"clock.echo."+k,Ringer.WAIT[i],path)
+		check_lines(s,"clock.photo."+k,[Ringer.PHOTO[i]],path)
+
+func clock_report():
+	outputs.append("")
+	outputs.append("## 对街的钟")
+	outputs.append("")
+	outputs.append("主路照常去挂小黑板。可选的去处在门上方，或从 G 的旧菜站进入修表铺。两条回来的路都保留椅子、算珠和针脚。从珠帘出去，取钟单空着，回来还可以再试。")
+	outputs.append("")
+	outputs.append("窗边那张图取决于十月。第一次见小满的人从最后一行开始。")
+	outputs.append("")
+	outputs.append("| 十七号机 | 五月从对面看 |")
+	outputs.append("| --- | --- |")
+	for cut in Way.CUTS+[""]:outputs.append("| %s | %s |"%[Disk.NAME[cut] if cut!="" else "没有上机记录",Ringer.WINDOWS[cut][0].get_slice("|",1)])
+	outputs.append("")
+	outputs.append("在[工作台](../scripts/play/alarm_hand.gd)上下调铜片，可以请小满帮忙。五次过中线后由[摆动规则](../scripts/play/pendulum.gd)判定。只在按下确认挂回去时记录时间，[取钟单](../scripts/ui/clock_stub.gd)和[对街台本](../scripts/chapters/clock_street.gd)共读这一笔。饭铃在挂牌时响，跟小满写哪种周日计划分开算。")
+	outputs.append("")
+	outputs.append("| 饭铃 | 吃饭时 | 毕业照 | 五年后回去看钟 | 等到换班 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	for i in Beat.TIMES.size():
+		outputs.append("| %s | %s | %s | %s | %s |"%[Beat.DIAL[i],Ringer.SALE[i][0].get_slice("|",1),Ringer.PHOTO[i].get_slice("|",1),Ringer.JUNE[i][0].get_slice("|",1),Ringer.WAIT[i][0].get_slice("|",1)])
+	outputs.append("")
+	outputs.append("县中绿钟的修理单可单独读。十月踮过脚的玩家能认出躲在分针后面的红针。全墙对表后，离开这一段必须恢复指针、光线、视角和报时声。")
+
 func check(s):
 	register_events()
 	check_graph(s)
 	for id in s.lines:check_lines(s,id,s.lines[id],s.origins[id])
 	check_anchors(s)
 	check_lab(s)
+	check_clock(s)
 	check_data(s)
 	return failures.is_empty()
 
@@ -331,6 +385,7 @@ func build(s):
 		var row=pick[2]
 		outputs.append("| %s | %s | %s | %s | %s | %s |"%[link(pick[3],pick[0]),pick[1],row[0],link(s.origins[row[2]],row[2]),row[1],link(s.origins[row[3]],row[3])])
 	lab_report(s)
+	clock_report()
 	flow_report(s)
 	outputs.append("")
 	outputs.append("## 走到哪里")

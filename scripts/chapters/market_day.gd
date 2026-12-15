@@ -78,8 +78,7 @@ const LINES={
 	"plan_post":["赵小满|我不带。就在这儿挂个兜。","周远|小满写了四行。画一张，放进去。下星期来，换一张。",
 		"吴秋兰|那你给谁换？","赵小满|我也想好了。","周远|她把粉笔递还给我。这回，我接住了。","!shop_july"],
 	"plan_nap":["赵小满|我改主意了。妈，你先别忙。","周远|她写，星期日午后一时至二时，歇晌。",
-		"吴秋兰|花一上午挂块不做买卖的牌。","周远|阿姨回去盛了一锅面。我们吃完，她还没从里间出来。",
-		"赵小满|嘘。她睡着了。","周远|小满把墙上的钟摘下来，拿到街对面去了一趟。我问她干什么。","赵小满|让修表的拨慢了一刻。","!shop_july"],
+		"吴秋兰|花一上午挂块不做买卖的牌。","!clock_nap","!shop_july"],
 	"hold_chalk":["!shop_stubs","周远|我刚要把那几个粉笔头扔了。小满把碗往我这头一推。",
 		"赵小满|放这儿。没考完呢。","周远|这个还拿来装饭吗？","赵小满|它去年就磕通了。跟我妈要的，来搁粉笔。谁扔谁天天倒垃圾。",
 		"周远|碗沿上粘着一圈胶布。我把剩下的白粉笔拣出来，沿着缺口排了半圈。","!shop_release"],
@@ -164,7 +163,7 @@ func enter(g,later):
 	g.snd.hum.volume_db=-41.
 	g.place(P+Vector3(.903,.0,2.581),P+Vector3(-.438,1.064,-1.284))
 	g.snd.fx("bowl_edge",-19.,.824)
-	g.ui.tip("门边的牌子，字又描过一遍。" if later else "门口那块小黑板，挂出去就开张。",4.3)
+	g.ui.tip("门边的牌子，字又描过一遍。" if later else "门口挂着小黑板。抬头看看，钟怎么不走了？",4.3)
 
 func leave(g):
 	if not running:return
@@ -285,6 +284,7 @@ func event(g,cmd):
 				g.timeline.insert(3,"赵小满|我打过。")
 			if g.read.has("her_hands"):g.timeline+=["赵小满|手伸出来。","周远|我把手贴到那条线底下。","赵小满|还是长一公分。"]
 			else:g.timeline+=["周远|风把窗子推开了一条缝。她从外面往里推，我从里面往外推。"]
+			g.timeline+=g.clocks.later(g.read)
 			g.timeline.append("!end")
 		_:push_error("Unknown market cue "+cmd)
 	return false

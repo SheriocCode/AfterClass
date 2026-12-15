@@ -42,6 +42,7 @@ const DAYS=[
 	["snowcut nightline firelight","Sugar Note Stub"],
 	["exhibit stapler","Stub Rubber Pen"],
 	["noontable","Rubber Pen Sugar"],
+	["watchdesk","Rubber Pen Sugar"],
 	["reopen","Ride Film Note"],
 	["village","Ride Sugar Change"],
 	["apricot hill","Key Sugar Ride"],
@@ -58,6 +59,8 @@ const USES={
 	"cover":["terminal send_17","Pen","lab_print","针式打印机","在纸条上点两颗点","pencil",[
 		"周远|我从纸边上撕下来一截，照她的窗户点了两个点。","赵小满|你把它扣起来，圆成一个圈。",
 		"周远|两颗点刚好挨在一起。","赵小满|给我，放软盘套里。"]],
+	"tag":["watchdesk","Pen","clock_tag","领表单","给她的名字画个记号","pencil",[
+		"周远|两条蓝杠，一条长，一条短。","赵小满|画根辫子吧，省得我爸又把我的领表单跟我爷爷的混一块儿。","周远|我给她扎了两根。","赵小满|行，都领回去。"]],
 	"wedge":["noontable","Rubber","latch","北窗的插销","垫住松动的窗扇","green_bead",[
 		"周远|我把橡皮往底下一塞。","赵小满|好了？","周远|好了。","赵小满|……再拿出来一下。",
 		"周远|窗子又响了。","赵小满|嗯，还是你垫上吧。等会儿我妈回来了，你再给她演一回。"]],

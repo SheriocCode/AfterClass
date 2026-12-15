@@ -18,6 +18,7 @@ const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
 	"terminal":"十七号机","send_17":"演示键","lab_retry":"再走那两条路","lab_shoes":"丢下的鞋套","lab_clock":"不走的挂钟","lab_leaf":"窗台的槐叶","lab_log":"上机簿","lab_print":"打印机","lab_names":"另一台电脑",
+	"take_watch":"慢下来的钟","watchdesk":"两只摆","clock_door":"珠帘","clock_cards":"交接班","clock_school":"县中绿钟","clock_other":"另一扇窗","clock_tag":"红头绳","clock_radio":"收音机","clock_rack":"手表","clock_then":"红针",
 	"noontable":"门边小黑板","sit_four":"两张矮桌","counting":"红算珠","stitching":"脚踏缝纫机","reopen":"签到本",
 	"shift_book":"值班表","seam_today":"桌边的布兜","fifth_bowl":"第五只碗","latch":"松动的窗扇","little_apron":"小围裙",
 	"seatglass":"车窗    还有一个空座","stop":"下车铃","alight":"后门","bus":"有人改过的时刻表","notice":"校门口的通知",
@@ -270,6 +271,18 @@ func room_plan(g):
 			stroke(-4.996,-5.031,-4.996,5.113,Fog,3.)
 			stroke(-4.096,-2.143,-1.037,-2.143,Wall,1.37)
 			text("17",2.27,1.98)
+		"watchdesk":
+			anchor=Vector2(g.clocks.HERE.x,.0)
+			paper(-3.566,-3.335,7.132,6.648)
+			box(.0,.0,6.26,5.752,Wall)
+			box(0.,-1.108,3.09,1.108,Graphite,.131)
+			for i in [-1.,1.]:box(.303*i,-1.127,.476,.373,Wall,.146)
+			box(-2.824,-.13,.65,3.8,Graphite,.137)
+			box(-.651,2.669,5.116,.528,Wall,.102)
+			stroke(-2.572,-2.55,2.556,-2.55,Fog,2.)
+			for j in range(8):box((j-3.5)*.621,-2.594,.403,.307,Graphite,.182)
+			text("旧 菜 站",.82,3.069)
+			text("柜 台",-1.67,2.631)
 		"noontable","reopen":
 			anchor=Vector2(g.market.P.x,0.)
 			paper(-4.33,-3.89,8.66,7.841)

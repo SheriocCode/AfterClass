@@ -23,6 +23,7 @@ const PLACE=[
 	["snowcut nightline firelight","2001.01.23","除夕   北巷十二号"],
 	["exhibit stapler","2001.04.13","春季作品展"],
 	["noontable","2001.05.01","旧菜站   第五只碗"],
+	["watchdesk","2001.05.01    11:40","对街   赵记钟表"],
 	["reopen","2006.06","旧菜站   北窗"],
 	["village apricot hill","2001.07.26","北巷   一起回村"],
 	["dorm","2001.09.21","三〇六   下雨的晚上"],
@@ -57,7 +58,7 @@ const PLACES=[
 		{"margin":["bells","她进门叫了一声奶奶。","小满在河对面等车。"],"me":Vector2(-39,-6),"paste":Vector2(14,134),"lane":[Vector2(816,221),Vector2(807,259),Vector2(790,314),Vector2(766,333),Vector2(717,366)]}],
 	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。",
 		{"margin":["silk","前一个人只等下课铃。","广播站里还亮着灯。"],"me":Vector2(-6,37),"paste":Vector2(66,26),"lane":[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
-	["旧菜站","noontable reopen",Vector2(634,578),Vector2(-9,56),"有人从里面推开了北窗。",
+	["旧菜站","noontable watchdesk reopen",Vector2(634,578),Vector2(-9,56),"有人从里面推开了北窗。",
 		{"margin":["wedge","那块橡皮卡在窗框里。","挂钟快走到十二点了。"],"me":Vector2(29,-26),"paste":Vector2(-59,-35),"lane":[Vector2(625,538),Vector2(651,516),Vector2(684,447)]}],
 	["微机室","terminal send_17",Vector2(293,303),Vector2(-7,-39),"两张凳子，一副方向键。",
 		{"margin":["cover","圆起来，两个点就挨上了。","十七号的鼠标底下压着张纸。"],"me":Vector2(-22,25),"paste":Vector2(49,29),"lane":[Vector2(308,315),Vector2(344,317),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}]]
@@ -69,7 +70,7 @@ const THREAD=[
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
 	["李佳","没署名","duty terminal rank monday exhibit camera blackrag"],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
-	["小时候","过了桥","stop blink terminal player roll snowcut village apricot lastdesk"]]
+	["小时候","过了桥","stop blink terminal player roll snowcut watchdesk village apricot lastdesk"]]
 
 # Defaults only hint at the loose end, and never assert a choice that wasn't made.
 const QUESTION={
@@ -113,6 +114,7 @@ const QUESTION={
 	"goodbye":"那些书卖完以后，还能剩下几个字？",
 	"blackrag":"等考完了，最想做什么？",
 	"raincheck":"第四把伞应该在我的书包里。",
+	"watchdesk":"两只钟，要不要在同一刻响？",
 	"noontable":"四个孩子，架子上怎么多出一只碗？",
 	"reopen":"有个人，给我签了好几年的到。",
 	"lastdesk":"替他带一张，还是给自己留一张？"}

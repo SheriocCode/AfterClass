@@ -20,6 +20,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/night_study.gd"),
 	preload("res://scripts/chapters/eve.gd"),
 	preload("res://scripts/chapters/market_day.gd"),
+	preload("res://scripts/chapters/clock_street.gd"),
 	preload("res://scripts/chapters/north_lane.gd"),
 	preload("res://scripts/chapters/dormitory.gd"),
 	preload("res://scripts/chapters/last_pe.gd"),

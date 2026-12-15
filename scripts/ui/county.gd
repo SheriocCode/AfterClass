@@ -225,7 +225,7 @@ const KEEPS={
 	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
 	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","player":"Tape","roll":"Tape",
-	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","terminal":"Pen","send_17":"Daily","noontable":"Rubber","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key",
+	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","terminal":"Pen","send_17":"Daily","noontable":"Rubber","watchdesk":"Pen","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key",
 	"dorm":"Sugar","stand":"Plane","bags":"Daily","swipe":"Daily","walkout":"Note","camera":"Film","goodbye":"Film",
 	"blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
 func keepsake(id):

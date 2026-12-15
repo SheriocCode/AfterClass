@@ -55,6 +55,7 @@ const NOTES={
 	"return":["课桌背面","螺丝帽一个，断掉的三角板一块。","有个钩子，一直往外翘。","上头挂过两个书包。"],
 	"underline":["我抄下的","写到一半，突然忘了是谁先说的。","想再听一遍。","往前翻，能找到那天的日子。"]}
 static func note(kind,facts):
+	if kind=="clock":return preload("res://scripts/ui/clock_stub.gd").back(facts)
 	if kind=="keyboard":return preload("res://scripts/ui/soft_disk.gd").back(facts)
 	if kind=="lunch":return preload("res://scripts/ui/lunch_copy.gd").back(facts)
 	if kind=="way" and facts.has("pouch_way") and not facts.pouch_way[0].is_empty():

@@ -50,14 +50,20 @@ func load_chime(g):
 			voices.append(key)
 	for j in 4:voices[j].stream=g.snd.bank.rerecord if j<2 else g.snd.bank.tine
 
+var clock_stub=preload("res://scripts/ui/clock_stub.gd").new()
 var trace=preload("res://scripts/ui/soft_disk.gd").new()
 
 func stop():
 	trace.stop()
+	clock_stub.stop()
 	beat=-1
 	for voice in voices:voice.stop()
 
 func play(g):
+	if entries[cursor][5]=="clock":
+		folded_back=false
+		clock_stub.ring(g,day_read)
+		return
 	if entries[cursor][5]=="keyboard":
 		folded_back=false
 		trace.play(day_read)
@@ -232,6 +238,9 @@ func collect(g):
 		var entry=Ledger.front(r)
 		var event=Ledger.Work.result(r)
 		add("小饭桌","五月一日",Ledger.TITLE[event],entry[0],entry[1],"lunch")
+	if r.has("watch_time"):
+		var note=clock_stub.note(r)
+		add("取钟单","五月一日",clock_stub.Beat.SEAT[clock_stub.Beat.index(r)],note[0],note[1],"clock")
 	clippings.clear()
 	latest=r.get("north_cut","")
 	for id in Summer.SUBJECTS:
@@ -357,7 +366,7 @@ func input(g,ev,key,click):
 		if click:
 			if over>=0:select(over)
 			elif REMINDER.has_point(pos):reveal=not reveal
-			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard"]:play(g)
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock"]:play(g)
 			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
 			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
 			elif ribbon:turn_over()
@@ -372,6 +381,7 @@ func advance(dt):
 	now+=dt
 	play_step(dt)
 	trace.tick(dt)
+	clock_stub.step(dt)
 
 func label(ui,words,x,y,px=25,col=BLUE,centre=true):
 	Print.ink(ui,words,Vector2(x,y),px,col,centre)
@@ -417,6 +427,9 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="clock":
+		clock_stub.draw(ui,day_read)
+		return
 	if kind=="keyboard":
 		trace.draw(ui,day_read)
 		return
@@ -932,6 +945,8 @@ func draw(ui):
 	d.print_ink(ui,"往前翻",Vector2(2,661),23,gray if start==0 else milky,d.hand,0,1)
 	d.print_ink(ui,"往后翻",Vector2(450,661),23,gray if start+PAGES>=entries.size() else milky,d.hand,2,1)
 	d.print_ink(ui,"%d   /   %d"%[cursor+1,entries.size()],Vector2(222,660),21,gray,d.narrow,1,1)
+	if note[5]=="clock":
+		d.print_ink(ui,"R    停在这儿" if clock_stub.at>=.0 else "R    听听饭铃",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="keyboard" and not day_read.lab_keys.is_empty():
 		d.print_ink(ui,"R    停在这儿" if trace.time>=.0 else "R    重走一遍",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="duet":

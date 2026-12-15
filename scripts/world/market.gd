@@ -79,6 +79,7 @@ func build(g):
 	light.shadow_enabled=true
 	light.shadow_bias=.037
 	light.shadow_normal_bias=.24
+	preload("res://scripts/world/clock_type.gd").mark(g,node,Vector3(2.728,2.814,-2.996))
 	sign=ink(g,"",BOARD,.129,"d7d9ae")
 	sign.rotation.z=-.023
 	chalk=ink(g,"",BOARD+Vector3(.029,-.216,0.),.052,"d7c484")
@@ -111,7 +112,7 @@ func build(g):
 		names.append(name)
 	place_chart(g)
 	ink(g,"早   市",Vector3(-.96,3.12,-11.862),.341,"753631")
-	ink(g,"修     鞋",Vector3(3.424,3.12,-11.865),.295,"504136")
+	ink(g,"修     表",Vector3(3.424,3.12,-11.865),.295,"504136")
 	# The needle always runs through this local point. One shared strip is
 	# inspected on the machine, then folded onto the table's front edge.
 	cloth=MeshInstance3D.new()
@@ -269,7 +270,10 @@ func enter(g,is_later):
 	chalk.text=Work.NOTICE[route] if is_later else "下  午    等  人  接"
 	notice.text="午后   吴秋兰\n晚上   王素梅\n门窗   赵小满" if not is_later else "人走  把灯关了\n门口留一盏"
 	open_ledger(route)
-	set_clock(17.*60.+7. if is_later else 11.*60.+47.)
+	parts.Winder.visible=is_later and r.has("watch_time")
+	parts.Dinner.visible=true
+	parts.Dinner.rotation.z=-r.get("watch_time",8)*TAU/60.
+	set_clock(17.*60.+7. if is_later else (11.*60.+40. if r.has("watch_time") else 11.*60.+33.))
 	light.light_energy=1.381 if is_later else .036
 	shade.light_energy=.183 if is_later else .32
 	glint.light_energy=.083 if is_later else .165

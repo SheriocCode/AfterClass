@@ -11,6 +11,7 @@ from forms import *
 from seeds import oval,blade
 from lanes import locust,road_bike,tricycle
 import treadle
+import clockface
 
 R=Random(20010501)
 u=R.uniform
@@ -334,16 +335,13 @@ def objects():
     p.box(-2.428,2.524,-2.584,1.218,.064,.108,'a79e80',METAL)
     p.rod((-2.984,2.475,-2.58),(-1.864,2.475,-2.58),.018,'f6f6df',LAMP,10)
     # Clock over the door to the alley.
-    for r,z,c in [(.205,-3.075,INK),(.18,-3.023,'cfbc96')]:
-        p.rod((2.728,2.814,-3.136),(2.728,2.814,z),r,c,WOOD,32)
-    for j in range(12):
-        a=tau*j/12
-        p.rod((2.728+.155*cos(a),2.814+.155*sin(a),-3.019),(2.728+.138*cos(a),2.814+.138*sin(a),-3.019),.004,INK)
-    for label,dz,length,width in [("SmallHand",-3.012,.102,.008),("LargeHand",-3.002,.139,.005)]:
-        hand=Part(label)
-        hand.rod((0,-.014,0),(0,length,0),width,'41281e')
-        hand.finish((2.728,2.814,dz))
-    p.rod((2.728,2.814,-3.01),(2.728,2.814,-2.99),.016,'7b4838')
+    clockface.movement(p,2.728,2.814,-3.027,'SmallHand','LargeHand','Dinner')
+    key=Part('Winder')
+    for i in [-1,1]:clockface.hoop(key,2.728+i*.018,2.568,-3.031,.019,.004,'c18c41',METAL,16)
+    key.box(2.728,2.541,-3.031,.011,.065,.012,'c18c41',METAL)
+    key.box(2.728,2.506,-3.031,.018,.021,.013,'a7733b',METAL)
+    key.pipe([(2.728,2.632,-3.099),(2.731,2.576,-3.043),(2.724,2.569,-3.017),(2.706,2.621,-3.036)],.003,'994332',FABRIC)
+    key.finish()
     # fifth stool, flask case, small folding stool legs, wall repairs
     p.slab(1.275,.341,-2.612,.394,.048,.326,'986440',WOOD,.012,.005,.26)
     for i in [-1,1]:

@@ -73,6 +73,7 @@ func _initialize():
 	layouts([])
 	assert(plans==360 and spare>0 and spare<valid)
 	samples()
-	assert(Book.EXITS.noontable==["village","dorm"])
+	assert(Book.EXITS.noontable==["village","dorm","watchdesk"])
+	assert(Book.EXITS.watchdesk==["noontable"] and Book.EXITS.clock_door==["noontable"])
 	print("TABLE_RULES_PASS layouts=",plans," swaps=",swap_count," needs=",valid," spare=",spare," stitch=201")
 	quit(0)

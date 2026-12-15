@@ -39,6 +39,22 @@ func market_day():
 			assert(g.read.noon_rank)
 	await walk(2601.806,1.825)
 	await walk(2601.82,-1.622)
+	var before_seat=g.read.get("noon_seats",[]).duplicate()
+	var before_cloth=g.read.get("noon_stitch",PackedByteArray()).duplicate()
+	await interact("take_watch")
+	assert(g.phase=="watchdesk" and g.clocks.running and not g.market.running)
+	if second and not alternate:
+		await walk(3402.346,1.934)
+		await interact("clock_door")
+		assert(not g.read.has("watch_time"))
+	else:
+		await walk(3400.153,.562)
+		await interact("watchdesk")
+		var chosen=15 if second else (0 if alternate else -15)
+		assert(g.read.watch_time==chosen and "take_watch" not in g.offered())
+	assert(g.phase=="noontable" and g.market.running and not g.clocks.running)
+	assert(g.read.get("noon_seats",[])==before_seat and g.read.get("noon_stitch",PackedByteArray())==before_cloth)
+	print("WATCH_ROUTE_PASS ",g.read.get("watch_time","no pin"))
 	await interact("noontable")
 	var expect=("post" if alternate else "nap") if second else ("teach" if alternate else "carry")
 	assert(g.market.Work.result(g.read)==expect)
@@ -341,6 +357,19 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.clocks.game:
+		if second:tap(KEY_F)
+		else:
+			for j in 3:tap(KEY_DOWN)
+		for tick in 245:
+			if v.dial:break
+			await tree.physics_frame
+		assert(v.dial and v.passed)
+		if second:tap(KEY_RIGHT)
+		elif not "--reverse-tape" in OS.get_cmdline_user_args():tap(KEY_LEFT)
+		tap(KEY_E)
+		assert(not g.ui.game)
+		return
 	if v==g.lab.sample:
 		if second:
 			tap(KEY_RIGHT)

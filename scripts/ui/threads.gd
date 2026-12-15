@@ -29,6 +29,11 @@ static func forks(key,r):
 				"windows":return ["一根绳上亮起好多灯。","再陪她走一回早读。"]
 				"pair":return ["她在全班面前念了我的名字。","只把这张盘留给我。"]
 			if r.has("lab_keys"):return ["门牌上有两个地址。","还没轮到我上去。"]
+		"watchdesk":
+			var clock=preload("res://scripts/play/pendulum.gd")
+			var i=clock.index(r)
+			if i!=-1:return [clock.FACE[i]+"开饭。","再拨一回红针。"]
+			if r.has("clock_door"):return ["小满拿筷子敲了碗。","还没听过这只钟。"]
 		"noontable","reopen":
 			var work=preload("res://scripts/play/noon_work.gd")
 			var how=work.result(r)

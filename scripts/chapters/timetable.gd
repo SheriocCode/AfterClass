@@ -22,7 +22,7 @@ const CHAPTERS=[
 	"ride downhill palace paper study racks uphill dub dub_gate snack",
 	"girl book drawer orange podium door window four five home",
 	"player satchel answer roll receipt rewind return tin peel exit father saddle gate",
-	"monday snowcut nightline firelight exhibit stapler noontable village apricot hill dorm stand bags swipe walkout",
+	"monday snowcut nightline firelight exhibit stapler noontable watchdesk village apricot hill dorm stand bags swipe walkout",
 	"camera goodbye blackrag raincheck",
 	"lastdesk lastglass reopen"
 ]
@@ -44,7 +44,7 @@ const TIMES={
 	"bus":"六月 · 县中","soda":"十月 · 放学后","terminal":"十月 · 微机室","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
 	"slip":"十一月 · 年级组","ride":"十一月 · 后街口","racks":"十一月 · 回程","dub":"十一月 · 后街","snack":"傍晚 · 冷面摊",
 	"podium":"十二月 · 讲台","window":"十二月 · 楼道","roll":"十二月 · 操场","return":"十二月 · 散会",
-	"father":"十二月 · 初雪","snowcut":"除夕 · 堂屋","nightline":"除夕 · 电话","firelight":"除夕 · 门边","exhibit":"四月 · 作品展","noontable":"五一 · 旧菜站","reopen":"六月 · 旧菜站","village":"七月 · 北巷","apricot":"七月 · 奶奶家","hill":"七月 · 庙坡","dorm":"九月 · 雨夜","stand":"四月 · 西看台","bags":"五月 · 晚自习","swipe":"五月 · 东楼梯","walkout":"五月 · 熄灯后",
+	"father":"十二月 · 初雪","snowcut":"除夕 · 堂屋","nightline":"除夕 · 电话","firelight":"除夕 · 门边","exhibit":"四月 · 作品展","noontable":"五一 · 旧菜站","watchdesk":"五一 · 修表铺","reopen":"六月 · 旧菜站","village":"七月 · 北巷","apricot":"七月 · 奶奶家","hill":"七月 · 庙坡","dorm":"九月 · 雨夜","stand":"四月 · 西看台","bags":"五月 · 晚自习","swipe":"五月 · 东楼梯","walkout":"五月 · 熄灯后",
 	"goodbye":"六月 · 站牌旁","blackrag":"六月 · 雷雨","raincheck":"六月 · 晚自习"
 }
 
@@ -74,7 +74,7 @@ const PAGES={
 	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
 	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
 	"snowcut":"七  除夕 · 剪窗花","nightline":"七  电话接力","firelight":"七  院里的旺火",
-	"exhibit":"七  春季作品展","noontable":"七  第五只碗",
+	"exhibit":"七  春季作品展","noontable":"七  第五只碗","watchdesk":"七  对街的钟",
 	"village":"七  河湾村口","apricot":"七  北巷十二号","hill":"七  社庙的石阶",
 	"dorm":"七  三〇六寝室","stand":"七  体育课",
 	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
@@ -90,7 +90,8 @@ const EXITS={
 	"ray":["blink"],"seatglass":["stop"],
 	"downhill":["palace"],"uphill":["snack","dub"],
 	"receipt":["return"],"rewind":["receipt"],
-	"noontable":["village","dorm"]}
+	"noontable":["village","dorm","watchdesk"],
+	"take_watch":["watchdesk"],"clock_door":["noontable"],"watchdesk":["noontable"]}
 
 static func routes():
 	var order=PackedStringArray()
