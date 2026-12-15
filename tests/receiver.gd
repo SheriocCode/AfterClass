@@ -60,6 +60,9 @@ func run():
 	assert(t.active)
 	await wait_frames(31)
 	assert(t.playing==2 and t.quality>.95)
+	if DisplayServer.get_name()!="headless":
+		assert(t.box.parts.size()>=8 and t.box.parts.EyeLight.visible)
+		assert(absf(t.box.parts.Needle.position.x-(t.frequency-920.)*.0005)<.0003)
 	await snap("hearing")
 	tap(KEY_SPACE)
 	assert(t.playing==3)

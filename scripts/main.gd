@@ -316,6 +316,11 @@ func _input(ev):
 		score.store_settings(self)
 		ui.tip("旧镜头已"+("开启" if memory_mode else "关闭"),2.)
 		return
+	if key==KEY_F10:
+		ui.large=not ui.large
+		score.store_settings(self)
+		if not ui.paused:ui.tip("对白换成大字了" if ui.large else "对白换回小字了",2.)
+		return
 	if key==KEY_F9:
 		ui.dim_flash=not ui.dim_flash
 		score.store_settings(self)

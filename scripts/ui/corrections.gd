@@ -47,6 +47,66 @@ const PLACE=[
 	["camera goodbye","2002.06","毕业照   东门"],
 	["blackrag raincheck","2002.06.28","最后一次值日   三班"],
 	["lastdesk lastglass","2006.06","放学以后   三班"]]
+const Back=preload("res://scripts/ui/margins.gd")
+const Keys=preload("res://scripts/audio/tin_keys.gd")
+const SHEET=Vector2(936,330)
+const CORNER=Rect2(774,624,342,79)
+const REMINDER=Rect2(-5,86,528,115)
+var folded_back=false
+var reveal=false
+var voices=[]
+var tune=[]
+var beat=-1
+var delay=0.
+var day_read={}
+var slate_chosen=3
+var flip=0.
+var ribbon=false
+
+func load_chime(g):
+	Keys.load_keys(g)
+	if voices.is_empty():
+		for i in 4:
+			var key=AudioStreamPlayer.new()
+			key.process_mode=Node.PROCESS_MODE_ALWAYS
+			g.ui.add_child(key)
+			voices.append(key)
+	for j in 4:voices[j].stream=g.snd.bank.rerecord if j<2 else g.snd.bank.tine
+
+func stop():
+	beat=-1
+	for voice in voices:voice.stop()
+
+func play(g):
+	if entries[cursor][5]!="duet" or tune.size()!=8:return
+	var running=beat>=0
+	stop()
+	if running:return
+	load_chime(g)
+	beat=0
+	delay=0.
+
+func play_step(dt):
+	if beat<0:return
+	delay-=dt
+	if delay>0.:return
+	if beat==16:
+		beat=-1
+		return
+	var pitch=Keys.CALL[beat] if beat<8 else tune[beat-8]
+	if pitch>=0 and AudioServer.get_driver_name()!="Dummy":
+		var voice=voices[(beat%2)+(0 if beat<8 else 2)]
+		voice.pitch_scale=pow(2.,pitch/12.)
+		voice.volume_db=-13.5
+		voice.play()
+	delay+=Keys.PERIOD
+	beat+=1
+
+func turn_over():
+	folded_back=not folded_back
+	flip=.241
+	rustle()
+
 var opened=false
 var entries=[]
 var cursor=0
@@ -81,6 +141,9 @@ func add(page,stamp,name,left,right,kind=""):
 	entries.append([page,stamp,name,left,right,kind])
 func collect(g):
 	var r=g.read
+	day_read=r.duplicate()
+	tune=r.get("duet",[]).duplicate()
+	slate_chosen=r.get("slate_keep",3)
 	quote=r.underline if g.ui.replay.safe_quote(r.get("underline")) else []
 	photo=null
 	art=null
@@ -146,6 +209,9 @@ func collect(g):
 		var im=g.spring.read_drawing(r.charcoal)
 		if not im.is_empty():art=ImageTexture.create_from_image(im)
 		add("画纸","十一月十一日","一长一短","她说长的那个是她，短的才是我。","这张纸，刚好够我们两个人写名字。","sketch")
+	if not tune.is_empty():
+		add("琴谱","十一月十一","米袋上面的琴","前八拍是小满。","后八拍也是小满。" if r.get("duet_by_her") else "后八拍我弹的。","duet")
+	if r.has("trial_row"):add("试机","十一月十一","婚礼摄影","音像店的电视在拍门口。","等我转过来，椅子上多了三张牌。","trial")
 	if r.has("snack"):
 		add("学生票","十一月十一日","在背面写的","两条鱼挤一块儿，倒挺像个八。" if r.has("fish") else "字写歪了，想再写一张。","她把票夹进本子里了。","fish" if r.has("fish") else "promise")
 	if r.has("book"):
@@ -201,13 +267,13 @@ func collect(g):
 		pulled=r.get("paper_torn",false)
 		kg=Scale.Stand.weighed(r.get("paper_sold",[]),pulled)
 		add("旧书摊","六月","八毛钱一斤","阿姨说，这个票给你拿着。","一长条名字刚好够做书签。" if pulled else ("书包一点也没轻。" if kg==0 else "可别把钥匙卖了。"),"balance")
+	if r.has("slate_keep"):
+		var reminder=["她说要是破音，我就在下面跟着唱。","六点的闹钟，纸刚好能遮住。","他爸那天也得往镜头里站一回。","这两扇窗，一扇高一扇低。"][slate_chosen]
+		add("描图纸","六月廿八","等考完了，我想",reminder,"揭下来，手上也全是字。","tracing")
+	if r.has("june_cards"):add("同学录","六月廿八","二十年后","我先写的学校。","她越过中间那条线，在我这边写了时间。","address")
 	empty_room=LastPic.photo(r)
 	if empty_room:
 		add("相机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "同学录好久没这么热闹了。","照片左上角，二〇〇六年六月。" if r.get("recent_era")==2006 else "拍摄日期，二〇〇〇年十月十三日。","recent")
-	if r.has("slate_keep"):
-		var slate=preload("res://scripts/play/slate_face.gd")
-		add("描图纸","六月","等考完了，我想",slate.WANT[r.slate_keep],"—— "+slate.NAMES[r.slate_keep],"underline")
-	if r.has("june_cards"):add("同学录","六月","二十年后","周远写了「县中」。","小满写了「第二节下课」。","return")
 	if r.has("lastdesk"):
 		add("旧课桌","六月","最后一页","两把椅子剩下一把。","我把那张小车票摊在手心。","return")
 	if not quote.is_empty():
@@ -215,6 +281,10 @@ func collect(g):
 func open(g):
 	collect(g)
 	opened=true
+	reveal=false
+	folded_back=false
+	flip=0.
+	ribbon=false
 	final=g.ui.final
 	for row in PLACE:
 		if g.phase in row[0].split(" "):
@@ -242,6 +312,9 @@ func rustle():
 		sound.pitch_scale=1.076 if cursor%2 else .85
 		sound.play()
 func close(g):
+	stop()
+	day_read={}
+	clippings.clear()
 	negative=null
 	opened=false
 	g.pause_game(false)
@@ -252,36 +325,51 @@ func select(n):
 	var before=cursor
 	cursor=clampi(n,0,entries.size()-1)
 	if cursor!=before:
+		stop()
+		folded_back=false
+		flip=0.
 		turn=.258
 		direction=1. if cursor>before else -1.
-		start=clampi(start,maxi(0,cursor-PAGES+1),cursor)
+		start=clampi(cursor if direction>0 else cursor-PAGES+1,0,maxi(0,entries.size()-PAGES)) if abs(cursor-before)>=PAGES else clampi(start,maxi(0,cursor-PAGES+1),cursor)
 		rustle()
 func input(g,ev,key,click):
-	if key in [KEY_B,KEY_I,KEY_ESCAPE,KEY_TAB]:
+	var wheel=ev.button_index if ev is InputEventMouseButton and ev.pressed else -1
+	if key in [KEY_B,KEY_I,KEY_ESCAPE,KEY_TAB] or wheel==MOUSE_BUTTON_RIGHT:
 		close(g)
 		return
-	var wheel=ev.button_index if ev is InputEventMouseButton and ev.pressed else -1
-	if key in [KEY_RIGHT,KEY_D,KEY_DOWN,KEY_SPACE,KEY_E] or wheel==MOUSE_BUTTON_WHEEL_DOWN: select(cursor+1)
+	if key==KEY_F:turn_over()
+	if key==KEY_H:reveal=not reveal
+	if key==KEY_R:play(g)
+	if key in [KEY_RIGHT,KEY_D,KEY_DOWN,KEY_SPACE,KEY_E] or wheel==MOUSE_BUTTON_WHEEL_DOWN:select(cursor+1)
 	if key in [KEY_LEFT,KEY_A,KEY_UP] or wheel==MOUSE_BUTTON_WHEEL_UP:select(cursor-1)
+	if key==KEY_PAGEUP:select(cursor-PAGES)
+	if key==KEY_PAGEDOWN:select(cursor+PAGES)
 	if key==KEY_HOME:select(0)
 	if key==KEY_END:select(entries.size()-1)
 	if ev is InputEventMouse:
 		var pos=ev.position-(g.ui.size*.5+SHIFT)
 		over=-1
 		for j in range(mini(PAGES,entries.size()-start)):
-			if row(j).has_point(pos): over=j+start
+			if row(j).has_point(pos):over=j+start
+		ribbon=CORNER.has_point(pos) or Rect2(-295.,-302.,590.,604.).has_point(face(g.ui).affine_inverse()*ev.position)
 		if click:
 			if over>=0:select(over)
-			elif Rect2(649,76,497,497).has_point(pos):select(cursor+1)
-			elif Rect2(622,614,204,78).has_point(pos):select(cursor-1)
-			elif Rect2(978,614,205,78).has_point(pos):select(cursor+1)
-			elif not Rect2(-21,-20,1246,750).has_point(pos):close(g)
+			elif REMINDER.has_point(pos):reveal=not reveal
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5]=="duet":play(g)
+			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
+			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
+			elif ribbon:turn_over()
+			elif not Rect2(-64,-36,1358,756).has_point(pos):close(g)
+
 func row(j):
-	return Rect2(61,305+43*j,478,41)
+	return Rect2(0,214+48*j,453,47)
 func advance(dt):
 	if not opened:return
 	turn=maxf(0.,turn-dt)
+	flip=maxf(0.,flip-dt)
 	now+=dt
+	play_step(dt)
+
 func label(ui,words,x,y,px=25,col=BLUE,centre=true):
 	Print.ink(ui,words,Vector2(x,y),px,col,centre)
 func rule(ui,x,y,w,c=Print.RULE,width=1.):
@@ -326,6 +414,48 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="duet":
+		for i in 2:
+			var y=-69.+i*122.
+			var line=Keys.CALL if i==0 else tune
+			label(ui,"小 满" if i==0 else "周 远",-212,y,22,TEAL,false)
+			for j in 8:
+				var x=-135.+j*49.
+				var tone=line[j]
+				var playing=beat==i*8+j+1
+				label(ui,Keys.NAMES[tone] if tone>=0 else "—",x,y,26,RED if playing else BLUE)
+				if playing:Print.oval(ui,Vector2(x,y-11.),46,42,RED,1.8)
+				var ink=Color("43655675") if tone<0 else Color("37567599")
+				stroke(ui,[x-9,y+19,x-8,y+37,x+5,y+37,x+11,y+31],ink,2.1)
+		return
+	if kind=="tracing":
+		var face_word=preload("res://scripts/play/slate_face.gd")
+		var p=slate_chosen
+		var border=PackedVector2Array()
+		for j in 25:border.append(Vector2(-222.+18.*j,-83.+sin(j*3.)*1.34))
+		for j in 25:border.append(Vector2(212.-18.*j,91.+cos(j*1.77)*1.54))
+		ui.draw_colored_polygon(border,Color("f3edd1b3"))
+		for i in 3:rule(ui,-199,-43+i*46,379,Color("697b7969"))
+		label(ui,face_word.NAMES[p],0,-20,29,TEAL)
+		label(ui,face_word.WANT[p],2,33,26,Color("735c46"))
+		label(ui,face_word.WANT[p],1,32,26,BLUE)
+		Print.tape(ui,Vector2(-183,-84),97,-.192)
+		return
+	if kind=="address":
+		Print.paper(ui,Rect2(-201,-112,408,224),Color("dbd8c0"))
+		label(ui,"通  讯  录",3,-70,26,TEAL)
+		for j in 3:rule(ui,-163,-5+j*42,336,Color("879999"))
+		label(ui,"县    中",0,-12,28,BLUE)
+		label(ui,"第二节下课",11,28,26,Color("25365c"))
+		Print.oval(ui,Vector2(31,20),177,51,RED,1.5)
+		return
+	if kind=="trial":
+		for i in 3:
+			var x=-106+i*112
+			stroke(ui,[x-23,-54,x-21,85,x-21,11,x+39,24,x+39,81,x+41,23,x+55,4,x+55,55,x+55,5,x-2,-9,x-21,11],BLUE)
+			stroke(ui,[x+3,-41,x+3,-8,x-20,12,x-20,-55,x+2,-41],TEAL,3.)
+		label(ui,"12  /  15",.0,121,21,RED)
+		return
 	if kind.begins_with("clip_"):
 		var key=kind.trim_prefix("clip_")
 		var roll=clippings[key]
@@ -672,65 +802,97 @@ func keepsake(ui,kind):
 		elif kind=="phone":Print.oval(ui,Vector2(81,30),122,46)
 		else:Print.checkmark(ui,Vector2(106,76))
 	Print.tape(ui,Vector2(-133,-100),127,-.39)
+func face(u):
+	var lift=(turn/.258)*19. if u.bob else 0.
+	var angle=-.023+sin(cursor*4.21)*.015
+	var fold=(1.-.085*sin(PI*flip/.241)) if u.bob else 1.
+	return Transform2D(angle,Vector2(fold,1.),0.,u.size*.5+SHIFT+SHEET+Vector2(lift*direction,0.))
+
+func paper(u,pos):
+	var w=Color("abb6a899")
+	var sheet=PackedVector2Array([Vector2(-302,-307),Vector2(287,-312),Vector2(306,-292),Vector2(302,307),Vector2(-297,312)])
+	for k in 2:
+		var a=pos*Transform2D(.025-.053*k,Vector2(2.,7.-3*k))
+		u.draw_set_transform_matrix(a)
+		u.draw_colored_polygon(sheet,Color("7b8076") if k==0 else Color("9e9f8b"))
+	var page=PackedVector2Array()
+	page.append_array(PackedVector2Array([Vector2(-291,-312),Vector2(257,-312),Vector2(301,-271),Vector2(301,305),Vector2(-289,308)]))
+	for j in range(108):
+		page.append(Vector2(-291.+cos(j*1.491)*1.32+sin(j*1.89)*2.102,304.-j*5.743))
+	u.draw_set_transform_matrix(pos)
+	u.draw_colored_polygon(page,Color("c9c8b5") if folded_back else Color("cfceb8"))
+	for i in 14:
+		var v=Vector2(-273.,-228.+38.9*i)
+		u.draw_line(v,v+Vector2(574.,-1.96),Color(TEAL,.284),1.,true)
+	u.draw_line(Vector2(-245,-311),Vector2(-243,307),Color(RED,.382),1.3,true)
+	u.draw_line(Vector2(-244,-240),Vector2(300,-242),Color(RED,.53),1.7,true)
+	for i in 9:
+		var at=Vector2(-270.,-270.+66.5*i)
+		u.draw_circle(at,4.81,Color("405050"),true,-1,true)
+		u.draw_arc(at+Vector2(0,1),5.26,.3,3.2,19,w,1.1,true)
+	var crease=PackedVector2Array([Vector2(257,-311),Vector2(255,-267),Vector2(301,-271)])
+	u.draw_colored_polygon(crease,Color("929782"))
+	crease[1]=Vector2(259,-271)
+	u.draw_colored_polygon(crease,Color("e0dcca"))
+
 func draw(ui):
-	var center=ui.size*.5
-	var pivot=center+SHIFT
-	ui.draw_rect(Rect2(Vector2.ZERO,ui.size),Color(.029,.039,.044,.766))
-	ui.draw_set_transform(pivot,0.)
-	Print.paper(ui,Rect2(-22,-22,1247,746),Color("36544f"))
-	ui.draw_rect(Rect2(-14,-14,1231,730),Color("9f8865"),false,2.,true)
-	for i in range(4):
-		Print.paper(ui,Rect2(-8+3*i,11-3*i,1220-6*i,701),Color("bcb394"),false)
-	Print.paper(ui,Rect2(2,0,600,702),Color("ded4b4"),false)
-	Print.paper(ui,Rect2(602,0,600,702),Color("eae1c6"),false)
-	for x in [61,664]:
-		rule(ui,x,114,475,Color("a75a45"),2.)
-		rule(ui,x,120,475,Color("b07252"),1.)
-	for i in 17:
-		ui.draw_rect(Rect2(601-2*i,0,2,702),Color(.19,.107,.05,.26*exp(-.163*i)))
-		ui.draw_rect(Rect2(603+2*i,0,2,702),Color(.19,.107,.05,.23*exp(-.138*i)))
-	for y in [69,167,265,363,461,559,657]:
-		stroke(ui,[594,y+5,599,y,604,y,611,y+5],Color("837459"),2.7)
-		for x in [594,611]:ui.draw_circle(Vector2(x,y+5),2.36,Color("685c43"))
-	label(ui,"错 题 本",62,84,43,Print.DARK,false)
-	label(ui,date,419,81,22,TEAL)
-	label(ui,heading,64,171,27,TEAL,false)
-	var split=mini(hint.length(),19)
-	label(ui,hint.left(split),66,215,24,BLUE,false)
-	if split<hint.length():label(ui,hint.substr(split),66,246,24,BLUE,false)
-	label(ui,"夹在本子里的",65,289,21,TEAL,false)
-	label(ui,"%02d  /  %02d"%[cursor+1,entries.size()],489,289,20,RED)
+	var d=ui.press
+	var mid=ui.size*.5
+	var base=mid+SHIFT
+	var full=Rect2(Vector2.ZERO,ui.size)
+	var note=entries[cursor]
+	var milky=Color("e1dfcc")
+	var glow=Color("ffdaa0")
+	var gray=Color("b8c8bd")
+	ui.draw_texture_rect(d.shadow,full,false)
+	ui.draw_rect(full,Color("0b1a23ab"))
+	ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y*.61,ui.size.x,ui.size.y*.39),false,Color(1,1,1,.67))
+	ui.draw_set_transform(base)
+	d.print_ink(ui,"错题本",Vector2(2,62),49,milky,d.hand,0,2)
+	d.print_ink(ui,"周　远",Vector2(205,59),24,gray,d.hand,0,1)
+	d.print_ink(ui,date,Vector2(449,58),22,gray,d.narrow,2,1,180)
+	if reveal:
+		var wrapped=d.wrap_line(hint,d.hand,23,519.)
+		for i in wrapped.size():d.print_ink(ui,wrapped[i],Vector2(7,130+i*33),23,glow,d.hand,0,1,552)
+	else:
+		d.print_ink(ui,heading,Vector2(7,131),26,milky,d.hand,0,1,523)
+		d.print_ink(ui,"H    想想往哪儿走" if not final else "H    这一页的字",Vector2(7,171),21,gray,d.narrow,0,1)
 	for j in range(PAGES):
 		var r=row(j)
 		var i=start+j
-		rule(ui,r.position.x,r.end.y,r.size.x,Color("b1a788"))
 		if i>=entries.size():continue
-		if i==over or i==cursor:ui.draw_rect(r,Color(.16,.334,.288,.104))
-		if i==cursor:
-			Print.oval(ui,r.position+Vector2(26,22),41,32,RED,1.7)
-			ui.draw_rect(Rect2(1,r.position.y,46,40),Color("933728"))
-		var c=RED if i==cursor else BLUE
-		label(ui,"%02d"%(i+1),r.position.x+26,r.position.y+29,22,c)
-		label(ui,entries[i][0],r.position.x+67,r.position.y+30,24,c,false)
-		label(ui,entries[i][1],r.end.x-86,r.position.y+29,21,TEAL)
-	label(ui,"县 第 一 中 学      高 二 （ 三 ） 班      周 远",298,681,19,TEAL)
-	var info=entries[cursor]
-	var shift=direction*27.*smoothstep(0.,.258,turn)
-	ui.draw_set_transform(pivot+Vector2(shift,0),0.)
-	label(ui,info[2],902,87,36,Print.DARK)
-	for i in range(10):rule(ui,665,186+i*43,472,Color("bab296"))
-	label(ui,info[3],901,567,24)
-	label(ui,info[4],901,610,24)
-	label(ui,"上一页",712,671,22,TEAL if cursor>0 else Print.RULE)
-	label(ui,str(cursor+1),900,671,23,TEAL)
-	label(ui,"下一页",1089,671,22,TEAL if cursor<entries.size()-1 else Print.RULE)
-	ui.draw_set_transform(pivot+Vector2(898+shift,335),-.058 if cursor%2 else .054)
-	keepsake(ui,info[5])
-	if turn>0.:
-		ui.draw_set_transform(pivot,0.)
-		var ratio=turn/.258
-		var bound=600+direction*523.*cos(PI*ratio)
-		ui.draw_rect(Rect2(minf(bound,600.),1,absf(bound-600.),699),Color(.93,.877,.728,.31*sin(ratio*PI)))
-		ui.draw_rect(Rect2(bound,1,9.*sin(ratio*PI),699),Color(.34,.31,.24,.114))
+		var at=r.position+Vector2(16,32)
+		var ink=glow if i in [over,cursor] else milky
+		if i==cursor:d.corner(ui,at+Vector2(-9,-10),glow)
+		d.print_ink(ui,"%02d"%(i+1),at+Vector2(18,-1),21,glow if i==cursor else gray,d.narrow,1,1)
+		d.print_ink(ui,entries[i][0],at+Vector2(77,0),30 if i==cursor else 26,ink,d.hand,0,1,201)
+		d.print_ink(ui,entries[i][1],at+Vector2(418,-1),22,ink if i==cursor else gray,d.hand,2,1,157)
+	var ink=glow if ribbon else milky
+	d.print_ink(ui,"往前翻",Vector2(2,661),23,gray if start==0 else milky,d.hand,0,1)
+	d.print_ink(ui,"往后翻",Vector2(450,661),23,gray if start+PAGES>=entries.size() else milky,d.hand,2,1)
+	d.print_ink(ui,"%d   /   %d"%[cursor+1,entries.size()],Vector2(222,660),21,gray,d.narrow,1,1)
+	if note[5]=="duet":
+		d.print_ink(ui,"R    听到这儿" if beat>=0 else "R    听听这两句",Vector2(583,707),23,glow,d.hand,1,1)
+	d.print_ink(ui,"F    翻回正面" if folded_back else "F    看背面的字",Vector2(SHEET.x,707),23,ink,d.hand,1,1)
+	var pose=face(ui)
+	paper(ui,pose)
+	if folded_back:
+		var voices_back=Back.note(note[5],day_read)
+		d.print_ink(ui,note[0]+"背后",Vector2(-215,-257),25,TEAL,d.hand,0,0,221)
+		d.print_ink(ui,voices_back[0],Vector2(244,-259),23,BLUE,d.narrow,2,0,218)
+		var left=Vector2(-165,-81)
+		for i in 3:
+			var pt=left+Vector2(8*sin(i*2.655+cursor),77.7*i)
+			d.print_ink(ui,voices_back[i+1],pt,32 if ui.large else 30,BLUE,d.hand,0,0,418)
+		ui.reply.pencil(ui,Vector2(-168,82),Vector2(168,78),Color(BLUE,.46),1.22)
+	else:
+		d.print_ink(ui,note[2],Vector2(21,-253),35,BLUE,d.hand,1,0,455)
+		ui.draw_set_transform_matrix(pose*Transform2D(.046 if cursor%2 else -.043,Vector2(23,-28)))
+		keepsake(ui,note[5])
+		ui.draw_set_transform_matrix(pose)
+		for i in 2:
+			var pt=Vector2(27,193+39*i)
+			d.print_ink(ui,note[3+i],pt,30 if ui.large else 26,BLUE,d.hand,1,0,508.)
+	label(ui,str(cursor+1),246,292,20,TEAL)
 	ui.draw_set_transform(Vector2.ZERO)
-	ui.say("A / D  翻页      滚轮或左键  选页      B / Esc  收起",Vector2(center.x,center.y+422),22,ui.white)
+	d.print_ink(ui,"↑ ↓   翻页       滚轮或左键   选一张       B / Esc   收好",mid+Vector2(0,418),22,milky,d.narrow,1,1)

@@ -121,15 +121,15 @@ func hit(u,mouse):
 	if over_card:
 		if position>.98:
 			var q=hinge(u).affine_inverse()*mouse
-			for n in 6:
+			for n in 7:
 				if setting_zone(n).has_point(q):
 					hover_t=n
 					# A click on 开 or 关 selects that state. The label toggles it.
-					if n==5 and q.x>52. and u.dim_flash==(q.x<111.):return 0
-					if n<3 and q.y>94.:
+					if n in [5,6] and q.x>52. and (u.large if n==6 else u.dim_flash)==(q.x<117.):return 0
+					if n<3 and q.y>setting_zone(n).get_center().y+5.:
 						var on=[u.film,u.bob,u.get_window().mode==Window.MODE_FULLSCREEN][n]
 						if on==(q.x<setting_zone(n).get_center().x):return 0
-					return [KEY_F6,KEY_F7,KEY_F11,KEY_MINUS,KEY_EQUAL,KEY_F9][n]
+					return [KEY_F6,KEY_F7,KEY_F11,KEY_MINUS,KEY_EQUAL,KEY_F9,KEY_F10][n]
 		return KEY_F
 	return 0
 
@@ -155,47 +155,62 @@ func respond(g,event,k,click):
 		return -1
 	if k==KEY_ENTER:k=EV[actions[cursor]]
 	if k==KEY_I:k=KEY_B
-	if k in [KEY_M,KEY_B]:
-		if not EV.find(k) in actions:return -1
+	if k in [KEY_M,KEY_B,KEY_G]:
+		if not EV.find(KEY_M if k==KEY_G else k) in actions:return -1
 		g.pause_game(false)
 	return k
 
 func setting_zone(n):
-	if n==5:return Rect2(-224,-136,454,46)
-	if n<3:return Rect2(-216+n*146,52,146,76)
-	return Rect2(33+(n-3)*88,142,79,58)
+	if n==5 or n==6:return Rect2(-233,-137-(n-5)*52,472,45)
+	if n<3:return Rect2(-220+n*152,34,148,85)
+	return Rect2(38+(n-3)*85,138,76,57)
+
+func accent(u,p,w):
+	var ink=Color("ffdb96")
+	u.reply.pencil(u,p+Vector2(-w*.51,9),p+Vector2(w*.57,7),ink,1.7)
+	u.reply.pencil(u,p+Vector2(-w*.36,11),p+Vector2(w*.06,11),Color(ink,.51),1.)
 
 func settings(u):
 	var d=u.press
-	var focus=Color("ffe2ae")
-	var text=Color("e7e6d8")
-	var dim=Color("bbc8bf")
-	var p=hinge(u).origin
-	var drift=Vector2((1.-position)*26.,0.)
-	u.draw_set_transform(p+drift)
-	d.print_ink(u,"画面与按键",Vector2(-218,-235),33,text,d.hand)
-	d.print_ink(u,"F9     减少闪光",Vector2(-211,-107),24,focus if hover_t==5 else text,d.hand)
-	for j in 2:
-		var lit=u.dim_flash==(j==0)
-		var at=Vector2(82+j*58,-107)
-		d.print_ink(u,"开" if j==0 else "关",at,24,focus if lit else dim,d.hand,1)
-		if lit:d.rule(u,at+Vector2(-10,8),at+Vector2(10,7),focus,1.3)
-	for j in 3:
-		var k=["W A S D     走动      鼠标转头，右键近看","E  或左键互动         H   想想往哪走","Tab   回看对话       X   去西楼 / 回来"][j]
-		d.print_ink(u,k,Vector2(-210,-53+j*40),22,dim,d.hand,0,1,449)
+	var focus=Color("ffe0a8")
+	var text=Color("eae6d1")
+	var dim=Color("bdcbc3")
+	var drift=Vector2((1.-position)*24.,0.) if u.bob else Vector2.ZERO
+	u.draw_set_transform(hinge(u).origin+drift)
+	var example="下课了。要不要再坐一会儿？"
+	if u.caption!="" and u.caption!="……":example=u.caption.left(13)+("…" if u.caption.length()>13 else "")
+	d.print_ink(u,example,Vector2(-225,-233),43 if u.large else 34,d.CHALK,d.hand,0,2,588)
+	for j in [6,5]:
+		var at=setting_zone(j).get_center()+Vector2(-223,10)
+		var ink=focus if hover_t==j else text
+		d.print_ink(u,"F10" if j==6 else "F9",at,21,ink,d.narrow,0,1)
+		d.print_ink(u,"对白字号" if j==6 else "减少闪光",at+Vector2(75,0),24,ink,d.hand,0,1)
+		var state=u.large if j==6 else u.dim_flash
+		for side in 2:
+			var lit=state==(side==0)
+			var spot=Vector2(82+70*side,at.y)
+			var words=["大","小"] if j==6 else ["开","关"]
+			d.print_ink(u,words[side],spot,24,focus if lit else dim,d.hand,1,1)
+			if lit:accent(u,spot,23.)
 	for j in 3:
 		var z=setting_zone(j).get_center()
-		var a=["F6   旧镜头","F7   晃动","F11   全屏"][j]
+		var name=["旧镜头","晃动","全屏"][j]
+		var command=["F6","F7","F11"][j]
 		var on=[u.film,u.bob,u.get_window().mode==Window.MODE_FULLSCREEN][j]
-		d.print_ink(u,a,z-Vector2(0,6),22,focus if hover_t==j else text,d.hand,1)
+		d.print_ink(u,command,z-Vector2(0,49),21,dim,d.narrow,1,1)
+		d.print_ink(u,name,z-Vector2(0,10),25,focus if hover_t==j else text,d.hand,1,1)
 		for n in 2:
 			var l=z+Vector2(-25+49*n,26)
-			d.print_ink(u,"开" if n==0 else "关",l,22,focus if on==(n==0) else dim,d.hand,1)
-			if on==(n==0):d.rule(u,l+Vector2(-9,7),l+Vector2(10,6),focus,1.3)
-	d.print_ink(u,"转头快慢     "+str(roundi(u.sensitivity*100))+"%",Vector2(-210,181),24,text,d.hand)
+			d.print_ink(u,"开" if n==0 else "关",l,22,focus if on==(n==0) else dim,d.hand,1,1)
+			if on==(n==0):accent(u,l,20.)
+	d.print_ink(u,"转头快慢",Vector2(-219,175),23,text,d.hand,0,1)
+	d.print_ink(u,str(roundi(u.sensitivity*100))+"%",Vector2(-21,175),24,text,d.narrow,1,1)
 	for j in 2:
 		var p2=setting_zone(3+j).get_center()
 		d.print_ink(u,"−" if j==0 else "＋",p2+Vector2(0,9),29,focus if hover_t==3+j else text,d.hand,1)
+	# The instructions read like marginalia. Only the controls above accept clicks.
+	d.print_ink(u,"WASD   走动　　　 右键   凑近看　　 H   想想往哪走",Vector2(-220,248),21,dim,d.hand,0,1,536)
+	d.print_ink(u,"E / 左键   互动　　 Tab   回看对话　　 X   去西楼",Vector2(-220,286),21,dim,d.hand,0,1,536)
 	u.draw_set_transform(Vector2.ZERO)
 
 func draw(u):
@@ -222,7 +237,8 @@ func draw(u):
 		var words="返回" if j==0 and u.title else LABEL[j]
 		var w=d.print_ink(u,words,at,33 if focus else 29,warm if focus else milk,d.hand,0,1)
 		if focus:d.print_ink(u,K[j],at+Vector2(w+27,-2),21,Color(warm,.86),d.narrow)
-	if reverse:settings(u)
+	if reverse:
+		settings(u)
 	else:
 		var pt=mid+Vector2(586,179)
 		if echo!="":
@@ -230,4 +246,4 @@ func draw(u):
 		d.print_ink(u,admission,pt,27,Color("efb59a") if secret else Color(milk,.89),d.hand,2,1,618)
 		if not show_all:d.print_ink(u,"走动时可翻地图和错题本",pt+Vector2(0,48),22,cool,d.narrow,2,1)
 	d.print_ink(u,"F8    声音",mid+Vector2(-582,371),23,warm if over_freq else cool,d.narrow,0,1)
-	d.print_ink(u,"F    收起" if reverse else "F    画面与按键",mid+Vector2(588,371),23,warm if over_card else cool,d.narrow,2,1)
+	d.print_ink(u,"F    收起按键说明" if reverse else "F    画面与按键",mid+Vector2(588,371),23,warm if over_card else cool,d.narrow,2,1)

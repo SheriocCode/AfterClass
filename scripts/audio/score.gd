@@ -53,6 +53,7 @@ func prepare(g):
 		volume=clampi(int(cfg.get_value("listen","volume",9)),0,10)
 		g.bob=cfg.get_value("eye","bob",true)==true
 		g.memory_mode=cfg.get_value("eye","lens",true)==true
+		g.ui.large=cfg.get_value("eye","large",false)==true
 		g.ui.dim_flash=cfg.get_value("eye","dim_flash",true)==true
 		g.sens=clampf(float(cfg.get_value("eye","sensitivity",1.)),.3,2.2)
 	set_levels(g)
@@ -82,6 +83,7 @@ func store_settings(g):
 	cfg.set_value("listen","volume",volume)
 	cfg.set_value("eye","bob",g.bob)
 	cfg.set_value("eye","lens",g.memory_mode)
+	cfg.set_value("eye","large",g.ui.large)
 	cfg.set_value("eye","dim_flash",g.ui.dim_flash)
 	cfg.set_value("eye","sensitivity",g.sens)
 	if cfg.save(PATH)!=OK:g.ui.tip("设置本次有效，没能写进硬盘。",3.)
@@ -93,6 +95,7 @@ func copy_preferences(another,g):
 	g.bob=another.bob
 	g.memory_mode=another.memory_mode
 	g.ui.dim_flash=another.ui.dim_flash
+	g.ui.large=another.ui.large
 	set_levels(g)
 
 func wave(id):
@@ -184,7 +187,7 @@ func step(g,dt):
 	if g.west.active:target-=2.7
 	if g.ui.caption!="":target-=1.7
 	if g.report.dialing:target-=3.6
-	if g.ui.game==g.booth.keys or not g.booth.memory.tape.is_empty():target-=6.8
+	if g.ui.journal.beat>=0 or g.ui.game==g.booth.keys or not g.booth.memory.tape.is_empty():target-=6.8
 	if g.ui.paused and not tune:target-=1.3
 	mix_level=lerpf(mix_level,target,1.-exp(-dt*3.8))
 	receiver_trim=move_toward(receiver_trim,1. if tune else 0.,dt*(3.6 if tune else 2.34))

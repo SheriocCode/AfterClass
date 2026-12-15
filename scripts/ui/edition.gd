@@ -18,6 +18,10 @@ var mono=SystemFont.new()
 var shadow=GradientTexture2D.new()
 var strokes=[]
 var cursor=-1
+# Key includes the font, since a broadcast and a whispered repeat can
+# share their words but have different punctuation metrics.
+var last_print=[]
+var last_lines=[]
 var nav_key=false
 var pointed=-1
 var seen_mouse=Vector2(-1,-1)
@@ -232,41 +236,60 @@ func title_move(ui,step):
 	seen_mouse=ui.get_local_mouse_position()
 	nav_key=true
 
+func wrap_line(words,face,px,width):
+	var key=[words,face,px,width]
+	if last_print!=key:
+		last_print=key
+		last_lines=typeset(words,face,px,width)
+	return last_lines
+
+func typeset(words,face,px,width):
+	# Chinese punctuation belongs to the previous breath. Prefer that breath
+	# to an exact half split, including asymmetric lines spoken on the radio.
+	if face.get_string_size(words,0,-1,px).x<=width:return [words]
+	var cut=words.length()/2
+	var penalty=INF
+	for j in range(1,words.length()):
+		if words[j] in "，。？！；：…、」》）”" or words[j-1] in "（「《“":continue
+		var a=face.get_string_size(words.left(j),0,-1,px).x
+		var b=face.get_string_size(words.substr(j),0,-1,px).x
+		var cost=absf(a-b)*.145+maxf(0.,maxf(a,b)-width)*7.
+		if words[j-1] not in "，。？！；：…、」":cost+=px*2.42
+		if cost<penalty:
+			cut=j
+			penalty=cost
+	return [words.left(cut),words.substr(cut)]
+
 func dialogue(ui):
 	var mid=ui.size*.5
 	var h=ui.size.y
-	ui.draw_texture_rect(ui.grad,Rect2(0,h-300,ui.size.x,300),false)
+	var drop=379 if ui.large else 304
+	ui.draw_texture_rect(ui.grad,Rect2(0,h-drop,ui.size.x,drop),false)
 	if not ui.options.is_empty():
 		ui.reply.sheet(ui)
 		return
 	var p=Vector2(mid.x,h-104)
 	var public_voice=ui.who.contains("广播") or ui.who.contains("报站")
 	var tone=Color("c2d5d5") if ui.who in ["周远","小时候的周远"] else Color("efcb99")
-	if public_voice:tone=Color("dca595")
+	if public_voice:tone=Color("e4ae9f")
+	var face=body if public_voice else hand
+	var limit=minf(ui.size.x*.805,1216.)
+	var px=43 if ui.large else 34
+	var lines=wrap_line(ui.caption,face,px,limit)
+	var first=p.y+(23. if lines.size()>1 else .0)-(54. if ui.large else 45.)*(lines.size()-1)
 	if ui.who!="":
 		var who=ui.who.replace("   /   ","  ·  ")
-		print_ink(ui,who,p+Vector2(0,-59),25,tone,narrow if public_voice else hand,1,1)
-	var face=body if public_voice else hand
-	var limit=minf(ui.size.x*.79,1160.)
-	var size=34
-	var text=ui.caption
-	if face.get_string_size(text,0,-1,size).x>limit*1.06:
-		# Let a longer thought keep its natural pause and its type size.
-		var cut=text.length()/2
-		for j in range(0,mini(cut,9)):
-			if text[cut-j] in "，。？！…、":cut+=1-j;break
-			if text[cut+j] in "，。？！…、":cut+=j+1;break
-		print_ink(ui,text.left(cut),p+Vector2(0,-8),31,CHALK,face,1,2,limit)
-		print_ink(ui,text.substr(cut),p+Vector2(0,34),31,CHALK,face,1,2,limit)
-	else:print_ink(ui,text,p,size,CHALK,face,1,2,limit)
+		print_ink(ui,who,Vector2(mid.x,first-(61. if ui.large else 54.)),30 if ui.large else 25,tone,narrow if public_voice else hand,1,2)
+	for j in lines.size():
+		print_ink(ui,lines[j],Vector2(mid.x,first+j*(54 if ui.large else 45)),px,CHALK,face,1,2,limit)
 	var note=""
 	if ui.offering:note="E   接过铁盒"
 	elif ui.turning:note="A  D   翻看      E   继续"
 	elif ui.history.size()<=2:note="E   继续      Tab   回看"
-	if note!="":print_ink(ui,note,p+Vector2(0,74),20,Color(CHALK,.81),narrow,1)
+	if note!="":print_ink(ui,note,p+Vector2(0,74),24 if ui.large else 20,Color(CHALK,.86),narrow,1)
 	else:
-		var v=p+Vector2(0,68+sin(ui.intro*2.7)*1.88)
-		ui.draw_circle(v,2.18,Color(tone,.75),true,-1,true)
+		var v=p+Vector2(0,68+(sin(ui.intro*2.7)*1.88 if ui.bob else 0.))
+		ui.draw_circle(v,2.48 if ui.large else 2.18,Color(tone,.79),true,-1,true)
 
 func caption_card(ui):
 	var alpha=minf(1.,ui.date_time*1.55)
@@ -286,12 +309,13 @@ func action(ui):
 	if close:
 		ui.draw_arc(mid,7.8+.7*cos(ui.intro*2.8),0,TAU,35,Color(CHALK,.81),1.28,true)
 		ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y-184,ui.size.x,184),false,Color(1,1,1,.78))
-		var w=hand.get_string_size(ui.action,0,-1,28).x
+		var px=34 if ui.large else 28
+		var w=hand.get_string_size(ui.action,0,-1,px).x
 		print_ink(ui,"E",at-Vector2(w*.5+14,2),23,Color("f1d2a6"),narrow,1,2)
-		print_ink(ui,ui.action,at+Vector2(17,0),28,CHALK,hand,1,2)
+		print_ink(ui,ui.action,at+Vector2(17,0),px,CHALK,hand,1,2)
 	elif ui.hint_time>0. and ui.bike_talk<=0.:
 		ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y-185,ui.size.x,185),false)
-		print_ink(ui,ui.hint,at,25,CHALK,hand,1,1,ui.size.x*.8)
+		print_ink(ui,ui.hint,at,31 if ui.large else 25,CHALK,hand,1,1,ui.size.x*.8)
 		if ui.guide!=Vector2.ZERO:
 			var u=ui.guide.normalized()
 			var p=mid+u*119.

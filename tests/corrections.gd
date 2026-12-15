@@ -38,9 +38,41 @@ func run():
 	print("JOURNAL_PAGES ",j.entries.size())
 	for i in range(j.entries.size()):
 		j.select(i)
+		assert(j.Back.note(j.entries[i][5],j.day_read).size()==4)
 		j.advance(.36)
 		await snap("pg_"+str(j.entries[i][5]))
 	j.close(g)
+	g.read={"duty":true,"cap":true,"looseleaf":true,"duet":[0,1,2,-1,5,7,12,0],"duet_by_her":false,"june_cards":true,"slate_keep":3,"trial_row":true,"press":true,"rail_wait":true,"walkout":true,"monday":true}
+	g.heard=false
+	g.wish=0
+	j.open(g)
+	assert(not j.reveal and not j.folded_back)
+	j.input(g,null,KEY_H,false)
+	assert(j.reveal)
+	j.input(g,null,KEY_HOME,false)
+	assert(j.cursor==0)
+	j.input(g,null,KEY_PAGEDOWN,false)
+	assert(j.cursor==8 and j.start>0)
+	j.input(g,null,KEY_PAGEUP,false)
+	assert(j.cursor==0)
+	for i in j.entries.size():
+		j.select(i)
+		j.advance(.51)
+		var kind=j.entries[i][5]
+		if kind=="duet":
+			j.input(g,null,KEY_R,false)
+			assert(j.beat>=0)
+			j.advance(.48)
+			assert(j.beat>0)
+		if kind in ["tracing","address","duet"]:await snap("leaf_"+kind)
+		j.input(g,null,KEY_F,false)
+		assert(j.Back.note(kind,j.day_read).size()==4)
+		j.advance(.4)
+		assert(j.folded_back)
+		if kind in ["tracing","trial"]:await snap("leaf_back_"+kind)
+		j.input(g,null,KEY_F,false)
+	j.input(g,null,KEY_ESCAPE,false)
+	assert(not paused and j.beat==-1 and not j.opened)
 	print("JOURNAL_PASS")
 	await g.shutdown()
 func snap(tag):

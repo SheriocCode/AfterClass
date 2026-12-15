@@ -61,6 +61,7 @@ var bookmark=""
 var resume_label=""
 var flash=0.
 var dim_flash=true
+var large=false
 var game
 var grain
 var journal=preload("res://scripts/ui/corrections.gd").new()

@@ -23,8 +23,8 @@ func pick(g,n):
 
 func breadth(u):
 	var w=0.
-	for option in u.options:w=maxf(w,u.press.hand.get_string_size(option,0,-1,32).x)
-	return clampf(w+168.,366.,991.)
+	for option in u.options:w=maxf(w,u.press.hand.get_string_size(option,0,-1,40 if u.large else 32).x)
+	return clampf(w+168.,366.,1135. if u.large else 991.)
 
 func pose(u):
 	var wait=exp(-since*17.)
@@ -71,7 +71,7 @@ func sheet(u):
 		var move=exp(-minf(marked,since)*24.)
 		var p=Vector2(x+(6.-8.*move if active else 0.),y+10.)
 		d.print_ink(u,str(i+1),Vector2(x-31.,y+8.),23,Color(ink,.97 if active else .72),d.narrow,1,1)
-		d.print_ink(u,u.options[i],p,32 if active else 30,ink,d.hand,0,2,w-140.)
+		d.print_ink(u,u.options[i],p,(40 if active else 38) if u.large else (32 if active else 30),ink,d.hand,0,2,w-140.)
 		if active:
 			d.corner(u,path[-1]+Vector2(2.-move*7.,0),warm)
 	u.draw_set_transform(Vector2.ZERO)

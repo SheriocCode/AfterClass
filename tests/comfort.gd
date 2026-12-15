@@ -24,11 +24,18 @@ func run():
 	g.saves.preview(g,"duty")
 	var u=g.ui
 	var c=u.pass_card
-	assert(u.dim_flash and not g.score.can_write)
+	assert(u.dim_flash and not u.large and not g.score.can_write)
 	tap(KEY_ESCAPE)
 	tap(KEY_F)
 	for j in 46:await process_frame
 	assert(u.paused and c.position>.98)
+	click(c.hinge(u)*c.setting_zone(6).get_center())
+	assert(u.large and c.reverse and u.paused)
+	click(c.hinge(u)*Vector2(82,-160))
+	assert(u.large and c.reverse)
+	tap(KEY_F10)
+	assert(not u.large)
+	tap(KEY_F10)
 	click(c.hinge(u)*c.setting_zone(5).get_center())
 	assert(not u.dim_flash and c.reverse and u.paused)
 	u.flash=.74
@@ -48,15 +55,23 @@ func run():
 			assert([u.film,u.bob][n]==(dx<0))
 	tap(KEY_F9)
 	tap(KEY_ESCAPE)
-	assert(not paused and not u.dim_flash)
+	assert(not u.paused and not u.dim_flash)
 	var temp=g.get_script().new()
 	temp.preview_save=true
 	root.add_child(temp)
 	temp.score.copy_preferences(g,temp)
-	assert(not temp.ui.dim_flash and not temp.bob and not temp.ui.film and temp.ui.sensitivity==u.sensitivity)
+	assert(not temp.ui.dim_flash and not temp.bob and not temp.ui.film and temp.ui.sensitivity==u.sensitivity and temp.ui.large)
 	temp.queue_free()
 	await process_frame
 	tap(KEY_F9)
 	assert(u.dim_flash)
+	var words="……我妈每回就这么往这儿一坐。两只手攥着包带，勒得指头都白了。"
+	var pair=u.press.wrap_line(words,u.press.hand,43,1189.)
+	assert(pair.size()==2 and "".join(pair)==words and pair[1][0] not in "，。！")
+	if DisplayServer.get_name()!="headless":
+		u.who="赵小满"
+		u.caption=words
+		for j in 11:await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://.test/large_type.png")
 	print("COMFORT_PASS ",u.burst()," ",u.sensitivity)
 	await g.shutdown()
