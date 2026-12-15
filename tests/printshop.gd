@@ -15,9 +15,10 @@ func run():
 	g.ui.resume_label=""
 	await frame("front_cover",21)
 	g.ui.resume_label="六  夜间点名"
+	g.saves.pages=[{"id":"player","time":Time.get_unix_time_from_system(),"history":[]}]
 	await frame("front_resume")
 	g.ui.press.title_move(g.ui,1)
-	await frame("hover_resume")
+	await frame("printshop_resume")
 	g.ui.press.title_move(g.ui,1)
 	await frame("hover_maps")
 	g.ui.atlas.sync(g)

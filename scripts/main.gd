@@ -178,6 +178,7 @@ func can_browse():
 	return not ui.title and not ui.paused and not locked and (ui.caption=="" or ui.final) and not ui.game and not report.dialing and not mist.open and not saturday.sketch.drawing and not saturday.mounted and not snow.tying and not graduation.aiming and touch.mode==""
 
 func title_event(ev,key,click):
+	if ui.sleeve.respond(self,ev,key,click):return
 	if key in [KEY_DOWN,KEY_UP,KEY_S,KEY_W]:
 		ui.press.title_move(ui,1 if key in [KEY_DOWN,KEY_S] else -1)
 		return
@@ -191,14 +192,6 @@ func title_event(ev,key,click):
 		selection=ui.press.cursor if ui.press.nav_key and ui.press.cursor>=0 else (1 if not saves.pages.is_empty() else maxi(ui.press.cursor,0))
 	if key in [KEY_M,KEY_TAB]:selection=2
 	if key==KEY_X:selection=3
-	var resume_action=ui.resume_action(ev.position) if click else ""
-	if key in [KEY_LEFT,KEY_RIGHT] or resume_action in ["next","previous"]:
-		saves.select(self,-1 if key==KEY_LEFT or resume_action=="previous" else 1)
-		if not saves.pages.is_empty():
-			ui.press.cursor=1
-			ui.press.nav_key=true
-			ui.press.seen_mouse=ui.get_local_mouse_position()
-		return
 	match selection:
 		0:
 			ui.title=false

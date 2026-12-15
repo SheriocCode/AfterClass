@@ -229,7 +229,12 @@ func ticket(ui,n,pos,selected):
 	var name=labels[n]
 	var length=print_ink(ui,name,left+Vector2(82,46),35,fg,sign,0,0,164)
 	if n==1:
-		print_ink(ui,legends[n],left+Vector2(233,43),21,ink,hand,0,0,98)
+		var sub=legends[n]
+		if selected and ui.sleeve.showable():
+			var item=ui.sleeve.book
+			var ch=ui.sleeve.chapter_for(item.pages[item.index].id)
+			sub="序章" if ch==0 else ("尾声" if ch==9 else "第"+ui.sleeve.Book.CONTENTS[ch][1]+"章")
+		print_ink(ui,sub,left+Vector2(282,43),23,ink,hand,1,0,101)
 		for j in 2:
 			var x=left+Vector2(350+j*38,34)
 			ui.draw_polyline(PackedVector2Array([x+Vector2(6-12*j,-8),x,x+Vector2(6-12*j,8)]),ink,2.4,true)
@@ -254,9 +259,11 @@ func title(ui):
 	var mouse=ui.get_local_mouse_position()
 	if mouse!=seen_mouse:
 		nav_key=false
+		var held=cursor==1 and ui.sleeve.showable() and (mouse.x>row(ui,1).end.x-80. or mouse.x>seen_mouse.x+1 and ui.sleeve.grace>.0)
 		cursor=-1
 		for i in 4:
 			if row(ui,i).has_point(mouse):cursor=i
+		if held:cursor=1
 		seen_mouse=mouse
 	var focus=0 if cursor<0 else cursor
 	for i in 4:
@@ -268,6 +275,7 @@ func title(ui):
 	rule(ui,pt+Vector2(-184,-20),pt+Vector2(0,-20),c,1.6)
 	for j in 5:ui.draw_circle(pt+Vector2(-184+j*46,-20),3.1,c)
 	print_ink(ui,"图书大厦   —   和平街",pt+Vector2(0,15),23,c,hand,2)
+	if focus==1:ui.sleeve.render(ui)
 func title_move(ui,step):
 	var idx=posmod(maxi(cursor,0)+step,4)
 	if idx==1 and ui.resume_label=="":idx+=step

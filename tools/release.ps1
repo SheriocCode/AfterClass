@@ -82,6 +82,7 @@ if ($Captures -or $ReviewOnly) {
         sunspot='SWALLOWS_PASS'
         seatwork='SEATING_PASS 48'
         face_down='TURN_PASS 7 5'
+        stubs='CONTACT_NAV_PASS 4 dorm'
         pavilion='PARK_PASS'
         morning='PROOF_PASS'
         trays='SOUP_OK'

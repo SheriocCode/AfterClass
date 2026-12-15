@@ -1,6 +1,7 @@
 extends Control
 var font
 var press=preload("res://scripts/ui/edition.gd").new()
+var sleeve=preload("res://scripts/ui/sleeve.gd").new()
 var west=false
 var can_return=false
 var postscript=""
@@ -141,6 +142,7 @@ func tip(s,duration=5.):
 
 func _process(dt):
 	journal.advance(dt)
+	if title and not album and not paused:sleeve.advance(self,dt)
 	if album:atlas.time+=dt
 	if log_open:replay.step(dt)
 	elif paused:pass_card.advance(dt)

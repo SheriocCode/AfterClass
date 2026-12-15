@@ -42,7 +42,7 @@ static func scan(path,kind,items):
 		if not folder.begins_with("."):scan(path+"/"+folder,kind,items)
 
 static func files():
-	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb"]
+	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb","assets/props/Proofs06.webp"]
 	for room in ROOMS:result.append("assets/scenes/"+room+".glb")
 	for actor in ACTORS:result.append("assets/actors/"+actor+".glb")
 	for track in Score.SONGS:result.append("assets/music/"+track+".wav")

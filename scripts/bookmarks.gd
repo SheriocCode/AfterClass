@@ -15,6 +15,7 @@ func scan(g,qa):
 	pages.clear()
 	index=0
 	g.ui.resume_label=""
+	g.ui.sleeve.attach(self)
 	var verify="--check-saves" in OS.get_cmdline_user_args()
 	# Visiting a chapter from the map never opens another save picker.
 	if g.preview_save and not verify:return

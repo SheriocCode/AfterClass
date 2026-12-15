@@ -2,6 +2,7 @@ extends SceneTree
 # Check raw assets even though .gdignore deliberately disables the editor
 # importer. Read GLB headers and accessor counts without allocating their meshes.
 const Catalog=preload("res://tools/manifest.gd")
+const Prints=preload("res://scripts/ui/sleeve.gd")
 const OUTPUT="res://docs/资源目录.md"
 var bad=false
 var lines=PackedStringArray()
@@ -58,7 +59,7 @@ func describe(asset,reason,source,builder,runner):
 func gather():
 	var scan=RegEx.new()
 	var rooms=RegEx.new()
-	scan.compile('res://(?:assets|shaders|scripts|tests|scenes)/[a-zA-Z0-9_/.-]+\\.(?:glb|ttf|tscn|wav|gdshader|gd)\\b')
+	scan.compile('res://(?:assets|shaders|scripts|tests|scenes)/[a-zA-Z0-9_/.-]+\\.(?:glb|ttf|webp|tscn|wav|gdshader|gd)\\b')
 	rooms.compile('(?:kit|load_set)\\("([A-Za-z0-9_]+)"')
 	var pack=Catalog.files()
 	for path in pack:
@@ -81,7 +82,7 @@ func gather():
 	for folder in ["scenes","actors","props","music","fonts"]:
 		var folder_res="assets/"+folder
 		for each in DirAccess.get_files_at("res://"+folder_res):
-			if each.get_extension() in ["wav","glb","ttf","otf"]:expect(runtime.has(folder_res+"/"+each),"unlisted resource "+each)
+			if each.get_extension() in ["wav","glb","ttf","otf","webp"]:expect(runtime.has(folder_res+"/"+each),"unlisted resource "+each)
 	for file in DirAccess.get_files_at("res://tools/v06/"):
 		if file.get_extension()!="blend":continue
 		var stem=file.get_basename()
@@ -97,6 +98,21 @@ func wave(id):
 	var s=part.decode_u32(40)/96000.
 	lines.append("| %.1f | %s | %s | %.2f 秒 |"%[Catalog.Score.CHANNELS[id]*.1,Catalog.Score.TITLES[id],link(src),s])
 	return s
+
+func relate_prints():
+	var img=Image.new()
+	var sheet=Prints.SHEET.trim_prefix("res://")
+	expect(img.load_webp_from_buffer(FileAccess.get_file_as_bytes(Prints.SHEET))==OK,"contact sheet")
+	for id in Prints.Book.PAGES:
+		expect(Prints.CUTS.count(id)==1,"missing or duplicate frame "+id)
+	for i in Prints.CUTS.size():
+		expect(Prints.Book.PAGES.has(Prints.CUTS[i]),"unknown frame "+Prints.CUTS[i])
+		expect(Rect2i(Vector2i.ZERO,img.get_size()).encloses(Prints.box(i)),"truncated sheet")
+	exists("tools/contact_print.gd")
+	lines.append("## 取片袋")
+	lines.append("")
+	lines.append("%s · %d 个书签，%d × %d 像素一格。%s 从对应场景重新取景，%s 负责裁格和反面对白。"%[link(sheet),Prints.CUTS.size(),Prints.FRAME.x,Prints.FRAME.y,link("tools/contact_print.gd"),link("scripts/ui/sleeve.gd")])
+	lines.append("")
 
 func _initialize():
 	gather()
@@ -121,6 +137,7 @@ func _initialize():
 	lines.append("")
 	lines.append("共 %d 个场景文件，%.2f MiB。生成方法及依赖见 [Blender 制作说明](../tools/v06/README.md)。"%[Catalog.ROOMS.size(),sc_bytes/1048576.])
 	lines.append("")
+	relate_prints()
 	lines.append("## 听力机")
 	lines.append("")
 	lines.append("| 频率 | 题名 | 文件 | 播放时长 |")
