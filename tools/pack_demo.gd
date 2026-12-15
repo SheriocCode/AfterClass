@@ -2,15 +2,15 @@ extends SceneTree
 # Build raw assets exactly as the running project opens them. No editor
 # cache, reference images, saved games or workstation paths in the PCK.
 const Catalog=preload("res://tools/manifest.gd")
-const DIR="res://build/AfterClass-v"+Catalog.VERSION+"/"
+var DIR="res://build/AfterClass-v"+Catalog.VERSION+"/"
 
 func fail(reason):
 	push_error("Build: "+reason)
 	quit(1)
 
 func _initialize():
-	if ProjectSettings.get_setting("application/config/version","")!=Catalog.VERSION:
-		fail("project.godot and manifest.gd version mismatch")
+	if not Catalog.VERSION.is_valid_filename() or Catalog.VERSION.split(".").size()!=3:
+		fail("Invalid game version")
 		return
 	var dest=ProjectSettings.globalize_path(DIR)
 	if DirAccess.make_dir_recursive_absolute(dest)!=OK:

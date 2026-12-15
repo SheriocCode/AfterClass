@@ -2,7 +2,7 @@
 import bpy, math, random, pathlib
 from math import sin, cos, pi, tau
 from mathutils import Vector as V
-root=pathlib.Path(__file__).resolve().parents[1]
+root=pathlib.Path(__file__).resolve().parents[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 rng=random.Random(615)
 pick=rng.choice
@@ -344,5 +344,4 @@ for name,(vs,fs,cs,bev) in groups.items():
         mod.harden_normals=True
     print("BUILT",name,len(fs))
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=str(root/"tools"/"EastGate.blend"))
-bpy.ops.export_scene.gltf(filepath=str(root/"assets"/"archive"/"EastGate.glb"),export_format='GLB',export_apply=True,export_yup=True)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/"tools"/"base"/"EastGate.blend"))

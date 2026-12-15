@@ -4,7 +4,7 @@ from random import Random
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from forms import *
-bpy.ops.wm.open_mainfile(filepath=str(ROOT/'tools'/'EastGate.blend'),load_ui=False)
+bpy.ops.wm.open_mainfile(filepath=str(ROOT/'tools'/'base'/'EastGate.blend'),load_ui=False)
 rng=Random(122)
 def finish(name,col):
     if col=='ffeac0':return LAMP
@@ -69,9 +69,9 @@ for obj in list(bpy.context.scene.objects):
 import east_detail
 east_detail.graduate()
 east_detail.final_desk()
-import cycles_2014
+import bicycles
 bike=Part('Bicycle').start((-.398,0,-1.53),-pi/2)
-cycles_2014.complete(bike,True)
+bicycles.complete(bike,True)
 bike.finish()
 # The cart. Sloping canvas, notched scallops with seams, folded metal, caster forks, actual griddle.
 q=Part("Cart")

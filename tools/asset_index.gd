@@ -83,7 +83,7 @@ func gather():
 		var folder_res="assets/"+folder
 		for each in DirAccess.get_files_at("res://"+folder_res):
 			if each.get_extension() in ["wav","glb","ttf","otf","webp","png"]:expect(runtime.has(folder_res+"/"+each),"unlisted resource "+each)
-	for file in DirAccess.get_files_at("res://tools/v06/"):
+	for file in DirAccess.get_files_at("res://tools/blender/"):
 		if file.get_extension()!="blend":continue
 		var stem=file.get_basename()
 		expect(Catalog.ROOMS.has(stem) or stem in Catalog.ACTORS,"unpaired project "+stem)
@@ -116,7 +116,7 @@ func startup():
 	expect(ProjectSettings.get_setting("application/config/icon","")=="res://"+icon,"project icon")
 	var badge=Image.new()
 	expect(badge.load_png_from_buffer(FileAccess.get_file_as_bytes("res://"+icon))==OK and badge.get_size()==Vector2i(256,256),icon)
-	exists("tools/cold_start.gd")
+	exists("tools/fare_icon.gd")
 	lines.append("## 乘车前")
 	lines.append("")
 	lines.append("起始报站由 [opening.gd](../scripts/opening.gd) 排字，随后显示实时车厢。发行版只使用 [车头图标](../assets/props/Fare.png)。")
@@ -137,13 +137,13 @@ func _initialize():
 		expect(libraries.has(key),key+" has no loader")
 		var src="assets/scenes/"+key+".glb"
 		sc_bytes+=size_of(src)
-		describe(src,part[1],"tools/v06/"+key+".blend","tools/v06/"+part[0]+".py","scripts/"+part[2]+".gd")
+		describe(src,part[1],"tools/blender/"+key+".blend","tools/blender/"+part[0]+".py","scripts/"+part[2]+".gd")
 	for key in ["Xiaoman","Father"]:
-		describe("assets/actors/"+key+"06.glb","赵小满" if key=="Xiaoman" else "周父","tools/v06/"+key+"06.blend","tools/v06/actors.py","scripts/actors/"+("xiaoman_rig" if key=="Xiaoman" else "father")+".gd")
-	describe("assets/actors/Xiaoman.glb","旧版小满预览","tools/Xiaoman.blend","tools/build_xiaoman.py","scripts/actors/xiaoman.gd")
-	describe("assets/props/Recorder.glb","操场录音机","tools/Recorder_Decoded.glb","tools/build_recorder.py","scripts/world/court.gd")
+		describe("assets/actors/"+key+"06.glb","赵小满" if key=="Xiaoman" else "周父","tools/blender/"+key+"06.blend","tools/blender/actors.py","scripts/actors/"+("xiaoman_rig" if key=="Xiaoman" else "father")+".gd")
+	describe("assets/actors/Xiaoman.glb","小满备用网格","tools/base/Xiaoman.blend","tools/base/xiaoman_fallback.py","scripts/actors/xiaoman.gd")
+	describe("assets/props/Recorder.glb","操场录音机","tools/base/Recorder_Decoded.glb","tools/base/recorder.py","scripts/world/court.gd")
 	lines.append("")
-	lines.append("共 %d 个场景文件，%.2f MiB。生成方法及依赖见 [Blender 制作说明](../tools/v06/README.md)。"%[Catalog.ROOMS.size(),sc_bytes/1048576.])
+	lines.append("共 %d 个场景文件，%.2f MiB。生成方法及依赖见 [Blender 制作说明](../tools/blender/README.md)。"%[Catalog.ROOMS.size(),sc_bytes/1048576.])
 	lines.append("")
 	startup()
 	relate_marks()
@@ -154,7 +154,7 @@ func _initialize():
 	var duration=0.
 	for id in Catalog.Score.ALL.size():duration+=wave(id)
 	lines.append("")
-	lines.append("共 %.2f 秒。前六首在听力机中可选。原曲算法见 [music.py](../tools/v06/music.py) 和 [score_suite.py](../tools/v06/score_suite.py)，场景切换和用户音量见 [score.gd](../scripts/audio/score.gd)。"%duration)
+	lines.append("共 %.2f 秒。前六首在听力机中可选。原曲算法见 [music.py](../tools/sound/music.py) 和 [score_suite.py](../tools/sound/score_suite.py)，场景切换和用户音量见 [score.gd](../scripts/audio/score.gd)。"%duration)
 	lines.append("")
 	lines.append("## 字体")
 	lines.append("")

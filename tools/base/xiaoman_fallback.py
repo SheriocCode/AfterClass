@@ -4,7 +4,7 @@ Dimensions are in metres. Helpers use Godot's Y-up basis and +Z as face directio
 import bpy, bmesh, math, random, sys, os
 from mathutils import Vector as V
 from math import sin,cos,sqrt,pi,exp
-root=os.path.abspath(sys.argv[sys.argv.index("--")+1])
+root=os.path.abspath(os.path.join(os.path.dirname(__file__),"..",".."))
 random.seed(42)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 def axes(p):return V((p[0],-p[2],p[1]))
@@ -363,7 +363,7 @@ attr=painted.node_tree.nodes.new("ShaderNodeVertexColor")
 attr.layer_name="Tint"
 painted.node_tree.links.new(attr.outputs['Color'],painted.node_tree.nodes.get("Principled BSDF").inputs['Base Color'])
 bpy.context.preferences.filepaths.save_version=0
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(root,"tools","Xiaoman.blend"),compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(root,"tools","base","Xiaoman.blend"),compress=True)
 painted.node_tree.nodes.remove(attr)
 for obj in stand.children:
     obj.hide_set(False)

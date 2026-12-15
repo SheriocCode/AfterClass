@@ -112,7 +112,3 @@ rig.select_set(True)
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(folder/'Xiaoman_Actor.blend'),compress=True)
 print('ACTOR',len(body.data.polygons),len(body.data.vertices))
-bpy.ops.export_scene.gltf(filepath=str(folder.parents[1]/'assets'/'archive'/'Xiaoman_Actor.glb'),
-    export_format='GLB', use_selection=True, export_animations=False,
-    export_skins=True, export_morph=True, export_morph_normal=False,
-    export_image_format='AUTO', export_yup=True, export_tangents=True)

@@ -2,9 +2,9 @@
 from pathlib import Path
 import bpy,math
 from mathutils import Matrix
-root=Path(__file__).resolve().parents[1]
+root=Path(__file__).resolve().parents[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=str(root/'tools/Recorder_Decoded.glb'),merge_vertices=True)
+bpy.ops.import_scene.gltf(filepath=str(root/'tools/base/Recorder_Decoded.glb'),merge_vertices=True)
 body,=[o for o in bpy.context.scene.objects if o.type=='MESH']
 body.name='Recorder'
 body.data.transform(Matrix.Scale(.52/body.dimensions.y,4) @ Matrix.Rotation(-math.pi/2,4,'Z') @ body.matrix_world)

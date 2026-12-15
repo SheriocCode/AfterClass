@@ -1,7 +1,8 @@
 extends RefCounted
 # Central list of runtime resources, used by both the PCK builder and the
 # reference checker. Never walk the project root, archives or incoming art.
-const VERSION="0.6.0"
+static var VERSION:String:
+	get:return str(ProjectSettings.get_setting("application/config/version"))
 const Score=preload("res://scripts/audio/score.gd")
 const ROOMS={
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],

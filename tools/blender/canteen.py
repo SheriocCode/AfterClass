@@ -1,5 +1,5 @@
 """North campus breakfast hall. Godot Y-up in metres, from the south lobby looking north.
-Run with Blender 4.5 LTS -b --factory-startup --python-exit-code 1 -P tools/v06/canteen.py.
+Run with Blender 4.5 LTS -b --factory-startup --python-exit-code 1 -P tools/blender/canteen.py.
 """
 from pathlib import Path
 import random,math,sys

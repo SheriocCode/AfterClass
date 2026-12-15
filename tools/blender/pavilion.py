@@ -5,7 +5,7 @@ import sys,random
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
 from forms import *
-from cycles_2014 import cycle,wheel
+from bicycles import cycle,wheel
 rng=random.Random(101714)
 uni=rng.uniform
 clear()
@@ -361,7 +361,7 @@ for i in range(370):
 q.finish()
 leaves.finish()
 q=Part('BikesUnderAwning')
-from cycles_2014 import complete
+from bicycles import complete
 for j in range(4):
     q.start((4.836+.51*j,0.,8.03+.124*(j%2)),-.17+.106*j)
     complete(q,False,['4f6462','674133','243735','aa574c'][j])
