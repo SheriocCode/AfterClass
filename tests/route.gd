@@ -306,6 +306,14 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.june.duster:
+		tap(KEY_E)
+		for frame in 267:
+			if v.help.is_empty():break
+			await tree.physics_frame
+		assert(v.left==[3])
+		tap(KEY_E)
+		return
 	if v==g.booth.keys:
 		for k in [KEY_A,KEY_S,KEY_D,KEY_SPACE,KEY_G,KEY_T,KEY_H,KEY_K]:
 			tap(k)
@@ -944,6 +952,21 @@ func run(game):
 	await walk(102.09,3.39)
 	await walk(102.09,.71)
 	await interact("goodbye")
+	assert(g.june.running and g.phase=="blackrag")
+	await walk(2100.676,-3.331)
+	await walk(2100.08,-3.531)
+	await interact("blackrag")
+	assert(g.read.slate_keep==3)
+	if not second:
+		await walk(2097.99,-3.542)
+		await walk(2097.99,.422)
+		await interact("june_window")
+		assert(not g.june.family)
+		await walk(2097.99,-3.542)
+	await walk(2103.692,-3.733)
+	await interact("raincheck")
+	assert(not g.june.running and g.phase=="lastdesk")
+	print("RAIN_ROUTE_OK ",g.read.has("june_window"))
 	var take_photo="--reverse-tape" not in OS.get_cmdline_user_args()
 	if take_photo:
 		tap(KEY_F)

@@ -168,7 +168,7 @@ func run(g):
 			if id=="book" and i in [0,1,4]: await shot(g,"page"+str(g.notebook.current))
 			if i==0 or (i==1 and id in ["book","return"]): await shot(g,id)
 			g.use()
-	await campaign(g,[["exhibit",1.213,3.941],["stapler",1.224,-3.08],["village",1709.19,-5.354],["apricot",1709.517,-14.612],["hill",1714.763,-42.047],["dorm",712.,2.392],["stand",1248.655,3.73],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79]])
+	await campaign(g,[["exhibit",1.213,3.941],["stapler",1.224,-3.08],["village",1709.19,-5.354],["apricot",1709.517,-14.612],["hill",1714.763,-42.047],["dorm",712.,2.392],["stand",1248.655,3.73],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["blackrag",2100.067,-3.377],["raincheck",2103.791,-3.687],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79]])
 	print("STORY_OK ",g.phase)
 	assert(g.ui.final and g.truth)
 	await shot(g,"end")
@@ -189,6 +189,13 @@ func playground(g):
 	await campaign(g,[["answer",306.661,-7.414]])
 func paper_and_cap(g):
 	var v=g.ui.game
+	if v==g.june.duster:
+		await shot(g,"wishes")
+		v.input(g,null,KEY_E,false)
+		while not v.help.is_empty():await g.get_tree().physics_frame
+		await shot(g,"chalk_under")
+		v.input(g,null,KEY_E,false)
+		return
 	if v==g.booth.keys:
 		v.input(g,null,KEY_TAB,false)
 		await shot(g,"two_hands")

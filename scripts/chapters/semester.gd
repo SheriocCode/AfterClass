@@ -15,7 +15,7 @@ const TARGETS={
  "lastdesk":[Vector3(147.55,.82,.11),"摸一摸桌缝","窗边第三排只剩下一张双人桌",2.24],
  "lastglass":[Vector3(146.08,1.59,1.817),"朝玻璃呵一口气","回到那扇窗前，暖气片已经凉了",2.26]
 }
-const ORDER={"bus":"notice","notice":"newmate","newmate":"looseleaf","looseleaf":"blink","duty":"rank","rank":"findname","snack":"girl","monday":"camera","camera":"goodbye","goodbye":"lastdesk","lastdesk":"lastglass"}
+const ORDER={"bus":"notice","notice":"newmate","newmate":"looseleaf","looseleaf":"blink","duty":"rank","rank":"findname","snack":"girl","monday":"camera","camera":"goodbye","goodbye":"blackrag","lastdesk":"lastglass"}
 const LINES={
  "bus":["站牌|七路。下一站，老书店。",
  "周远|我在这儿下了车，才看见时刻表上贴了张纸。","站牌|明日起，县中站临时西移三百米。",
@@ -58,12 +58,14 @@ const LINES={
  "周远|第二天开家长会。","!winter_day"],
  "camera":["王杰|拍完了！周远，帮我给空台子也拍一张，校刊要用。","周远|取景框左边，还有个人在等。","!countdown",
  "王杰|你按的哪个？怎么灯还在闪？","周远|坏了。连着按了个延时的。","赵小满|周远，你的相机带还绕我手腕上呢。过来一下。"],
- "goodbye":["赵小满|毕业照发下来，你帮我留一张。我下周就走了。",
+ "goodbye":["赵小满|毕业照发下来，你帮我留一张。七月一考完，我就走了。",
  "周远|去哪儿？","赵小满|去省城。考完跟我妈去趟画室，把落下的东西搬回来。",
  "周远|你还画画吗？","赵小满|画啊。我妈现在逢人就把我那张分数条拿出来。说美术也算分的。",
  "!photo_reply","!shutter","赵小满|……刚才是不是又拍了一张？",
- "周远|嗯。","赵小满|那张也给我留着。","周远|我们都没问，该寄到哪里。","!adult_day",
- "门卫|小伙子，最后一间了。拿完把灯关上。"],
+ "周远|嗯。","赵小满|那张也给我留着。","周远|我们都没问，该寄到哪里。","!june_day",
+ "周远|六月二十八，星期五。我跟赵小满道完别的第十七天。",
+ "周远|上晚自习，赵小满在桌底下踢了我一脚。","赵小满|你踩着我伞了。",
+ "广播|各班值日生，请立即清理黑板。请勿留下姓名、标记。","李佳|我才把那句写上去。"],
  "lastdesk":["周远|两张椅子，剩一张。挂书包的钩子倒还在。","!under_desk","!paper",
  "!look_print",
  "周远|桌缝里有张硬纸片。","纸片|七路。县中至老书店。学生票，伍角。",

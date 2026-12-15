@@ -45,6 +45,7 @@ const PLACE=[
 	["stand","2002.04","西看台   体育课"],
 	["bags swipe walkout","2002.05.31    21:47","晚自习   东楼梯"],
 	["camera goodbye","2002.06","毕业照   东门"],
+	["blackrag raincheck","2002.06.28","最后一次值日   三班"],
 	["lastdesk lastglass","2006.06","放学以后   三班"]]
 var opened=false
 var entries=[]
@@ -203,6 +204,10 @@ func collect(g):
 	empty_room=LastPic.photo(r)
 	if empty_room:
 		add("相机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "同学录好久没这么热闹了。","照片左上角，二〇〇六年六月。" if r.get("recent_era")==2006 else "拍摄日期，二〇〇〇年十月十三日。","recent")
+	if r.has("slate_keep"):
+		var slate=preload("res://scripts/play/slate_face.gd")
+		add("描图纸","六月","等考完了，我想",slate.WANT[r.slate_keep],"—— "+slate.NAMES[r.slate_keep],"underline")
+	if r.has("june_cards"):add("同学录","六月","二十年后","周远写了「县中」。","小满写了「第二节下课」。","return")
 	if r.has("lastdesk"):
 		add("旧课桌","六月","最后一页","两把椅子剩下一把。","我把那张小车票摊在手心。","return")
 	if not quote.is_empty():

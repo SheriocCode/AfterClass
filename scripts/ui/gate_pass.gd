@@ -51,7 +51,7 @@ func open(g):
 	if u.can_return: actions.append(3)
 	if not u.title:actions.append(4)
 	actions.append(5)
-	stamp="高二（三）班" if not g.phase in ["dorm","stand","bags","swipe","walkout","camera","goodbye","lastdesk","lastglass"] else "高三（三）班"
+	stamp="高二（三）班" if not g.phase in ["dorm","stand","bags","swipe","walkout","camera","goodbye","blackrag","raincheck","lastdesk","lastglass"] else "高三（三）班"
 	secret=g.phase in ["player","answer","satchel","roll","receipt","rewind"] or g.read.get("west_mix","")=="empty" and u.west or (g.phase=="walkout" and not g.read.has("returned_signal"))
 	echo=""
 	admission=""
@@ -64,6 +64,9 @@ func open(g):
 		stamp="二〇〇六年   六月"
 		note="等一会儿" if not u.title and u.caption=="" else note
 		if not u.title:admission="下回来的时候，站牌得往西挪一挪。" if g.read.has("notice") else ""
+	elif g.phase in ["blackrag","raincheck"]:
+		admission="第四把伞，在我这儿。" if g.read.has("june_drip") else "等考完了，我想……"
+		if u.caption=="":note="擦一半的黑板" if u.game==g.june.duster else "在等雨停"
 	elif g.phase in ["dub","dub_gate"]:
 		admission="带子很短。先别摁录音。" if not g.read.has("duet") else "十一月十一，画两个轱辘。"
 		if u.caption=="":note="先按暂停"

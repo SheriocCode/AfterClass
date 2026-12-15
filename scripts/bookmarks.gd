@@ -55,6 +55,7 @@ func read_file(path,id,brief,legacy):
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
 	if not preload("res://scripts/play/three_seconds.gd").valid(data.read):return {}
 	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
+	if data.read.has("slate_keep") and (not data.read.slate_keep is int or data.read.slate_keep not in [0,1,2,3]):return {}
 	if data.read.get("seat_for","") not in ["","row","door"]:return {}
 	for field in ["recent_pixels","west_negative","class_print","charcoal"]:
 		if data.read.has(field) and not data.read[field] is PackedByteArray:return {}
@@ -183,6 +184,7 @@ func restore(g,id):
 		g.place(Vector3(100.653,0,1.35),g.spots.bus[0])
 	elif id in ["newmate","duty","rank","ride","girl","camera","lastdesk"]:
 		g.term.scene(g,id)
+	elif id in ["blackrag","raincheck"]:g.june.enter(g,id)
 	elif id=="goodbye":
 		g.term.scene(g,"camera")
 		g.place(Vector3(101.431,0,1.543),Vector3(100.619,1.159,-1.38))

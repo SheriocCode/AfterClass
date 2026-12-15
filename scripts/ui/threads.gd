@@ -2,12 +2,12 @@ extends RefCounted
 # A named moment is a real saved starting point. One moment may belong to several people.
 const Book=preload("res://scripts/chapters/timetable.gd")
 const THREAD=[
-	["赵小满","不顺路","newmate duty palace dub snack return village apricot goodbye"],
+	["赵小满","不顺路","newmate duty palace dub snack return village apricot goodbye raincheck"],
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast dorm stand camera goodbye lastdesk"],
-	["李佳","没署名","duty rank monday exhibit camera"],
-	["田昊","不熄的灯","breakfast dorm bags"],
+	["李佳","没署名","duty rank monday exhibit camera blackrag"],
+	["田昊","不熄的灯","breakfast dorm bags blackrag"],
 	["小时候","过了桥","stop blink player roll village apricot lastdesk"]]
 
 # Defaults only hint at the loose end, and never assert a choice that wasn't made.
@@ -46,6 +46,8 @@ const QUESTION={
 	"walkout":"一声是老师，两声是我。",
 	"camera":"拍照的人也得在里面。",
 	"goodbye":"那些书卖完以后，还能剩下几个字？",
+	"blackrag":"等考完了，最想做什么？",
+	"raincheck":"第四把伞应该在我的书包里。",
 	"lastdesk":"替他带一张，还是给自己留一张？"}
 
 static func root_of(key):
@@ -92,6 +94,10 @@ static func forks(key,r):
 			if r.has("walkout"):return ["两声。我听见了。","一个人下楼。"] if r.has("returned_signal") else ["我一个人下了楼。","叫住她。"]
 		"goodbye":
 			if r.has("paper_bill"):return ["名字做了书签。","往回翻一页。"] if r.get("paper_torn") else ["没撕掉名字。","先留一条书签。"]
+		"blackrag":
+			if r.has("slate_keep"):return ["留下了"+preload("res://scripts/play/slate_face.gd").NAMES[r.slate_keep]+"的字。","把纸按在另一行上。"]
+		"raincheck":
+			if r.has("raincheck") or r.has("june_window"):return ["在窗边多坐了一会儿。","先去楼道。"] if r.has("june_window") else ["拎桶下楼了。","去她桌边看看。"]
 		"lastdesk":
 			if r.has("recent_to"):return ["只给自己留一张。","给同学们看看。"] if r.recent_to=="me" else ["王杰看见了。","留在自己这儿。"]
 	return []
