@@ -11,7 +11,9 @@ const PATH=[
 	Vector2(139,404),Vector2(139,456),Vector2(139,508),Vector2(139,560),Vector2(139,612),
 	Vector2(139,671)]
 const SHIFT=Vector2(-720,-380)
-const CAMPUS=Rect2(776,22,201,67)
+const CAMPUS=Rect2(776,22,181,67)
+const TOWN=Rect2(983,22,177,67)
+var county=preload("res://scripts/ui/county.gd").new()
 const PERSON=Rect2(539,22,213,67)
 const CHAPTER=Rect2(306,22,211,67)
 const CLOSE=Rect2(1211,680,245,80)
@@ -84,10 +86,16 @@ func sync(g):
 
 func open(g,plan=false):
 	sync(g)
+	county.sync(self)
 	campus=plan or wet
 	g.ui.album=true
 	if index>=0:g.ui.leaf=index
 	elif not g.saves.pages.is_empty():g.ui.leaf=maxi(0,ThreadBook.root_of(g.saves.pages[g.saves.index].id))
+	if not campus:
+		var here_now=county.opening(here if here!="" or g.saves.pages.is_empty() else g.saves.pages[g.saves.index].id)
+		var choices=stops(g.ui)
+		for j in choices.size():
+			if choices[j][0]==here_now:branch=j
 	g.get_tree().paused=true
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	time=0.
@@ -154,9 +162,26 @@ func change(u,i):
 		u.leaf=i
 
 func page(g,n):
+	var point="west"
+	var list=stops(g.ui)
+	if county.active:
+		point=county.current_id()
+	elif not campus and not list.is_empty():
+		point=list[clampi(branch,0,list.size()-1)][0]
+	var from_town=county.active
 	campus=n==2
 	thread=n==1
+	county.active=n==3
 	branch=0
+	if county.active:
+		# A save-only scene (e.g. the hilltop) also has a place on the map.
+		if not campus and point!="west" and ThreadBook.root_of(here)==g.ui.leaf and here in Book.PAGES and not STOPS[g.ui.leaf].any(func(row_info):return row_info[0]==here) and branch==0:point=here
+		county.enter(self,point)
+	elif from_town and point!="west" and n==0:
+		g.ui.leaf=ThreadBook.root_of(point)
+		list=stops(g.ui)
+		for j in list.size():
+			if list[j][0]==point:branch=j
 	g.ui.journal.rustle()
 
 func input(g,ev,k,click):
@@ -173,6 +198,9 @@ func input(g,ev,k,click):
 			site=0
 			act(g)
 		return
+	if k==KEY_G:
+		page(g,0 if county.active else 3)
+		return
 	if k in [KEY_F,KEY_Q,KEY_TAB]:
 		page(g,(0 if thread else 1) if k==KEY_TAB else (0 if campus else 2))
 		return
@@ -184,13 +212,17 @@ func input(g,ev,k,click):
 		var pt=stub(u).affine_inverse()*ev.position
 		if click:
 			if CLOSE.has_point(p):close(g);return
-			if ENTER.has_point(p):act(g);return
+			if TOWN.has_point(p):page(g,0 if county.active else 3);return
+			if not county.active and ENTER.has_point(p):act(g);return
 			if CAMPUS.has_point(p):page(g,0 if campus else 2);return
 			if PERSON.has_point(p):page(g,0 if thread else 1);return
 			if CHAPTER.has_point(p):page(g,0);return
 			if Rect2(-12,680,240,80).has_point(p):
 				input(g,null,KEY_X,false)
 				return
+		if county.active:
+			county.input(g,self,ev,k,click,p)
+			return
 		if click or ev.position.distance_to(last_mouse)>1.:
 			last_mouse=ev.position
 			if not campus:
@@ -209,6 +241,9 @@ func input(g,ev,k,click):
 						if click and not thread and i==10:act(g)
 					return
 		if ev is InputEventMouseButton:local=pt.x>0.
+	if county.active and not (k>=KEY_0 and k<=KEY_9):
+		county.input(g,self,ev,k,click,Vector2(-40,-40))
+		return
 	var inc=0
 	if ev is InputEventMouseButton and ev.pressed:
 		if ev.button_index==MOUSE_BUTTON_WHEEL_UP:inc=-1
@@ -220,6 +255,7 @@ func input(g,ev,k,click):
 		elif local and choices.size()>1:branch=posmod(branch+inc,choices.size())
 		else:change(u,posmod((who if thread else u.leaf)+inc,total))
 	if k>=KEY_0 and k<=KEY_9:
+		county.active=false
 		campus=false
 		thread=false
 		change(u,k-KEY_0)
@@ -444,29 +480,33 @@ func draw(u):
 	u.draw_set_transform_matrix(takeoff(u))
 	var d=u.press
 	mark(u,"剧情地图",Vector2(26,73),38)
-	var tab=2 if campus else (1 if thread else 0)
+	var tab=3 if county.active else (2 if campus else (1 if thread else 0))
 	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
-	for j in 3:
-		var area=[CHAPTER,PERSON,CAMPUS][j]
+	for j in 4:
+		var area=[CHAPTER,PERSON,CAMPUS,TOWN][j]
 		var on=j==tab
-		var text=["旧事","人物","西楼"][j]
-		var key=["0 — 9","Tab","F"][j]
+		var text=["旧事","人物","西楼","县城"][j]
+		var key=["0 — 9","Tab","F","G"][j]
 		var c=LIT if on or area.has_point(cursor) else FAR
 		var p=area.get_center()+Vector2(0,12)
 		mark(u,text,p,28 if on else 25,c,1)
 		mark(u,key,p+Vector2(48,-1),19,c,0,84,d.narrow)
 		if on:d.corner(u,p-Vector2(48,9),LIT)
-	if not campus:
-		var cap="实心  ·  到过" if index<0 else "实心  ·  到过      细枝  ·  另一条路"
-		mark(u,cap,Vector2(1390,64),19,FAR,2,387,d.narrow)
-		if index<0:mark(u,"细枝  ·  另一条路",Vector2(1232,64),19,FAR,2,190,d.narrow)
-	if campus:floor_plan(u)
-	else:route(u)
-	var head="去"+ROOMS[site][0] if campus else ("翻看西楼" if not thread and u.leaf==10 else "从这里读起")
-	var foot="按 X 回原处" if campus else ("选读不会改动存档" if mode==1 or mode==2 and not u.can_return else "选读期间按退格可回原处")
-	mark(u,"E    "+head,Vector2(1394,606),29,MILK if not ENTER.has_point(cursor) else LIT,2)
-	mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
-	var help="方向键     选地方" if campus else (("← →    换人" if thread else "← →    换章")+"           ↑ ↓    选片段           回车    进入")
+	var help=""
+	if county.active:
+		mark(u,"实心  ·  到过",Vector2(1394,64),20,FAR,2,216,d.narrow)
+		county.draw(u,self,cursor)
+		help="← →    换地方          ↑ ↓    选往事          Home    回到我这儿"
+	else:
+		if not campus:
+			mark(u,"细枝  ·  另一条路",Vector2(1394,64),20,FAR,2,216,d.narrow)
+		if campus:floor_plan(u)
+		else:route(u)
+		var head="去"+ROOMS[site][0] if campus else ("翻看西楼" if not thread and u.leaf==10 else "从这里读起")
+		var foot="按 X 回原处" if campus else ("选读不会改动存档" if mode==1 or mode==2 and not u.can_return else "选读期间按退格可回原处")
+		mark(u,"E    "+head,Vector2(1394,606),29,MILK if not ENTER.has_point(cursor) else LIT,2)
+		mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
+		help="方向键     选地方" if campus else (("← →    换人" if thread else "← →    换章")+"           ↑ ↓    选片段           实心  ·  到过")
 	mark(u,"X   回原处" if wet else "X   去西楼",Vector2(29,737),22,FAR,0,286,d.narrow)
 	mark(u,help,Vector2(728,737),22,FAR,1,789,d.narrow)
 	mark(u,"M / Esc   收起",Vector2(1394,737),22,LIT if CLOSE.has_point(cursor) else FAR,2,217,d.narrow)

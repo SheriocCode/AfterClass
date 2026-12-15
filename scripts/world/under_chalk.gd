@@ -42,7 +42,7 @@ func create(g):
 	var sign=g.ui.press.sign
 	log_title=w.ink("眼保健操检查记录",.0,.02664,-.105,.0158,"8b382b",0,-PI/2,pad)
 	log_title.font=g.ui.press.header
-	w.ink("九月廿五日     高二 · 三班",.0,.02665,-.079,.0095,"333b3a",0,-PI/2,pad).font=g.ui.pen
+	w.ink("九月廿二日     高二 · 三班",.0,.02665,-.079,.0095,"333b3a",0,-PI/2,pad).font=g.ui.pen
 	for k in 6:
 		w.ink(str(k+1),-.0806,.0266,-.0273+.024*k,.0081,"8e4531",0.,-PI/2,pad).font=sign
 	for row in [["序",-.0806],["睁眼学生姓名",-.0435],["次  数",.014],["备  注",.065]]:

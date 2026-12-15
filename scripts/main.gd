@@ -219,7 +219,7 @@ func title_event(ev,key,click):
 	if key==KEY_E:selection=0
 	if key==KEY_ENTER:
 		selection=ui.press.cursor if ui.press.cursor>=0 else (1 if not saves.pages.is_empty() else 0)
-	if key in [KEY_M,KEY_TAB]:selection=2
+	if key in [KEY_M,KEY_TAB,KEY_G]:selection=2
 	if key==KEY_X:selection=3
 	match selection:
 		0:
@@ -228,7 +228,9 @@ func title_event(ev,key,click):
 			if not testing:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 		1:
 			if not saves.pages.is_empty():saves.resume(self)
-		2:ui.atlas.open(self)
+		2:
+			ui.atlas.open(self)
+			if key==KEY_G:ui.atlas.page(self,3)
 		3:go_west(0)
 
 func go_west(target):
@@ -344,8 +346,9 @@ func _input(ev):
 	if key==KEY_BACKSPACE and origin and (can_browse() or ui.paused) and not report.dialing:
 		resume_preview.call_deferred()
 		return
-	if key==KEY_M and can_browse():
+	if key in [KEY_M,KEY_G] and can_browse():
 		ui.atlas.open(self)
+		if key==KEY_G:ui.atlas.page(self,3)
 		return
 	if key==KEY_X and can_browse():
 		if west.active:west.leave(self)

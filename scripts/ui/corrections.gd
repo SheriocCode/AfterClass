@@ -98,9 +98,9 @@ func collect(g):
 	list_blank=r.has("empty_list")
 	wiped=r.get("rubbed",false)
 	if r.has("sunspot"):
-		add("检查表","九月廿五","第二节","表蒙子一晃。黑板后面有个操场。","这一页让我擦起毛了。" if r.get("rubbed",false) else "拿指甲写下的名字，反着看。","watch")
+		add("检查表","九月廿二","第二节","表蒙子一晃。黑板后面有个操场。","这一页让我擦起毛了。" if r.get("rubbed",false) else "拿指甲写下的名字，反着看。","watch")
 	elif r.has("empty_list"):
-		add("检查表","九月廿五","第二节","她去洗了把脸。我把表翻过来了。","下了操，谁也不用签字。","watch")
+		add("检查表","九月廿二","第二节","她去洗了把脸。我把表翻过来了。","下了操，谁也不用签字。","watch")
 	if r.has("duty"):
 		add("值日表","十月十三日","暗 号","敲两下。我先下楼，或者她先下楼。","没说过要是哪天谁都没敲，该怎么办。","knocks")
 	if r.has("cap"):
@@ -184,15 +184,15 @@ func collect(g):
 		add("河湾","七月廿六",Summer.SUBJECTS[id],caption,"有人喊我。镜头歪了一下。" if id!="shells" else "黄黄的前爪跟我的鞋，挨得好近。","clip_"+id)
 	boat_port=r.get("ferry_port","")
 	if boat_port!="":
-		add("电影票","九月廿四","下雨的晚上","船从桥底下过。我们把桃儿洗干净。" if boat_port=="bridge" else "船开过了他家，他爸已经走到路口。","田昊说他看见了三条鱼。" if r.get("ferry_hidden") else "查寝的阿姨也给了一块糖。","lantern")
+		add("电影票","九月廿一","下雨的晚上","船从桥底下过。我们把桃儿洗干净。" if boat_port=="bridge" else "船开过了他家，他爸已经走到路口。","田昊说他看见了三条鱼。" if r.get("ferry_hidden") else "查寝的阿姨也给了一块糖。","lantern")
 	route_dots=r.get("glide_line",[])
 	if r.has("flight"):
 		var label_to=preload("res://scripts/play/airflow.gd").NAMES[r.flight]
 		add("志愿表","四月","第一志愿，"+label_to,"谁的先落，谁去还拍。","掌心全是她手上蹭来的蓝印子。" if r.get("alongside") else "两架黄的。我的明明是白的。","pilot")
 	if r.has("bags"):
-		add("考试袋","五月廿七","一人一份","光是写「远」字，墨都洇到背面。","我打开它，那两根带子还是缠一起。","zip")
+		add("考试袋","五月三十一","一人一份","光是写「远」字，墨都洇到背面。","我打开它，那两根带子还是缠一起。","zip")
 	if r.has("walkout"):
-		add("通校证","五月廿七","离校记录","二十一点四十七分。","东楼梯有两个人的脚步。" if r.has("returned_signal") else "保安问我，怎么不再等等。","two_pass" if r.has("returned_signal") else "one_pass")
+		add("通校证","五月三十一","离校记录","二十一点四十七分。","东楼梯有两个人的脚步。" if r.has("returned_signal") else "保安问我，怎么不再等等。","two_pass" if r.has("returned_signal") else "one_pass")
 	var data=r.get("class_print")
 	if data is PackedByteArray and data.size()==540*360*3:
 		photo=ImageTexture.create_from_image(Image.create_from_data(540,360,false,Image.FORMAT_RGB8,data))
