@@ -64,7 +64,7 @@ func verify_title():
 			for n in j:tap(g,KEY_DOWN)
 			await yield_frames(3)
 			check(g.ui.leaf==i and a.branch==j,str("wrong stop ",i,"/",j))
-			if (i+j)%2:mouse(g,a.stub(g.ui)*a.row(j).get_center())
+			if (i+j)%2:mouse(g,a.stub(g.ui)*a.row(j,a.STOPS[i].size()).get_center())
 			else:tap(g,KEY_ENTER)
 			await yield_frames(3)
 			check(g.phase==expected and not paused and g.ui.side_trip and not g.ui.album and not g.ui.title,str("map route ",expected," ",g.phase))
@@ -73,6 +73,7 @@ func verify_title():
 			if expected=="dorm":check(g.dorm.running and g.dorm.nodes.Kettle.visible,"dorm props")
 			if expected=="breakfast":check(g.meal.running,"breakfast")
 			if expected=="bags":check(g.night.running,"senior")
+			if expected=="stand":check(g.pe.running and g.girl.visible,"the upper stand")
 			total+=1
 			print("STATION ",expected," ",total)
 			g.queue_free()

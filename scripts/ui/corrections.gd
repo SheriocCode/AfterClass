@@ -11,6 +11,7 @@ const Scale=preload("res://scripts/play/scale.gd")
 var kg=0
 var pulled=false
 var arcs=[]
+var route_dots=[]
 var together=false
 var list_blank=false
 var folded=0
@@ -39,6 +40,7 @@ const PLACE=[
 	["monday","2020.12.14","星期一   换座"],
 	["exhibit stapler","2021.04.16","春季作品展"],
 	["dorm","2021.09.24","三〇六   下雨的晚上"],
+	["stand","2022.04","西看台   体育课"],
 	["bags swipe walkout","2022.05.27    21:47","晚自习   东楼梯"],
 	["camera goodbye","2022.06","毕业照   东门"],
 	["lastdesk lastglass","2026.06","放学以后   三班"]]
@@ -163,6 +165,10 @@ func collect(g):
 	boat_port=r.get("ferry_port","")
 	if boat_port!="":
 		add("电影票","九月廿四","下雨的晚上","船从桥底下过。我们把桃儿洗干净。" if boat_port=="bridge" else "船开过了他家，他爸已经走到路口。","田昊说他看见了三条鱼。" if r.get("ferry_hidden") else "查寝的阿姨也给了一块糖。","lantern")
+	route_dots=r.get("glide_line",[])
+	if r.has("flight"):
+		var label_to=preload("res://scripts/play/airflow.gd").NAMES[r.flight]
+		add("志愿表","四月","第一志愿，"+label_to,"谁的先落，谁去还拍。","掌心全是她手上蹭来的蓝印子。" if r.get("alongside") else "两架黄的。我的明明是白的。","pilot")
 	if r.has("bags"):
 		add("考试袋","五月廿七","一人一份","光是写「远」字，墨都洇到背面。","我打开它，那两根带子还是缠一起。","zip")
 	if r.has("walkout"):
@@ -363,6 +369,21 @@ func keepsake(ui,kind):
 			stroke(ui,[40,13,161,-2,166,76,95,85],BLUE)
 			stroke(ui,[93,96,125,94,133,90,163,87],RED,3.5)
 		Print.tape(ui,Vector2(-219,-137),121,-.514)
+		return
+	if kind=="pilot":
+		Print.paper(ui,Rect2(-197,-163,394,274),Color("efe4c7"))
+		label(ui,"高 三 年 级   ·   摸 底",-3,-126,21,TEAL)
+		for h in range(6):rule(ui,-176,-105+h*38,346,Color(TEAL,.45),1.)
+		for x in [-176,-94,69,170]:stroke(ui,[x,-105,x,85],Color(TEAL,.45),1.)
+		label(ui,"北墙",-135,-73,20,TEAL)
+		label(ui,"看台",-135,74,20,TEAL)
+		var path=PackedVector2Array()
+		for a in route_dots:path.append(Vector2(-13.+a.x*2.48,64.-a.y*1.556))
+		if path.size()>1:ui.draw_polyline(path,BLUE,2.1,true)
+		if not path.is_empty():Print.oval(ui,path[-1],22,21,RED,1.66,.071)
+		stroke(ui,[87,37,182,-29,143,56,121,32,87,37,182,-29,122,32,113,61,143,56],RED,2.2)
+		Print.tape(ui,Vector2(-189,-143),92,-.372)
+		label(ui,"这一格填在哪儿？",3,154,24,BLUE)
 		return
 	if kind=="crossing":
 		Print.paper(ui,Rect2(-222,-148,428,252),Color("d8d4b2"))

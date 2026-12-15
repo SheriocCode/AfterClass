@@ -98,7 +98,7 @@ func draw_test():
 	print("DRAW_OK ",g.read.charcoal.size())
 
 func walk(x,z):
-	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight"] else 0.,z)
+	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight","stand"] else 0.,z)
 	var frames=0
 	key(KEY_W)
 	while g.player.position.distance_to(target)>.144:
@@ -270,6 +270,13 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.pe.game:
+		tap(KEY_E)
+		for frame in 1570:
+			if not g.ui.game:return
+			await tree.physics_frame
+		fail("flight")
+		return
 	if v==g.sunny.mirror:
 		for i in 13:await tree.physics_frame
 		if v.mode=="light":
@@ -822,6 +829,14 @@ func run(game):
 		assert(g.read.has("bedfoot") and g.saves.read_page("dorm").read.ferry_port=="bridge")
 	await walk(712.05,2.481)
 	await interact("dorm")
+	assert(not g.dorm.running and g.pe.running and g.phase=="stand")
+	if not second:
+		await walk(1250.,1.636)
+		await interact("folding")
+		assert(g.phase=="stand" and g.read.alongside and g.saves.read_page("stand").read.flight=="north")
+		print("GLIDE_PASS ",g.read.flight)
+	await walk(1248.533,3.555)
+	await interact("stand")
 	assert(not g.dorm.running and g.night.running and g.phase=="bags")
 	await walk(580.,-9.094)
 	await interact("bags")

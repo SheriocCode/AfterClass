@@ -107,7 +107,17 @@ func relate_prints():
 		expect(Prints.CUTS.count(id)==1,"missing or duplicate frame "+id)
 	for i in Prints.CUTS.size():
 		expect(Prints.Book.PAGES.has(Prints.CUTS[i]),"unknown frame "+Prints.CUTS[i])
-		expect(Rect2i(Vector2i.ZERO,img.get_size()).encloses(Prints.box(i)),"truncated sheet")
+		var cut=Prints.box(i)
+		if not expect(Rect2i(Vector2i.ZERO,img.get_size()).encloses(cut),"truncated sheet"):continue
+		# Check the picture itself, not just the dimensions of the sheet.
+		var lo=1.
+		var hi=0.
+		for y in range(cut.position.y+9,cut.end.y-9,19):
+			for x in range(cut.position.x+9,cut.end.x-9,23):
+				var value=img.get_pixel(x,y).get_luminance()
+				lo=minf(lo,value)
+				hi=maxf(hi,value)
+		expect(hi-lo>.035,"blank proof "+Prints.CUTS[i])
 	exists("tools/contact_print.gd")
 	lines.append("## 取片袋")
 	lines.append("")

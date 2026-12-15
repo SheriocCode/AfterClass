@@ -65,6 +65,13 @@ func read_file(path,id,brief,legacy):
 	if not trip is Array or trip.size()>44 or not data.read.get("rail_wait",false) is bool:return {}
 	for arc in trip:
 		if not (arc is int or arc is float) or not is_finite(float(arc)) or arc< -1.1 or arc>69.:return {}
+	if data.read.has("flight") and data.read.flight not in preload("res://scripts/play/airflow.gd").OUTCOMES:return {}
+	var drawn=data.read.get("glide_line",[])
+	if not drawn is Array or drawn.size()>38:return {}
+	for pt in drawn:
+		if not pt is Vector2 or not pt.is_finite() or absf(pt.x)>34. or pt.y<-.16 or pt.y>104.:return {}
+	if not data.read.get("alongside",false) is bool or not data.read.get("sortie",0) is int:return {}
+	if data.read.get("sortie",0)<0 or data.read.get("sortie",0)>100:return {}
 	var covered=data.read.get("covered",0)
 	var opened=data.read.get("opened",0)
 	if not covered is int or covered<0 or covered>7 or not opened is int or (opened&covered)!=opened:return {}
@@ -113,7 +120,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("west_") or key.begins_with("paper_") or key in ["covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame"]:data.read[key]=g.read[field]
+		if key.begins_with("west_") or key.begins_with("paper_") or key in ["covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
@@ -174,6 +181,7 @@ func restore(g,id):
 	elif id=="proof":g.stage_scene("dawn_day")
 	elif id=="breakfast":g.meal.enter(g)
 	elif id=="dorm":g.dorm.enter(g)
+	elif id=="stand":g.pe.enter(g)
 	elif id=="blink":g.sunny.enter(g)
 	elif id=="player":
 		restore_winter(g,"window")

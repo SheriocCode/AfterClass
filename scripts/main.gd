@@ -30,6 +30,7 @@ var origin
 var west=preload("res://scripts/world/west.gd").new()
 var night=preload("res://scripts/chapters/night_study.gd").new()
 var dorm=preload("res://scripts/chapters/dormitory.gd").new()
+var pe=preload("res://scripts/chapters/last_pe.gd").new()
 var visitor=preload("res://scripts/chapters/visiting.gd").new()
 var sunny=preload("res://scripts/chapters/watch.gd").new()
 var meal=preload("res://scripts/chapters/refectory.gd").new()
@@ -136,6 +137,9 @@ func _ready():
 	spots.merge(dorm.TARGETS)
 	next.merge(dorm.ORDER,true)
 	story.merge(dorm.LINES,true)
+	spots.merge(pe.TARGETS)
+	next.merge(pe.ORDER,true)
+	story.merge(pe.LINES,true)
 	spots.merge(park.TARGETS)
 	next.merge(park.ORDER,true)
 	story.merge(park.LINES)
@@ -471,6 +475,7 @@ func _physics_process(dt):
 	if night.running:night.walk(self,dt)
 	if sunny.running:sunny.step(self,dt)
 	if dorm.running:dorm.walk(self,dt)
+	if pe.running:pe.field.tick(self,dt)
 	resale.walk(self,dt)
 	room.landing.record(self,motion,dt)
 	if meal.running:meal.advance(self,dt)
@@ -524,6 +529,7 @@ func update_target():
 	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
+	if pe.running:pe.offer(self,candidates)
 	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
 	results.candidate(self,candidates)
@@ -582,6 +588,7 @@ func play_lines(id):
 	meal.recall(self,id)
 	room.landing.recall(self,id)
 	dorm.recall(self,id)
+	pe.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
@@ -694,7 +701,8 @@ func cue(cmd):
 		"latch":room.landing.turn(self,false)
 		"punch_meal","lift_meal","settle_meal","food_back","flip_meal_card":return meal.event(self,cmd)
 		"lift306","warm306","film306","wait306","ding306","leave306":return dorm.event(self,cmd)
-		"senior_day","again_day","breakfast_day","dorm_day":
+		"throw","outcome":return pe.event(self,cmd)
+		"senior_day","again_day","breakfast_day","dorm_day","stand_day":
 			transition(cmd)
 			return true
 		"on_bag","bag_taken","at_machine","reject","window_sound","at_glass","signal","glass_answer","back_window","return_card","night_exit":
@@ -1014,7 +1022,10 @@ func stage_scene(id):
 		"breakfast_day":meal.enter(self)
 		"dorm_day":dorm.enter(self)
 		"blink_day":sunny.enter(self)
-		"senior_day","again_day":night.enter(self,"bags" if id=="senior_day" else "walkout")
+		"stand_day":pe.enter(self)
+		"senior_day","again_day":
+			pe.leave(self)
+			night.enter(self,"bags" if id=="senior_day" else "walkout")
 		"newmate_day","duty_day","exam_day","saturday_day","winter_day","photo_day","adult_day":
 			if id=="exam_day":
 				meal.leave(self)

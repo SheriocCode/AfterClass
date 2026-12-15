@@ -22,7 +22,7 @@ const CHAPTERS=[
 	"ride downhill palace paper study racks uphill snack",
 	"girl book drawer orange podium door window four five home",
 	"player satchel answer roll receipt rewind return tin peel exit father saddle gate",
-	"monday exhibit stapler dorm bags swipe walkout",
+	"monday exhibit stapler dorm stand bags swipe walkout",
 	"camera goodbye",
 	"lastdesk lastglass"
 ]
@@ -34,7 +34,7 @@ const INSERT=[
 	["周六","拐进背巷是下坡。","回家的时候再说。","骑车 · 写生"],
 	["午后","我爸开我的家长会。","这个座位他从没坐过。","速写本 · 家长席"],
 	["零点","我说过的话，","明早会由全校替我说一遍。","翻面 · 原带"],
-	["换座","他们拿一张床单，","放了场电影。","画展 · 寝室 · 晚自习"],
+	["换座","他们拿一张床单，","放了场电影。","画展 · 纸影戏 · 放飞"],
 	["毕业","王杰托我再拍一张。","他说校刊缺张空台子的。","取景 · 留地址"],
 	["四年","谁把一张伍角车票，","塞进一张卖不出去的桌子？","老座位 · 窗"],
 	["自由","课间十分钟，可以借给谁？","雨停前有三间屋亮着灯。","西楼雨廊"]]
@@ -44,7 +44,7 @@ const TIMES={
 	"bus":"六月 · 和平街","soda":"十月 · 放学后","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
 	"slip":"十一月 · 年级组","ride":"十一月 · 七一路","racks":"十一月 · 回程","snack":"傍晚 · 冷面摊",
 	"podium":"十二月 · 讲台","window":"十二月 · 楼道","roll":"十二月 · 操场","return":"十二月 · 散会",
-	"father":"十二月 · 初雪","exhibit":"四月 · 作品展","dorm":"九月 · 雨夜","bags":"五月 · 晚自习",
+	"father":"十二月 · 初雪","exhibit":"四月 · 作品展","dorm":"九月 · 雨夜","stand":"四月 · 西看台","bags":"五月 · 晚自习",
 	"goodbye":"六月 · 站牌旁"
 }
 
@@ -58,7 +58,7 @@ const STOPS=[
 	[["ride","骑车下坡"],["palace","画室 · 速写"],["racks","上坡的路"],["snack","冷面摊"]],
 	[["girl","她的速写本"],["podium","换你当老师"],["window","楼道尽头"]],
 	[["player","翻面 · 旧磁带"],["roll","空椅子"],["return","家长会散场"],["father","雪地里推车"]],
-	[["monday","周一早读"],["exhibit","春天那张画"],["dorm","三〇六 · 纸影戏"],["bags","熄灯前的两声"]],
+	[["monday","周一早读"],["exhibit","春天那张画"],["dorm","三〇六 · 纸影戏"],["stand","体育课 · 纸飞机"],["bags","熄灯前的两声"]],
 	[["camera","合影台的相机"],["goodbye","旧书摊 · 道别"]],
 	[["lastdesk","空教室 · 拍一张"]]
 ]
@@ -74,7 +74,7 @@ const PAGES={
 	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
 	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
 	"exhibit":"七  春季作品展",
-	"dorm":"七  三〇六寝室",
+	"dorm":"七  三〇六寝室","stand":"七  体育课",
 	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
 	"camera":"八  毕业照","goodbye":"八  散场以后","lastdesk":"尾声  放学以后"
 }

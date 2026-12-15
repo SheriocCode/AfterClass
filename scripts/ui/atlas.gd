@@ -97,8 +97,9 @@ func takeoff(u):
 func stub(u):
 	return Transform2D(.057+.06*exp(-time*20.),u.size*.5+SHIFT+Vector2(1075,2.+46.*exp(-time*16.)))
 
-func row(i):
-	return Rect2(22,254+i*46,314,46)
+func row(i,total=4):
+	var pitch=39 if total>4 else 46
+	return Rect2(22,249+i*pitch,314,pitch)
 func act(g):
 	var id=g.ui.leaf
 	if not campus and id==10:
@@ -165,7 +166,7 @@ func input(g,ev,k,click):
 			last_mouse=ev.position
 			if on_slip and not campus and u.leaf<10:
 				for i in STOPS[u.leaf].size():
-					if row(i).has_point(ticket):
+					if row(i,STOPS[u.leaf].size()).has_point(ticket):
 						branch=i
 						if click:act(g)
 						return
@@ -426,7 +427,7 @@ func inset(u):
 	var foot=255.+count*46.
 	if one:
 		for j in count:
-			var at=row(j).get_center()
+			var at=row(j,count).get_center()
 			var text=STOPS[i][j][1]
 			var on=branch==j
 			var col=RED if on else PENCIL
@@ -457,6 +458,11 @@ func inset(u):
 		tag(u,p[2],37,foot+72,23,INK,d.body,0,284)
 	var evidence=marginalia(i) if campus else traces(i)
 	if evidence.is_empty() and one and count>2:evidence=[p[1],p[2]]
+	if one and i==7 and branch==3:
+		evidence=["那摞纸印反了。","她先折了一架黄的。"]
+		if now.has("flight"):
+			var loc=preload("res://scripts/play/airflow.gd").NAMES[now.flight]
+			evidence=["第一志愿，"+loc+"。","两架一起飞过了中线。" if now.get("alongside",false) else "球门里捡到两架黄的。"]
 	if one and i==7 and branch==2 and now.has("ferry_port"):
 		evidence=["船停在桥底下。" if now.ferry_port=="bridge" else "船到了他家门口。","田昊说他看见了三条鱼。" if now.get("ferry_hidden") else "还有一块糖，蓝纸包的。"]
 	for j in mini(2,evidence.size()):

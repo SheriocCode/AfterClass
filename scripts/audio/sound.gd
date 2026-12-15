@@ -35,7 +35,7 @@ func tone(n):
 	return clip
 
 func synth(kind):
-	var seconds = {"clatter":.592,"spill":.589,"charge":.151,"paddle":.221,"rain":4.,"hiss":3.16,"yardbed":2.908,"carrier":3.22,"flick":.56,"snowstep":.46,"step":.28,"key":.72,"paper":.57,"knock":.34,"chair":.65,"pipe":1.3,"wind":4,"buzz":2,"note":2,"door":.8,"tick":.09,"tin":.48,"slide":.74,"bell":2.7,"rewind":1.6,"engine":4.3,"ring":1.48,"brake":.73,"pencil":.31,"chain":2.,"idle":2.0,"chime":2.1,"airbrake":1.053}[kind]
+	var seconds = {"level_crossing":3.326,"clatter":.592,"spill":.589,"charge":.151,"paddle":.221,"rain":4.,"hiss":3.16,"yardbed":2.908,"carrier":3.22,"flick":.56,"snowstep":.46,"step":.28,"key":.72,"paper":.57,"knock":.34,"chair":.65,"pipe":1.3,"wind":4,"buzz":2,"note":2,"door":.8,"tick":.09,"tin":.48,"slide":.74,"bell":2.7,"rewind":1.6,"engine":4.3,"ring":1.48,"brake":.73,"pencil":.31,"chain":2.,"idle":2.0,"chime":2.1,"airbrake":1.053}[kind]
 	var samples = PackedByteArray()
 	var n = int(seconds*RATE)
 	samples.resize(n*2)
@@ -49,6 +49,18 @@ func synth(kind):
 		mid = lerpf(mid,noise,.25)
 		var v = 0.
 		match kind:
+			"level_crossing":
+				# A far double horn and the two axles passing a rail joint.
+				var delay=.238
+				var passing=phase*(1.023-.0068*t)+.032*sin(phase*5.6)
+				var horn=.293*sin(337.63*passing)+.216*sin(269.1*passing)+.097*sin(675.54*passing)
+				var puff=smoothstep(.046,.204,t)*(1.-smoothstep(.563,.906,t))
+				puff+=smoothstep(.884,1.102,t)*(1.-smoothstep(1.661,2.61,t))
+				var metal=fmod(t+.17,.713)
+				var hit=exp(-metal*23.)
+				if metal>delay:hit+=.69*exp(-(metal-delay)*19.)
+				v=(horn+.053*mid)*puff
+				v+=(.211*low+.038*mid+(.148*mid+.116*sin(phase*151.)+.066*sin(phase*314.))*hit)*smoothstep(0.,.316,t)*(1.-smoothstep(2.116,3.3,t))
 			"rain":
 				var drip=fmod(t+.083*sin(3.*t),.432)
 				v=(.132*noise+.356*mid+.691*low)*(.83+.095*sin(4.71*t))

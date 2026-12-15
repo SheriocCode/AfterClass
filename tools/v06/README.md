@@ -27,6 +27,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [seatwork.py](seatwork.py) 给八类桌面和两个主角各做一套物件。三班六排，靠窗两列，中间三列，靠门三列。[room.gd](../../scripts/world/room.gd) 的 `seat_position` 和 `chair_position` 也是月考名牌和家长的定位依据。窗外 [quarter.py](quarter.py) 的三层树叶随 `set_month` 分开显隐。手机穿回十月时也会暂时切换季节。
 - [noon.py](noon.py) 包括停表、检查表与黑板里的第二座球场。场景在独立的 SubViewport 里，只在照黑板时渲染。[attendance.py](attendance.py) 的临时座和翻牌器在第七排拿铅笔时才读入。
 - 寝室软物在 [bedding.py](bedding.py)，旧书袋和封皮在 [bundles.py](bundles.py)，食堂餐具在 [messware.py](messware.py)。[west_rooms.py](west_rooms.py) 和 [west_yard.py](west_yard.py) 共用西楼入口。[night_props.py](night_props.py) 配合夜间走廊。这些库由场景脚本加载。
+- [sports.py](sports.py) 建西看台、旧水塔、跨线桥、跑道、羽毛球拍和两张折纸，导出 [Bleachers06.blend](Bleachers06.blend) 和 [Bleachers06.glb](../../assets/scenes/Bleachers06.glb)。[sports_day.gd](../../scripts/world/sports_day.gd) 拼接树和楼，安排九节车厢。上层地面高 4.604 米。改北墙或考桌时同时校验 [airflow.gd](../../scripts/play/airflow.gd) 的落点，运行 [updraft.gd](../../tests/updraft.gd) 看是否越线。
 - [actors.py](actors.py) 使用 `tools/xiaoman_v03/Xiaoman_Actor.blend` 和 `tools/father_v03/Father_Actor.blend`，输出目录是 `assets/actors/`。人物已有过渡版，等游戏定型再换。直接预览可用 [Preview-Xiaoman.cmd](../../Preview-Xiaoman.cmd)。原始 Tripo 导出只在制作库中保留。
 - [music.py](music.py) 用 NumPy 生成听力机的六首曲子。使用安装有 NumPy 的 Python，或随 Blender 安装的 Python 解释器直接运行。文件为 24 kHz、16 位立体声 PCM WAV。
 - `assets/.gdignore` 与 `tools/.gdignore` 有意保留。用 Godot 直接读原始 GLB、TTF 和 WAV，避免将母版当运行资源重复导入。
