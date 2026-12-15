@@ -81,7 +81,7 @@ func step(g,dt):
 	if at_stop and not lifted and her<1.:
 		var before=floori(her*48.)
 		her=minf(1.,her+dt/(1.49+.264*dots.size()))
-		if floori(her*48.)!=before:form.change(0)
+		if floori(her*48.)!=before:form.change(true)
 		if before<36 and floori(her*48.)>=36:g.snd.fx("pencil",-20.,1.31)
 	if at_stop and lifted and form.turn>.94:
 		show_time+=dt

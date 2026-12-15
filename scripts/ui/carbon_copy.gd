@@ -12,8 +12,8 @@ const LIGHT=Color("c8d1d0")
 const WHEAT=Color("ffdb9e")
 const HAND=Color("f6efd9")
 var mask=[]
-var sheets=[]
-var paints=[]
+var sheets={}
+var paints={}
 var materials=[]
 var view
 var turn=.0
@@ -35,8 +35,9 @@ func ink_layer(g,w,copy):
 	canvas.size=Vector2(layer.size)
 	layer.add_child(canvas)
 	canvas.draw.connect(print_form.bind(canvas,g.ui.press,w,copy))
-	sheets.append(layer)
-	paints.append(canvas)
+	# The GLB node order changes between exports. Index by the physical side.
+	sheets[copy]=layer
+	paints[copy]=canvas
 	return layer.get_texture()
 
 func assemble(g,w):
@@ -104,9 +105,9 @@ func prepare(g,w):
 	change()
 	sync(w,.0)
 
-func change(page=-1):
-	for j in sheets.size():
-		if page>=0 and j!=page:continue
+func change(own_only=false):
+	for j in sheets:
+		if own_only and j:continue
 		paints[j].queue_redraw()
 		sheets[j].render_target_update_mode=SubViewport.UPDATE_ONCE
 	redraw=true

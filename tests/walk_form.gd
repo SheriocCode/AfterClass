@@ -42,6 +42,18 @@ func spawn():
 const Way=preload("res://scripts/play/waybill.gd")
 var w
 
+# Count the actual advancing red line on the printed mesh. A changing
+# animation clock alone would miss updating the wrong viewport.
+func red_ink():
+	if DisplayServer.get_name()=="headless":return -1
+	var photo=w.form.view.get_texture().get_image()
+	var count=0
+	for y in range(66+280,66+598):
+		for x in range(184+131,184+849):
+			var col=photo.get_pixel(x,y)
+			if col.r>col.g+.124 and col.r>col.b+.119:count+=1
+	return count
+
 func tap(point,drag=false):
 	var ev=InputEventMouseMotion.new() if drag else InputEventMouseButton.new()
 	if drag:ev.button_mask=MOUSE_BUTTON_MASK_LEFT
@@ -158,9 +170,14 @@ func run():
 	await frames(29)
 	assert(w.her>.0 and w.her<.5)
 	await snap("carbon_drawing")
+	var first=red_ink()
 	await frames(98)
 	assert(w.her==1.)
 	await snap("carbon_duo")
+	if first>=0:
+		var final_red=red_ink()
+		print("PENCIL_TRACE ",first," -> ",final_red)
+		assert(first>33 and final_red>first+55,"red line missing")
 	key(KEY_F)
 	await frames(9)
 	if DisplayServer.get_name()!="headless":
@@ -223,6 +240,16 @@ func run():
 	key(KEY_E)
 	dialogue()
 	assert(u.game==w)
+	if DisplayServer.get_name()!="headless":
+		for size in [Vector2i(1024,768),Vector2i(1920,816)]:
+			root.size=size
+			await frames(5)
+			point(1)
+			assert(w.dots==[1])
+			await snap("carbon_size"+str(size.x))
+			key(KEY_Z)
+			assert(w.dots.is_empty())
+		w.focus=0
 	key(KEY_LEFT)
 	key(KEY_E)
 	key(KEY_E)
