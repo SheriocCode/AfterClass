@@ -35,6 +35,10 @@ const NOTES={
 	"say":["回执联","你说，我听着。","我耳朵里还有机器响，","你朝着这边说。"],
 	"door":["回执联","试了半天，锁还能用。","上回没叫门，","以为你睡着了。"],
 	"bike":["修车摊","前轮打了八个气筒。","后轮还得再来两个。","这孩子放了学老载人。"],
+	"third":["画本封底","正面画的是你。","背面有一行铅笔字。","你每次装睡，耳朵就红。"],
+	"rosette":["奶奶","你留的这个角，","比别处多抹了一层糨子。","开了春，拿湿手巾捂这儿。"],
+	"errand":["小卖部账本","豆油两斤，醋一瓶。","初四，到校。","我给他圈了，见了就叫他回话。"],
+	"source":["原带纸签","快到头的时候声音会低。","按住盖子，别使劲儿。","后面还有半句。"],
 	"stub":["小纸条里的字","铅笔头，下次别扔。","套在另一头上，","两头都能用。"],
 	"byline":["校刊编辑","给周赵远满同学的稿费","是两本横格本。","没写错吧？我没找到这个人。"],
 	"sticks":["校刊编辑","给筷子同学的两根笔芯，","都别拆开。","我看过你们俩画的画。"],
@@ -60,8 +64,12 @@ static func note(kind,facts):
 		var n=facts.get("slate_keep",3)
 		return ["复写在下面的字",slate.NAMES[n]+"家长",slate.ANSWERS[n],"另一行是我先按下来的。"]
 	if kind=="duet" and facts.get("duet_by_her"):return ["小满","你说你只会按录音键。","今天听了一遍，","最后那下，按得挺是时候。"]
-	if kind=="knocks" and facts.has("book"):return ["画本封底","正面画的是你。","背面有一行铅笔字。","你每次装睡，耳朵就红。"]
-	if kind=="tape" and facts.has("bell_twice"):return ["磁带的尽头","两声铃，接着有个人喊了个姓。","我把耳朵压到海绵上。","喊的是周还是赵？"]
+	if kind=="rosette":
+		if facts.has("summer_window"):return ["小满","隔着纸，全院子都是红的。","我换了个小孔往外看，","刚好看见你一个人。"]
+		if facts.get("eve_paper",[]).count(0)==9:return ["奶奶","不剪也行。","开春找支毛笔，","给你写个大福字。"]
+	if kind=="errand" and facts.get("eve_message")=="note":
+		return ["对折的纸条","豆油两斤，醋一瓶。","王杰，退六名。初四父子俩到校。","对折两道，夹在赊账那一页。"]
+	if kind=="source" and facts.has("bell_twice"):return ["磁带的尽头","两声铃，接着有个人喊了个姓。","我把耳朵压到海绵上。","喊的是周还是赵？"]
 	if kind.begins_with("clip_"):
 		if facts.get("north_alone",false) and facts.get("north_cut","")==kind.trim_prefix("clip_"):
 			return ["写在带子里面的字","「请勿翻录」旁边还有两个字。","我得把它举到有光的地方，","才看清是「给你」。"]

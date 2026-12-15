@@ -220,7 +220,7 @@ func collect(g):
 	if r.has("snack"):
 		add("学生票","十一月十一日","在背面写的","两条鱼挤一块儿，倒挺像个八。" if r.has("fish") else "字写歪了，想再写一张。","她把票夹进本子里了。","fish" if r.has("fish") else "promise")
 	if r.has("book"):
-		add("画本","十二月十五日","第三张画","她低头画我低头的样子。","难怪我们俩的脖子都酸。","knocks")
+		add("画本","十二月十五日","第三张画","她低头画我低头的样子。","难怪我们俩的脖子都酸。","third")
 	if r.has("player"):
 		add("随身听","十二月十五日","两面的磁带","B 面的早晨，鞋印停在一条白线上。","站在原地按 F 翻回 A 面，再敲两下。","tape")
 	if r.has("called"):
@@ -230,7 +230,7 @@ func collect(g):
 	elif r.get("seat_for","")=="door":
 		add("临时座","十二月十五日","在门外听","爸没签过到。门底下有一小截没亮。","我把他那件蓝大褂搭在椅背上。","porch")
 	if g.heard:
-		add("原带","十二月十五日","没播完的话","她说给我买一支好点儿的笔吧。","录音的最后，车铃响了两声。" if r.has("bell_twice") else "最后那一句，我回去又听了一遍。","tape")
+		add("原带","十二月十五日","没播完的话","她说给我买一支好点儿的笔吧。","录音的最后，车铃响了两声。" if r.has("bell_twice") else "最后那一句，我回去又听了一遍。","source")
 	if g.wish:
 		add("回执","十二月十五日","背 面","这行字写得小，怕爸爸看不清。","他停了好一会儿才说话。" if r.has("father") else "我写在自己的手背上。","say" if g.wish==1 else "door")
 	if r.has("saddle"):
@@ -240,7 +240,7 @@ func collect(g):
 	if not new_year.is_empty():
 		add("窗花","腊月廿九","红纸折三折","先贴四角。奶奶叫我隔张报纸按。","她学我，把眼睛凑近一个小孔。" if r.has("summer_window") else "等到夏天，不知道还剩多少红。","rosette")
 	if r.has("eve_message"):
-		add("电话旁","除夕","三十八号","初六改初四。","退了六名，家长也来。" if r.eve_message=="note" else "一响铃我就接。","return")
+		add("电话旁","除夕","三十八号","初六改初四。","退了六名，家长也来。" if r.eve_message=="note" else "一响铃我就接。","errand")
 	if r.has("stapler"):
 		add("校刊","四月十三日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
 	clippings.clear()
@@ -779,22 +779,55 @@ func keepsake(ui,kind):
 		Print.oval(ui,Vector2(-7,16),348,174,Color(RED,.73),2.4)
 		label(ui,"都   到   了",94,128,22,RED)
 		return
-	if kind=="tape":
+	if kind in ["tape","source"]:
 		Print.paper(ui,Rect2(-174,-107,348,214),Color("353c3c"))
 		Print.paper(ui,Rect2(-159,-89,318,142),Color("e8dec1"),false)
 		rule(ui,-155,-49,310,RED,5.)
-		label(ui,"1992    语文    第三册",0,-60,22,Color("3a3434"))
+		label(ui,"十二月十五日    原带" if kind=="source" else "1992    语文    第三册",0,-60,22,Color("3a3434"))
 		ui.draw_rect(Rect2(-115,-31,230,66),Color("414543"))
 		for i in [-1.,1.]:
 			var at=Vector2(i*79,1)
 			ui.draw_circle(at,24,Color("e6dbc0"))
 			ui.draw_circle(at,16,Color("3f3f39"))
 			for j in 8:ui.draw_circle(at+Vector2.from_angle(j*TAU/8.+.2)*16.,3.9,Color("e6dbc0"))
-		label(ui,"A", -135,12,32,RED)
+		label(ui,"A" if kind=="source" else "B",-135,12,32,RED)
 		label(ui,"家长会   用完请倒回",0,85,20,Color("e6dbc0"))
 		return
 	if kind=="bike":
 		bicycle(ui,Vector2.ZERO,1.16)
+		return
+	if kind=="errand":
+		var direct=day_read.get("eve_message")=="note"
+		Print.paper(ui,Rect2(-184,-121,368,247),Color("eee3c7"))
+		for j in 6:rule(ui,-168,-87+j*37,336,Color(TEAL,.36),1.16)
+		for x in [-155,81,131]:stroke(ui,[x,-87,x,98],Color(RED,.38),1.14)
+		label(ui,"门  市  部      日  账",0,-92,21,TEAL)
+		label(ui,"豆油     两斤",-55,-59,22,Color("506068"))
+		label(ui,"醋         一瓶",-55,-23,22,Color("506068"))
+		label(ui,"·   ·   ·",110,-27,20,TEAL)
+		stroke(ui,[1,-121,2,-46,0,82,0,123],Color("a3998079"),2.65)
+		label(ui,"给王杰     初四回学校",-13,48,24,BLUE)
+		label(ui,"退六个。父亲也来。" if direct else "回个电话。周远等。",-12,87,24,BLUE)
+		Print.tape(ui,Vector2(-126,-118),94.,-.102)
+		return
+	if kind=="third":
+		Print.paper(ui,Rect2(-154,-156,305,298),Color("e1d9b9"))
+		var graphite=Color("514f49db")
+		for j in 12:
+			ui.draw_circle(Vector2(-139,-127+j*22),3.4,Color("8f8371"))
+			stroke(ui,[-157,-126+j*22,-149,-129+j*22,-138,-127+j*22],TEAL,1.59)
+		# The side view in her sketchbook, looking down at the folded slip.
+		for line in [[-76,-51,-79,-82,-61,-109,-26,-123,1,-118,25,-103,34,-73,21,-78,19,-71,4,-85,-8,-71,-24,-87,-37,-70,-43,-60],
+				[-79,-70,-68,-44,-55,-28,-59,-8,-86,6,-106,32,-112,70],
+				[-54,-62,-49,-70,-40,-67,-39,-58,-46,-46,-53,-52],
+				[20,-78,22,-60,34,-44,24,-40,21,-22,17,-13,1,-15,-24,-21,-42,-37],
+				[-18,-18,-23,1,13,29,21,46],[2,-58,10,-53,17,-52],[14,-33,21,-31],
+				[-68,-5,-47,16,-25,9,-8,45],[-91,32,-60,47,-47,69,12,68,36,57,51,68],
+				[-98,49,-87,74,-68,90,-18,89,14,82,16,71],[44,78,68,86,115,73,74,62,65,65],
+				[45,76,66,72,72,81],[-105,95,91,89,117,91]]:
+			stroke(ui,line,graphite,1.86)
+		for k in 10:stroke(ui,[-73+7*k,-85,-48+6*k,-109,-29+4*k,-103],Color(graphite,.28),1.)
+		label(ui,"三",120,119,24,RED)
 		return
 	if kind=="knocks":
 		ui.draw_rect(Rect2(-198,-89,396,178),Color("426456"))

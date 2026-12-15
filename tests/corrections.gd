@@ -13,6 +13,12 @@ func run():
 	g.pending="caps"
 	g.set_phase("caps",false)
 	var j=g.ui.journal
+	for kind in j.Back.NOTES:
+		var voice=j.Back.note(kind,{})
+		assert(voice.size()==4 and not voice.has(""),kind)
+	assert(j.Back.note("rosette",{"summer_window":true})[0]=="小满")
+	assert(j.Back.note("errand",{"eve_message":"call"})!=j.Back.note("errand",{"eve_message":"note"}))
+	assert(j.Back.note("knocks",{"book":true})!=j.Back.note("third",{}))
 	g.read={"cap":true,"duty":true,"looseleaf":true,"bus":true,"landed":true}
 	j.open(g)
 	await snap("pg_caps")
@@ -42,7 +48,7 @@ func run():
 		j.advance(.36)
 		await snap("pg_"+str(j.entries[i][5]))
 	j.close(g)
-	g.read={"duty":true,"cap":true,"looseleaf":true,"duet":[0,1,2,-1,5,7,12,0],"duet_by_her":false,"june_cards":true,"slate_keep":3,"trial_row":true,"press":true,"rail_wait":true,"walkout":true,"monday":true}
+	g.read={"duty":true,"cap":true,"looseleaf":true,"duet":[0,1,2,-1,5,7,12,0],"duet_by_her":false,"june_cards":true,"slate_keep":3,"trial_row":true,"press":true,"rail_wait":true,"walkout":true,"monday":true,"eve_paper":[0,0,1,0,1,2,3,2,1],"eve_message":"note","book":true,"pouch_way":[[10,1],1]}
 	g.heard=false
 	g.wish=0
 	j.open(g)
@@ -64,16 +70,16 @@ func run():
 			assert(j.beat>=0)
 			j.advance(.48)
 			assert(j.beat>0)
-		if kind in ["tracing","address","duet"]:await snap("leaf_"+kind)
+		if kind in ["tracing","address","duet","rosette","errand","third","way"]:await snap("leaf_"+kind)
 		j.input(g,null,KEY_F,false)
 		assert(j.Back.note(kind,j.day_read).size()==4)
 		j.advance(.4)
 		assert(j.folded_back)
-		if kind in ["tracing","trial"]:await snap("leaf_back_"+kind)
+		if kind in ["tracing","trial","rosette","errand","third","way"]:await snap("leaf_back_"+kind)
 		j.input(g,null,KEY_F,false)
 	j.input(g,null,KEY_ESCAPE,false)
 	assert(not paused and j.beat==-1 and not j.opened)
-	print("JOURNAL_PASS")
+	print("JOURNAL_PASS ",j.Back.NOTES.size()," fixed backs + clips, tracing and branches")
 	await g.shutdown()
 func snap(tag):
 	for j in 6:await RenderingServer.frame_post_draw
