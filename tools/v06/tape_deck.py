@@ -1,4 +1,4 @@
-"""The same portable tape deck appears on the stone table and in the rewind view.
+"""The portable tape deck on the stone table in the pavilion.
 Dress, dial, keys and axial movement are separate objects. Model in millimetres.
 """
 from pathlib import Path

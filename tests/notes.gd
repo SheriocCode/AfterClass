@@ -47,7 +47,15 @@ func run():
 	tap(KEY_TAB)
 	await snap("rewound",30)
 	var logbook=u.replay
+	assert(logbook.buttons.size()==4 and logbook.deck.view)
+	var roll=logbook.deck.hubs[1].rotation.y
 	click(u.size*.5+logbook.buttons[0])
+	await snap("rewind_desk",9)
+	assert(not is_equal_approx(roll,logbook.deck.hubs[1].rotation.y))
+	click(u.size*.5+logbook.buttons[1])
+	assert(logbook.play)
+	click(u.size*.5+logbook.buttons[1])
+	assert(not logbook.play)
 	assert(logbook.first<g.ui.history.size()-8)
 	click(u.size*.5+logbook.buttons[2])
 	click(u.size*.5+logbook.group_at(1).get_center())

@@ -1,5 +1,6 @@
 shader_type canvas_item;
 uniform sampler2D frame : hint_screen_texture, filter_linear_mipmap;
+uniform float scan_height=405.;
 uniform float cold = 0.;
 uniform float darken = 0.;
 uniform float quiet = 0.;
@@ -32,7 +33,7 @@ void fragment(){
 		uv=clamp(uv,.003,.997);
 	}
 	// A single sampling grid for scenery, actors and props. Captions draw afterwards.
-	vec2 grid=vec2(round(405.*SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x),405.);
+	vec2 grid=vec2(round(scan_height*SCREEN_PIXEL_SIZE.y/SCREEN_PIXEL_SIZE.x),scan_height);
 	if(memory>.1) uv=(floor(uv*grid)+.5)/grid;
 	float blur=memory*(.52+edge*1.25);
 	vec2 shift=q*edge*(.004*memory+.008*fright);

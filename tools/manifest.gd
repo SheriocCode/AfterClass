@@ -34,6 +34,7 @@ const ROOMS={
 	"ByWeight":["weight","散场旧书、收据与弹簧秤","world/salvage"],
 	"WestWing06":["west","西楼雨廊、三间屋和球台","world/west"],
 	"Homeroom06":["tape_deck","回听用的磁带机","play/deck"],
+	"Oxide06":["oxide","倒带用旧磁带、两盘卷芯、半支木铅笔和刻字课桌","ui/oxide"],
 	"Receiver06":["receiver","调频收音机、伸缩天线、指针、旋钮和实体拨片","ui/fm_set"],
 	"ReturnDesk06":["desktop","片尾木桌、铁盒、刨花和瓶盖","ui/keepsakes"]}
 const ACTORS=["Xiaoman06","Father06","Xiaoman"]

@@ -1,6 +1,5 @@
 extends RefCounted
-# One Blender object set. The pupil turns it over on the playground, and
-# cues the same spindles and keys in the personal transcript.
+# The machine in the pavilion. Unspooling a tape on the desk lives in ui/oxide.
 var keys=[]
 var spools=[]
 var needle

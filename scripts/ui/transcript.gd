@@ -1,18 +1,16 @@
 extends RefCounted
-# The counter is the original sequence number. Filtering the tape doesn't
-# renumber the lines, so the choice sticks when an earlier passage is replayed.
+# Excerpts keep their original position even when listening by speaker.
 const Paper=preload("res://scripts/ui/paper_ink.gd")
 const Left=Vector2(-735,-390)
 const Leaf=Vector2(-208,-369)
-const IMAGE=Rect2(-742,-254,514,428.33)
 const WINDOW=8
 const GROUPS=["全部","小满","家里","校内广播"]
 const PEN=Color("254866")
 const RUST=Color("a7432b")
-const GOLD=Color("ffd18b")
-const MINT=Color("b9d9c8")
+const GOLD=Color("f4d3a1")
+const MINT=Color("bfcfc1")
 const IVORY=Color("fff3d7")
-const SLIT=Rect2(27,15,510,58)
+const SLIT=Rect2(36,19,478,58)
 const FOLD=Rect2(555,-371,183,89)
 const KEPT=Rect2(-201,328,930,89)
 var mark_at=-1
@@ -28,14 +26,11 @@ var sequence=[]
 var hint=""
 var selected_time=0.
 var scrolls=0.
-var pulse=-1
 var touch=0.
 var play=false
 var until=0.
 var last_mouse=Vector2(-1,-1)
-var deck=preload("res://scripts/play/deck.gd").new()
-var spool
-var cam
+var deck=preload("res://scripts/ui/oxide.gd").new()
 var play_sound
 var buttons=[]
 var show_time=0.
@@ -44,53 +39,11 @@ static func safe_quote(v):
 	return v is Array and v.size()==2 and v[0] is String and v[1] is String and v[0].length()<=80 and v[1].length()<=200
 
 func prepare(g):
-	if spool or DisplayServer.get_name()=="headless":return
-	spool=SubViewport.new()
-	spool.size=Vector2i(864,720)
-	spool.transparent_bg=true
-	spool.gui_disable_input=true
-	spool.own_world_3d=true
-	spool.render_target_update_mode=SubViewport.UPDATE_DISABLED
-	spool.process_mode=Node.PROCESS_MODE_ALWAYS
-	spool.msaa_3d=Viewport.MSAA_2X
-	g.ui.add_child(spool)
-	var env=Environment.new()
-	env.background_mode=Environment.BG_COLOR
-	env.background_color=Color(0,0,0,0)
-	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color=Color("c9dfdb")
-	env.ambient_light_energy=.57
-	cam=Camera3D.new()
-	cam.environment=env
-	cam.near=.012
-	cam.far=2.5
-	cam.projection=Camera3D.PROJECTION_ORTHOGONAL
-	cam.size=.159
-	spool.add_child(cam)
-	cam.position=Vector3(.037,.393,.145)
-	cam.look_at(Vector3(0.,0.,0.))
-	cam.rotate_object_local(Vector3.FORWARD,.048)
-	cam.current=true
-	var rig=Node3D.new()
-	spool.add_child(rig)
-	var sun=DirectionalLight3D.new()
-	sun.light_color=Color("ffe6bb")
-	sun.rotation=Vector3(-1.06,-.37,.041)
-	sun.light_energy=.652
-	sun.shadow_enabled=true
-	sun.directional_shadow_max_distance=.554
-	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
-	sun.shadow_bias=.028
-	sun.shadow_normal_bias=.41
-	rig.add_child(sun)
-	g.room.lamp(.089,.011,.108,.263,"8db3b5",.229,rig)
-	var mesh=deck.build(g,rig,false)
-	deck.power.light_energy=.289
-	mesh.rotation.y=-.074
-	for button in deck.keys:
-		var at=cam.unproject_position(button.global_position)
-		buttons.append(IMAGE.position+at*IMAGE.size/Vector2(spool.size))
-	spool.render_target_update_mode=SubViewport.UPDATE_ONCE
+	if not deck.view:
+		deck.make(g)
+		buttons=deck.buttons.duplicate()
+		buttons.append(FOLD.get_center())
+	deck.update_face(g.ui,0)
 
 func label(g):
 	if g.ui.west:return "西楼 · 雨天"
@@ -133,7 +86,7 @@ func open(g):
 
 func shut(g):
 	g.ui.log_open=false
-	if spool:spool.render_target_update_mode=SubViewport.UPDATE_DISABLED
+	if deck.view:deck.view.render_target_update_mode=SubViewport.UPDATE_DISABLED
 	if play_sound:play_sound.stop()
 	play=false
 	g.pause_game(false)
@@ -146,30 +99,24 @@ func noise(g,id,db,pitch):
 	play_sound.play()
 
 func spin(g,which,strength=1.):
-	pulse=which
-	touch=.221
-	scrolls=1.635*strength*(-1 if which==0 else 1)
-	if which!=1 or not play:noise(g,"tick" if which!=3 else "tin",-16 if which!=3 else -23,.882+.116*which)
+	touch=.32
+	scrolls=strength*(-1 if which==0 else 1)
+	if which!=1 or not play:noise(g,"paper" if which==3 else "tick",-18 if which!=3 else -23,.787+.059*which)
 	redraw_deck()
 
-func redraw_deck():
-	if not spool:return
-	for j in 4:deck.keys[j].position.y=.01727 if (pulse==j and touch>.05) or (play and j==1) else .02148
-	deck.seek(float(maxi(target,0))/maxi(1,sequence.size()-1))
-	deck.label.text=["课 间 记 事","赵 小 满","家 里","校 内 广 播"][group]
-	deck.side.text=["A","B","C","D"][group]
-	spool.render_target_update_mode=SubViewport.UPDATE_ONCE
+func redraw_deck(turn=.0):
+	deck.move_to(float(maxi(target,0))/maxi(1,sequence.size()-1),turn)
 
 func step(dt):
 	show_time=maxf(0.,show_time-dt)
 	selected_time=maxf(0.,selected_time-dt)
-	if not spool:return
-	if touch>0 or play:
-		deck.turn(dt*(scrolls*7.536 if touch>0. else 1.72))
+	if touch>0. or play:
+		var amount=scrolls*11.28*clampf(touch/.272,0.,1.) if touch>0. else .638
 		touch=maxf(0.,touch-dt)
-		redraw_deck()
+		redraw_deck(amount*dt)
 
 func motor(g,dt):
+	deck.update_face(g.ui,group)
 	if not play:return
 	until-=dt
 	if until>0.:return
@@ -201,7 +148,8 @@ func select_tape(g,step_count,to=-1):
 	play=false
 	place_mark(g)
 	spin(g,3)
-	noise(g,"slide",-18,.879)
+	deck.update_face(g.ui,group)
+	noise(g,"slide",-22,.723)
 	hint=""
 	show_time=0.
 
@@ -248,7 +196,9 @@ func group_at(i):
 	return Rect2(Left+Vector2(10+119*i,654),Vector2(115,57))
 
 func hit_key(i,point):
-	return Rect2(buttons[i]-Vector2(37,34),Vector2(74,69)).has_point(point) or Rect2(buttons[i].x-37,154,74,58).has_point(point)
+	if i==3:return FOLD.has_point(point)
+	if i==1:return Rect2(buttons[1]-Vector2(36,76),Vector2(72,149)).has_point(point)
+	return point.distance_to(buttons[i])<47.
 
 func place_mark(g):
 	mark_at=sequence.find(g.ui.history.rfind(picked)) if not picked.is_empty() else -1
@@ -339,12 +289,12 @@ func row(u,i,loc):
 	var here=i==target
 	var mark=i==focus or here
 	var words=pair[1]
-	var speaker_face=GOLD if "小满" in speaker else MINT
+	var speaker_face=Color("e5c59a") if "小满" in speaker else MINT
 	var out_loud="广播" in speaker or "门禁" in speaker or "报站" in speaker
 	if out_loud:speaker_face=Color("efb59a")
-	var front=Color("fff2d2") if mark else Color("dedfd4")
+	var front=Color("f8ead2") if mark else Color("d7d9d0")
 	var face=p.body if out_loud else p.hand
-	if here:p.corner(u,Vector2(17,y-11),GOLD)
+	if here:p.corner(u,Vector2(14,y-11),GOLD)
 	if picked==pair:
 		Paper.oval(u,Vector2(83,y-10),113,41,Color("e99272"),1.58,-.052)
 	text(u,speaker,84,y,24 if mark or u.large else 22,Color(speaker_face,1. if mark else .86),p.hand,1,105)
@@ -363,55 +313,47 @@ func row(u,i,loc):
 
 func counter(u):
 	var p=u.press
-	var now=0 if target<0 else sequence[target]+1
-	var total=str(u.history.size()).pad_zeros(3)
-	var width=text(u,str(now).pad_zeros(3),573,52,28,IVORY,p.narrow)
-	text(u,"  /  "+total,580+width,51,22,MINT,p.narrow)
-	var moving=dragging or SLIT.has_point(u.get_local_mouse_position()-u.size*.5-Leaf)
-	var bar=SLIT.get_center()
+	# The only line across the page is a thread of unspooled tape.
+	var pulling=dragging or SLIT.has_point(u.get_local_mouse_position()-u.size*.5-Leaf)
 	var t=float(maxi(0,target))/maxi(1,sequence.size()-1)
-	var k=SLIT.position.x+SLIT.size.x*t
-	for j in 71:
-		var x=SLIT.position.x+SLIT.size.x*j/70.
-		var size=9.5 if j%10==0 else (5.83 if j%5==0 else 3.2)
-		var c=Color(GOLD,.84 if moving else .49) if x<=k else Color(MINT,.41)
-		p.rule(u,Vector2(x,bar.y+size),Vector2(x,bar.y-size),c,1.33)
+	var at=-9999. if mark_at<0 else SLIT.position.x+SLIT.size.x*mark_at/(maxi(1,sequence.size()-1)*1.)
+	var pts=PackedVector2Array()
+	var h=SLIT.get_center().y
+	for j in 91:
+		var x=SLIT.position.x+j/90.*SLIT.size.x
+		var y=h+.64*sin(j*.59)+2.06*sin(j*.078)+1.32*cos(j*.173)
+		pts.append(Vector2(x,y))
+	u.draw_polyline(pts,Color(MINT,.73 if pulling else .346),1.04,true)
 	if target>=0:
-		p.rule(u,Vector2(k,bar.y+14),Vector2(k,bar.y-14),GOLD,2.18)
+		var center=pts[roundi(t*90.)]
 		if mark_at>=0:
-			var n=SLIT.position.x+SLIT.size.x*mark_at/maxi(1,sequence.size()-1)
-			var a=Vector2(n,bar.y-13.)
-			u.draw_colored_polygon(PackedVector2Array([a,a+Vector2(-6,-9),a+Vector2(6,-9)]),Color("f0a08b"))
+			p.rule(u,Vector2(at-5,h-6),Vector2(at+1,h+7),Color("dc977b"),1.78)
+			p.rule(u,Vector2(at,h-6),Vector2(at+4,h+5),Color("dc977b"),1.1)
+		u.draw_circle(center,4. if pulling else 2.64,GOLD,true,-1.,true)
+	var n=sequence[target]+1 if target>=0 else 0
+	var rest=("第 "+str(n)+" 句" if not pulling else str(n)+"   /   "+str(u.history.size()))
+	text(u,rest,549,54,22,Color("c0c9bc"),p.hand,0,156)
 
 func left_half(u,mid):
 	var p=u.press
+	var mouse=u.get_local_mouse_position()-mid
 	u.draw_set_transform(mid+Left)
-	text(u,"倒 带",23,64,52,IVORY,p.hand)
-	text(u,prompt,24,111,22,MINT,p.hand,0,455)
+	text(u,"倒 带",25,68,43,IVORY,p.hand)
+	text(u,prompt,26,111,22,MINT,p.hand,0,432)
 	u.draw_set_transform(mid)
-	if spool:
-		var img=spool.get_texture()
-		for n in range(3):
-			var shadow=IMAGE.grow(n*2.9)
-			shadow.position+=Vector2(-1+n,14.+n*5.1)
-			u.draw_texture_rect(img,shadow,false,Color(0,0,0,.123))
-		u.draw_texture_rect(img,IMAGE,false,Color("d1d5cf"))
-		var keynames=["上页","停读" if play else "连读","下页","停止" if play else "收起"]
-		for i in buttons.size():
-			var v=buttons[i]
-			var over=hit_key(i,u.get_local_mouse_position()-mid)
-			var tint=GOLD if over or (play and i==1) else IVORY
-			if over:Paper.oval(u,v+Vector2(0,-8),88,54,Color("fccc87"),1.78,.04)
-			text(u,keynames[i],v.x,194,21,tint,p.hand,1)
-	text(u,"F    换一卷带子",Left.x+25,250,21,MINT,p.narrow)
+	if deck.view:
+		var action="空格    停下" if play else ""
+		for i in 3:
+			if hit_key(i,mouse):action=["往前倒一页","停一停" if play else "接着读","往后转一页"][i]
+		if action!="":text(u,action,-481,188,23,IVORY,p.hand,1)
 	for j in GROUPS.size():
 		var r=group_at(j)
 		var on=group==j
-		var hover=r.has_point(u.get_local_mouse_position()-mid)
+		var hover=r.has_point(mouse)
 		var a=r.get_center()
-		var w=text(u,GROUPS[j],a.x,a.y+10,26 if on else 24,GOLD if on or hover else IVORY,p.hand,1)
-		if on:u.reply.pencil(u,a+Vector2(-w*.5,19),a+Vector2(w*.5,16),GOLD,1.32)
-	text(u,"↑ ↓ 逐句     ← → 翻页     空格 连读",Left.x+24,375,21,MINT,p.narrow)
+		var w=text(u,GROUPS[j],a.x,a.y+8,25 if on else 24,GOLD if on or hover else IVORY,p.hand,1)
+		if on:u.reply.pencil(u,a+Vector2(-w*.5,18),a+Vector2(w*.5,15),GOLD,1.29)
+	text(u,"F  换面     ↑ ↓  逐句     ← →  翻页     空格  连读",Left.x+24,374,21,Color("d3d7c9"),p.narrow,0,508)
 
 func page(u,mid):
 	var p=u.press
@@ -439,8 +381,11 @@ func draw(u):
 	var mid=u.size*.5
 	var entire=Rect2(Vector2.ZERO,u.size)
 	u.draw_texture_rect(u.press.shadow,entire,false,Color.WHITE)
-	u.draw_rect(entire,Color("0b151ece"))
-	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.5,u.size.x,u.size.y*.5),false,Color(1.,1.,1.,.54))
+	u.draw_rect(entire,Color("0e181ebb"))
+	u.draw_set_transform(mid)
+	deck.draw(u)
+	u.draw_set_transform(Vector2.ZERO)
+	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.598,u.size.x,u.size.y*.402),false,Color(1.,1.,1.,.879))
 	left_half(u,mid)
 	page(u,mid)
 
