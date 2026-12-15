@@ -59,7 +59,10 @@ func ensure(g):
 		if current!="west" and not g.spots.has(def[2]):continue
 		actions[def[1]]=id
 	if current!=scope or (pin.has("use") and pin.use!="" and not pin.use in actions.values()):
-		if current!=scope:crumbs.clear()
+		if current!=scope:
+			crumbs.clear()
+			remaining=.0
+			peek=""
 		pin.clear()
 		hot=""
 		scope=current
@@ -108,7 +111,11 @@ func tick(g,dt):
 	var u=g.ui
 	visible=g.can_browse() and not u.final and not g.focusing and not g.visitor.waiting_for(g)
 	on_screen=visible and not Notes.day(g) in Notes.FEVER
-	if not visible:return
+	if not visible:
+		remaining=.0
+		return
+	remaining=maxf(.0,remaining-dt)
+	finger=maxf(.0,finger-dt)
 	ensure(g)
 	if on_screen and (crumbs.is_empty() or crumbs.back().distance_to(g.player.position)>.544):
 		crumbs.append(g.player.position)
@@ -132,7 +139,9 @@ func open(g,item=""):
 	watch(g)
 	opened=true
 	if item!="" and item in list:remember=item
+	elif remaining>.0 and peek in list:remember=peek
 	elif hot!="":remember=Notes.USES[hot][1]
+	remaining=.0
 	anchoring=""
 	select(g,list.find(remember) if remember in list else 0)
 	g.pause_game(true)
@@ -146,9 +155,10 @@ func close(g):
 	if g.ui.final:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
 func change_mode(g):
+	remaining=.0
 	mode=(mode+1)%3
 	g.score.store_settings(g)
-	g.ui.tip(["口袋藏好了，按 I 仍能翻。","走动时露出口袋。","只在物件能用的时候提醒。"][mode],2.76)
+	g.ui.tip(["口袋藏好了，按 I 仍能翻。","走动时露出口袋，滚轮翻一翻。","只在物件能用的时候提醒。"][mode],2.76)
 
 func act(g):
 	if not g.can_browse() or g.ui.final or g.focusing or g.visitor.waiting_for(g):return false
@@ -285,7 +295,7 @@ func draw(u):
 	var item=list[cursor]
 	var data=Notes.OBJECT[item]
 	p.print_ink(u,"口 袋",Vector2(-604,-269),53,Milk,p.hand,0,1)
-	p.print_ink(u,"出门前摸一摸。",Vector2(-601,-215),23,Faint,p.hand,0,1)
+	p.print_ink(u,"走着也能用滚轮翻一翻。" if mode!=0 else "出门前摸一摸。",Vector2(-601,-215),23,Faint,p.hand,0,1)
 	p.print_ink(u,"I    收起来",Vector2(623,-339),23,Honey if Lip.has_point(mouse) else Faint,p.hand,2,1)
 	for j in list.size():
 		var name=list[j]
@@ -322,16 +332,95 @@ func draw(u):
 	p.print_ink(u,"↑ ↓   换一件     拖动   翻看     空格   换内外兜",Vector2(-601,273),22,Faint,p.narrow,0,1,592)
 	u.draw_set_transform(Vector2.ZERO)
 
+# An unpaused glance. Rotating the things in front of us does not change
+# which item is saved in the outside pocket. Only Space in I does that.
+var peek=""
+var remaining=.0
+var finger=.0
+var direction=0
+
+func skim(g,event):
+	if not event is InputEventMouseButton or not event.pressed:return false
+	var button=event.button_index
+	if button not in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_MIDDLE]:return false
+	if mode==0 or not g.can_browse() or g.ui.final or g.focusing or g.visitor.waiting_for(g):return false
+	if Notes.day(g) in Notes.FEVER or g.ui.form or g.ui.bike_talk>0.:return false
+	ensure(g)
+	watch(g)
+	if list.is_empty():return false
+	if button==MOUSE_BUTTON_MIDDLE:
+		if remaining<=0. or not peek in list:return false
+		var use=pending(peek)
+		var item=peek
+		remaining=.0
+		if use=="":open(g,item)
+		elif hot==use:act(g)
+		elif pin.get("use")==use:pin.clear()
+		else:
+			var note=Notes.USES[use]
+			flag(g,at(g,note[2]),note[3],note[2],use)
+		return true
+	var initial=remaining<=0. or peek not in list
+	direction=1 if button==MOUSE_BUTTON_WHEEL_DOWN else -1
+	var index=list.find(peek) if not initial else (0 if direction>0 else list.size()-1)
+	if not initial:index=posmod(index+direction,list.size())
+	peek=list[index]
+	finger=.0 if not g.bob else .182
+	remaining=3.28
+	if initial:g.snd.fx("paper",-23,.927)
+	return true
+
+# A little more shade only at the hem, for a bright window or a pale desk.
+func shade(u,at,alpha):
+	var ink=Color(.036,.064,.077,alpha)
+	var end=Color(ink,.0)
+	var left=at-Vector2(410,169)
+	var span=Vector2(518,285)
+	var points=PackedVector2Array([left,left+Vector2(span.x*.63,0.),left+Vector2(span.x,0.),left+span*Vector2(1.,.56),left+span,left+span*Vector2(.7,1.),left+span*Vector2(0.,1.),left+span*Vector2(0.,.53)])
+	var center=at-Vector2(108,22)
+	var colors=[end,end,end,ink,Color(ink,.12),end,end,end]
+	for i in points.size():
+		var k=(i+1)%points.size()
+		u.draw_polygon(PackedVector2Array([center,points[i],points[k]]),PackedColorArray([ink,colors[i],colors[k]]))
+
+func quick(u,at):
+	var d=u.press
+	var base=at-Vector2(17,78)
+	var i=list.find(peek)
+	var fraction=finger/.182 if u.bob else 0.
+	var warm=Color(Honey,minf(1.,remaining*4.))
+	for j in list.size():
+		var off=float(j-i)
+		var lift=11.3*(1.-fraction) if j==i else 0.
+		var p=base+Vector2(-1.*(list.size()-1-j)*57.,.735*off*off-lift)
+		var rad=[.114,-.145,.178,-.077,.184][j%5]+(fraction*.47*direction if j==i else 0.)
+		var s=1.18 if i==j else .843
+		Hatch.mark(u,list[j],p+Vector2(1,2),Color("101c24ce"),s,rad)
+		Hatch.mark(u,list[j],p,warm if j==i else Color(Milk,.717),s,rad)
+		if j==i:u.reply.pencil(u,p+Vector2(-18,34),p+Vector2(24,31),warm,1.71)
+	var action=pending(peek)
+	var left="I    拿近看"
+	if action!="":
+		var where=Notes.USES[action]
+		left="中键    "+(where[4] if hot==action else ("算了" if action==pin.get("use") else "记住"+where[3]))
+	d.print_ink(u,Notes.OBJECT[peek][0],at-Vector2(2,18),30 if u.large else 27,warm,d.hand,2,3,342)
+	d.print_ink(u,left,at+Vector2(-2,16),24,Milk,d.hand,2,2,367)
+
 func hem(u):
 	if not on_screen or list.is_empty() or not visible or (mode==0 and pin.is_empty()):return
-	if mode==2 and hot=="" and pin.is_empty():return
+	var looking=remaining>.0 and peek in list
+	if mode==2 and hot=="" and pin.is_empty() and not looking:return
 	var d=u.press
 	var near=hot!=""
 	var rise=114. if u.action=="" and u.hint_time>0. else 0.
 	var at=u.size-Vector2(71,53+rise)
 	var lower=Color("0a141bcc")
-	var idle=Color(Milk,.77*fade)
-	if near or mode==1:
+	var idle=Color(Milk,.955*fade)
+	if looking:
+		shade(u,at,.78)
+		quick(u,at)
+	elif (near or mode==1) and mode!=0:
+		shade(u,at,.48 if not near else .654)
 		var show=list.slice(0,3)
 		if near:
 			var item=Notes.USES[hot][1]
@@ -341,7 +430,7 @@ func hem(u):
 		var clear=not near and switch_time<=.0
 		var begin=at-Vector2(12.,54.)
 		for i in show.size():
-			var x=begin-Vector2(i*44.,[.0,3.,-.3][i])
+			var x=begin-Vector2((show.size()-1-i)*44.,[.0,3.,-.3][i])
 			var angle=[.124,-.153,.141][i]
 			var ink=Honey if near and i==0 else Color(idle,.825 if i==0 else .611)
 			Hatch.mark(u,show[i],x+Vector2(1,2),lower,.824,angle)
@@ -349,7 +438,7 @@ func hem(u):
 		var note="N   身边      I   口袋"
 		if near:note="R    "+Notes.USES[hot][4]
 		elif not clear:note=item_name+"    ·    I"
-		d.print_ink(u,note,at,24 if near else 22,Honey if near else idle,d.hand,2,2,364)
+		d.print_ink(u,note,at,(27 if near else 24)+(3 if u.large else 0),Honey if near else idle,d.hand,2,3,364)
 	if not pin.is_empty() and not near_ink:
 		var pos=Vector2(84,u.size.y-59.-rise)
 		var c=Color(Honey,.91)

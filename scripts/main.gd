@@ -375,6 +375,7 @@ func _input(ev):
 	if key==KEY_F4 and not ui.title:
 		ui.pocket.change_mode(self)
 		return
+	if ui.pocket.skim(self,ev):return
 	if key==KEY_I and can_browse() and not ui.final:
 		ui.pocket.open(self)
 		return

@@ -11,6 +11,12 @@ func tap(code):
 	ev.keycode=code
 	ev.pressed=true
 	g._input(ev)
+func wheel(button):
+	var e=InputEventMouseButton.new()
+	e.pressed=true
+	e.button_index=button
+	g._input(e)
+
 func click(pos):
 	var ev=InputEventMouseButton.new()
 	ev.position=pos
@@ -40,6 +46,22 @@ func run():
 	g.saves.save(g)
 	await snap("hem",47)
 	assert(not p.list.is_empty() and p.visible)
+	var spot=g.player.transform
+	wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	assert(p.peek=="Rubber" and not paused)
+	await snap("hem_glance",20)
+	wheel(MOUSE_BUTTON_MIDDLE)
+	assert(p.pin.use=="borrow" and not paused)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	wheel(MOUSE_BUTTON_MIDDLE)
+	assert(p.pin.is_empty() and not u.album)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	assert(p.peek=="Pen" and g.player.transform.is_equal_approx(spot))
+	wheel(MOUSE_BUTTON_MIDDLE)
+	assert(p.opened and paused and p.list[p.cursor]=="Pen" and p.carried=="")
+	tap(KEY_ESCAPE)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	tap(KEY_I)
 	assert(p.opened and paused and not u.log_open)
 	await snap("open_pocket",39)
@@ -60,6 +82,9 @@ func run():
 	for i in [2,0,1]:
 		tap(KEY_F4)
 		assert(p.mode==i)
+		if i==0:
+			wheel(MOUSE_BUTTON_WHEEL_UP)
+			assert(p.remaining==.0 and not p.opened and p.pin.is_empty())
 	u.hint_time=.0
 	g.place(Vector3(1.71,0,3.61),g.spots.seat[0])
 	p.open(g,"Rubber")
@@ -69,6 +94,11 @@ func run():
 	g.place(Vector3(-2.08,0,1.27),g.spots.seat[0])
 	await snap("lend_it",14)
 	assert(p.hot=="borrow" and p.near_ink)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	await snap("hem_in_use",16)
+	wheel(MOUSE_BUTTON_WHEEL_DOWN)
+	assert(p.peek=="Rubber")
+	await snap("hem_stamp")
 	tap(KEY_I)
 	assert(p.list[p.cursor]=="Rubber")
 	await snap("lending",35)
@@ -94,6 +124,17 @@ func run():
 	tap(KEY_R)
 	assert(not p.talking)
 	u.side_trip=true
+	g.read.erase("pouch_borrow")
+	p.old_key=""
+	wheel(MOUSE_BUTTON_WHEEL_UP)
+	wheel(MOUSE_BUTTON_WHEEL_UP)
+	assert(p.peek=="Rubber")
+	wheel(MOUSE_BUTTON_MIDDLE)
+	assert(p.talking and u.caption!="" and not paused)
+	for i in 16:
+		if u.caption=="":break
+		tap(KEY_E)
+	assert(g.read.has("pouch_borrow") and not p.talking)
 	tap(KEY_I)
 	for i in 2:tap(KEY_DOWN)
 	g.read.underline=["赵小满","你放那儿温着。等会儿给我一半。"]
