@@ -57,6 +57,8 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
 	var keep=data.read.get("pouch_keep","")
 	if not keep is String or (keep!="" and not keep in preload("res://scripts/play/things.gd").OBJECT):return {}
+	if data.read.has("eve_paper") and not preload("res://scripts/play/rosette.gd").valid(data.read.eve_paper):return {}
+	if data.read.get("eve_message","call") not in ["call","note"]:return {}
 	if data.read.has("slate_keep") and (not data.read.slate_keep is int or data.read.slate_keep not in [0,1,2,3]):return {}
 	if data.read.get("seat_for","") not in ["","row","door"]:return {}
 	for field in ["recent_pixels","west_negative","class_print","charcoal"]:
@@ -186,6 +188,7 @@ func restore(g,id):
 		g.place(Vector3(100.653,0,1.35),g.spots.bus[0])
 	elif id in ["newmate","duty","rank","ride","girl","camera","lastdesk"]:
 		g.term.scene(g,id)
+	elif id in ["snowcut","nightline","firelight"]:g.eve.enter(g,id)
 	elif id in ["blackrag","raincheck"]:g.june.enter(g,id)
 	elif id=="goodbye":
 		g.term.scene(g,"camera")

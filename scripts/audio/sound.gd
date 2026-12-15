@@ -35,12 +35,13 @@ func tone(n):
 	return clip
 
 func synth(kind):
-	var seconds = {"level_crossing":3.326,"clatter":.592,"spill":.589,"charge":.151,"paddle":.221,"rain":4.,"hiss":3.16,"yardbed":2.908,"carrier":3.22,"flick":.56,"snowstep":.46,"step":.28,"key":.72,"paper":.57,"knock":.34,"chair":.65,"pipe":1.3,"wind":4,"buzz":2,"note":2,"door":.8,"tick":.09,"tin":.48,"slide":.74,"bell":2.7,"rewind":1.6,"engine":4.3,"ring":1.48,"brake":.73,"pencil":.31,"chain":2.,"idle":2.0,"chime":2.1,"airbrake":1.053}[kind]
+	var seconds = {"coals":4.173,"paste":.809,"snip":.236,"level_crossing":3.326,"clatter":.592,"spill":.589,"charge":.151,"paddle":.221,"rain":4.,"hiss":3.16,"yardbed":2.908,"carrier":3.22,"flick":.56,"snowstep":.46,"step":.28,"key":.72,"paper":.57,"knock":.34,"chair":.65,"pipe":1.3,"wind":4,"buzz":2,"note":2,"door":.8,"tick":.09,"tin":.48,"slide":.74,"bell":2.7,"rewind":1.6,"engine":4.3,"ring":1.48,"brake":.73,"pencil":.31,"chain":2.,"idle":2.0,"chime":2.1,"airbrake":1.053}[kind]
 	var samples = PackedByteArray()
 	var n = int(seconds*RATE)
 	samples.resize(n*2)
 	var low = 0.
 	var mid = 0.
+	var flake=.0
 	for i in n:
 		var t = float(i)/RATE
 		var phase = t*TAU
@@ -49,6 +50,22 @@ func synth(kind):
 		mid = lerpf(mid,noise,.25)
 		var v = 0.
 		match kind:
+			"coals":
+				# Occasional resin ticks over a low draught. No trigger restarts the music.
+				if noise>.99947:flake=absf(mid)*1.88
+				flake*=.983
+				v=(.721+.234*sin(phase*1.137)+.082*sin(phase*3.411))*low*1.846
+				v+=flake*(.788*noise+.268*sin(phase*1061.))+.027*mid
+			"paste":
+				for j in 4:
+					var life=t-[.07,.204,.293,.586][j]
+					if life<.0 or life>.149:continue
+					v+=minf(life*141.,1.)*(.273*sin(life*TAU*(181.+j*14.+1237.*life))+.897*low)*exp(-life*27.)
+			"snip":
+				var edge=sin(PI*clampf(t/.182,.0,1.))
+				var end=maxf(.0,t-.134)
+				v=sin(phase*(2446.-4600.*t))*.038*edge+.262*edge*(noise-mid)
+				v+=minf(1.,end*893.)*exp(-end*62.)*(.592*mid+.236*sin(2541.*phase)+.116*sin(631.*phase))
 			"level_crossing":
 				# A far double horn and the two axles passing a rail joint.
 				var delay=.238
@@ -156,7 +173,7 @@ func synth(kind):
 	clip.format = AudioStreamWAV.FORMAT_16_BITS
 	clip.mix_rate = RATE
 	clip.data = samples
-	if kind in ["wind","buzz","chain","idle","rain","hiss","yardbed","carrier"]:
+	if kind in ["wind","buzz","chain","idle","rain","hiss","yardbed","carrier","coals"]:
 		clip.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		clip.loop_end = n
 	return clip

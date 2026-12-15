@@ -4,11 +4,11 @@ const Book=preload("res://scripts/chapters/timetable.gd")
 const THREAD=[
 	["赵小满","不顺路","newmate duty palace dub snack return village apricot goodbye raincheck"],
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
-	["爸爸","下班的铃","slip girl window roll father exhibit dorm lastdesk"],
-	["王杰","合影少了谁","bus breakfast dorm stand camera goodbye lastdesk"],
+	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
+	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
 	["李佳","没署名","duty rank monday exhibit camera blackrag"],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
-	["小时候","过了桥","stop blink player roll village apricot lastdesk"]]
+	["小时候","过了桥","stop blink player roll snowcut village apricot lastdesk"]]
 
 # Defaults only hint at the loose end, and never assert a choice that wasn't made.
 const QUESTION={
@@ -34,6 +34,9 @@ const QUESTION={
 	"roll":"空椅子在过道上，会挡住一个人的路。",
 	"return":"铁盒夹层里有她没交的那一面。",
 	"father":"书包那么沉，怎么不给我拎？",
+	"snowcut":"斜着再折一回，展开是几瓣？",
+	"nightline":"传到小卖部，哪句该写在条上？",
+	"firelight":"奶奶让我替她扶一会儿门。",
 	"monday":"从这排往前数，谁跟谁挨着？",
 	"exhibit":"画是她画的。窗玻璃上的线，是我描的。",
 	"village":"小满在站上等我。院里的豆子该晒干了。",
@@ -94,6 +97,12 @@ static func forks(key,r):
 			if r.has("walkout"):return ["两声。我听见了。","一个人下楼。"] if r.has("returned_signal") else ["我一个人下了楼。","叫住她。"]
 		"goodbye":
 			if r.has("paper_bill"):return ["名字做了书签。","往回翻一页。"] if r.get("paper_torn") else ["没撕掉名字。","先留一条书签。"]
+		"snowcut":
+			if r.has("eve_paper"):return ["红纸上还留着我动过的剪子印。","把边留厚一点儿。"]
+		"nightline":
+			if r.has("eve_message"):return ["请人把条子对折。","让王杰打个电话回来。"] if r.eve_message=="note" else ["在电话旁边等他。","把通知都写在条上。"]
+		"firelight":
+			if r.has("eve_glass"):return ["煤缝里是我的卷子。","问问枕头底下的钱。"]
 		"blackrag":
 			if r.has("slate_keep"):return ["留下了"+preload("res://scripts/play/slate_face.gd").NAMES[r.slate_keep]+"的字。","把纸按在另一行上。"]
 		"raincheck":

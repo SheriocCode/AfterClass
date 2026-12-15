@@ -140,6 +140,7 @@ func run():
 	await talk()
 	await peek("fruit",-5.418,-3.871)
 	await peek("baked_potato",-5.113,-7.667)
+	await peek("summer_window",-6.339,-8.138)
 	await peek("screen_door",-8.714,-8.049)
 	await peek("video_call",-7.098,-7.077)
 	assert(g.read.north_secret)

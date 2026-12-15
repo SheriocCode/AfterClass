@@ -23,6 +23,8 @@ const TITLES={
 	"study":"小满对面的画架","extension":"绿电话","slip":"桌上的便签","tin":"铁盒","father":"等在车棚的人",
 	"invite":"栏杆边的小满","theatre":"床单后面的电影","griddle":"左边窗口","millet":"右边窗口","tofu":"中间窗口",
 	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
+	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
+	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
 	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
 	"tapglass":"有人敲了两下","swipe":"铁皮打卡钟","walkout":"下楼的门","monday":"以前的座位","blink":"做操的音乐",
@@ -244,6 +246,23 @@ func room_plan(g):
 					box(s*1.87,j*2.06-2.741,.722,.397,Graphite,.2)
 			stroke(-.91,-3.74,.914,-3.74,Wall,4.16)
 			text("窗",.008,-3.291)
+		"snowcut","nightline","firelight":
+			anchor=Vector2(g.eve.HERE.x,.0)
+			paper(-3.73,-3.047,7.46,6.094)
+			box(0.,.0,6.24,4.672,Wall)
+			box(-2.265,1.15,1.64,2.306,Graphite,.18)
+			box(-2.358,-1.477,1.201,1.312,Graphite,.231)
+			box(.137,2.035,1.984,.683,Wall,.117)
+			box(2.529,.217,.883,1.342,Graphite,.113)
+			box(-.506,.047,1.593,1.025,Wall,.224)
+			box(.742,-1.926,.686,.56,Graphite,.091)
+			for j in 2:stroke(-1.34,-2.27-j*.13,.971,-2.27-j*.13,Sage,1.54)
+			for j in 5:stroke(-1.34+j*.5775,-2.307,-1.34+j*.5775,-2.4,Sage)
+			stroke(1.61,-2.327,2.841,-2.327,Back,4.67)
+			stroke(1.61,-2.327,2.041,-1.864,Wall)
+			text("炕",-2.39,1.784)
+			text("院 里",2.132,-2.724)
+			text("窗 台",-.62,-2.763)
 		"village","hill","apricot":
 			anchor=Vector2(g.north.P.x,g.north.P.z)
 			village(g)

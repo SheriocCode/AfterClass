@@ -84,7 +84,7 @@ func run():
 	var mark=s.deck[s.slot]
 	mark.seek(9.3)
 	await part("desk")
-	for a in [[KEY_M,"map"],[KEY_B,"journal"],[KEY_TAB,"history"],[KEY_ESCAPE,"escape"]]:
+	for a in [[KEY_M,"map"],[KEY_B,"journal"],[KEY_I,"pocket"],[KEY_G,"town"],[KEY_N,"around"],[KEY_TAB,"history"],[KEY_ESCAPE,"escape"]]:
 		key(a[0])
 		assert(paused)
 		await part(a[1])

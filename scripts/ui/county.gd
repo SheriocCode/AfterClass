@@ -21,7 +21,7 @@ const PLACES=[
 	["宿舍","dorm",Vector2(145,207),Vector2(-7,-27),"一楼三盏灯，三楼一盏灯。"],
 	["一食堂","breakfast",Vector2(337,194),Vector2(-9,-24),"门口常年停着辆三轮。"],
 	["教学楼","exhibit bags swipe walkout blackrag raincheck lastdesk",Vector2(487,435),Vector2(2,47),"往上两层，往前四年。"],
-	["河湾村","village apricot hill",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。"],
+	["河湾村","snowcut nightline firelight village apricot hill",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。"],
 	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。"]]
 # Connector polylines give each trail its own bends. The point below the
 # playground is also the turn off the main street where the bikes ran free.
@@ -250,7 +250,7 @@ const KEEPS={
 	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
 	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","player":"Tape","roll":"Tape",
-	"return":"Tape","father":"Sugar","monday":"Rubber","exhibit":"Stub","village":"Ride","apricot":"Key","hill":"Key",
+	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","village":"Ride","apricot":"Key","hill":"Key",
 	"dorm":"Sugar","stand":"Plane","bags":"Daily","swipe":"Daily","walkout":"Note","camera":"Film","goodbye":"Film",
 	"blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
 const VOICES=[

@@ -39,6 +39,7 @@ const PLACE=[
 	["return tin peel exit","2000.12.15","散会   三班门口"],
 	["father saddle gate","2000.12.15","初雪   校门外"],
 	["monday","2000.12.18","星期一   换座"],
+	["snowcut nightline firelight","2001.01.23","除夕   北巷十二号"],
 	["exhibit stapler","2001.04.13","春季作品展"],
 	["village apricot hill","2001.07.26","北巷   一起回村"],
 	["dorm","2001.09.21","三〇六   下雨的晚上"],
@@ -60,6 +61,7 @@ var beat=-1
 var delay=0.
 var day_read={}
 var slate_chosen=3
+var new_year=[]
 var flip=0.
 var ribbon=false
 
@@ -143,6 +145,7 @@ func collect(g):
 	var r=g.read
 	day_read=r.duplicate()
 	tune=r.get("duet",[]).duplicate()
+	new_year=r.get("eve_paper",[])
 	slate_chosen=r.get("slate_keep",3)
 	quote=r.underline if g.ui.replay.safe_quote(r.get("underline")) else []
 	photo=null
@@ -232,6 +235,10 @@ func collect(g):
 		add("后座","十二月十五日","焊好的车架","爸推车的时候，两只手都攥在车把上。","到家才知道，手套一直在我书包里。","bike")
 	if r.has("monday"):
 		add("小纸条","十二月十八日","铅笔头","胶布缠了两圈，拇指的位置有个窝。","再写小一点，又够写一个学期了。","stub")
+	if not new_year.is_empty():
+		add("窗花","腊月廿九","红纸折三折","先贴四角。奶奶叫我隔张报纸按。","她学我，把眼睛凑近一个小孔。" if r.has("summer_window") else "等到夏天，不知道还剩多少红。","rosette")
+	if r.has("eve_message"):
+		add("电话旁","除夕","三十八号","初六改初四。","退了六名，家长也来。" if r.eve_message=="note" else "一响铃我就接。","return")
 	if r.has("stapler"):
 		add("校刊","四月十三日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
 	clippings.clear()
@@ -418,6 +425,11 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="rosette":
+		var pattern=preload("res://scripts/play/rosette.gd")
+		pattern.draw_ink(ui,new_year,Vector2(2,4),104.,Color("a7794e68"),-.037)
+		pattern.draw_ink(ui,new_year,Vector2(0,0),104.,Color("b13529"),-.037)
+		return
 	if kind=="duet":
 		for i in 2:
 			var y=-69.+i*122.

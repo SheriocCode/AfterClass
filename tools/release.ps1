@@ -65,12 +65,13 @@ function Invoke-GodotCheck {
 Write-Host "$name   logs: $run"
 Test-ReleaseFolder
 $head = @('--headless','--fixed-fps','60','--quit-after')
-Invoke-GodotCheck 'chapters' ($head + @('320','--script','res://tools/story_index.gd','--','--photos','--verify')) @('TIMETABLE_OK 10 .*stops=34 pages=36') -Source
+Invoke-GodotCheck 'chapters' ($head + @('320','--script','res://tools/story_index.gd','--','--photos','--verify')) @('TIMETABLE_OK 10 .*stops=35 pages=39') -Source
+Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.gd') @('EIGHTHS_PASS 262144') -Source
 Invoke-GodotCheck 'assets' ($head + @('320','--script','res://tools/asset_index.gd','--','--photos','--verify')) @('ASSETS_OK') -Source
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
     Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','STORY_OK lastglass') -Source
-    Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) @('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200','RESUME_PASS 36','CHAPTER_PASS 10') -Source
+    Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) @('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200','RESUME_PASS 39','CHAPTER_PASS 10') -Source
     $checks = [ordered]@{
         printshop='PRINTSHOP_OK'
         first_look='FIRST_LOOK_PASS 5'
@@ -89,7 +90,8 @@ if ($Captures -or $ReviewOnly) {
         stubs='CONTACT_NAV_PASS 5 dorm'
         updraft='UPDRAFT_PASS 4 water'
         stand='SPORTS_VIEWS_OK'
-        river='SUMMER_PASS 24 points 5 clips'
+        eve='EVE_PASS'
+        river='SUMMER_PASS 25 points 5 clips'
         village_views='VILLAGE_VIEWS_OK'
         pavilion='PARK_PASS'
         morning='PROOF_PASS'
@@ -106,8 +108,8 @@ if ($Captures -or $ReviewOnly) {
         afterimage='LAST_PHOTO_PASS'
         keepsakes='STILL_LIFE_PASS'
         notes='FIELD_PASS'
-        pocket='POCKET_PASS 16 30'
-        nearby='NEAR_PASS 65 phases / 30 uses'
+        pocket='POCKET_PASS 16 32'
+        nearby='NEAR_PASS 68 phases / 32 uses'
         west_walk='WEST_ALL_OK'
         rain='WEST_CAMERA_OK'
         bench='BENCH_OK after'
@@ -129,14 +131,14 @@ foreach ($file in $files) {
 }
 # The working directory for these launches contains neither assets nor project.godot.
 # The four full routes intentionally share only the QA prefix. Restore before other tests.
-$required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','ROUTE_PASS choices=(9|10)')
+$required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','ROUTE_PASS choices=(10|11)')
 $story = $head + @('40000','--','--route')
 Invoke-GodotCheck 'first' $story ($required + 'truth=true heard=true')
 Invoke-GodotCheck 'second' ($story + '--second') ($required + 'truth=false heard=false')
 Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
 Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
-Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) @('RESUME_PASS 36','CHAPTER_PASS 10')
-Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @('ROUTE_BOOK_PASS 34','STATION_RETURN_PASS')
+Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) @('RESUME_PASS 39','CHAPTER_PASS 10')
+Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @('ROUTE_BOOK_PASS 35','STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
 Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @('THREADS_PASS 7')

@@ -5,6 +5,7 @@ uniform sampler2D grain_map : repeat_enable, filter_linear_mipmap;
 uniform float breeze = 0.0;
 uniform vec3 leaf_tint=vec3(1.0);
 uniform float coast=0.0;
+uniform float cinders=0.0;
 uniform float sway=0.0;
 uniform vec2 puppy=vec2(-200.);
 uniform vec3 companion=vec3(-200.);
@@ -111,6 +112,17 @@ void fragment(){
 		}
 		vec3 child=vec3(yard.x,p.y,yard.y)-companion;
 		ao*=1.-.64*exp(-dot(child,child)*16.);
+	}
+	if(cinders>.001){
+		vec2 delta=p.xz-vec2(2301.136,-5.269);
+		float radial=length(delta);
+		if(p.y<.014){
+			EMISSION+=vec3(.386,.107,.021)*cinders*exp(-1.68*radial);
+		}else if(radial<.624){
+			float grit_heat=noise(face*vec2(9.,18.));
+			float seam=smoothstep(.266,.459,abs(fract(p.y/.123+.18*grit_heat)-.5));
+			EMISSION+=vec3(.471,.121,.018)*cinders*mix(.027,.637,smoothstep(-.289,.397,large+medium*.698+.5*grit_heat))*(.27+seam*.768);
+		}
 	}
 	ALBEDO=clamp(base*(1.+wear)*ao,vec3(.009),vec3(.97));
 }

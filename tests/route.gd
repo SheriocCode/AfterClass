@@ -306,6 +306,15 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.eve.scissors:
+		if second:tap(KEY_F)
+		else:
+			tap(KEY_UP)
+			tap(KEY_RIGHT)
+			tap(KEY_DOWN)
+			tap(KEY_SPACE)
+		tap(KEY_E)
+		return
 	if v==g.june.duster:
 		tap(KEY_E)
 		for frame in 267:
@@ -898,6 +907,18 @@ func run(game):
 	assert(not g.dad.visible and not g.girl.visible and not g.room.flakes.visible)
 	await walk(-1.23,-.42)
 	await interact("monday")
+	assert(g.eve.running and g.phase=="snowcut")
+	await walk(2299.516,1.079)
+	await interact("snowcut")
+	assert(g.read.eve_petals==(8 if second else 2) and g.eve.ringing)
+	await walk(2300.764,1.1)
+	await walk(2300.764,-.971)
+	await interact("nightline")
+	assert(g.read.eve_message==("call" if second else "note") and g.eve.lit)
+	await walk(2302.18,-1.1)
+	await interact("firelight")
+	assert(not g.eve.running and g.phase=="exhibit")
+	print("SNOW_ROUTE_OK ",g.read.eve_message)
 	assert(g.spring.exhibit.is_visible_in_tree())
 	assert(g.spring.paper.albedo_texture.get_image().save_png_to_buffer()==g.read.charcoal)
 	await walk(1.213,3.941)
@@ -997,7 +1018,8 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("第二张，我在修笔"))==go_back)
 	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
-	if not g.ui.final or g.truth==second or choices!=(9 if second else 10) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
+	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
+	if not g.ui.final or g.truth==second or choices!=(10 if second else 11) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
 		fail("ending mismatch")
 		return
 	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))

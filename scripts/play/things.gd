@@ -38,6 +38,7 @@ const DAYS=[
 	["return tin peel exit","Sugar Daily Tape"],
 	["father saddle gate","Sugar Daily"],
 	["monday","Rubber Pen Daily"],
+	["snowcut nightline firelight","Sugar Note Stub"],
 	["exhibit stapler","Stub Rubber Pen"],
 	["village","Ride Sugar Change"],
 	["apricot hill","Key Sugar Ride"],
@@ -90,6 +91,11 @@ const USES={
 		"父亲|这么硬。谁给你的？","周远|我妈。","父亲|她怎么就记得你？","周远|爸用戴着手套的两只手撕了半天，我给他把口撕开了。"]],
 	"lend":["monday","Rubber","monday","换过的课桌","在桌角试试橡皮","pencil",[
 		"周远|哈一口气，拿橡皮往桌角上一按。","周远|我把一块橡皮横过来，刚好盖住。","李佳|你自己的东西又忘拿了。","周远|先搁她这儿吧。"]],
+	"packet":["snowcut nightline firelight","Note","eve_envelope","炕头","留张条给姑姑","paper",[
+		"周远|我在纸上画了张嘴，旁边写了「那种夹心薄饼，别再买了」。","奶奶|后面呢。","周远|后面写什么？",
+		"奶奶|你把后面也画上，你姑好照着买。","周远|我在背面画了一张火车票。"]],
+	"sleeps":["snowcut nightline firelight","Sugar","eve_dinner","饺子跟前","掰一半给妹妹","paper",[
+		"妹妹|我不吃，我等那只硬币馅儿的。","周远|你都打瞌睡了。","妹妹|给我包住了。等我醒了还得是这个样儿。"]],
 	"edge":["exhibit stapler","Stub","exhibit","作品展后墙","用铅笔比一比纸的宽","pencil",[
 		"周远|一支，两支，三支，差一小截。","赵小满|哪有拿这么短的笔量的。","周远|我还差半个月的笔。","赵小满|我有笔管。"]],
 	"returnfare":["village apricot","Ride","noon_bus","河边车站","在票角记下回去的时间","pencil",[
@@ -171,6 +177,9 @@ static func echo(g,id):
 	if id=="lastglass" and d.has(key("moon")):g.timeline.insert(1,ECHO.moon[0])
 	if id=="walkout" and d.has(key("stairs")):g.timeline.push_front("周远|从那一把纸里我只拿了一张。下楼才看清，是个零。")
 	if id=="monday" and d.has(key("circle")):g.timeline.insert(1,"李佳|那俩零我没擦。连在一块儿像副眼镜。")
+	if id=="eve_sweet" and d.has(key("packet")):g.timeline.append("奶奶|你那火车怎么只有一个轱辘。")
+	if id=="summer_window" and d.has(key("packet")):g.timeline.append("周远|玻璃角上，那张火车票翻了个面。背后用钢笔添了个返程。")
+	if id=="eve_dinner" and d.has(key("sleeps")):g.timeline.append("周远|妹妹迷迷糊糊伸出一只手，讨她那半颗糖。")
 	if id=="stand" and d.has(key("coin")):g.timeline=ECHO.coin+g.timeline
 	if id=="lastdesk" and d.has(key("take")):g.timeline.insert(1,ECHO.take[0])
 	if id=="lastdesk" and d.has(key("last")):g.timeline.insert(1,"周远|我在窗边看见大爷拿着一块布，使劲擦我写的那个三。")

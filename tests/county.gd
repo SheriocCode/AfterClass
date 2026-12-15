@@ -69,13 +69,13 @@ func run():
 	assert(not map.active and not a.thread and not a.campus and a.branch==0)
 	press(a.TOWN.get_center())
 	press(map.zone(9).get_center())
-	key(KEY_DOWN)
+	for i in map.pick("apricot").y:key(KEY_DOWN)
 	await snap("county_field")
 	assert(map.current_id()=="apricot")
 	key(KEY_G)
 	assert(not map.active and u.leaf==7 and a.stops(u)[a.branch][0]=="apricot")
 	key(KEY_G)
-	press(map.row(2).get_center())
+	press(map.row(map.pick("hill").y).get_center())
 	assert(g.phase=="hill" and u.side_trip and g.north.running and not paused and not u.album)
 	g.ui.side_trip=false
 	var where=g.player.transform

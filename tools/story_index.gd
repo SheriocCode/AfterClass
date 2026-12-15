@@ -13,7 +13,7 @@ const GAME=[
 	["chapters/saturday","chapters/booth","audio/tin_keys","play/duet","play/trial","play/charcoal","chapters/semester"],
 	["chapters/story","play/mist","chapters/second_half","chapters/landing"],
 	["chapters/pavilion","world/court","chapters/visiting","play/memory","chapters/second_half","chapters/snow_walk"],
-	["play/memory","chapters/afterward","chapters/north_lane","world/village","world/footpath","play/river_day","play/shoal","play/shells","play/sunshower","play/three_seconds","audio/field_record","chapters/dormitory","play/ferry","chapters/last_pe","world/sports_day","play/paper_flight","play/airflow","chapters/night_study"],
+	["play/memory","chapters/eve","play/shears","play/rosette","chapters/afterward","chapters/north_lane","world/village","world/footpath","play/river_day","play/shoal","play/shells","play/sunshower","play/three_seconds","audio/field_record","chapters/dormitory","play/ferry","chapters/last_pe","world/sports_day","play/paper_flight","play/airflow","chapters/night_study"],
 	["chapters/graduation","chapters/resale","play/scale","chapters/semester","chapters/june","play/duster","play/slate_face"],
 	["chapters/semester","chapters/afterimage","ui/keepsakes"]]
 var failed=false
@@ -64,7 +64,33 @@ func run():
 		grouped.append(ids)
 		links.append(unit_list(i))
 	for id in Book.PAGES:require(all.has(id),"unlisted checkpoint "+id)
-	for id in Book.TIMES:require(previews.has(id),"orphaned time label "+id)
+	var places={}
+	var people={}
+	var uses={}
+	var atlas=game.ui.atlas
+	var threads=preload("res://scripts/ui/threads.gd")
+	for site in atlas.county.PLACES:
+		for key in site[1].split(" ",false):
+			require(not places.has(key) and (Book.PAGES.has(key) or key=="stop"),"misplaced stop on county map "+key)
+			places[key]=site[0]
+	for key in Book.PAGES:require(places.has(key),"missing county map entry "+key)
+	for person in threads.THREAD:
+		for key in person[2].split(" ",false):
+			require(places.has(key) and threads.QUESTION.has(key),"orphaned people link "+key)
+			if not people.has(key):people[key]=[]
+			people[key].append(person[0])
+	for key in Book.TIMES:require(previews.has(key) or people.has(key) or places.has(key),"orphaned time label "+key)
+	var things=game.ui.pocket.Notes
+	for use_id in things.USES:
+		var act=things.USES[use_id]
+		require(things.OBJECT.has(act[1]) and game.snd.bank.has(act[5]),"pocket item "+use_id)
+		var spot=act[2]
+		require((game.west.OBJECTS if act[0]=="west" else game.spots).has(spot),"pocket landmark "+use_id)
+		for key in act[0].split(" "):
+			require(key=="west" or all.has(key),"orphaned pocket action "+use_id)
+			if not uses.has(key):uses[key]=[]
+			var name=things.OBJECT[act[1]][0]
+			uses[key].append(name+" · "+act[3])
 	for id in all:
 		if id=="lastglass":continue
 		if game.next.has(id):require(all.has(game.next[id]),"unlisted destination for "+id)
@@ -72,9 +98,11 @@ func run():
 	report.append("")
 	report.append("从 [游戏内时刻表](../scripts/chapters/timetable.gd) 和主场景载入。修改剧情后运行 [生成脚本](../tools/story_index.gd)，手工笔记写在 [全篇设计](../AfterClass-全篇设计.md)。")
 	report.append("")
-	report.append("共 %d 章，%d 个记忆位置，%d 个地图入口，%d 个独立书签。记忆位置包括可选回头路，不能据此推算单次游玩时长。"%[count,all.size(),previews.size(),Book.PAGES.size()])
+	report.append("共 %d 章，%d 个记忆位置，%d 个按章选读入口，%d 个独立书签。记忆位置包括可选回头路，不能据此推算单次游玩时长。"%[count,all.size(),previews.size(),Book.PAGES.size()])
 	report.append("")
-	report.append("标题或自由行走时按 M，数字 0 至 9 翻章，方向键上下选择同章小站，E 进入。表中空格表示这一刻没有相应入口。标识符沿用旧存档，玩家看到的名称以第二列和第三列为准。")
+	report.append("标题或自由行走时按 M，数字 0 至 9 翻章，方向键上下选择同章小站，E 进入。Tab 切到人物，G 按地点，N 在身边的平面图上看小物件。表中空格表示这一刻没有相应入口。标识符沿用旧存档。")
+	report.append("")
+	report.append("G 图上有 %d 处地点，含单独探索的西楼和 %d 处故事时刻。表中 I 列列出可以在对应场景里按 R 试的小事，有些做一次便不会再出现。%d 件随身物，%d 种用法。"%[atlas.county.PLACES.size(),places.size(),things.OBJECT.size(),things.USES.size()])
 	for i in count:
 		var row=Book.CONTENTS[i]
 		report.append("")
@@ -82,12 +110,12 @@ func run():
 		report.append("")
 		report.append(links[i])
 		report.append("")
-		report.append("| 位置 | M 选读 | 续玩书签 | 对准时显示 |")
-		report.append("| --- | --- | --- | --- |")
+		report.append("| 位置 | M 选读 | 续玩书签 | 对准时显示 | G 县城 | Tab 人物 | I 口袋 |")
+		report.append("| --- | --- | --- | --- | --- | --- | --- |")
 		for id in grouped[i]:
 			var prompt=game.spots.get(id,["",""])[1]
 			if prompt=="":prompt=game.spots[id][2]
-			report.append("| `%s` | %s | %s | %s |"%[id,previews.get(id,""),Book.PAGES.get(id,""),prompt.replace("|"," / ")])
+			report.append("| `%s` | %s | %s | %s | %s | %s | %s |"%[id,previews.get(id,""),Book.PAGES.get(id,""),prompt.replace("|"," / "),places.get(id,""),"、".join(people.get(id,[])),"、".join(uses.get(id,[]))])
 	report.append("")
 	report.append("## 四份回忆")
 	report.append("")
@@ -105,7 +133,7 @@ func run():
 	report.append("")
 	report.append("## 旁路")
 	report.append("")
-	report.append("西楼可以从标题单独进，也可以从主线中途借道。雨廊、借阅室、播音室、暗房、球台和水面用[同一套场景](../scripts/world/west.gd)。互动由[课间脚本](../scripts/play/recess.gd)和[公示栏](../scripts/play/backboard.gd)接回主线。")
+	report.append("西楼可以从标题单独进，也可以从主线中途借道。雨廊、借阅室、播音室、暗房、球台和水面用[同一套场景](../scripts/world/west.gd)。互动由[课间脚本](../scripts/play/recess.gd)和[公示栏](../scripts/play/backboard.gd)接回主线。西楼口袋互动有"+"、".join(uses.get("west",[]))+"。")
 	if not failed:
 		var bytes="\n".join(report)+"\n"
 		if "--verify" in OS.get_cmdline_user_args():

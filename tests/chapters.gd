@@ -62,6 +62,7 @@ func run(g):
 			"return": ok=ok and fresh.dad.visible and not fresh.room.yard.visible
 			"father": ok=ok and fresh.room.flakes.visible and fresh.dad.visible
 			"monday": ok=ok and fresh.room.stub.is_visible_in_tree() and not fresh.dad.visible
+			"snowcut","nightline","firelight":ok=ok and fresh.eve.running and fresh.eve.root.is_visible_in_tree() and (fresh.eve.pieces.FoldBlank.visible==(page.id=="snowcut")) and (page.id=="snowcut" or fresh.read.has("eve_paper") and fresh.eve.paper.is_visible_in_tree()) and (page.id!="firelight" or fresh.read.has("eve_message") and fresh.eve.lit)
 			"exhibit": ok=ok and fresh.spring.exhibit.is_visible_in_tree() and fresh.spring.paper.albedo_texture.get_image().save_png_to_buffer()==page.read.charcoal
 			"podium": ok=ok and fresh.mist.is_visible_in_tree() and fresh.girl.visible
 			"ride": ok=ok and fresh.term.blocks.Cart.is_visible_in_tree()

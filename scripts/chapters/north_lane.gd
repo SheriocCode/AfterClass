@@ -23,6 +23,7 @@ const TARGETS={
 	"bucket":[P+Vector3(-11.71,.511,-1.875),"铲斗里盛着什么","",3.277],
 	"fruit":[P+Vector3(-4.588,1.711,-2.579),"树上的杏","",2.32],
 	"video_call":[P+Vector3(-7.113,.61,-8.322),"接起小凳上的电话","",2.416],
+	"summer_window":[P+Vector3(-6.653,1.674,-9.614),"看一眼冬天贴的窗花","",2.219],
 	"screen_door":[P+Vector3(-8.772,1.259,-9.643),"看看纱门后的划痕","",2.273],
 	"baked_potato":[P+Vector3(-5.191,.636,-9.058),"找盆底下扣着的东西","",2.161],
 	"turnout":[P+Vector3(-1.46,6.411,-29.136),"扶一下小满","",2.416],
@@ -30,9 +31,12 @@ const TARGETS={
 	"birds_eye":[P+Vector3(-5.065,10.582,-39.204),"从高处认一认我家","",2.712],
 	"carved":[P+Vector3(7.069,11.034,-42.182),"树干背面的箭头","",2.288]}
 const ORDER={"stapler":"village","village":"apricot","apricot":"hill","hill":"dorm"}
-const AT_HOME=["shells","sunshower","sprouts","bucket","fruit","video_call","screen_door","baked_potato"]
+const AT_HOME=["shells","sunshower","sprouts","bucket","fruit","video_call","summer_window","screen_door","baked_potato"]
 const REPEAT=["shells","sunshower","shoal"]
 const LINES={
+	"summer_window":["赵小满|站着别动。你脸上开了朵花。","周远|都晒成粉的了。",
+		"赵小满|我也会剪。剪完展开才知道，呀，剪成八张了。","周远|拿根线串起来呗。","赵小满|就是嘛。我家到现在还挂着那八条鱼。",
+		"周远|我学她，把眼睛凑过去。玻璃那头，奶奶拿一双筷子，在我们俩中间比了比。"],
 	"summer_text":["!north_msg","周远|七月二十六。王杰说有个活，得我去一趟学校。","周远|门房玻璃上贴了半张稿纸。",
 		"暑假启事|照相馆替学校录校庆带子。愿意带我们去你家看看的，找高三年级李佳。",
 		"周远|下面好多人写着愿意。去掉练笔的，还剩俩。","赵小满|排第二的，抬一下头。","!north_meet",
@@ -152,6 +156,9 @@ func enter(g,id):
 	if id!="village":g.read["village"]=true
 	if id=="hill":g.read["apricot"]=true
 	land.enter(g,id)
+	var paper=preload("res://scripts/play/rosette.gd")
+	if not land.root.has_node("PaperInJuly"):
+		paper.mount(land.root,Vector3(-6.653,1.674,-9.614),g.read.get("eve_paper",paper.GRANDMA),.452,true)
 	games.beans.build(g)
 	games.hose.build(g)
 	for j in 3:games.hose.patch[j].visible=(g.read.get("north_water",0)&(1<<j))!=0
