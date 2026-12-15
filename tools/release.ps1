@@ -60,7 +60,7 @@ function Invoke-GodotCheck {
     foreach ($item in $Required) {
         if ($data -notmatch $item) { throw "Missing $item in $log" }
     }
-    $data -split '\r?\n' | Where-Object { $_ -match 'PACKED |ROUTE_PASS |RESUME_PASS|CHAPTER_PASS|SEAT_PASS|PAGES_PASS|TIMETABLE_OK|ASSETS_OK|STATION_RETURN_PASS|ROUTE_BOOK_PASS|WEST_ALL_OK|_RESTORED' }
+    $data -split '\r?\n' | Where-Object { $_ -match 'CONTINUITY_PASS|PACKED |ROUTE_PASS |RESUME_PASS|CHAPTER_PASS|SEAT_PASS|PAGES_PASS|TIMETABLE_OK|ASSETS_OK|STATION_RETURN_PASS|ROUTE_BOOK_PASS|WEST_ALL_OK|_RESTORED' }
 }
 Write-Host "$name   logs: $run"
 Test-ReleaseFolder
@@ -108,6 +108,7 @@ if ($Captures -or $ReviewOnly) {
         $opt = $camera + @('7500','--script',"res://tests/$label.gd",'--','--photos')
         Invoke-GodotCheck "view-$label" $opt @($check.Value) -Source
     }
+    Invoke-GodotCheck 'meter' @('--disable-vsync','--max-fps','90','--quit-after','3400','--script','res://tests/continuity.gd','--','--sound-check') @('CONTINUITY_PASS') -Source
     Write-Host "REVIEW_OK $($checks.Count) scenes, full walk, saves and images in .test"
     if ($ReviewOnly) { return }
 }

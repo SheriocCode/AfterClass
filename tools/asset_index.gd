@@ -89,14 +89,16 @@ func gather():
 		expect(Catalog.ROOMS.has(stem) or stem in Catalog.ACTORS,"unpaired project "+stem)
 
 func wave(id):
-	var title=Catalog.Score.SONGS[id]
+	var title=Catalog.Score.ALL[id]
 	var src="assets/music/"+title+".wav"
 	var file=FileAccess.open("res://"+src,FileAccess.READ)
 	if not expect(file and file.get_length()>=44,title+" missing"):return 0.
 	var part=file.get_buffer(44)
 	if not expect(part.decode_u32(0)==0x46464952 and part.decode_u16(20)==1 and part.decode_u16(22)==2 and part.decode_u32(24)==24000 and part.decode_u16(34)==16 and part.decode_u32(36)==0x61746164 and part.decode_u32(40)+44==file.get_length(),src+" needs PCM 24 kHz S16 stereo"):return 0.
 	var s=part.decode_u32(40)/96000.
-	lines.append("| %.1f | %s | %s | %.2f 秒 |"%[Catalog.Score.CHANNELS[id]*.1,Catalog.Score.TITLES[id],link(src),s])
+	var place="%.1f"%(Catalog.Score.CHANNELS[id]*.1) if id<Catalog.Score.CHANNELS.size() else "配乐"
+	var name=Catalog.Score.TITLES[id] if id<Catalog.Score.TITLES.size() else Catalog.Score.SCENES[id-Catalog.Score.TITLES.size()]
+	lines.append("| %s | %s | %s | %.2f 秒 |"%[place,name,link(src),s])
 	return s
 
 func relate_prints():
@@ -163,14 +165,14 @@ func _initialize():
 	lines.append("")
 	startup()
 	relate_prints()
-	lines.append("## 听力机")
+	lines.append("## 听力机与场景配乐")
 	lines.append("")
 	lines.append("| 频率 | 题名 | 文件 | 播放时长 |")
 	lines.append("| ---: | --- | --- | ---: |")
 	var duration=0.
-	for id in Catalog.Score.SONGS.size():duration+=wave(id)
+	for id in Catalog.Score.ALL.size():duration+=wave(id)
 	lines.append("")
-	lines.append("共 %.2f 秒。原曲算法见 [music.py](../tools/v06/music.py)，场景切换和用户音量见 [score.gd](../scripts/audio/score.gd)。"%duration)
+	lines.append("共 %.2f 秒。前六首在听力机中可选。原曲算法见 [music.py](../tools/v06/music.py) 和 [score_suite.py](../tools/v06/score_suite.py)，场景切换和用户音量见 [score.gd](../scripts/audio/score.gd)。"%duration)
 	lines.append("")
 	lines.append("## 字体")
 	lines.append("")

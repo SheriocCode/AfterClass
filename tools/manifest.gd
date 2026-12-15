@@ -46,7 +46,7 @@ static func files():
 	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb","assets/props/Proofs06.webp","assets/props/NightBus.png","assets/props/Fare.png"]
 	for room in ROOMS:result.append("assets/scenes/"+room+".glb")
 	for actor in ACTORS:result.append("assets/actors/"+actor+".glb")
-	for track in Score.SONGS:result.append("assets/music/"+track+".wav")
+	for track in Score.ALL:result.append("assets/music/"+track+".wav")
 	for item in FONTS:result.append("assets/fonts/"+item)
 	for test in CHECKS:result.append("tests/"+test+".gd")
 	scan("scripts","gd",result)

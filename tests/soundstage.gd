@@ -24,7 +24,7 @@ func run():
 	print("CROSS_A ",s.deck[s.slot].stream_paused," ",g.snd.air.stream_paused)
 	await check()
 	print("CROSS_B ",s.deck[s.slot].stream_paused," ",g.snd.air.stream_paused)
-	assert(not s.deck[s.slot].playing or s.deck[s.slot].stream_paused)
+	assert(s.deck[s.slot].playing and not s.deck[s.slot].stream_paused)
 	assert(not g.snd.air.playing or g.snd.air.stream_paused)
 	g.west.leave(g)
 	await frames(12)

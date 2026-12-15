@@ -241,6 +241,7 @@ func open_preview(ch,where=""):
 	origin=null
 	var old=ui.side_trip
 	var baseline=tree.current_scene==self
+	score.hand_off(self,swapped.score)
 	tree.root.remove_child(self)
 	if old:queue_free()
 	tree.root.add_child(swapped)
@@ -258,8 +259,10 @@ func resume_preview():
 	var saved=origin
 	origin=null
 	var current=tree.current_scene==self
+	score.hand_off(self,saved.score)
 	tree.root.remove_child(self)
 	tree.root.add_child(saved)
+	saved.score.settle(saved)
 	if current:tree.current_scene=saved
 	saved.eye.make_current()
 	saved.score.copy_preferences(self,saved)
@@ -431,7 +434,7 @@ func pause_game(on):
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
 	if not on and west.active:
-		for p in west.paused_sounds+score.deck:
+		for p in west.paused_sounds:
 			if is_instance_valid(p) and p.playing:p.stream_paused=true
 
 func _notification(what):
