@@ -39,6 +39,8 @@ var last_path=""
 var mix=-1
 var interval=0.
 var state={}
+var ink=preload("res://scripts/ui/map_ink.gd").new()
+var county=preload("res://scripts/ui/county.gd").new()
 
 func set_table(g):
 	if still or DisplayServer.get_name()=="headless":return
@@ -126,6 +128,13 @@ func collect(g,reset=true):
 	var quote=g.ui.replay.picked
 	if g.ui.replay.safe_quote(quote):
 		add("quote","抄在票上的一句话","07",["这句我倒回去听过。","原来过了这么久，我连停顿都记得。"],quote.duplicate())
+	ink.reset()
+	if not r.get("map_marks",[]).is_empty():
+		ink.prepare(g,r)
+		county.place=-1
+		county.inked.resize(county.PLACES.size())
+		county.inked.fill(true)
+		add("county","同学录的最后一页","2000 — 2006",ink.on_back(county))
 	add("ticket","夹在桌缝里的车票","伍角",["她画的坡就这么一点儿长。","推着车走，得走二十分钟。"])
 	if reset:
 		front=true
@@ -309,10 +318,31 @@ func stack(u):
 		u.draw_colored_polygon(PackedVector2Array([Vector2(292,254),Vector2(289,215),Vector2(324,222)]),Color("f9e8bf"))
 	u.draw_set_transform(Vector2.ZERO)
 
+func foldout(u):
+	# Same paths, same scale for each mark, rendered directly on the desk.
+	# Nothing from a different slot is composited into the keepsake.
+	var tr=card_pose(u)
+	var board=Rect2(-298,-227,596,397)
+	u.draw_rect(board,Color("22343a"))
+	u.draw_texture_rect(u.grain,board,false,Color(.86,.74,.63,.105))
+	u.draw_set_transform_matrix(tr*Transform2D(.0,Vector2(.574,.574),.0,Vector2(-288,-250)))
+	county.runnel(u,.0)
+	county.outline(u,u.atlas)
+	county.details(u,{"time":.0,"now":{} if ink.cut.is_empty() else {"eve_paper":true}})
+	ink.draw(u,Vector2.ZERO)
+	for place in county.PLACES:
+		var pt=place[2]
+		u.draw_circle(pt,4.7,county.WINDOW,true,-1,true)
+		u.press.print_ink(u,place[0],pt+place[3],30,county.CHALK,u.press.hand,1,3)
+	u.draw_set_transform_matrix(tr)
+	u.draw_rect(board,Color("655545aa"),false,1.23,true)
+	Paper.tape(u,Vector2(-215,-228),120.,-.075)
+
 func front_side(u,page):
 	var d=u.press
 	paper(u,SIZE.x,SIZE.y,Color("e6dcc0") if page.key=="sketch" else Color("ede5cf"))
-	if page.key=="quote":
+	if page.key=="county":foldout(u)
+	elif page.key=="quote":
 		u.replay.ticket(u,page.texture,597.)
 	elif page.key in ["rail","ticket"]:draw_art(u,page)
 	else:

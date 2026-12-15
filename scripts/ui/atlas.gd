@@ -17,6 +17,7 @@ var near=preload("res://scripts/ui/nearby.gd").new()
 var can_look=false
 const TOWN=Rect2(983,22,177,67)
 var county=preload("res://scripts/ui/county.gd").new()
+var ink=preload("res://scripts/ui/map_ink.gd").new()
 const PERSON=Rect2(539,22,213,67)
 const CHAPTER=Rect2(306,22,211,67)
 const CLOSE=Rect2(1211,680,245,80)
@@ -59,6 +60,7 @@ var mode=0
 var time=0.
 
 func sync(g):
+	ink.reset()
 	near.active=false
 	can_look=not g.ui.title and not g.ui.final and not g.focusing
 	branch=0
@@ -128,6 +130,7 @@ func nearest_stop(u,id):
 	return 0
 
 func close(g):
+	ink.reset()
 	g.ui.album=false
 	g.pause_game(false)
 	if g.ui.final:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
@@ -208,7 +211,9 @@ func page(g,n):
 	near.active=n==4
 	branch=0
 	if near.active:near.enter(g)
-	elif county.active:county.enter(self,point)
+	elif county.active:
+		ink.prepare(g,now)
+		county.enter(self,point)
 	elif n==0 and point!="west" and (from_town or from_here):
 		g.ui.leaf=maxi(0,ThreadBook.root_of(point))
 		branch=nearest_stop(g.ui,point)
@@ -254,6 +259,12 @@ func replay_ink(u,mouse):
 
 func input(g,ev,k,click):
 	var u=g.ui
+	if county.active and ink.active:
+		ink.input(g,self,ev,k,click)
+		return
+	if county.active and not u.title and (k==KEY_Z or click and ink.OPEN.has_point(takeoff(u).affine_inverse()*ev.position)):
+		ink.enter(g,self)
+		return
 	if k in [KEY_ESCAPE,KEY_M] or ev is InputEventMouseButton and ev.button_index==MOUSE_BUTTON_RIGHT and ev.pressed:
 		close(g)
 		return
@@ -578,6 +589,12 @@ func draw(u):
 	mark(u,"剧情地图",Vector2(26,73),38)
 	var tab=4 if near.active else (3 if county.active else (2 if campus else (1 if thread else 0)))
 	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
+	if ink.active:
+		mark(u,"县城      /      图边的空白处",Vector2(338,71),27,LIT)
+		county.draw(u,self,cursor)
+		ink.menu(u,self,cursor)
+		u.draw_set_transform(Vector2.ZERO)
+		return
 	for j in (5 if can_look else 4):
 		var area=[CHAPTER,PERSON,CAMPUS,TOWN,AROUND][j]
 		var on=j==tab
@@ -595,7 +612,10 @@ func draw(u):
 	elif county.active:
 		if not can_look:mark(u,"实心  ·  到过",Vector2(1394,64),20,FAR,2,216,d.narrow)
 		county.draw(u,self,cursor)
-		help="← →    换地方          ↑ ↓    选往事          Home    回到我这儿"
+		help="← →    换地方          ↑ ↓    选往事          Home    原处"
+		if not u.title:
+			county.Hatch.mark(u,"Stub",Vector2(964,731),LIT,.72)
+			mark(u,"Z   画两笔",Vector2(995,738),25,LIT if ink.OPEN.has_point(cursor) else MILK)
 	else:
 		if not campus and not can_look:
 			mark(u,"细枝  ·  另一条路",Vector2(1394,64),20,FAR,2,216,d.narrow)
@@ -608,6 +628,6 @@ func draw(u):
 			mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
 		help="方向键     选地方" if campus else (("← →    换人" if thread else "← →    换章")+"           ↑ ↓    选片段           实心  ·  到过")
 	mark(u,"X   回原处" if wet else "X   去西楼",Vector2(29,737),22,FAR,0,286,d.narrow)
-	mark(u,help,Vector2(728,737),22,FAR,1,789,d.narrow)
+	mark(u,help,Vector2(581 if county.active and not u.title else 728,737),22,MILK,1,624 if county.active else 789,d.narrow)
 	mark(u,"M / Esc   收起",Vector2(1394,737),22,LIT if CLOSE.has_point(cursor) else FAR,2,217,d.narrow)
 	u.draw_set_transform(Vector2.ZERO)

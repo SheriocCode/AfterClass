@@ -52,7 +52,7 @@ var age=0.
 var focus=-1
 # Printed dates on the flyleaf come from the same ledger as the notebook.
 var dates={}
-const YOU=[Vector2(14,-29),Vector2(21,-23),Vector2(-45,-6),Vector2(28,30),Vector2(19,24),Vector2(4,30),Vector2(27,9),Vector2(25,15),Vector2(-45,1),Vector2(28,11),Vector2(-6,37)]
+const YOU=[Vector2(14,-29),Vector2(21,-23),Vector2(-45,-6),Vector2(28,30),Vector2(19,24),Vector2(4,30),Vector2(27,9),Vector2(25,15),Vector2(-45,1),Vector2(-39,-6),Vector2(-6,37)]
 var inked=[]
 var last_time=-1.
 var current=""
@@ -139,7 +139,7 @@ func zone(j):
 	return Rect2(p-Vector2(26,26),Vector2(52,52)).merge(Rect2(text-Vector2(59,23),Vector2(118,46)))
 
 func row(j):
-	return Rect2(1003,207+j*46,428,46)
+	return Rect2(1003,207+j*43,428,43)
 
 func current_id():
 	if place==WEST:return "west"
@@ -408,8 +408,9 @@ func draw(u,a,mouse):
 	runnel(u,a.time)
 	outline(u,a)
 	details(u,a)
-	keeps(u,a)
 	path(u,a)
+	a.ink.draw(u,mouse,self)
+	if not a.ink.active:keeps(u,a)
 	for j in PLACES.size():
 		var hot=place==j
 		var ink=WINDOW if hot or focus==j else CHALK
@@ -424,9 +425,10 @@ func draw(u,a,mouse):
 		var on=inked[j]
 		u.draw_circle(at,7.6,INK,true,-1,true)
 		u.draw_circle(at,5.24,ink,on,-1. if on else 1.68,true)
-		a.mark(u,m[0],label,29 if hot else 25,ink,1)
+		u.press.print_ink(u,m[0],label,29 if hot else 25,ink,u.press.hand,1,3 if not a.ink.marks.is_empty() else 1)
 		if j==home and a.mode!=1:a.mark(u,"我",at+YOU[j],19,Color("ffbd8c"),1)
 		elif j==home and a.anchor_id!="":a.bookmark(u,at+YOU[j],a.anchor_id)
+	if a.ink.active:return
 	var notes=PLACES[place]
 	var list=lines[place]
 	a.mark(u,notes[0],Vector2(1019,146),38,WINDOW)
@@ -444,7 +446,7 @@ func draw(u,a,mouse):
 		if a.here==key:a.mark(u,"此刻",pt+Vector2(363,0),19,WINDOW,2)
 		if key in a.saved:a.bookmark(u,pt+Vector2(378,-8),key)
 		elif a.now.has(key):u.draw_circle(pt+Vector2(378,-7),3.91,HAZY,true,-1,true)
-	var pos=Vector2(1022,564)
+	var pos=Vector2(1022,568)
 	if tip.length()>16:
 		var cut=tip.find("。")+1
 		if not cut or cut>=tip.length():cut=tip.find("，")+1
