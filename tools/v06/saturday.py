@@ -329,7 +329,7 @@ def building():
     for z,h in [(-22.54,8.286),(-22.23,8.033),(-20.82,7.84),(-18.94,8.533)]:
         drop=u(.34,.681)
         p.pipe([(i*.714,h+drop*((i/11)**2-1)+.027*i,z-.15*i) for i in range(-11,12)],.012,iron,METAL,5)
-    # A small street number and a taped 2020 distancing notice on the jamb.
+    # A small street number and a taped easel return notice on the jamb.
     p.slab(-2.045,2.387,-26.354,.461,.082,.324,'2c5f88',PAINT,.037,.008,(pi/2,0,0))
     p.box(2.06,1.708,-26.361,.37,.529,.054,'f2ead5',PAPER)
     p.box(2.06,1.864,-26.323,.37,.149,.04,'8f3629',PAPER)

@@ -24,6 +24,11 @@ var slide=0.
 var spin=0.
 var age=0.
 var front=true
+var idle=.0
+var zoom=.0
+var close_up=false
+var loop=[]
+var frame_age=.0
 var prev=1
 var focus=0
 var hint=""
@@ -98,11 +103,17 @@ func collect(g,reset=true):
 	var summer=preload("res://scripts/play/three_seconds.gd")
 	var chosen=r.get("north_cut","")
 	var strip=r.get("north_reel",{}).get(chosen,[])
+	loop.clear()
 	if not strip.is_empty():
 		var frame=summer.develop(strip[floori(strip.size()*.527)])
 		if frame:
 			var note="她说，留给我们。" if r.north_alone else ("那次班会，只有这三秒没声儿。" if r.north_muted else "她说把笑声也留在里面。")
 			add("river",summer.SUBJECTS[chosen],"2001.07.26",[note,"纸套上写着，星期四。"],frame)
+			# Only the cut chosen at the end of the day can move here. A
+			# rewind never brings back the other takes or changes the save.
+			for raw in strip:
+				var negative=summer.develop(raw)
+				if negative:loop.append(negative)
 	var img=g.spring.read_drawing(r.get("charcoal"))
 	if not img.is_empty():
 		var byline="周远  赵小满" if state.both else "一长一短"
@@ -124,6 +135,10 @@ func collect(g,reset=true):
 		notice=.0
 		interval=.0
 		printing=false
+		idle=0.
+		frame_age=0.
+		close_up=false
+		zoom=0.
 		test_path=g.testing or "--photos" in OS.get_cmdline_user_args()
 		set_table(g)
 	mix=g.read.get("frequency",-1)
@@ -134,6 +149,10 @@ func collect(g,reset=true):
 
 func step(dt):
 	age+=dt
+	if printing:return
+	idle+=dt
+	if close_up and front:frame_age+=dt
+	zoom=move_toward(zoom,1. if close_up else .0,dt*3.84)
 	notice=maxf(0.,notice-dt)
 	interval=maxf(0.,interval-dt)
 	slide=maxf(0.,slide-dt*3.1)
@@ -141,20 +160,32 @@ func step(dt):
 
 func card_pose(u):
 	var enter=exp(-age*5.5)
-	var start=CENTER+Vector2(162.*slide*slide*prev,50.*slide*slide+176.*enter)
+	var s=smoothstep(0.,1.,zoom)
+	var p=CENTER.lerp(Vector2(0,-25),s)
+	var start=p+Vector2(162.*slide*slide*prev,50.*slide*slide+176.*enter)
 	var w=.046+.954*absf(cos(PI*spin))
-	return Transform2D(ROT-.125*slide*prev-.1*enter,Vector2(w,1.+.037*sin(PI*spin)),0.,u.size*.5+start)
+	return Transform2D(ROT*(1.-s)-.125*slide*prev-.1*enter,Vector2(w,1.+.037*sin(PI*spin))*(1.+s*.393),0.,u.size*.5+start)
 
 func command(u,i):
 	var at=u.size*.5
-	var left=[-670.,-482.,-281.,-99.]
-	if i in [4,5,6,7]:
-		return Rect2(at+Vector2([82.,257.,361.,553.][i-4],294.),Vector2([70.,70.,172.,135.][i-4],63.))
-	if i==8:return Rect2(at+Vector2(-666.,-379.),Vector2(355.,52.))
-	return Rect2(at+Vector2(left[i],299.),Vector2([155.,167.,161.,106.][i],59.))
+	var left=[-652.,-472.,-282.,-91.]
+	if i in [4,5,6,7,9]:
+		var j=4 if i==9 else i-4
+		var v=Vector2([37.,193.,286.,585.,441.][j],299.)
+		if close_up:v+=Vector2(-365.,49.)
+		return Rect2(at+v,Vector2([61.,61.,129.,126.,131.][j],64.))
+	if i==8:return Rect2(at+Vector2(-652.,-374.),Vector2(331.,58.))
+	return Rect2(at+Vector2(left[i],300.),Vector2([158.,158.,158.,89.][i],62.))
+
+func toggle(g):
+	if pages.is_empty():return
+	close_up=not close_up
+	frame_age=.0
+	g.snd.fx("slide",-14,1.02 if close_up else .86)
 
 func behind(g):
 	front=not front
+	frame_age=.0
 	spin=1.
 	slide=0.
 	g.snd.fx("paper",-13,1.19 if front else .935)
@@ -164,23 +195,33 @@ func turn(g,by):
 	spin=.0
 	prev=by
 	slide=1.
+	frame_age=.0
 	focus=posmod(focus+by,pages.size())
 	g.snd.fx("paper",-12,1.14 if by>0 else .84)
 
 func event(g,e,k,click):
 	var u=g.ui
 	if printing:return -1
+	if k or click or (e is InputEventMouseMotion and e.relative.length()>.75):idle=.0
 	if click:
-		for i in (9 if u.can_return else 8):
+		if command(u,9).has_point(e.position):
+			toggle(g)
+			return -1
+		for i in range(4 if close_up else 0,8 if close_up or not u.can_return else 9):
 			if command(u,i).has_point(e.position):
 				if i<4:return KEYS[i]
 				k=[KEY_LEFT,KEY_RIGHT,KEY_F,KEY_P,KEY_BACKSPACE][i-4]
 		if k==0 and Rect2(-SIZE*.5,SIZE).has_point(card_pose(u).affine_inverse()*e.position):k=KEY_F
+	if k==KEY_Z or (close_up and k==KEY_ESCAPE):
+		toggle(g)
+		return -1
 	if e is InputEventMouseButton and e.pressed:
+		idle=.0
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:k=KEY_LEFT
 		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:k=KEY_RIGHT
 		if e.button_index==MOUSE_BUTTON_RIGHT:k=KEY_F
 	if k in [KEY_RIGHT,KEY_D,KEY_DOWN,KEY_E,KEY_SPACE,KEY_ENTER,KEY_LEFT,KEY_UP,KEY_A]:
+		if pages.is_empty():return -1
 		if pages.size()==1:
 			behind(g)
 			return -1
@@ -197,6 +238,7 @@ func event(g,e,k,click):
 func develop(g):
 	if DisplayServer.get_name()=="headless":return
 	printing=true
+	zoom=1. if close_up else .0
 	slide=0.
 	spin=0.
 	age=maxf(age,2.)
@@ -217,7 +259,7 @@ func develop(g):
 	last_path=path+suffix
 	var ok=DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))==OK
 	if ok:ok=shot.save_png(last_path)==OK
-	hint="照片已存到  %APPDATA% / AfterClass2014 / 相册" if ok else "没能写入相册，可以再试一次。"
+	hint="洗好了，放进相册了。" if ok else "没能写入相册，可以再试一次。"
 	notice=4.
 	printing=false
 	g.snd.fx("note" if ok else "tick",-15,.974)
@@ -236,7 +278,7 @@ func stack(u):
 	var mouse=u.get_local_mouse_position()
 	var at=center+CENTER
 	var height=exp(-age*5.5)*169.
-	for i in range(mini(3,pages.size()),0,-1):
+	for i in range(mini(3,pages.size()) if zoom<.6 else 0,0,-1):
 		var v=at+Vector2(-12.+i*7.,i*3.+height)+Vector2(13,5)
 		var tr=Transform2D(-.167+i*.078,v)
 		u.draw_set_transform_matrix(tr)
@@ -252,7 +294,17 @@ func stack(u):
 	var page=pages[focus]
 	if front!=(spin>.5):front_side(u,page)
 	else:back_side(u,page)
-	if not printing and spin<=0. and slide<=0. and Rect2(-SIZE*.5,SIZE).has_point(tr.affine_inverse()*mouse):
+	# A narrow penumbra on the edge of the print shares the same light
+	# direction as the muntin in the desk shader.
+	var sheet=PackedVector2Array([Vector2(-324,254),Vector2(-324,-254),Vector2(324,-254),Vector2(324,254)])
+	var shade=PackedColorArray()
+	for v in sheet:
+		var q=tr*v-center
+		var light=1.-smoothstep(.0,1.,zoom)
+		var k=clampf((q.x+q.y*.74-131.)*.00024,0.,.19)
+		shade.append(Color(.066,.107,.109,(.044+k)*light+.021))
+	u.draw_polygon(sheet,shade)
+	if not printing and idle<4. and spin<=0. and slide<=0. and Rect2(-SIZE*.5,SIZE).has_point(tr.affine_inverse()*mouse):
 		u.draw_colored_polygon(PackedVector2Array([Vector2(292,254),Vector2(324,222),Vector2(324,254)]),Color("b49f75"))
 		u.draw_colored_polygon(PackedVector2Array([Vector2(292,254),Vector2(289,215),Vector2(324,222)]),Color("f9e8bf"))
 	u.draw_set_transform(Vector2.ZERO)
@@ -265,6 +317,8 @@ func front_side(u,page):
 	elif page.key in ["rail","ticket"]:draw_art(u,page)
 	else:
 		var img=page.texture
+		if page.key=="river" and close_up and not loop.is_empty():
+			img=loop[floori(frame_age*5.)%loop.size()]
 		var w=597.
 		var h=w*img.get_height()/img.get_width()
 		var r=Rect2(-w*.5,-31.-h*.5,w,h)
@@ -290,13 +344,13 @@ func back_side(u,page):
 	paper(u,SIZE.x,SIZE.y,Color("ddcfac"),true)
 	for i in 6:
 		u.draw_rect(Rect2(-271+i*37,-198,30,34),Color(Print,.737),false,1.5,true)
-		d.print_ink(u,"190037"[i],Vector2(-256+i*37,-171),23,Blue,d.hand,1)
+		d.print_ink(u,"003037"[i],Vector2(-256+i*37,-171),23,Blue,d.hand,1)
 	var seal=Vector2(208,-146)
 	u.draw_arc(seal,58,0,TAU,57,Sepia,1.43,true)
 	u.draw_arc(seal,52,0,TAU,57,Sepia,1.28,true)
 	for y in [-16,15]:
 		d.rule(u,seal+Vector2(-49,y),seal+Vector2(49,y),Sepia,1.3)
-	d.print_ink(u,"山 西",seal-Vector2(0,24),19,Sepia,d.header,1)
+	d.print_ink(u,"县 城",seal-Vector2(0,24),19,Sepia,d.header,1)
 	d.print_ink(u,"2006.6",seal+Vector2(0,7),19,Sepia,d.mono,1)
 	d.print_ink(u,"县 局",seal+Vector2(0,39),19,Sepia,d.header,1)
 	for i in 5:
@@ -402,63 +456,76 @@ func draw_art(u,page):
 			d.print_ink(u,"好",Vector2(-168,-139),22,Print,d.hand)
 	u.draw_texture_rect(u.grain,Rect2(-298,-220,596,394),false,Color(.81,.727,.56,.118))
 
-func draw(u):
-	var m=u.size*.5
+func commands(u):
 	var d=u.press
+	var m=u.size*.5
 	var mouse=u.get_local_mouse_position()
-	if still:
-		var cover=Vector2(1600,900)*maxf(u.size.x/1600.,u.size.y/900.)
-		u.draw_texture_rect(still.get_texture(),Rect2(m-cover*.5,cover),false)
-	else:u.draw_rect(Rect2(Vector2.ZERO,u.size),Color("182526"))
-	u.draw_texture_rect(d.shadow,Rect2(Vector2.ZERO,u.size),false)
-	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.733,u.size.x,u.size.y*.268),false,Color(1,1,1,.76))
-	var left=m+Vector2(-662,0)
-	d.masthead(u,left+Vector2(-9,-208),1.133)
-	d.seal(u,left+Vector2(501,-157),"散","场",.96,-.073)
-	d.print_ink(u,"二 〇 〇 六  年  六 月",left+Vector2(0,-269),22,Color("dfdbc5"),d.hand,0,2)
-	d.rule(u,left+Vector2(212,-277),left+Vector2(278,-277),Color("caa669"),1.65)
-	d.print_ink(u,u.epilogue,left+Vector2(2,-21),52,d.OCHRE,d.hand,0,2)
-	var stanza=PAIR.get(u.epilogue,PAIR["正好"])
-	for i in stanza.size():d.print_ink(u,stanza[i],left+Vector2(6,51+i*47),29,d.CHALK,d.hand,0,2,559.)
-	if u.postscript!="":
-		var count=0
-		for s in u.postscript.replace("。","。|").split("|",false):
-			d.print_ink(u,s,left+Vector2(6,155+count*35),24,d.MINT,d.hand,0,2,559.)
-			count+=1
-	if mix!=-1:
-		for i in 12:
-			var a=2.+sin(i*2.57+age*3.14)*3.+3.*cos(i*1.08+age*2.35)
-			d.rule(u,left+Vector2(7.+i*4.1,231-a),left+Vector2(7.+i*4.1,232+a),d.OCHRE,1.86)
-		d.print_ink(u,Tracks.TITLES[mix],left+Vector2(73,241),21,d.OCHRE,d.hand,0,1)
-	stack(u)
-	if not printing:
+	var intensity=1.-smoothstep(3.8,5.6,idle)
+	var faint=Color("bfcfc6",intensity)
+	var milk=Color("ebe8d8",intensity)
+	var gold=Color("ffdfa7",intensity)
+	if notice>0.:d.print_ink(u,hint,m+Vector2(-580,67) if close_up else m+Vector2(356,-341),23,d.CHALK,d.hand,1,2,334 if close_up else 605)
+	if intensity<=.0:return
+	if not close_up:
 		if u.can_return:
-			var c=d.OCHRE if command(u,8).has_point(mouse) else d.MINT
-			d.print_ink(u,"退格   回到刚才的位置",left+Vector2(0,-337),23,c,d.hand,0,2)
+			var hover=command(u,8).has_point(mouse)
+			d.print_ink(u,"退格   回到刚才的位置",m+Vector2(-645,-333),23,gold if hover else faint,d.hand,0,1)
 		for i in 4:
 			var r=command(u,i)
 			var hover=r.has_point(mouse)
-			var c=d.OCHRE if hover else d.CHALK
-			var pos=r.position+Vector2(12,40)
-			Paper.oval(u,pos+Vector2(0,-10),35,32,Color(d.OCHRE if hover else d.MINT,.87),1.5)
-			d.print_ink(u,SHORT[i],pos,24,d.OCHRE if hover else d.MINT,d.mono,1,1)
-			var width=d.print_ink(u,LABELS[i],pos+Vector2(29,0),26,c,d.hand,0,1)
-			if hover:u.reply.pencil(u,pos+Vector2(28,9),pos+Vector2(30+width,7),d.OCHRE,1.85)
-		for i in range(0 if pages.size()>1 else 2,4):
-			var r=command(u,4+i)
-			var c=d.OCHRE if r.has_point(mouse) else d.CHALK
-			if i<2:
-				var v=r.get_center()
-				var x=1. if i==0 else -1.
-				var a=v-Vector2(x*17.,0.)
-				u.reply.pencil(u,a,v+Vector2(x*19.,0.),c,2.21)
-				u.draw_polyline(PackedVector2Array([a+Vector2(x*12.,-9.),a,a+Vector2(x*14.,10.)]),c,2.48,true)
-			else:
-				var pos=r.position+Vector2(9,39)
-				d.print_ink(u,"F" if i==2 else "P",pos,24,d.OCHRE if r.has_point(mouse) else d.MINT,d.mono,0,2)
-				var label=("翻到背面" if front else "看正面") if i==2 else "洗一张"
-				var width=d.print_ink(u,label,pos+Vector2(26,0),24,c,d.hand,0,2)
-				if r.has_point(mouse):u.reply.pencil(u,pos+Vector2(27,8),pos+Vector2(25+width,7),c)
-		if notice>0.:d.print_ink(u,hint,m+Vector2(338,389),21,d.OCHRE,d.hand,1,2)
-		if pages.size()>1:d.print_ink(u,"%02d / %02d"%[focus+1,pages.size()],m+Vector2(203,334),22,d.MINT,d.mono,1,2)
-		if age<.61:u.draw_rect(Rect2(Vector2.ZERO,u.size),Color(.015,.018,.021,1.-smoothstep(0.,.61,age)))
+			var pos=r.position+Vector2(8,40)
+			var width=d.print_ink(u,LABELS[i],pos,25,gold if hover else milk,d.hand,0,1)
+			if hover:u.reply.pencil(u,pos+Vector2(0,7),pos+Vector2(width,5),gold,1.76)
+			d.print_ink(u,SHORT[i],pos+Vector2(width+12,-2),20,gold if hover else faint,d.narrow,0,1)
+	if pages.size()>1:
+		d.print_ink(u,"%02d / %02d"%[focus+1,pages.size()],command(u,4).get_center().lerp(command(u,5).get_center(),.5)+Vector2(0,8),22,faint,d.narrow,1,1)
+	for i in range(0 if pages.size()>1 else 2,5):
+		var r=command(u,9 if i==4 else 4+i)
+		var hot=r.has_point(mouse)
+		var c=gold if hot else milk
+		if i<2:
+			var v=r.get_center()
+			var x=1. if i==0 else -1.
+			var a=v-Vector2(x*16.,0.)
+			u.reply.pencil(u,a,v+Vector2(x*16.,0.),c,1.66)
+			u.draw_polyline(PackedVector2Array([a+Vector2(x*11.,-8.),a,a+Vector2(x*12.,9.)]),c,1.74,true)
+		else:
+			var label=[("翻过来" if front else "看正面"),"洗一张",("放下" if close_up else "凑近看")][i-2]
+			var pos=r.position+Vector2(6,40)
+			var k=["F","P","Z"][i-2]
+			d.print_ink(u,k,pos,21,gold if hot else faint,d.narrow,0,1)
+			var width=d.print_ink(u,label,pos+Vector2(23,0),24,c,d.hand,0,2)
+			if hot:u.reply.pencil(u,pos+Vector2(23,8),pos+Vector2(23+width,6),gold)
+
+func draw(u):
+	var m=u.size*.5
+	var d=u.press
+	var full=Rect2(Vector2.ZERO,u.size)
+	if still:
+		var cover=Vector2(1600,900)*maxf(u.size.x/1600.,u.size.y/900.)
+		u.draw_texture_rect(still.get_texture(),Rect2(m-cover*.5,cover),false,Color("e8ebe9"))
+	else:u.draw_rect(full,Color("182526"))
+	u.draw_texture_rect(d.shadow,full,false)
+	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.706,u.size.x,u.size.y*.295),false,Color(1,1,1,.76))
+	if zoom<1.:
+		var left=m+Vector2(-641,-17)
+		var a=1.-smoothstep(.0,.64,zoom)
+		var ivory=Color("ebe8d8",a)
+		var light=Color("c1d0c3",a)
+		var gold=Color("f2d5a9",a)
+		d.masthead(u,left+Vector2(-8,-206),1.024,ivory)
+		d.print_ink(u,"二 〇 〇 六 年     ·     六 月",left+Vector2(0,-270),22,light,d.hand,0,1)
+		d.print_ink(u,u.epilogue,left+Vector2(0,-14),45,gold,d.hand,0,2)
+		var stanza=PAIR.get(u.epilogue,PAIR["正好"])
+		for i in stanza.size():d.print_ink(u,stanza[i],left+Vector2(2,56+i*47),31 if u.large else 29,ivory,d.hand,0,2,558)
+		if u.postscript!="":
+			var count=0
+			for s in u.postscript.replace("。","。|").split("|",false):
+				d.print_ink(u,s,left+Vector2(2,165+count*35),27 if u.large else 25,light,d.hand,0,2,559)
+				count+=1
+		if mix!=-1:d.print_ink(u,"散场曲    《"+Tracks.TITLES[mix]+"》",left+Vector2(2,260),22,gold,d.hand,0,1)
+	if zoom>0.:u.draw_rect(full,Color(.029,.046,.056,.687*zoom))
+	stack(u)
+	if not printing:
+		commands(u)
+		if age<.72:u.draw_rect(full,Color(.035,.046,.054,1.-smoothstep(0.,.72,age)))

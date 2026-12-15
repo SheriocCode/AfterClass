@@ -1,4 +1,4 @@
-"""East gate, June 2022. A borrowed folding table, bent umbrella and a
+"""East gate, June 2002. A borrowed folding table, bent umbrella and a
 second-hand 2 kg spring scale. Geometry in metres, front toward Godot +Z.
 Only Tray, Needle, dial graduations and the three stitched books move."""
 from pathlib import Path

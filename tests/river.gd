@@ -247,5 +247,23 @@ func run():
 	await frames(122)
 	assert(not g.ui.game)
 	assert(seen.size()==g.north.TARGETS.size())
+	g.transition("end")
+	await frames(53)
+	var out=g.ui.stack
+	assert(g.ui.final and not out.pages.is_empty())
+	if DisplayServer.get_name()!="headless":
+		for j in out.pages.size():
+			if out.pages[j].key=="river":
+				out.focus=j
+				break
+		assert(out.pages[out.focus].key=="river" and out.loop.size()==15)
+		tap(KEY_Z)
+		await frames(33)
+		await shot("years")
+		await frames(70)
+		assert(out.frame_age>1.)
+		tap(KEY_F)
+		tap(KEY_ESCAPE)
+		assert(not out.front and not out.close_up)
 	print("SUMMER_PASS ",seen.size()," points ",store.read.north_reel.size()," clips 3 activities, restored")
 	await g.shutdown()

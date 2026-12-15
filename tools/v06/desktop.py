@@ -1,4 +1,4 @@
-"""June 2026. Looking straight down at the desk.
+"""June 2006. Looking straight down at the desk.
 The print stack on the right belongs to the player, its contents are supplied
 by Godot. The camera gate is 696 x 391.5 mm. All modelling in metres.
 """

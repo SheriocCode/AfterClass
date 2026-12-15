@@ -1,4 +1,4 @@
-"""North Lane, midsummer 2021. Entry point for the raw Blender & GLB pair."""
+"""North Lane, midsummer 2001. Entry point for the raw Blender & GLB pair."""
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))

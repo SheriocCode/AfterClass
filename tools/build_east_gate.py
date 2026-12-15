@@ -1,4 +1,4 @@
-"""Blender 4.5. East Gate, 2014 / 2026. Co-ordinates in metres, +Y up before export."""
+"""Blender 4.5. East Gate, 2000 / 2006. Co-ordinates in metres, +Y up before export."""
 import bpy, math, random, pathlib
 from math import sin, cos, pi, tau
 from mathutils import Vector as V

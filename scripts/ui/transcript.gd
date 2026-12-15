@@ -4,17 +4,19 @@ extends RefCounted
 const Paper=preload("res://scripts/ui/paper_ink.gd")
 const Left=Vector2(-735,-390)
 const Leaf=Vector2(-208,-369)
-const IMAGE=Rect2(-756,-279,564,470)
+const IMAGE=Rect2(-742,-254,514,428.33)
 const WINDOW=8
 const GROUPS=["全部","小满","家里","校内广播"]
-const GRAPHITE=Color("202f35")
 const PEN=Color("254866")
 const RUST=Color("a7432b")
-const GREEN=Color("1e554d")
 const GOLD=Color("ffd18b")
 const MINT=Color("b9d9c8")
 const IVORY=Color("fff3d7")
-const PAPER=Color("f6eacd")
+const SLIT=Rect2(27,15,510,58)
+const FOLD=Rect2(555,-371,183,89)
+const KEPT=Rect2(-201,328,930,89)
+var mark_at=-1
+var dragging=false
 var target=0
 var group=0
 var first=0
@@ -57,7 +59,7 @@ func prepare(g):
 	env.background_color=Color(0,0,0,0)
 	env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color=Color("c9dfdb")
-	env.ambient_light_energy=.823
+	env.ambient_light_energy=.57
 	cam=Camera3D.new()
 	cam.environment=env
 	cam.near=.012
@@ -74,7 +76,7 @@ func prepare(g):
 	var sun=DirectionalLight3D.new()
 	sun.light_color=Color("ffe6bb")
 	sun.rotation=Vector3(-1.06,-.37,.041)
-	sun.light_energy=.938
+	sun.light_energy=.652
 	sun.shadow_enabled=true
 	sun.directional_shadow_max_distance=.554
 	sun.directional_shadow_mode=DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -83,6 +85,7 @@ func prepare(g):
 	rig.add_child(sun)
 	g.room.lamp(.089,.011,.108,.263,"8db3b5",.229,rig)
 	var mesh=deck.build(g,rig,false)
+	deck.power.light_energy=.289
 	mesh.rotation.y=-.074
 	for button in deck.keys:
 		var at=cam.unproject_position(button.global_position)
@@ -102,6 +105,7 @@ func open(g):
 	prompt=label(g)
 	touch=0.
 	show_time=0.
+	dragging=false
 	group=0
 	focus=-1
 	menu.clear()
@@ -116,13 +120,14 @@ func open(g):
 		var speaker=g.ui.history[i][0]
 		menu[0].append(i)
 		if "小满" in speaker:menu[1].append(i)
-		if "父亲" in speaker or "母亲" in speaker or "妈妈" in speaker or "爸爸" in speaker:menu[2].append(i)
+		if "父亲" in speaker or "母亲" in speaker or "妈妈" in speaker or "爸爸" in speaker or "奶奶" in speaker or "爷爷" in speaker or "姑姑" in speaker:menu[2].append(i)
 		if "广播" in speaker or "门禁" in speaker or "报站" in speaker or "录音" in speaker:menu[3].append(i)
 	sequence=menu[0]
 	target=sequence.size()-1
 	first=maxi(0,sequence.size()-WINDOW)
 	picked=g.read.underline.duplicate() if safe_quote(g.read.get("underline")) else []
 	hint=""
+	place_mark(g)
 	spin(g,0,.58)
 	g.pause_game(true)
 
@@ -194,6 +199,7 @@ func select_tape(g,step_count,to=-1):
 	first=maxi(0,sequence.size()-WINDOW)
 	focus=-1
 	play=false
+	place_mark(g)
 	spin(g,3)
 	noise(g,"slide",-18,.879)
 	hint=""
@@ -210,9 +216,10 @@ func keep(g):
 	else:
 		picked=pair.duplicate()
 		g.read.underline=picked.duplicate()
-		hint="这句话夹在错题本里，毕业后带走。"
+		hint="抄好了。车票夹在错题本里，毕业后带走。"
 		selected_time=.611
 	noise(g,"pencil",-9,1.37)
+	place_mark(g)
 	show_time=2.82
 	redraw_deck()
 	# Only carry a note over to the active bookmark, never advance a scene.
@@ -235,12 +242,20 @@ func activate(g,n):
 			else:shut(g)
 
 func line_at(i):
-	return Rect2(42,116+i*66,860,65)
+	return Rect2(0,94+i*76,930,75)
 
 func group_at(i):
 	return Rect2(Left+Vector2(10+119*i,654),Vector2(115,57))
 
+func hit_key(i,point):
+	return Rect2(buttons[i]-Vector2(37,34),Vector2(74,69)).has_point(point) or Rect2(buttons[i].x-37,154,74,58).has_point(point)
+
+func place_mark(g):
+	mark_at=sequence.find(g.ui.history.rfind(picked)) if not picked.is_empty() else -1
+
 func input(g,ev,k,click):
+	if k==KEY_Z:jump_back(g)
+	if ev is InputEventMouseButton and not ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT:dragging=false
 	var wheel=ev.button_index if ev is InputEventMouseButton and ev.pressed else 0
 	if k in [KEY_TAB,KEY_ESCAPE] or wheel==MOUSE_BUTTON_RIGHT:
 		shut(g)
@@ -259,16 +274,23 @@ func input(g,ev,k,click):
 	if not click and ev.position.distance_to(last_mouse)<.3:return
 	last_mouse=ev.position
 	var p=last_mouse-g.ui.size*.5
+	if click:dragging=SLIT.has_point(p-Leaf)
+	if dragging:
+		scrub(g,p-Leaf)
+		return
 	if click:
+		if not picked.is_empty() and KEPT.has_point(p):
+			jump_back(g)
+			return
 		for i in GROUPS.size():
 			if group_at(i).has_point(p):
 				select_tape(g,0,i)
 				return
-		if Rect2(503,274,218,93).has_point(p):
+		if FOLD.has_point(p):
 			shut(g)
 			return
 		for i in buttons.size():
-			if Rect2(buttons[i]-Vector2(43,34),Vector2(86,72)).has_point(p):
+			if hit_key(i,p):
 				activate(g,i)
 				return
 	focus=-1
@@ -280,143 +302,145 @@ func input(g,ev,k,click):
 				keep(g)
 			return
 
+func jump_back(g):
+	if picked.is_empty():return
+	var j=g.ui.history.rfind(picked)
+	if j<0:
+		hint="这句是从别处抄来的。"
+		show_time=2.4
+		return
+	if group!=0:select_tape(g,0,0)
+	land(g,j)
+	show_time=.0
+
+func scrub(g,where):
+	if sequence.is_empty():return
+	var t=clampf((where.x-SLIT.position.x)/SLIT.size.x,0.,1.)
+	var idx=roundi(t*(sequence.size()-1))
+	if target!=idx:land(g,idx)
+
+func land(g,idx):
+	var forward=idx>=target
+	target=idx
+	first=clampi(idx-3,0,maxi(0,sequence.size()-WINDOW))
+	play=false
+	focus=-1
+	if touch<.125:spin(g,2 if forward else 0,.964)
+	else:redraw_deck()
+
 func text(u,s,x,y,pt,hue,f=null,a=0,width=0):
-	u.press.print_ink(u,s,Vector2(x,y),pt,hue,f,a,0,width)
+	return u.press.print_ink(u,s,Vector2(x,y),pt,hue,f,a,1,width)
 
 func row(u,i,loc):
 	var p=u.press
 	var pair=u.history[sequence[i]]
 	var speaker=pair[0].split("   /")[0]
-	var y=loc.y+42
-	var mark=target==i or focus==i
+	var y=loc.y+48.
+	var here=i==target
+	var mark=i==focus or here
 	var words=pair[1]
-	var color=RUST if "广播" in speaker or "门禁" in speaker else (GREEN if "周远" in speaker else PEN)
-	var len_name=p.hand.get_string_size(speaker,0,-1,23).x
-	var start_x=91+clampf(len_name,57.,123.)
-	if mark:
-		var start=Vector2(loc.x+4,y-13)
-		u.draw_colored_polygon(PackedVector2Array([start+Vector2(0,-7),start+Vector2(12,.4),start+Vector2(-1,8)]),RUST)
-	if i==target:
-		u.draw_line(Vector2(84,y-11),Vector2(84+clampf(len_name,60.,120.),y-10),Color(.88,.562,.182,.357),27.,true)
+	var speaker_face=GOLD if "小满" in speaker else MINT
+	var out_loud="广播" in speaker or "门禁" in speaker or "报站" in speaker
+	if out_loud:speaker_face=Color("efb59a")
+	var front=Color("fff2d2") if mark else Color("dedfd4")
+	var face=p.body if out_loud else p.hand
+	if here:p.corner(u,Vector2(17,y-11),GOLD)
 	if picked==pair:
-		Paper.oval(u,Vector2(87+clampf(len_name,56.,122.)*.5,y-10),clampf(len_name,57.,123.)+17,37,RUST,1.97)
-	text(u,speaker,84,y,23,color,p.hand,0,121)
-	start_x+=21
-	# Keep long sentences in the same row but let them occupy both rules.
-	var space=888-start_x
-	var font=p.hand if color!=RUST else p.header
-	var n=25
-	var width=font.get_string_size(words,0,-1,n).x
-	var double=width>space*1.12
-	var word_y=y-15 if double else y
-	if double:
-		var cut=clampi(floori(space/24.),1,words.length()-1)
-		if "，？！。…、；」".contains(words[cut]):cut+=1
-		text(u,words.left(cut),start_x,word_y,23,GRAPHITE,font,0,space)
-		text(u,words.substr(cut),start_x,word_y+30,23,GRAPHITE,font,0,space)
-	else:text(u,words,start_x,word_y,n,GRAPHITE,font,0,space)
-	if picked==pair:
-		var fade=1.-smoothstep(0.,.611,selected_time)
-		var end_x=start_x+minf(width,space)*fade
-		if end_x>start_x+2.:
-			var pts=PackedVector2Array()
-			for a in range(23):
-				pts.append(Vector2(lerpf(start_x,end_x,a/22.),word_y+6.4+sin(a*.75)*.56+.8*sin(a*.23)))
-			u.draw_polyline(pts,Color(RUST,.842),1.96,true)
+		Paper.oval(u,Vector2(83,y-10),113,41,Color("e99272"),1.58,-.052)
+	text(u,speaker,84,y,24 if mark or u.large else 22,Color(speaker_face,1. if mark else .86),p.hand,1,105)
+	var space=750.
+	var x=169.
+	var px=(34 if u.large else 29) if mark else (31 if u.large else 27)
+	var lines=p.wrap_line(words,face,px,space)
+	var word_y=y-17 if lines.size()>1 else y
+	for l in lines:
+		var width=text(u,l,x,word_y,px,front,face,0,space)
+		if picked==pair:
+			var fade=1.-smoothstep(0.,.611,selected_time)
+			if width*fade>2.:
+				u.reply.pencil(u,Vector2(x,word_y+6.),Vector2(x+width*fade,word_y+5.),Color("e99f81"),1.36)
+		word_y+=35
 
-func counter(u,x,y):
+func counter(u):
 	var p=u.press
-	var value=0 if target<0 else sequence[target]+1
-	var name=str(value).pad_zeros(3)
-	for j in name.length():
-		var a=Vector2(x+27*j,y)
-		p.box(u,a-Vector2(11,24),Vector2(25,33),Color("202824"))
-		text(u,name[j],a.x,a.y+1,27,GOLD,p.mono,1)
-		u.draw_line(a+Vector2(-11,-9),a+Vector2(14,-9),Color(.05,.06,.04,.58),1.14)
-	text(u," /  "+str(u.history.size()).pad_zeros(3),x+78,y+1,19,MINT,p.mono)
+	var now=0 if target<0 else sequence[target]+1
+	var total=str(u.history.size()).pad_zeros(3)
+	var width=text(u,str(now).pad_zeros(3),573,52,28,IVORY,p.narrow)
+	text(u,"  /  "+total,580+width,51,22,MINT,p.narrow)
+	var moving=dragging or SLIT.has_point(u.get_local_mouse_position()-u.size*.5-Leaf)
+	var bar=SLIT.get_center()
+	var t=float(maxi(0,target))/maxi(1,sequence.size()-1)
+	var k=SLIT.position.x+SLIT.size.x*t
+	for j in 71:
+		var x=SLIT.position.x+SLIT.size.x*j/70.
+		var size=9.5 if j%10==0 else (5.83 if j%5==0 else 3.2)
+		var c=Color(GOLD,.84 if moving else .49) if x<=k else Color(MINT,.41)
+		p.rule(u,Vector2(x,bar.y+size),Vector2(x,bar.y-size),c,1.33)
+	if target>=0:
+		p.rule(u,Vector2(k,bar.y+14),Vector2(k,bar.y-14),GOLD,2.18)
+		if mark_at>=0:
+			var n=SLIT.position.x+SLIT.size.x*mark_at/maxi(1,sequence.size()-1)
+			var a=Vector2(n,bar.y-13.)
+			u.draw_colored_polygon(PackedVector2Array([a,a+Vector2(-6,-9),a+Vector2(6,-9)]),Color("f0a08b"))
 
 func left_half(u,mid):
 	var p=u.press
 	u.draw_set_transform(mid+Left)
-	text(u,"对话回看",17,59,53,IVORY,p.sign)
-	u.draw_line(Vector2(223,43),Vector2(284,43),Color(MINT,.784),1.4)
-	counter(u,316,51)
-	text(u,"周 远   收 录     ·     "+prompt,18,110,21,MINT,p.hand,0,477)
+	text(u,"倒 带",23,64,52,IVORY,p.hand)
+	text(u,prompt,24,111,22,MINT,p.hand,0,455)
 	u.draw_set_transform(mid)
 	if spool:
 		var img=spool.get_texture()
-		for n in range(6):
-			var shadow=IMAGE.grow(n*3.6)
-			shadow.position+=Vector2(-1+n,8.+n*4.7)
-			u.draw_texture_rect(img,shadow,false,Color(0,0,0,.105))
-		u.draw_texture_rect(img,IMAGE,false)
-		for i in buttons.size():
-			var over=Rect2(buttons[i]-Vector2(43,34),Vector2(86,72)).has_point(u.get_local_mouse_position()-mid)
-			if over:
-				Paper.oval(u,buttons[i]+Vector2(0,-8),88,54,Color("fccc87"),2.31,.04)
+		for n in range(3):
+			var shadow=IMAGE.grow(n*2.9)
+			shadow.position+=Vector2(-1+n,14.+n*5.1)
+			u.draw_texture_rect(img,shadow,false,Color(0,0,0,.123))
+		u.draw_texture_rect(img,IMAGE,false,Color("d1d5cf"))
 		var keynames=["上页","停读" if play else "连读","下页","停止" if play else "收起"]
 		for i in buttons.size():
 			var v=buttons[i]
-			text(u,keynames[i],v.x,194,21,IVORY if not play or i!=1 else GOLD,p.hand,1)
-	else:text(u,"倒带      连读      快进",Left.x+15,-62,31,IVORY,p.hand)
-	text(u,"F    换一卷带子",Left.x+13,247,20,MINT,p.narrow)
+			var over=hit_key(i,u.get_local_mouse_position()-mid)
+			var tint=GOLD if over or (play and i==1) else IVORY
+			if over:Paper.oval(u,v+Vector2(0,-8),88,54,Color("fccc87"),1.78,.04)
+			text(u,keynames[i],v.x,194,21,tint,p.hand,1)
+	text(u,"F    换一卷带子",Left.x+25,250,21,MINT,p.narrow)
 	for j in GROUPS.size():
 		var r=group_at(j)
 		var on=group==j
 		var hover=r.has_point(u.get_local_mouse_position()-mid)
-		u.draw_set_transform(mid+r.get_center(),[-.053,.024,-.043,.042][j])
-		var base=Rect2(-55,-22,110,42)
-		if on or hover:
-			Paper.paper(u,base,Color("e8cc8d") if on else Color("dddbbe"),false)
-			u.draw_rect(Rect2(-53,-21,4,40),RUST)
-		else:u.draw_rect(base,Color(.0,.08,.08,.44))
-		text(u,GROUPS[j],0,7,21,GRAPHITE if on or hover else IVORY,p.hand,1)
-	u.draw_set_transform(mid)
-	text(u,"↑ ↓ 逐句      ← → 翻页      空格 连读",Left.x+16,371,22,IVORY,p.narrow)
+		var a=r.get_center()
+		var w=text(u,GROUPS[j],a.x,a.y+10,26 if on else 24,GOLD if on or hover else IVORY,p.hand,1)
+		if on:u.reply.pencil(u,a+Vector2(-w*.5,19),a+Vector2(w*.5,16),GOLD,1.32)
+	text(u,"↑ ↓ 逐句     ← → 翻页     空格 连读",Left.x+24,375,21,MINT,p.narrow)
 
 func page(u,mid):
 	var p=u.press
-	u.draw_set_transform(mid+Leaf+Vector2(7,-9),.011)
-	Paper.paper(u,Rect2(0,0,942,747),Color("41635e"))
-	u.draw_set_transform(mid+Leaf+Vector2(-7,4),-.0125)
-	Paper.paper(u,Rect2(0,0,944,746),Color("ddcfae"))
+	var mouse=u.get_local_mouse_position()-mid
 	u.draw_set_transform(mid+Leaf)
-	Paper.paper(u,Rect2(0,0,942,736),PAPER)
-	for i in 13:
-		var z=42+i*54.37
-		u.draw_circle(Vector2(14,z),7.7,Color("c9b995"))
-		u.draw_circle(Vector2(14,z-1),6.14,Color("153738"))
-		u.draw_line(Vector2(-12,z+2),Vector2(16,z),Color("556a63"),3.52,true)
-		u.draw_line(Vector2(-11,z),Vector2(16,z-1),Color("c3c4a6"),1.36,true)
-	for i in 2:
-		u.draw_line(Vector2(39+i*3,13),Vector2(39+i*3,713),Color(RUST,.414),1.1)
-	for i in 9:Paper.line(u,42,116+i*66,865,Color("8da6a0"),1.04)
-	text(u,"随 堂 摘 抄",76,77,42,GREEN,p.header)
-	u.draw_line(Vector2(293,65),Vector2(374,65),Color("809987"),1.6)
-	text(u,"高 三 （ 三 ） 班" if "2002" in prompt else "县 第 一 中 学",395,75,23,GREEN,p.hand)
-	text(u,"第 "+str(first+1 if sequence.size() else 0).pad_zeros(2)+" — "+str(mini(first+WINDOW,sequence.size())).pad_zeros(2)+" 句",862,77,22,RUST,p.hand,2)
-	Paper.tape(u,Vector2(858,1),135,.135)
+	counter(u)
+	text(u,"Tab    合上",912,53,23,GOLD if FOLD.has_point(mouse) else MINT,p.hand,2)
 	if sequence.is_empty():
-		text(u,"这一面还没录上什么。" if group==0 else "还没听见。",269,306,35,PEN,p.hand)
-		text(u,"F   换一面听听",392,405,21,GREEN,p.hand)
+		text(u,"这一面还是空的。" if group==0 else "还没听见。",169,309,36,IVORY,p.hand)
+		text(u,"F   换一卷带子",169,388,22,MINT,p.narrow)
 	for i in mini(WINDOW,sequence.size()-first):row(u,first+i,line_at(i).position)
-	if not sequence.is_empty():
-		var ratio=(target+.5)/sequence.size()
-		var tip=Vector2(925,120+518*ratio)
-		u.draw_rect(Rect2(tip.x-7,tip.y-17,34,34),RUST)
-		u.draw_line(tip+Vector2(7,-12),tip+Vector2(7,12),Color("e5b79c"),1.)
-	var written="E 或点一句话，抄在车票背面。只能留一句。"
-	if not picked.is_empty():written="已抄下  「"+picked[1]+"」"
-	if show_time>0.:written=hint
-	text(u,written,76,698,24,RUST,p.hand,0,628)
-	text(u,"Tab  合上",852,698,23,GREEN,p.sign,2)
-	if Rect2(711,643,207,89).has_point(u.get_local_mouse_position()-mid-Leaf):Paper.oval(u,Vector2(803,689),139,49,RUST)
+	if show_time>0.:text(u,hint,171,747,25,GOLD,p.hand)
+	elif picked.is_empty():
+		if not sequence.is_empty():text(u,"E   或点一句话，抄在车票背面。只能留一句。",171,747,23,IVORY,p.hand)
+	else:
+		var over=KEPT.has_point(mouse)
+		text(u,"Z   找回这句",26,746,21,GOLD if over else MINT,p.narrow)
+		var words="「"+picked[1]+"」"
+		var lines=p.wrap_line(words,p.hand,24,729.)
+		for j in lines.size():
+			text(u,lines[j],168,747-14*(lines.size()-1)+j*31,24,Color("f4c5a5"),p.hand,0,729)
 	u.draw_set_transform(Vector2.ZERO)
 
 func draw(u):
 	var mid=u.size*.5
-	u.draw_rect(Rect2(Vector2.ZERO,u.size),Color(.019,.067,.071,.782))
-	u.draw_texture_rect(u.press.shadow,Rect2(Vector2.ZERO,u.size),false,Color(1.,1.,1.,.917))
+	var entire=Rect2(Vector2.ZERO,u.size)
+	u.draw_texture_rect(u.press.shadow,entire,false,Color.WHITE)
+	u.draw_rect(entire,Color("0b151ece"))
+	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.5,u.size.x,u.size.y*.5),false,Color(1.,1.,1.,.54))
 	left_half(u,mid)
 	page(u,mid)
 
@@ -439,7 +463,7 @@ static func ticket(u,pair,w=502.):
 	u.draw_rect(Rect2(x+12,-98,w-23,42),Color("a3472e"))
 	u.draw_line(Vector2(x+19,57),Vector2(-x-19,57),Color("b39371"),1.4)
 	p.print_ink(u,"七   路     /     学 生 票",Vector2(x+26,-68),21,IVORY,p.header)
-	p.print_ink(u,"NO. 190037",Vector2(-x-31,-69),19,IVORY,p.mono,2)
+	p.print_ink(u,"票号  003037",Vector2(-x-31,-69),19,IVORY,p.narrow,2)
 	var words=pair[1]
 	var limit=maxi(13,floori((w-54.)/21.7))
 	var cut=words.length()

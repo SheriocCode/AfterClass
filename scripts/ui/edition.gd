@@ -20,8 +20,7 @@ var strokes=[]
 var cursor=-1
 # Key includes the font, since a broadcast and a whispered repeat can
 # share their words but have different punctuation metrics.
-var last_print=[]
-var last_lines=[]
+var measured={}
 var nav_key=false
 var pointed=-1
 var seen_mouse=Vector2(-1,-1)
@@ -238,10 +237,10 @@ func title_move(ui,step):
 
 func wrap_line(words,face,px,width):
 	var key=[words,face,px,width]
-	if last_print!=key:
-		last_print=key
-		last_lines=typeset(words,face,px,width)
-	return last_lines
+	if not measured.has(key):
+		if measured.size()>=96:measured.clear()
+		measured[key]=typeset(words,face,px,width)
+	return measured[key]
 
 func typeset(words,face,px,width):
 	# Chinese punctuation belongs to the previous breath. Prefer that breath
