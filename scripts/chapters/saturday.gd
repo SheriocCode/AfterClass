@@ -56,6 +56,10 @@ var bells=0
 var last_bell=-9.
 var elapsed=0.
 var speech_index=0
+var poles=[]
+var to_shop=false
+var turn=-1.
+var turn_x=0.
 
 func build(g):
 	if campus: return
@@ -76,15 +80,33 @@ func build(g):
 	sunlight.light_angular_distance=.86
 	sunlight.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	var sign_names=[
-	["向 阳 照 相 馆","修 鞋  配 钥 匙","油 糕   豆 腐","教 辅 书 店","寻 呼 台","卤 蛋 凉 皮","修 收 音 机","五 金 电 料","大众自行车修理","电 影 院"],
+	["向 阳 照 相 馆","修 鞋  配 钥 匙","油 糕   豆 腐","教 辅 书 店","寻 呼 台","巧 云 理 发","后 街 音 像","五 金 电 料","大众自行车修理","电 影 院"],
 	["老书店后巷","梁 记 馄 饨","春 雨 文 具","清 风 洗 衣 店","美 发 厅","打 字   复 印","早 市 豆 腐 脑","同 仁 药 房","丸 子 汤","清 河 眼 镜"]]
 	for side in [-1,1]:
 		for j in 10:
 			var z=-21.+j*6.
 			var base=road_level(z)
-			w.ink(sign_names[0 if side<0 else 1][j],side*7.37,base+2.946,z,.373,"f9ebc4",-side*PI/2,0,campus)
-			if j%4==1 or j==6:
+			if side==-1 and j==6:
+				w.ink("后  街  音  像",side*21.541,base+3.731,z,.435,"f3dea3",PI/2,0,campus).font=g.ui.press.sign
+				w.ink("后 街 口    音 像 门 市",side*7.27,base+3.02,z,.333,"f4dfb1",PI/2,0,campus).font=g.ui.press.hand
+				for s in [-1,1]:
+					w.ink("磁 带\n代 录",-6.276,base+3.448,z-2.369+s*.078,.286,"ffebbe",0 if s==1 else PI,0,campus)
+					w.ink("西  巷" if s==1 else "23 号",-7.319,base+2.521,z-2.599*s,.142,"fff8cd",PI/2,0,campus)
+				continue
+			w.ink(sign_names[0 if side<0 else 1][j],side*7.368,base+2.946,z,.365,"f9ebc4",-side*PI/2,0,campus)
+			if (side==1 and j==4) or (side==-1 and j==5):
+				var pole=campus.find_child("FrontPole" if side==1 else "OldPole",true,false)
+				pole.material_override=ShaderMaterial.new()
+				pole.material_override.shader=preload("res://shaders/barber.gdshader")
+				pole.material_override.set_shader_parameter("faded",side<0)
+				poles.append(pole.material_override)
+				for s in [-1,1]:
+					w.ink("美 发" if side==1 else "理 发",side*6.90,base+3.687,z+side*2.02+s*.092,.357,"fff3d2",0 if s==1 else PI,0,campus)
+				w.ink("洗 剪\n三 元" if side==1 else "剪 发\n两 元",side*6.072,base+.64,z-side*1.226,.173,"f6edce",-side*PI/2,-.132,campus).font=g.ui.press.hand
+			elif j%4==1 or j==6:
 				w.ink("热   饮",side*6.428,base+.705,z-side*1.609,.179,"fee9bb",-side*PI/2,0,campus)
+			if (side==1 and j in [1,6,8]) or (side<0 and j==2):
+				w.ink({1:"馄  饨",2:"油  糕",6:"豆 腐 脑",8:"丸 子 汤"}[j],side*6.076,base+.717,z+side*1.438,.212,"672f27",-side*PI/2,0,campus).font=g.ui.press.sign
 	for i in 5:
 		var x=(i-2)*1.273
 		w.ink("后街口画室"[i],x+.038,5.231,-26.452,.984,"111d1d",0,0,campus).font=g.ui.press.hand
@@ -101,7 +123,7 @@ func build(g):
 	w.ink("今 天 有 课",0,3.466,-26.655,.252,"34251f",0,0,campus).font=g.ui.press.sign
 	w.ink("值   班   室",5.361,3.256,-30.944,.323,"f7ebd6",0,0,campus)
 	w.ink("静 物 练 习",-1.086,2.431,-38.101,.329,"f4eccc",0,0,campus)
-	w.ink("先看形，再看光。     11 月 14 日",-1.086,1.831,-38.102,.153,"e6d9a7",0,0,campus)
+	w.ink("先看形，再看光。     11 月 11 日",-1.086,1.831,-38.102,.153,"e6d9a7",0,0,campus)
 	for light in [[-3.54,2.94,-31.43,.88,"ffeed2",7.4],[.64,3.4,-32.391,.96,"ffe4b5",6.6],[4.876,3.36,-28.978,1.34,"ffeabd",5.2],[-2.74,3.641,-24.63,.65,"ffe4c1",5.4]]:
 		road_lights.append(w.lamp(light[0],light[1],light[2],light[3],light[4],light[5],campus))
 	# The bike path has a continuous slope. Walking is on the level forecourt and studio.
@@ -139,14 +161,14 @@ func enter(g,id):
 	cycle.visible=mounted
 	g.girl.visible=not mounted
 	g.room.env.ambient_light_color=Color("ded8c4" if warm else "ced7d0")
-	g.room.env.ambient_light_energy=.46
-	g.room.env.background_color=Color("ffe4ad" if warm else "fff1ca")
-	g.room.env.fog_light_color=Color("d3ab7b" if warm else "d7cbb0")
-	g.room.env.fog_density=.012 if mounted else .009
+	g.room.env.ambient_light_energy=.393 if mounted else .453
+	g.room.env.background_color=Color("cfb59a" if warm else "ccd2c8")
+	g.room.env.fog_light_color=Color("cba078" if warm else "cec3aa")
+	g.room.env.fog_density=.0081 if mounted else .0089
 	g.room.enamel.set_shader_parameter("breeze",.77)
 	sunlight.look_at(sunlight.global_position+(Vector3(-.384,-.617,1.) if warm else Vector3(.458,-1.,-.791)),Vector3.UP)
 	sunlight.light_color=Color("ffd396" if warm else "fff1ce")
-	sunlight.light_energy=.744 if warm else .738
+	sunlight.light_energy=(.544 if warm else .587) if mounted else (.653 if warm else .694)
 	g.snd.air.volume_db=-13 if mounted else (-31 if id=="enter_lesson_day" else -20)
 	g.snd.hum.volume_db=-61 if mounted else -39
 	g.ui.date_time=0.
@@ -218,6 +240,8 @@ func event(g,cmd):
 
 func start(g,returning):
 	back=returning
+	to_shop=false
+	turn=-1.
 	auto_ride=false
 	offset=1.12
 	heading=0.
@@ -246,7 +270,12 @@ func controls(g,ev,key,click):
 	if ev is InputEventMouseMotion:
 		yaw=clampf(yaw-ev.relative.x*g.sens*.0022,-1.5,1.5)
 		pitch=clampf(pitch-ev.relative.y*g.sens*.002,-.96,.82)
-	if key==KEY_H:
+	if key==KEY_F and back and travelled<30.6:
+		to_shop=not to_shop
+		g.ui.bike_help=3.4
+		g.ui.bike_tip="过理发店往右拐     F   还是直走" if to_shop else "直走去买烤冷面     F   拐进后街"
+		g.snd.fx("tick",-18)
+	elif key==KEY_H:
 		g.ui.bike_tip=TARGETS["downhill"][2]
 		g.ui.bike_help=6.
 	elif key in [KEY_E,KEY_ENTER]:
@@ -277,21 +306,31 @@ func pedal(g,dt):
 	var pedal_down=(Input.is_physical_key_pressed(KEY_W) or auto_ride) and not brake
 	var rotate=float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))
 	var limit=3.58 if back else 4.283
-	var remaining=45.-travelled
+	var remaining=(43. if to_shop else 45.)-travelled
 	var desired=minf(limit,1.113+remaining*.72) if pedal_down else 0.
 	var accel=(2.1 if back else 2.49) if pedal_down else (1.54 if back else .68)
 	pace=move_toward(pace,desired,dt*(7.1 if brake else accel))
-	if auto_ride and rotate==0.: rotate=clampf((1.12-offset)*.4,-.48,.48)
+	if to_shop and travelled>=23.:rotate=clampf((1.12-offset)*1.21,-1.,1.)
+	elif auto_ride and rotate==0.: rotate=clampf((1.12-offset)*.4,-.48,.48)
 	wheel=lerpf(wheel,rotate,1.-exp(-dt*6.3))
 	heading=lerpf(heading,wheel*.38,1.-exp(-dt*4.6))
 	offset=clampf(offset+sin(heading)*pace*dt,-3.243,3.243)
 	if absf(offset)>3.24: heading=lerpf(heading,0.,.24)
-	travelled=minf(45.,travelled+maxf(.78,cos(heading))*pace*dt)
+	if turn<0.:
+		travelled=minf(45.,travelled+maxf(.78,cos(heading))*pace*dt)
+		if to_shop and travelled>=30.6:
+			turn=0.
+			turn_x=clampf(-offset,-3.243,3.243)
+			g.ui.bike_help=0.
 	g.ui.bike_help-=dt
 	g.ui.bike_talk-=dt
 	if pace<.09 and g.ui.bike_help<.33:
 		g.ui.bike_help=1.1
 		g.ui.bike_tip=TARGETS["downhill"][2]
+	if back and travelled>14. and travelled<30.6 and pace>.38:
+		g.ui.bike_help=.29
+		g.ui.bike_tip="过理发店往右拐      F   还是直走" if to_shop else "直走去冷面摊      F   拐进后街听歌"
+	for j in poles.size():poles[j].set_shader_parameter("advance",fmod(elapsed*(.393 if j==0 else -.215),1.))
 	var timed=UP if back else DOWN
 	if speech_index<timed.size() and travelled>timed[speech_index][0] and g.ui.bike_talk<.1:
 		var item=timed[speech_index]
@@ -300,6 +339,9 @@ func pedal(g,dt):
 	crank.pitch_scale=.73+.112*pace
 	crank.volume_db=lerpf(-52.,-19.,smoothstep(.0,1.366,pace))
 	g.snd.air.volume_db=-24.+pace*2.52
+	if turn>=0.:
+		take_lane(g,dt)
+		return
 	position_rider(g,dt)
 	if travelled>=45.:
 		mounted=false
@@ -308,6 +350,38 @@ func pedal(g,dt):
 		g.snd.fx("brake",-16,.86)
 		g.pending="snack" if back else "palace"
 		g.play_lines("hungry" if back else "arrived")
+
+func take_lane(g,dt):
+	# A right turn around the low curb. There is time to look back or to brake.
+	turn+=dt*minf(pace,2.98)
+	var t=clampf(turn/7.6,0.,1.)
+	var a=Vector2(turn_x,10.6)
+	var b=Vector2(turn_x,13.842)
+	var c=Vector2(-3.778,15.)
+	var d=Vector2(-6.721,15.)
+	var at=a.bezier_interpolate(b,c,d,t)
+	at.x-=maxf(0.,turn-7.6)
+	var facing=a.bezier_derivative(b,c,d,t).normalized()
+	var compass=atan2(-facing.x,-facing.y)
+	var lift=smoothstep(3.88,4.2,-at.x)*.094+smoothstep(6.45,7.56,-at.x)*.086
+	var height=road_level(at.y)+lift
+	var dir=Vector3(facing.x,.052*facing.y,facing.y)
+	g.player.position=Vector3(BASE+at.x,height,at.y)
+	g.player.rotation.y=compass
+	g.eye.rotation.y=yaw
+	g.eye.rotation.x=lerpf(pitch,-.116,smoothstep(0.,4.,turn))
+	g.eye.rotation.z=sin(t*PI)*.057*minf(1.,pace*.42) if g.bob else 0.
+	g.eye.position.y=1.478+(.013*sin(turn*5.1) if g.bob else 0.)
+	cycle.position=Vector3(at.x,height,at.y)+dir*.622
+	cycle.rotation=Vector3(.052*facing.y,compass-.102*sin(t*PI),g.eye.rotation.z)
+	travelled=30.6+turn
+	if turn>=12.38:
+		mounted=false
+		g.ui.riding=false
+		crank.volume_db=-80
+		g.snd.fx("brake",-18,.939)
+		g.pending="dub"
+		g.play_lines("turn_in")
 
 func position_rider(g,dt):
 	var z=-20.+travelled if back else 25.-travelled

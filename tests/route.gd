@@ -85,6 +85,7 @@ func cycling(returning):
 		tap(KEY_E)
 		assert(g.player.position.z==z and not sat.auto_ride)
 		tap(KEY_ESCAPE)
+	if returning and not second:tap(KEY_F)
 	if returning and second: key(KEY_W)
 	else: tap(KEY_E)
 	for j in 1320:
@@ -99,7 +100,7 @@ func cycling(returning):
 		while g.locked: await tree.physics_frame
 		if g.ui.caption=="": break
 		tap(KEY_E)
-	assert(g.phase==("snack" if returning else "palace"))
+	assert(g.phase==(("snack" if second else "dub") if returning else "palace"))
 	assert(is_zero_approx(g.eye.rotation.y) and is_zero_approx(g.eye.rotation.z))
 	print("RIDE_OK ",returning," m=",sat.travelled)
 func draw_test():
@@ -305,6 +306,13 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.booth.keys:
+		for k in [KEY_A,KEY_S,KEY_D,KEY_SPACE,KEY_G,KEY_T,KEY_H,KEY_K]:
+			tap(k)
+			await tree.physics_frame
+		assert(v.ready)
+		tap(KEY_E)
+		return
 	if v==g.north.games:
 		if v.mode=="edit":
 			for i in 274:
@@ -762,6 +770,18 @@ func run(game):
 	await walk(222.928,-23.791)
 	await interact("racks")
 	await cycling(true)
+	if not second:
+		assert(g.booth.running and not g.saturday.campus.visible)
+		await walk(1899.,.975)
+		await walk(1898.334,-.213)
+		await interact("dub_leaf")
+		await walk(1899.931,-.278)
+		await interact("dub")
+		assert(g.phase=="dub_gate" and g.read.duet==[0,2,4,-1,7,6,9,12])
+		await walk(1900.272,2.304)
+		await interact("dub_gate")
+		assert(not g.booth.running and g.phase=="snack")
+		print("SIDE_B_PASS ",g.read.duet)
 	assert(g.ui.history.any(func(row):return row[1].contains("在楼上也听得到"))==(not second))
 	await walk(103,.18)
 	await interact("snack")

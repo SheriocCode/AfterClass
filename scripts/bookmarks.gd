@@ -54,6 +54,7 @@ func read_file(path,id,brief,legacy):
 	if not data.get("marks") is PackedByteArray or data.marks.size()!=512*640*4: return {}
 	if not data.get("read") is Dictionary or not data.get("wish") in [0,1,2]: return {}
 	if not preload("res://scripts/play/three_seconds.gd").valid(data.read):return {}
+	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
 	if data.read.get("seat_for","") not in ["","row","door"]:return {}
 	for field in ["recent_pixels","west_negative","class_print","charcoal"]:
 		if data.read.has(field) and not data.read[field] is PackedByteArray:return {}
@@ -200,6 +201,7 @@ func restore(g,id):
 		g.dad.hide()
 	elif id=="slip":
 		g.report.enter(g)
+	elif id=="dub":g.stage_scene("dub_day")
 	elif id in ["palace","racks","snack"]:
 		g.term.scene(g,"ride")
 		g.stage_scene({"palace":"palace_day","racks":"back_foyer_day","snack":"later"}[id])

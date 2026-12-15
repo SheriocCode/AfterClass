@@ -1,30 +1,8 @@
 extends RefCounted
-# Row-major order in the darkroom contact print. Current save slots are
-# presented in order of last visit, independently of the frame numbers.
+# The bus window stays live. Pick a save by its last words or by a mark.
 const Book=preload("res://scripts/chapters/timetable.gd")
-const Ink=preload("res://scripts/ui/paper_ink.gd")
-const CUTS=[
-	"bus","newmate","blink","duty","soda",
-	"proof","breakfast","rank","slip","ride",
-	"palace","racks","snack","girl","podium",
-	"window","player","roll","return","father",
-	"monday","exhibit","dorm","bags","swipe",
-	"walkout","camera","goodbye","lastdesk","stand",
-	"village","apricot","hill"]
-const FRAME=Vector2i(448,252)
-const COLS=5
-const SHEET="res://assets/props/Proofs06.webp"
-
-static func box(idx):
-	return Rect2i(Vector2i(idx%COLS,floori(float(idx)/COLS))*FRAME,FRAME)
-
-const DARK=Color("1e3538")
-const CARD=Rect2(-262,-178,524,355)
-const PRINT=Rect2(-248,-164,496,279)
-const BLUE=Color("25466b")
-const RUST=Color("9f3b2b")
-const MILK=Color("f7ebd2")
-static var atlas
+const Threads=preload("res://scripts/ui/threads.gd")
+var details=""
 var book
 var last_id=""
 var chapter=0
@@ -49,25 +27,16 @@ func showable():
 	return book and not book.pages.is_empty()
 
 func center(u):
-	return Vector2(u.size.x*.728,u.size.y*.428)
-
-func anchor(u):
-	var sway=slip if u.bob else 0.
-	return center(u)+Vector2(27.,-13.)*sway
-
-func tilt(u):
-	return -.044+.013*(book.index%4)+(.04*slip if u.bob else 0.)
+	return Vector2(u.size.x*.748,u.size.y*.428)
 
 func pressed(u,at):
-	var p=(at-anchor(u)).rotated(-tilt(u))
-	if CARD.has_point(p):
-		if p.x>202 and p.y>119:return "turn"
+	var p=at-center(u)
+	if at_mark(p)>=0:return "seek"
+	if absf(p.x)<309. and p.y>=212. and p.y<=292.:
+		if p.x>146.:return "turn"
+		if p.x< -117.:return "previous" if p.x< -216 else "next"
 		return "resume"
-	var q=at-center(u)
-	if absf(q.x)<308. and q.y>=196 and q.y<=294:
-		if q.x>147:return "turn"
-		if q.x< -117:return "previous" if q.x< -216 else "next"
-		return "resume"
+	if absf(p.x)<274. and p.y>=-201. and p.y<212.:return "resume"
 	return ""
 
 static func chapter_for(id):
@@ -100,6 +69,9 @@ func respond(g,ev,key,click):
 				if choosing:action=pressed(u,ev.position)
 	if click and action=="":action=u.resume_action(ev.position)
 	var step=0
+	if action=="seek":
+		step=at_mark(ev.position-center(u))-book.index
+		action="jump"
 	match key:
 		KEY_F:
 			if choosing:action="turn"
@@ -156,6 +128,7 @@ func develop(u):
 	missed=data.is_empty()
 	duplicate_print=not active.has("history") and book.recovered and not missed
 	when=stamp(data.get("time",active.time))
+	details=Threads.QUESTION.get(last_id,Book.INSERT[chapter][1])
 	quotes.clear()
 	# Don't store the saved drawing/photo buffers in the title scene.
 	var log=data.get("history",[])
@@ -165,107 +138,78 @@ func develop(u):
 		quotes.push_front(log[j])
 		if quotes.size()>=4:break
 
-static func picture():
-	if atlas==null:
-		var pic=Image.new()
-		if pic.load_webp_from_buffer(FileAccess.get_file_as_bytes(SHEET))!=OK:return null
-		atlas=ImageTexture.create_from_image(pic)
-	return atlas
+func row_x(index):
+	return lerpf(-265.,265.,float(index)/(book.pages.size()-1)) if book.pages.size()>1 else 0.
+
+func at_mark(p):
+	if absf(p.y-142.)>19. or absf(p.x)>278.:return -1
+	for i in book.pages.size():
+		if absf(row_x(i)-p.x)<=minf(30.,264.9/maxf(1.,book.pages.size()-1)):return i
+	return -1
 
 func render(u):
 	if not showable():return
 	develop(u)
 	var d=u.press
 	var pt=center(u)
-	u.draw_set_transform(Vector2.ZERO,0)
-	# An opened envelope, with the pickup number hand-circled.
-	var teal=Color("1d484a")
-	u.draw_set_transform(pt+Vector2(17,-21),.091)
-	Ink.paper(u,Rect2(-276,-200,552,382),Color("c8a16a"))
-	Ink.line(u,-267,-191,534,Color("885a3c"),2.)
-	u.draw_set_transform(pt+Vector2(-13,-7),.024)
-	Ink.paper(u,Rect2(-274,-222,548,412),teal)
-	d.print_ink(u,"向 阳 照 相 馆",Vector2(-253,-190),24,MILK,d.sign)
-	d.print_ink(u,"彩扩   过塑   证件快照",Vector2(-77,-191),17,Color("bdd6c5"),d.hand)
-	d.print_ink(u,"取片号 %02d"% (book.index+1),Vector2(232,-194),19,Color("ecc484"),d.hand,2)
-	Ink.line(u,-255,-182,508,Color("ceb67f"))
-	u.draw_set_transform(pt+Vector2(2,18),.079)
-	Ink.paper(u,CARD,Color("c9c1a8"))
-	u.draw_rect(PRINT,Color("60696a"))
-	u.draw_set_transform(pt+Vector2(-5,20),-.101)
-	Ink.paper(u,CARD,Color("eee3c4"))
-	u.draw_rect(PRINT,Color("755e42"))
-	u.draw_set_transform(pt,0)
-	var spin=smoothstep(0.,1.,turn)*PI
-	var wave=sin(spin)
-	u.draw_set_transform(anchor(u)+Vector2(8.,-18.)*wave,tilt(u)+wave*.059,Vector2(maxf(absf(cos(spin)),.014),1.+wave*.041))
-	Ink.paper(u,CARD,MILK)
-	if turn<.5:front(u)
-	else:reverse(u)
-	dogear(u)
-	u.draw_set_transform(Vector2.ZERO,0)
-	var base=pt+Vector2(0,263)
-	var glow=Color("fef3d9")
 	var mouse=u.get_local_mouse_position()
 	var hover=pressed(u,mouse)
+	var aimed=at_mark(mouse-pt)
+	var mid=Vector2(u.size.x,0.)
+	u.draw_set_transform(mid,0,Vector2(-1.,1.))
+	u.draw_texture_rect(d.shadow,Rect2(0,0,u.size.x*1.046,u.size.y),false)
+	u.draw_texture_rect(d.shadow,Rect2(0,0,u.size.x*1.338,u.size.y),false,Color(1.,1.,1.,.73))
+	u.draw_set_transform(pt)
+	var wax=Color("ffdda4")
+	var ink=Color("f0ebd6")
+	var dim=Color("c3ceca")
+	var wave=sin(turn*PI)
+	var time=Book.TIMES.get(last_id,Book.CONTENTS[chapter][3])
+	d.print_ink(u,Book.CONTENTS[chapter][1]+"　"+Book.CONTENTS[chapter][2],Vector2(-263,-172),24,dim,d.hand,0,1,310)
+	d.print_ink(u,time,Vector2(268,-172),21,dim,d.narrow,2,1,213)
+	u.draw_set_transform(pt+Vector2(23*slip if u.bob else 0.,wave*13.))
+	var opacity=1.-wave*.84
+	if turn<.5:
+		d.print_ink(u,label,Vector2(-267,-86),47,Color(wax if hover=="resume" else ink,opacity),d.hand,0,2,533)
+		var info=details
+		if missed:info="这一页破了。翻翻旁边那页吧。"
+		d.print_ink(u,info,Vector2(-260,-21),26,Color(ink,opacity),d.hand,0,1,534)
+		if not quotes.is_empty():
+			var words=quotes.back()[1].strip_edges().replace("\n"," ")
+			if words.length()>20:words=words.left(19)+"…"
+			d.print_ink(u,"「"+words+"」",Vector2(-269,62),24,Color(dim,opacity),d.hand,0,1,537)
+	else:
+		for i in quotes.size():
+			var role=quotes[i][0].replace("\n"," ").get_slice("   ",0).left(6)
+			var words=quotes[i][1].strip_edges().replace("\n"," ")
+			if words.length()>22:words=words.left(21)+"…"
+			d.print_ink(u,role,Vector2(-263,-99+i*52),21,Color(wax,opacity),d.hand,0,1,92)
+			d.print_ink(u,words,Vector2(-154,-99+i*52),24,Color(ink,opacity),d.hand,0,1,427)
+		if quotes.is_empty():d.print_ink(u,"还没来得及说话。" if not missed else "这一页破了。",Vector2(0,0),27,Color(dim,opacity),d.hand,1,1)
+	u.draw_set_transform(pt)
+	var dot_y=142.
+	if book.pages.size()>1:
+		u.reply.pencil(u,Vector2(-265,dot_y),Vector2(265,dot_y+.7),Color(dim,.41),1.04)
+	for j in book.pages.size():
+		var p=Vector2(row_x(j),dot_y+sin(j*2.21)*1.32)
+		if j==book.index:
+			d.corner(u,p-Vector2(0.,14.),wax)
+			u.draw_circle(p,4.78,wax,true,-1,true)
+		elif j==aimed:u.draw_circle(p,4.,wax,true,-1,true)
+		else:u.draw_circle(p,2.56,Color(ink,.78),true,-1,true)
+	var name="备份" if duplicate_print else ("上次" if book.index==0 else "存于")
+	if aimed>=0 and aimed!=book.index:
+		d.print_ink(u,Book.PAGES[book.pages[aimed].id],Vector2(-262,191),22,wax,d.hand,0,1,440)
+	else:d.print_ink(u,name+"    "+when,Vector2(-262,191),20,dim,d.narrow,0,1)
+	d.print_ink(u,"回车   从这里读",Vector2(267,191),21,wax if hover=="resume" else ink,d.hand,2,1)
+	var base=Vector2(0,257)
 	for dx in [-1,1]:
-		var p=base+Vector2(-216+dx*57,-8)
-		var col=d.OCHRE if hover==("next" if dx==1 else "previous") else glow
-		d.rule(u,p,p-Vector2(22*dx,0),col,2.)
-		d.rule(u,p,p-Vector2(10*dx,8),col,2.)
-		d.rule(u,p,p-Vector2(9*dx,-8),col,2.)
-	d.print_ink(u,"%02d/%02d"%[book.index+1,book.pages.size()],base+Vector2(-216,0),21,glow,d.mono,1,3)
-	d.print_ink(u,"点照片接着读" if hover=="resume" else "滚轮翻找   PgUp/Dn 换章",base+Vector2(9,0),23,d.OCHRE if hover=="resume" else glow,d.hand,1,4,264)
-	d.print_ink(u,"F  看正面" if is_back else "F  翻背面",base+Vector2(218,2),24,d.OCHRE if hover=="turn" else glow,d.hand,1,3)
-
-func dogear(u):
-	var a=Vector2(262,124)
-	var b=Vector2(207,177)
-	var c=Vector2(210,127)
-	u.draw_colored_polygon(PackedVector2Array([a,b,Vector2(262,177)]),Color("908165"))
-	u.draw_colored_polygon(PackedVector2Array([a,b,c-Vector2(3,4)]),Color(.21,.18,.08,.24))
-	u.draw_colored_polygon(PackedVector2Array([a,b,c]),Color("ead3a5" if pressed(u,u.get_local_mouse_position())=="turn" else "f8e6bf"))
-	u.draw_polyline(PackedVector2Array([b,c,a]),Color("fffbeb"),1.6,true)
-	u.draw_line(a,b,Color("bba27e"),1.,true)
-
-func front(u):
-	var d=u.press
-	var idx=CUTS.find(last_id)
-	u.draw_rect(PRINT.grow(1.1),Color("85795d"))
-	if idx>=0 and picture():
-		u.draw_texture_rect_region(atlas,PRINT,Rect2(box(idx)).grow(-.5))
-	u.draw_texture_rect(u.grain,PRINT,false,Color(.429,.331,.2,.056))
-	d.print_ink(u,label,Vector2(-233,157),32,DARK,d.hand,0,0,221)
-	d.print_ink(u,"原件缺失" if missed else ("找回副本" if duplicate_print else ("上次" if book.index==0 else "留于")),Vector2(7,154),19,RUST,d.hand,1,0,67)
-	d.print_ink(u,when,Vector2(195,153),17,BLUE,d.mono,2,0,150)
-	# A wax pencil number in the border rather than UI floating over the picture.
-	if book.index==0:Ink.oval(u,Vector2(6,148),58,34,Color(RUST,.76),1.37,.021)
-
-func reverse(u):
-	var d=u.press
-	var part=Book.CONTENTS[chapter]
-	d.print_ink(u,part[1]+"   "+part[2],Vector2(-229,-118),31,RUST,d.sign)
-	d.print_ink(u,when,Vector2(221,-119),19,BLUE,d.mono,2)
-	Ink.line(u,-232,-100,461,Color("b15239"),1.6)
-	Ink.line(u,-232,-96,461,Color(RUST,.627))
-	# Four lines, always the last words this save actually contains.
-	for i in 4:
-		var y=-52+i*47
-		Ink.line(u,-230,y+9,454,Color("b0b6a1"))
-		if i>=quotes.size():continue
-		var actor=quotes[i][0].replace("\n"," ").left(6)
-		var words=quotes[i][1].replace("\n"," ").strip_edges()
-		var pen=d.hand
-		if pen.get_string_size(words,0,-1,18).x>352:
-			while words.length()>1 and pen.get_string_size(words,0,-1,18).x>329:
-				words=words.left(-1)
-			words+="…"
-		d.print_ink(u,actor,Vector2(-229,y),19,RUST,d.hand,0,0,86)
-		d.print_ink(u,words,Vector2(-130,y),23,BLUE,d.hand,0,0,354)
-	if quotes.is_empty():
-		d.print_ink(u,"这一张没洗出来，换一张吧。" if missed else "这时候，我们还没说过话。",Vector2(-4,-5),24,BLUE,d.hand,1)
-	d.print_ink(u,"加 洗",Vector2(-183,149),22,Color(RUST,.78),d.sign,1)
-	Ink.oval(u,Vector2(-183,141),94,43,Color(RUST,.74),1.67,-.121)
-	Ink.oval(u,Vector2(-183,141),86,35,Color(RUST,.53),.93,-.121)
-	d.print_ink(u,label,Vector2(3,149),24,DARK,d.hand,1,0,220)
-	d.print_ink(u,"%02d A"%(CUTS.find(last_id)+1),Vector2(189,149),19,Color("826e47"),d.mono,2)
+		var p=base+Vector2(-216+dx*60,-8)
+		var col=wax if hover==("next" if dx==1 else "previous") else ink
+		d.rule(u,p,p-Vector2(21*dx,0),col,1.56)
+		d.rule(u,p,p-Vector2(10*dx,6),col,1.56)
+		d.rule(u,p,p-Vector2(9*dx,-6),col,1.56)
+	d.print_ink(u,"%02d / %02d"%[book.index+1,book.pages.size()],base+Vector2(-216,0),20,dim,d.narrow,1,1)
+	d.print_ink(u,"滚轮翻找     PgUp/Dn 换章",base-Vector2(7,0),21,dim,d.narrow,1,1,265)
+	d.print_ink(u,"F  看书签" if is_back else "F  上几句",base+Vector2(264,0),23,wax if hover=="turn" else ink,d.hand,2,1)
+	u.draw_set_transform(Vector2.ZERO)

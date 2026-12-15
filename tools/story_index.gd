@@ -10,7 +10,7 @@ const GAME=[
 	["chapters/semester","chapters/autumn","play/backboard","chapters/watch","play/glint","world/under_chalk"],
 	["chapters/semester","chapters/afterward","chapters/pavilion","play/lids"],
 	["chapters/morning","chapters/refectory","chapters/semester","chapters/face_down","world/return_slip","chapters/report"],
-	["chapters/saturday","play/charcoal","chapters/semester"],
+	["chapters/saturday","chapters/booth","audio/tin_keys","play/duet","play/trial","play/charcoal","chapters/semester"],
 	["chapters/story","play/mist","chapters/second_half","chapters/landing"],
 	["chapters/pavilion","world/court","chapters/visiting","play/memory","chapters/second_half","chapters/snow_walk"],
 	["play/memory","chapters/afterward","chapters/north_lane","world/village","world/footpath","play/river_day","play/shoal","play/shells","play/sunshower","play/three_seconds","audio/field_record","chapters/dormitory","play/ferry","chapters/last_pe","world/sports_day","play/paper_flight","play/airflow","chapters/night_study"],

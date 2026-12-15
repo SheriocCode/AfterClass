@@ -2,7 +2,7 @@ extends RefCounted
 # A named moment is a real saved starting point. One moment may belong to several people.
 const Book=preload("res://scripts/chapters/timetable.gd")
 const THREAD=[
-	["赵小满","不顺路","newmate duty palace snack return village apricot goodbye"],
+	["赵小满","不顺路","newmate duty palace dub snack return village apricot goodbye"],
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast dorm stand camera goodbye lastdesk"],
@@ -25,6 +25,7 @@ const QUESTION={
 	"ride":"我们骑过了两家理发店，还没到。",
 	"palace":"纸够大，画谁都行。",
 	"racks":"总得有个人先说骑不动了。",
+	"dub":"她只记得一半的曲子，剩下的我来。",
 	"snack":"车票的背面只够写一句话。",
 	"girl":"速写本翻到哪一页了？",
 	"podium":"轮到你站在讲台上。你会怎么写？",
@@ -73,6 +74,11 @@ static func forks(key,r):
 			if r.has("opened"):return ["我拆开过。","折好再传下去。"] if r.opened else ["原样传了过去。","有一张折歪了。"]
 		"slip":
 			if r.has("extension"):return ["先问他吃饭没。","报自己的名次。"] if r.has("asked_lunch") else ["先说了名次。","问他吃了没。"]
+		"racks":
+			if r.has("snack") or r.has("dub_gate"):return ["拐进小巷了。","直走。"] if r.has("dub_gate") else ["我们没拐弯。","去音像店听歌。"]
+		"dub":
+			if r.has("duet"):return ["最后八拍是她弹的。","我来替她接一句。"] if r.get("duet_by_her") else ["我接上后半句了。","让她再弹几下。"]
+			if r.has("dub_gate"):return ["没碰电子琴。","看看琴键上的字。"]
 		"snack":
 			if r.has("snack"):return ["画了两条鱼。","写上「等我」。"] if r.has("fish") else ["写了「等我」。","画两条鱼。"]
 		"roll":

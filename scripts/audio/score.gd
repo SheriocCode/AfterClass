@@ -184,6 +184,7 @@ func step(g,dt):
 	if g.west.active:target-=2.7
 	if g.ui.caption!="":target-=1.7
 	if g.report.dialing:target-=3.6
+	if g.ui.game==g.booth.keys or not g.booth.memory.tape.is_empty():target-=6.8
 	if g.ui.paused and not tune:target-=1.3
 	mix_level=lerpf(mix_level,target,1.-exp(-dt*3.8))
 	receiver_trim=move_toward(receiver_trim,1. if tune else 0.,dt*(3.6 if tune else 2.34))

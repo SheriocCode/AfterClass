@@ -88,7 +88,7 @@ func build(g):
 	door.rotation.y=PI
 	tag(w,"请 任 课 老 师 核 对 成 绩",Vector3(.045,2.519,-3.535),.146,"efe9cc",office)
 	tag(w,"十 一 月",Vector3(2.019,2.502,-3.592),.098,"f5eccf",office)
-	tag(w,"14",Vector3(2.019,2.127,-3.599),.329,"88342a",office)
+	tag(w,"10",Vector3(2.019,2.127,-3.599),.329,"88342a",office)
 	tag(w,"星  期  五",Vector3(2.019,1.831,-3.6),.066,"353c39",office)
 	for i in 11:tag(w,str(i+1)+" 班",Vector3(-1.201+i*.252,2.231,-3.517),.04,"f2dcc2",office)
 	var sun=w.sun.duplicate()

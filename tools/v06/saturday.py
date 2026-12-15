@@ -1,10 +1,11 @@
-"""Sketching class off Qiyi Road. Godot metres. Nov 14, 2020."""
+"""Saturday sketch class and music shop turnoff in the county town, Nov 11, 2000."""
 from pathlib import Path
 from random import Random
 from math import atan
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from forms import *
+from backstreet import barber, hotfood, produce, entrance, bookstall
 clear()
 rng=Random(714)
 pick=rng.choice
@@ -69,6 +70,7 @@ def tree():
     for s in [-1,1]:
         for j in range(9):
             z=-21.6+j*7.23+(.82 if s>0 else -.14)
+            if s<0 and j==5:z+=2.73
             x=s*u(4.44,4.87)
             y=ground(z)+.072
             origin=V((x,y,z))
@@ -145,42 +147,44 @@ def shops():
             levels=pick([2,3,4,4,5])
             plaster=pick(['baa991','b48a6f','c2b6a7','ac987f','b3b099','b6a18b'])
             color=awnings[(j+(3 if s>0 else 0))%10]
-            p.box(0,1.473,-3.71,5.998,3.52,7.358,plaster,WALL)
-            p.box(0,.061,.129,5.902,.283,.702,'96928a',WALL)
-            p.box(0,1.433,.017,5.374,2.18,.062,pick(['465354','3b4746','5b676a','363837']))
-            for k in range(-2,3):
-                p.box(k*1.314,1.404,.063,.064,2.37,.074,'ddd2ad',METAL)
-                p.box(k*1.314,.526,.074,1.309,.598,.038,'727c69',METAL)
-            p.box(0,2.042,.073,5.31,.042,.059,'c9bfad',METAL)
-            p.box(0,1.324,.099,1.373,2.064,.049,pine,METAL)
-            p.box(0,1.411,.134,1.192,1.666,.035,'303a3b')
-            p.box(0,1.845,.159,1.233,.053,.018,'afa787')
-            p.rod((.468,.891,.21),(.468,1.286,.21),.016,trim)
-            for k in [-1,1]:
-                p.box(k*2.868,1.502,.019,.246,3.181,.228,'cdc3a9',WALL)
-            p.slab(0,2.873,.191,5.747,.154,.727,color,METAL,.023,.009,(pi/2,0,0))
-            for h in [2.556,3.184]:p.box(0,h,.27,5.68,.023,.017,'d3c486',METAL)
-            if j%3!=2:
-                for k in range(15):
-                    tone=color if k%2==0 or j%2 else 'e1cc95'
-                    p.box((k-7)*.367,2.391,.507,.369,.026,1.08,tone,FABRIC,(.24,0,0))
-                    p.box((k-7)*.367,2.181,1.025,.369,.166,.036,tone,FABRIC)
-            if j%3==1:
-                # Roller shutter and spring barrel
-                p.box(1.708,1.336,.155,1.937,2.27,.083,'64776c',METAL)
-                for k in range(25):
-                    p.box(1.708,.28+k*.087,.203,1.936,.015,.018,'849389',METAL)
-            if j%4==1 or j==6:
-                # Small freezers advertising ice cream, enamel edge and fluted grille.
-                p.slab(-1.609,.567,.865,1.369,.835,.679,'e2d7bf',METAL,.034,.006)
-                p.slab(-1.609,.989,.865,1.39,.044,.713,color,METAL,.027,.005)
-                p.box(-1.609,.617,1.207,1.294,.393,.011,color)
-                for k in range(11): p.box(-2.099+.064*k,.315,1.211,.039,.099,.01,'8a877d')
-            if j==4:
-                p.box(2.014,1.343,.343,.284,1.44,.48,'dcd4b4',METAL)
-                p.rod((2.014,.498,.637),(2.014,2.126,.637),.162,'666655',METAL,14)
-                for k in range(18):
-                    p.rod((2.014,.581+k*.082,.637),(2.014,.664+k*.082,.637),.133,['b9382d',trim,'355c8d',trim][k%4],PAINT,12)
+            if s==-1 and j==6:
+                entrance(p)
+            else:
+                p.box(0,1.473,-3.71,5.998,3.52,7.358,plaster,WALL)
+                p.box(0,.061,.129,5.902,.283,.702,'96928a',WALL)
+                p.box(0,1.433,.017,5.374,2.18,.062,pick(['465354','3b4746','5b676a','363837']))
+                for k in range(-2,3):
+                    p.box(k*1.314,1.404,.063,.064,2.37,.074,'ddd2ad',METAL)
+                    p.box(k*1.314,.526,.074,1.309,.598,.038,'727c69',METAL)
+                p.box(0,2.042,.073,5.31,.042,.059,'c9bfad',METAL)
+                p.box(0,1.324,.099,1.373,2.064,.049,pine,METAL)
+                p.box(0,1.411,.134,1.192,1.666,.035,'303a3b')
+                p.box(0,1.845,.159,1.233,.053,.018,'afa787')
+                p.rod((.468,.891,.21),(.468,1.286,.21),.016,trim)
+                for k in [-1,1]:
+                    p.box(k*2.868,1.502,.019,.246,3.181,.228,'cdc3a9',WALL)
+                p.slab(0,2.873,.191,5.747,.154,.727,color,METAL,.023,.009,(pi/2,0,0))
+                for h in [2.556,3.184]:p.box(0,h,.27,5.68,.023,.017,'d3c486',METAL)
+                if j%3!=2:
+                    for k in range(15):
+                        tone=color if k%2==0 or j%2 else 'e1cc95'
+                        p.box((k-7)*.367,2.391,.507,.369,.026,1.08,tone,FABRIC,(.24,0,0))
+                        p.box((k-7)*.367,2.181,1.025,.369,.166,.036,tone,FABRIC)
+                if j%3==1 and not (s>0 and j==4):
+                    # Roller shutter and spring barrel
+                    p.box(1.708,1.336,.155,1.937,2.27,.083,'64776c',METAL)
+                    for k in range(25):
+                        p.box(1.708,.28+k*.087,.203,1.936,.015,.018,'849389',METAL)
+                if (j%4==1 or j==6) and not (s<0 and j==5):
+                    # Small freezers advertising ice cream, enamel edge and fluted grille.
+                    p.slab(-1.609,.567,.865,1.369,.835,.679,'e2d7bf',METAL,.034,.006)
+                    p.slab(-1.609,.989,.865,1.39,.044,.713,color,METAL,.027,.005)
+                    p.box(-1.609,.617,1.207,1.294,.393,.011,color)
+                    for k in range(11): p.box(-2.099+.064*k,.315,1.211,.039,.099,.01,'8a877d')
+                if (s,j) in [(-1,5),(1,4)]:barber(p,s)
+                if (s,j) in [(1,1),(1,6),(-1,2),(1,8)]:hotfood(p,s,j)
+                if (s,j)==(-1,3):bookstall(p)
+                if (s,j)==(1,0):produce(p,((x,y,z),-s*pi/2))
             for l in range(levels):
                 cy=3.292+l*2.955
                 q.box(0,cy+1.44,-3.708,5.996,2.98,7.44,plaster,WALL)

@@ -1,6 +1,9 @@
 extends SceneTree
-# Rebuild the bookmark prints from the 3D sets, without reading any player's save.
-const Strip=preload("res://scripts/ui/sleeve.gd")
+# Optional QA-only contact view of live bookmark cameras. Never packaged.
+const Book=preload("res://scripts/chapters/timetable.gd")
+const FRAME=Vector2i(448,252)
+const COLS=5
+const SHEET="res://.test/contact_preview.webp"
 const Story=preload("res://scripts/main.gd")
 func _initialize():
 	call_deferred("shoot")
@@ -11,9 +14,10 @@ func shoot():
 		quit(1)
 		return
 	root.size=Vector2i(1280,720)
-	var size=Strip.FRAME*Vector2i(Strip.COLS,ceili(float(Strip.CUTS.size())/Strip.COLS))
+	var ids=Book.PAGES.keys()
+	var size=FRAME*Vector2i(COLS,ceili(float(ids.size())/COLS))
 	var sheet=Image.create(size.x,size.y,false,Image.FORMAT_RGB8)
-	for id in Strip.CUTS:
+	for id in ids:
 		var g=Story.new()
 		g.preview_save=true
 		root.add_child(g)
@@ -29,17 +33,17 @@ func shoot():
 		var s=pic.get_size()
 		var window=Vector2i(16,9)*floori(minf(s.x/16.,s.y/9.))
 		if s!=window:pic=pic.get_region(Rect2i((s-window)/2,window))
-		pic.resize(Strip.FRAME.x,Strip.FRAME.y,Image.INTERPOLATE_LANCZOS)
-		sheet.blit_rect(pic,Rect2i(Vector2i.ZERO,Strip.FRAME),Strip.box(Strip.CUTS.find(id)).position)
+		pic.resize(FRAME.x,FRAME.y,Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(pic,Rect2i(Vector2i.ZERO,FRAME),Vector2i(ids.find(id)%COLS,floori(float(ids.find(id))/COLS))*FRAME)
 		print("Exposed ",id)
 		g.score.stop()
 		g.queue_free()
 		await process_frame
-	if sheet.save_webp(Strip.SHEET,false,.94)!=OK:
-		printerr("Cannot write ",Strip.SHEET)
+	if sheet.save_webp(SHEET,false,.94)!=OK:
+		printerr("Cannot write ",SHEET)
 		quit(1)
 		return
-	print("CONTACT_PASS ",Strip.CUTS.size()," ",sheet.get_size())
+	print("CONTACT_PASS ",ids.size()," ",sheet.get_size())
 	quit()
 
 func camera(g,id):

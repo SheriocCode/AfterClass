@@ -31,6 +31,7 @@ const PLACE=[
 	["breakfast","2000.11.10    07:37","早饭   一食堂"],
 	["slip extension","2000.11.10","高二年级组"],
 	["ride downhill palace paper study racks uphill snack","2000.11.11","星期六   画室"],
+	["dub dub_gate","2000.11.11","后街口   音像店"],
 	["girl book drawer orange podium door","2000.12.15","家长会前   三班"],
 	["window four five home","2000.12.15","走廊   第三间"],
 	["player satchel answer","2000.12    00:37","夜间早读   长亭"],

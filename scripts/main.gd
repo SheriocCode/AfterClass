@@ -17,6 +17,7 @@ var report=preload("res://scripts/chapters/report.gd").new()
 var park=preload("res://scripts/chapters/pavilion.gd").new()
 var morning=preload("res://scripts/chapters/morning.gd").new()
 var results=preload("res://scripts/chapters/face_down.gd").new()
+var booth=preload("res://scripts/chapters/booth.gd").new()
 var saturday=preload("res://scripts/chapters/saturday.gd").new()
 var spring=preload("res://scripts/chapters/afterward.gd").new()
 var touch=preload("res://scripts/world/practical.gd").new()
@@ -124,6 +125,9 @@ func _ready():
 	spots.merge(saturday.TARGETS)
 	next.merge(saturday.ORDER,true)
 	story.merge(saturday.LINES,true)
+	spots.merge(booth.TARGETS)
+	next.merge(booth.ORDER)
+	story.merge(booth.LINES)
 	snow.build(self)
 	spring.build(self)
 	notices.build(self)
@@ -440,7 +444,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -459,6 +463,7 @@ func _physics_process(dt):
 	if ui.log_open:ui.replay.motor(self,dt)
 	if get_tree().paused or locked or report.dialing or mist.open or saturday.sketch.drawing or ui.title or ui.final: return
 	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
+	if not west.active:booth.tick(self,dt)
 	if not west.active:visitor.tick(self,dt)
 	if north.running and ui.game:north.tick(self,dt)
 	if west.active and ui.game:west.around(self,dt)
@@ -559,6 +564,7 @@ func update_target():
 	if dorm.running:dorm.offer(self,candidates)
 	if pe.running:pe.offer(self,candidates)
 	if north.running:north.offer(self,candidates)
+	if booth.running:booth.offer(self,candidates)
 	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
 	results.candidate(self,candidates)
@@ -619,6 +625,7 @@ func play_lines(id):
 	dorm.recall(self,id)
 	pe.recall(self,id)
 	north.recall(self,id)
+	booth.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
@@ -716,6 +723,7 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
+	if cmd in ["dub_keys","dub_trial","dub_echo","dub_listen"]:return booth.event(self,cmd)
 	if cmd.begins_with("north_"):return north.event(self,cmd.trim_prefix("north_"))
 	match cmd:
 		"watch_glass","look_sheet":return sunny.event(self,cmd)
@@ -733,7 +741,7 @@ func cue(cmd):
 		"punch_meal","lift_meal","settle_meal","food_back","flip_meal_card":return meal.event(self,cmd)
 		"lift306","warm306","film306","wait306","ding306","leave306":return dorm.event(self,cmd)
 		"throw","outcome":return pe.event(self,cmd)
-		"senior_day","again_day","breakfast_day","dorm_day","stand_day","village_day","july_day":
+		"senior_day","again_day","breakfast_day","dorm_day","stand_day","village_day","july_day","dub_day":
 			transition(cmd)
 			return true
 		"on_bag","bag_taken","at_machine","reject","window_sound","at_glass","signal","glass_answer","back_window","return_card","night_exit":
@@ -1053,6 +1061,7 @@ func stage_scene(id):
 		"breakfast_day":meal.enter(self)
 		"july_day":north.july(self)
 		"village_day":north.enter(self,"village")
+		"dub_day":booth.enter(self)
 		"dorm_day":
 			north.leave(self)
 			dorm.enter(self)
@@ -1074,6 +1083,7 @@ func stage_scene(id):
 		"downhill_day","palace_day","enter_lesson_day","back_foyer_day","uphill_day":
 			saturday.enter(self,id)
 		"later":
+			booth.exit(self)
 			saturday.exit_road(self)
 			term.scene(self,"ride")
 			ui.date_time=0.
@@ -1187,8 +1197,8 @@ func stage_scene(id):
 		"staff_day": report.enter(self)
 		"dismissal": report.dismiss(self)
 		"new_day":
-			term.page_date("十二月","14","星期一","冬 日 来 信")
-			ui.date_card="七    换座    ·    12 月 14 日"
+			term.page_date("十二月","18","星期一","冬 日 来 信")
+			ui.date_card="七    换座    ·    12 月 18 日"
 			ui.date_time=4.
 			dad.hide()
 			snow.rolling=false

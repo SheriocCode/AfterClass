@@ -64,6 +64,7 @@ func run(g):
 			"exhibit": ok=ok and fresh.spring.exhibit.is_visible_in_tree() and fresh.spring.paper.albedo_texture.get_image().save_png_to_buffer()==page.read.charcoal
 			"podium": ok=ok and fresh.mist.is_visible_in_tree() and fresh.girl.visible
 			"ride": ok=ok and fresh.term.blocks.Cart.is_visible_in_tree()
+			"dub":ok=ok and fresh.booth.running and fresh.girl.visible and fresh.booth.root.is_visible_in_tree() and not fresh.saturday.mounted
 			"palace","racks": ok=ok and fresh.saturday.parked.is_visible_in_tree() and fresh.girl.visible and not fresh.saturday.mounted
 			"snack": ok=ok and fresh.term.blocks.Cart.is_visible_in_tree() and fresh.read.has("charcoal")
 			"soda":ok=ok and fresh.park.ground.is_visible_in_tree() and fresh.girl.visible

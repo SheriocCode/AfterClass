@@ -21,7 +21,8 @@ const ROOMS={
 	"Practice06":["practice","早读随堂卷","chapters/morning"],
 	"Breakfast06":["canteen","一食堂、窗口、餐具和回收台","chapters/refectory"],
 	"Faculty06":["faculty","高二年级组和座机","chapters/report"],
-	"Saturday06":["saturday","县城后街、车道、画室、门廊与回程","chapters/saturday"],
+	"Saturday06":["saturday","县城后街、车道、两间理发铺、画室和音像店的过门","chapters/saturday"],
+	"Cassette06":["cassette","后街音像门市、双卡录音机、电子琴与借碟单","chapters/booth"],
 	"Evening06":["evening","四班、五班和门后亮着灯的饭桌","world/room"],
 	"Landing06":["landing","四〇二门内的楼道和家里","chapters/landing"],
 	"Yard06":["yard","椅阵、楼门和签字桌","world/court"],
@@ -44,7 +45,7 @@ static func scan(path,kind,items):
 		if not folder.begins_with("."):scan(path+"/"+folder,kind,items)
 
 static func files():
-	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb","assets/props/Proofs06.webp","assets/props/Fare.png"]
+	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb","assets/props/Fare.png"]
 	for room in ROOMS:result.append("assets/scenes/"+room+".glb")
 	for actor in ACTORS:result.append("assets/actors/"+actor+".glb")
 	for track in Score.ALL:result.append("assets/music/"+track+".wav")
