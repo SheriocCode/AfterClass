@@ -42,22 +42,10 @@ var meal=preload("res://scripts/chapters/refectory.gd").new()
 var notices=preload("res://scripts/play/backboard.gd").new()
 var timeline=[]
 var branches=[]
+var scenario=preload("res://scripts/chapters/scenario.gd").new()
 var story={}
-var next={"girl":"book","book":"drawer","drawer":"orange","orange":"podium","podium":"door","door":"window"}
-var spots={
-"girl":[Vector3(-2.1,1.13,.55),"跟小满说话","去窗边找别着黄发卡的小满",2.16],
-"book":[Vector3(-2.09,.86,.14),"翻开速写本","看看小满手边的红色速写本",1.82],
-"drawer":[Vector3(-2.8,.66,.25),"藏进自己的抽屉","把本子藏进小满旁边靠窗的课桌",2.18],
-"orange":[Vector3(-3.74,.89,1.65),"剥开橘子","去靠后那扇窗下的暖气片拿橘子",2.18],
-"podium":[Vector3(0,1.13,-3.88),"站到讲台前","去黑板前的讲台，陪小满演一回",1.8],
-"door":[Vector3(4,1.4,-4.08),"去门口接爸爸","去黑板右侧的前门",1.93],
-"clock":[Vector3(0,2.95,-4.78),"看钟","",3.4],
-"sheet":[Vector3(3.19,1.96,-4.83),"看课程表","",2.1],
-"board":[Vector3(0,2.05,4.79),"看板报","",2.5],
-"glass":[Vector3(-3.95,1.67,-1.08),"擦一擦窗玻璃","",2.4],
-"seat":[Vector3(-2.8,.84,.16),"看纸条","",1.9],
-"window":[Vector3(4,1.66,.46),"隔着窗户往里看","沿楼道走到第三排外面，往教室里看",2.0]
-}
+var next={}
+var spots={}
 var active=""
 var pending=""
 var locked=false
@@ -77,8 +65,10 @@ var heard=false
 func _ready():
 	process_mode=Node.PROCESS_MODE_ALWAYS
 	get_tree().auto_accept_quit=false
-	story=Story.BEATS.duplicate(true)
-	story.merge(Story.EXTRAS)
+	scenario.load_chapters()
+	story=scenario.lines
+	spots=scenario.points
+	next=scenario.next
 	add_child(room)
 	room.build()
 	room.add_child(mist)
@@ -119,58 +109,9 @@ func _ready():
 	setup_late()
 	if girl.rig: girl.rig.tin=room.tin
 	term.build(self)
-	spots.merge(term.TARGETS)
-	next.merge(term.ORDER)
-	story.merge(term.LINES)
-	spots.merge(report.TARGETS)
-	next.merge(report.ORDER,true)
-	story.merge(report.LINES)
-	spots.merge(saturday.TARGETS)
-	next.merge(saturday.ORDER,true)
-	story.merge(saturday.LINES,true)
-	spots.merge(booth.TARGETS)
-	next.merge(booth.ORDER)
-	story.merge(booth.LINES)
-	spots.merge(june.TARGETS)
-	next.merge(june.ORDER)
-	story.merge(june.LINES)
 	snow.build(self)
 	spring.build(self)
 	notices.build(self)
-	spots.merge(spring.TARGETS)
-	next.merge(spring.ORDER,true)
-	story.merge(spring.LINES,true)
-	spots.merge(eve.TARGETS)
-	spots["walkform"]=[route_form.HERE+Vector3.UP*.01,"和小满画放学路线","",2.14]
-	next.merge(eve.ORDER,true)
-	story.merge(eve.LINES)
-	spots.merge(night.TARGETS)
-	next.merge(night.ORDER,true)
-	story.merge(night.LINES,true)
-	spots.merge(resale.TARGETS)
-	story.merge(resale.LINES)
-	spots.merge(dorm.TARGETS)
-	next.merge(dorm.ORDER,true)
-	story.merge(dorm.LINES,true)
-	spots.merge(pe.TARGETS)
-	next.merge(pe.ORDER,true)
-	story.merge(pe.LINES,true)
-	for id in north.TARGETS:
-		var point=north.TARGETS[id]
-		assert(point.size()==4 and point[0] is Vector3 and north.LINES.has(id),"Missing landscape point "+id)
-	spots.merge(north.TARGETS)
-	next.merge(north.ORDER,true)
-	for label in north.LINES:assert(not story.has(label),"Overlapping line id "+label)
-	story.merge(north.LINES)
-	spots.merge(park.TARGETS)
-	next.merge(park.ORDER,true)
-	story.merge(park.LINES)
-	spots.merge(morning.TARGETS)
-	story.merge(morning.LINES)
-	spots.merge(meal.TARGETS)
-	next["proof"]="breakfast"
-	next["breakfast"]="rank"
-	sunny.install(self)
 	term.scene(self,"bus")
 	if not preview_save: last_bus.install(self)
 	testing="--route" in OS.get_cmdline_user_args() or "--shots" in OS.get_cmdline_user_args() or "--check-saves" in OS.get_cmdline_user_args()
@@ -888,7 +829,6 @@ func cue(cmd):
 			return late_cue(cmd)
 	return false
 
-const Winter=preload("res://scripts/chapters/second_half.gd")
 var truth=false
 var pulse=0.0
 var wish=0
@@ -903,11 +843,6 @@ func setup_late():
 	room.expand()
 	room.dress()
 	room.assembly()
-	spots.merge(Winter.TARGETS)
-	spots.merge(Memory.SPOTS)
-	story.merge(Memory.LINES)
-	next.merge(Winter.ORDER)
-	story.merge(Winter.LINES)
 	dad_collider=room.solid(31.27,.9,-3.72,.6,1.8,.54)
 
 func ambience(dt):

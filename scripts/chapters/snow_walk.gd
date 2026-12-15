@@ -9,7 +9,6 @@ const TARGETS={
 	"saddle":[Vector3(BIKE_X,.766,REST_Z+.564),"帮爸爸扶车","跟爸爸走到路灯下，看绿车后座",2.09],
 	"gate":[Vector3(30.,1.34,-6.83),"把车推出校门","陪爸爸从两根砖柱之间走出去",2.353]
 }
-const ORDER={"father":"saddle","saddle":"gate"}
 const LINES={
 	"saddle":["父亲|哎，等会儿。你给我扶下车。","!weld",
 	"周远|后座上多了两道焊疤，摸着扎手。","父亲|修车的老吴给了我一块胶皮。我揣了一路，刚捂软了。",
@@ -58,9 +57,6 @@ func build(g):
 		mesh.scale=Vector3(.78,1.,.51) if at.x==0 else Vector3(.29,1.,1.024)
 		mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		shadow.add_child(mesh)
-	g.spots.merge(TARGETS,true)
-	g.story.merge(LINES)
-	g.next.merge(ORDER,true)
 
 func at_gate(g):
 	g.dad.position=START

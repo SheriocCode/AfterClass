@@ -11,7 +11,6 @@ const TARGETS={
 	"toprail":[HERE+Vector3(-1.32,1.827,-.625),"摸摸上铺的床栏","",1.869],
 	"barsoap":[HERE+Vector3(2.301,1.621,-.681),"照一下镜子","",1.67],
 	"uniform":[HERE+Vector3(-1.391,1.964,-2.763),"摸摸校服干了没","",2.162]}
-const ORDER={"stapler":"dorm","dorm":"stand"}
 const LINES={
 	"theatre":["周远|那不是我的美术作业吗？","田昊|边儿。人家剪的是边儿。","周远|她连这个都留？",
 		"田昊|她说你知道怎么演。船得送到右边，开灯试试。","!film306"],

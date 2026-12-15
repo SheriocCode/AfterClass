@@ -3,6 +3,7 @@ extends RefCounted
 # like a pocket conversation, including when the writer puts the pen down.
 const Way=preload("res://scripts/play/waybill.gd")
 const HERE=Vector3(-.109,1.099,-3.765)
+const TARGETS={"walkform":[HERE+Vector3.UP*.01,"和小满画放学路线","",2.14]}
 const HAND=Rect2(1030,304,374,61)
 const SLIP=Rect2(1030,370,374,61)
 const FLIP=Rect2(1030,438,374,61)

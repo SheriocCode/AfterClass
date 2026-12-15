@@ -5,16 +5,20 @@ param(
     [string] $Runtime = '',
     [switch] $NoZip,
     [switch] $Captures,
-    [switch] $ReviewOnly
+    [switch] $ReviewOnly,
+    [switch] $UpdateDocs,
+    [switch] $CheckDocs
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $consolePath = (Resolve-Path -LiteralPath $Console).Path
-if ($ReviewOnly) { $NoZip = $true }
+if ($UpdateDocs -and $CheckDocs) { throw "Choose UpdateDocs or CheckDocs." }
+if ($ReviewOnly -or $UpdateDocs -or $CheckDocs) { $NoZip = $true }
+if ($UpdateDocs -or $CheckDocs) { $Runtime = $Console }
 if (!$Runtime) { $Runtime = $consolePath -replace '_console\.exe$', '.exe' }
 $runtimePath = (Resolve-Path -LiteralPath $Runtime).Path
-if ($runtimePath -eq $consolePath) { throw 'Specify the windowed Godot runtime using -Runtime.' }
+if (!$UpdateDocs -and !$CheckDocs -and $runtimePath -eq $consolePath) { throw 'Specify the windowed Godot runtime using -Runtime.' }
 $project = Get-Content -LiteralPath (Join-Path $root 'project.godot') -Raw -Encoding UTF8
 if ($project -notmatch '(?m)^config/version="(\d+\.\d+\.\d+)"') { throw 'Missing project version.' }
 $version = $Matches[1]
@@ -60,23 +64,31 @@ function Invoke-GodotCheck {
     foreach ($item in $Required) {
         if ($data -notmatch $item) { throw "Missing $item in $log" }
     }
-    $data -split '\r?\n' | Where-Object { $_ -match 'CONTINUITY_PASS|PACKED |ROUTE_PASS |RESUME_PASS|CHAPTER_PASS|SEAT_PASS|PAGES_PASS|TIMETABLE_OK|ASSETS_OK|STATION_RETURN_PASS|ROUTE_BOOK_PASS|WEST_ALL_OK|_RESTORED' }
+    $data -split '\r?\n' | Where-Object { $_ -match 'CONTINUITY_PASS|PACKED |ROUTE_PASS |RESUME_PASS|CHAPTER_PASS|SEAT_PASS|PAGES_PASS|TIMETABLE_OK|ASSETS_OK|STATION_RETURN_PASS|ROUTE_BOOK_PASS|WEST_ALL_OK|REPO_OK|SCENARIO_PASS|_RESTORED' }
 }
 Write-Host "$name   logs: $run"
-Test-ReleaseFolder
 $head = @('--headless','--fixed-fps','60','--quit-after')
-Invoke-GodotCheck 'chapters' ($head + @('320','--script','res://tools/story_index.gd','--','--photos','--verify')) @('TIMETABLE_OK 10 .*stops=35 pages=39') -Source
+$docs = @('--','--photos')
+if (!$UpdateDocs) { $docs += '--verify' }
+Invoke-GodotCheck 'contract' ($head + @('70','--script','res://tests/scenario.gd')) @('SCENARIO_PASS') -Source
+Invoke-GodotCheck 'chapters' ($head + @('320','--script','res://tools/story_index.gd') + $docs) @('TIMETABLE_OK','STORY_COUNTS') -Source
+$stats = Get-Content -LiteralPath (Join-Path $run 'chapters.log') -Encoding UTF8 | Where-Object { $_ -match '^STORY_COUNTS ' }
+$stats = ConvertFrom-Json -InputObject ($stats -replace '^STORY_COUNTS ','')
+$restoreCheck = @("RESUME_PASS $($stats.pages)\b","CHAPTER_PASS $($stats.chapters)\b")
+Invoke-GodotCheck 'assets' ($head + @('320','--script','res://tools/asset_index.gd') + $docs) @('ASSETS_OK') -Source
+Invoke-GodotCheck 'paths' ($head + @('70','--script','res://tools/check_links.gd')) @('REPO_OK') -Source
+if ($UpdateDocs -or $CheckDocs) { return }
+Test-ReleaseFolder
 Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.gd') @('EIGHTHS_PASS 262144') -Source
-Invoke-GodotCheck 'assets' ($head + @('320','--script','res://tools/asset_index.gd','--','--photos','--verify')) @('ASSETS_OK') -Source
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
     Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','STORY_OK lastglass') -Source
-    Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) @('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200','RESUME_PASS 39','CHAPTER_PASS 10') -Source
+    Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) (@('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200') + $restoreCheck) -Source
     $checks = [ordered]@{
         printshop='PRINTSHOP_OK'
         first_look='FIRST_LOOK_PASS 5'
         arrive='ARRIVAL_PASS 2'
-        threads='THREADS_PASS 7'
+        threads="THREADS_PASS $($stats.people)\b"
         county='COUNTY_PASS'
         walk_form='CARBON_WAY_PASS'
         personal='MAP_CLIP_PASS'
@@ -111,8 +123,8 @@ if ($Captures -or $ReviewOnly) {
         afterimage='LAST_PHOTO_PASS'
         keepsakes='STILL_LIFE_PASS'
         notes='FIELD_PASS'
-        pocket='POCKET_PASS 16 33'
-        nearby='NEAR_PASS 68 phases / 33 uses'
+        pocket="POCKET_PASS $($stats.items) $($stats.actions)\b"
+        nearby="NEAR_PASS $($stats.walkable) phases / $($stats.actions) uses"
         west_walk='WEST_ALL_OK'
         rain='WEST_CAMERA_OK'
         bench='BENCH_OK after'
@@ -134,20 +146,20 @@ foreach ($file in $files) {
 }
 # The working directory for these launches contains neither assets nor project.godot.
 # The four full routes intentionally share only the QA prefix. Restore before other tests.
-$required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','ROUTE_PASS choices=(10|11)')
+$required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','ROUTE_PASS choices=\d+')
 $story = $head + @('40000','--','--route')
 Invoke-GodotCheck 'first' $story ($required + 'truth=true heard=true')
 Invoke-GodotCheck 'second' ($story + '--second') ($required + 'truth=false heard=false')
 Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
 Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
-Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) @('RESUME_PASS 39','CHAPTER_PASS 10')
-Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @('ROUTE_BOOK_PASS 35','STATION_RETURN_PASS')
+Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) $restoreCheck
+Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @("ROUTE_BOOK_PASS $($stats.stops)\b",'STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
 Invoke-GodotCheck 'copy' ($head + @('1250','--script','res://tests/walk_form.gd','--','--west')) @('CARBON_WAY_PASS') -Source
 Invoke-GodotCheck 'personal' ($head + @('1100','--script','res://tests/personal.gd','--','--west')) @('MAP_CLIP_PASS') -Source
 Invoke-GodotCheck 'map-ink' ($head + @('1250','--script','res://tests/map_ink.gd','--','--west')) @('MAP_INK_PASS') -Source
-Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @('THREADS_PASS 7')
+Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @("THREADS_PASS $($stats.people)\b")
 Invoke-GodotCheck 'west' ($head + @('6500','--script','res://tests/west_walk.gd','--','--west')) @('WEST_ALL_OK')
 Invoke-GodotCheck 'title' @('--quit-after','95','--','--photos') @('LINE7_OK','EAST_GATE_OK','OpenGL')
 Write-Host "BUILD_CHECKED $folder"

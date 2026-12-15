@@ -3,7 +3,7 @@ extends RefCounted
 # world coordinates of the viewfinder. Nothing on this page starts a cut.
 const Things=preload("res://scripts/play/things.gd")
 const Hatch=preload("res://scripts/ui/doodles.gd")
-const PLACE=preload("res://scripts/ui/corrections.gd").PLACE
+const PLACE=preload("res://scripts/chapters/atlas_data.gd").PLACE
 const Gold=Color("ffdaa0")
 const Sage=Color("b6c9c2")
 const Chalk=Color("e5e4d9")

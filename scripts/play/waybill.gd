@@ -3,18 +3,7 @@ extends RefCounted
 # A bit describes the paper under the pen at the instant the point was made.
 const CHOICES=[7,10,5,4,1,2,0]
 # Name, an actual stop, pin, lettering offset, pencil note.
-const PLACES=[
-	["县中站","stop bus",Vector2(778,526),Vector2(10,63),"听见刹车声就得跑。"],
-	["后街","ride palace racks dub snack",Vector2(446,605),Vector2(-12,51),"下坡。两家理发店挨着。"],
-	["东门","father camera goodbye",Vector2(692,419),Vector2(59,9),"从这儿出去才算放学。"],
-	["三班","newmate blink duty proof rank monday",Vector2(440,310),Vector2(-19,-29),"靠窗第三排。"],
-	["年级组","slip girl podium window return",Vector2(560,235),Vector2(-4,-31),"走廊那头就是办公室。"],
-	["大操场","soda player roll stand",Vector2(170,402),Vector2(61,9),"绕五圈，就够一节早读。"],
-	["宿舍","dorm",Vector2(145,207),Vector2(-7,-27),"一楼三盏灯，三楼一盏灯。"],
-	["一食堂","breakfast",Vector2(337,194),Vector2(-9,-24),"门口常年停着辆三轮。"],
-	["教学楼","exhibit bags swipe walkout blackrag raincheck lastdesk",Vector2(487,435),Vector2(2,47),"往上两层，往前四年。"],
-	["河湾村","snowcut nightline firelight village apricot hill",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。"],
-	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。"]]
+const PLACES=preload("res://scripts/chapters/atlas_data.gd").PLACES
 const ANSWERS={
 	7:"那只花猫跟了咱俩一段。一听打饭的勺子响，就回去了。",
 	10:"她说西楼的表慢五分钟。绕过去看了眼，慢了七分。",

@@ -22,7 +22,6 @@ var corner
 
 func build(g):
 	var w=g.room
-	g.spots.merge(SPOTS)
 	corner=w.load_set("Bulletins06")
 	w.add_child(corner)
 	for j in 4:

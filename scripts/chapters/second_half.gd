@@ -7,11 +7,8 @@ const TARGETS={
 "return":[Vector3(4,1.42,-4.07),"回到三班门口","回到三班前门，爸爸在等你",2.15],
 "tin":[Vector3(-2.12,1.12,.58),"拿回铁皮盒","去窗边的座位找小满",2.18],
 "peel":[Vector3(-3.74,.88,1.55),"收起剩下的橘子皮","小满刚才把橘子皮留在了暖气片上",2.23],
-"exit":[Vector3(4,1.4,-4.08),"背上书包，下楼","从黑板旁边的前门离开教室",2.0],
-"father":[Vector3(31.27,1.48,-3.72),"走到爸爸身边","走向路灯下等你的爸爸",2.32],
-"gate":[Vector3(30,1.33,-6.83),"回家","从两根砖柱中间走出校门",2.38]
+"exit":[Vector3(4,1.4,-4.08),"背上书包，下楼","从黑板旁边的前门离开教室",2.0]
 }
-const ORDER={"window":"four","four":"five","five":"home","home":"roll","roll":"receipt","rewind":"receipt","receipt":"return","return":"tin","tin":"peel","peel":"exit","exit":"father","father":"gate","gate":"monday"}
 const LINES={
 "window":[
 "!watch","班主任|咱们今天不公开念成绩。单子都放在桌子上了。",

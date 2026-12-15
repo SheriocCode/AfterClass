@@ -11,7 +11,6 @@ const TARGETS={
 	"satchel":[Vector3(306.606,.22,-7.69),"翻开书包上的姓名牌","按 F 换到 B 面，沿着脚印找到起跑线上的书包",2.19],
 	"answer":[Vector3(305.04,1.554,-7.42),"替他答到","站到小鞋印的最前头，按 F 换到 A 面，看点名牌",2.66]
 }
-const ORDER={"erase":"soda","soda":"caps","caps":"proof","home":"player","player":"satchel","satchel":"answer","answer":"roll"}
 const LINES={
 	"soda":["!counter","小卖部阿姨|要哪样的？","周远|来两瓶桔子的。都起开。","小卖部阿姨|喝完送回来啊。空瓶要收两毛钱一个。",
 	"周远|阿姨，盖儿也给我吧。","小卖部阿姨|哟，还玩呢。你上小学那阵儿，天天来捡。","!cut_to_table","赵小满|周远！这边！我画好线啦。"],

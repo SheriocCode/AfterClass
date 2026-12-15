@@ -69,7 +69,7 @@ func run():
 	var count=0
 	for group in Book.CHAPTERS:
 		for id in group.split(" "):
-			if id in ["uphill","downhill"]:continue
+			if id in preload("res://scripts/chapters/timetable.gd").RIDING:continue
 			g.phase=id
 			var at=g.spots[id][0]
 			g.place(at+Vector3(0,-at.y,.66),at)

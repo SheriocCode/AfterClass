@@ -80,3 +80,21 @@ const PAGES={
 	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
 	"camera":"八  毕业照","goodbye":"八  散场以后","blackrag":"八  最后一次值日","raincheck":"八  等雨停","lastdesk":"尾声  放学以后"
 }
+
+# Standard order comes entirely from CHAPTERS. A detour rejoins at the
+# indicated point. More than one exit is an explicit choice, never a
+# last-writer-wins merge. The first destination is the default for use().
+const RIDING=["downhill","uphill"]
+const EXITS={
+	"ray":["blink"],"seatglass":["stop"],
+	"downhill":["palace"],"uphill":["snack","dub"],
+	"receipt":["return"],"rewind":["receipt"],
+	"stapler":["village","dorm"]}
+
+static func routes():
+	var order=PackedStringArray()
+	for chapter in CHAPTERS:order.append_array(chapter.split(" ",false))
+	var edges={}
+	for i in order.size()-1:edges[order[i]]=[order[i+1]]
+	for origin in EXITS:edges[origin]=EXITS[origin]
+	return edges

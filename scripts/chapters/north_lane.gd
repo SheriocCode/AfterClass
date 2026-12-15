@@ -30,7 +30,6 @@ const TARGETS={
 	"incense":[P+Vector3(.0,10.871,-45.143),"看一眼香灰","",2.365],
 	"birds_eye":[P+Vector3(-5.065,10.582,-39.204),"从高处认一认我家","",2.712],
 	"carved":[P+Vector3(7.069,11.034,-42.182),"树干背面的箭头","",2.288]}
-const ORDER={"stapler":"village","village":"apricot","apricot":"hill","hill":"dorm"}
 const AT_HOME=["shells","sunshower","sprouts","bucket","fruit","video_call","summer_window","screen_door","baked_potato"]
 const REPEAT=["shells","sunshower","shoal"]
 const LINES={

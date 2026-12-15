@@ -1,0 +1,33 @@
+extends SceneTree
+const Audit=preload("res://tools/plot_index.gd")
+
+func rejected(changed,expected):
+	var s=Audit.Scenario.new()
+	s.load_chapters()
+	changed.call(s)
+	var audit=Audit.new()
+	assert(not audit.check(s) and audit.failures.any(func(m):return m.contains(expected)),str(audit.failures))
+
+func _initialize():
+	var audit=Audit.new()
+	var s=Audit.Scenario.new()
+	s.load_chapters()
+	audit.check(s)
+	if not audit.failures.is_empty():
+		for fail in audit.failures:push_error(fail)
+		quit(1)
+		return
+	# Verify that the build fails closed for the regressions we have seen.
+	rejected(func(b):b.add_table(b.lines,b.origins,"test",{"stapler":["周远|同名"]}),"Duplicate")
+	rejected(func(b):b.lines["stapler"]=[["去","不去","missing_scene","village"]],"Dangling choice")
+	rejected(func(b):b.lines["newmate"]=["!missing_call"],"Unknown cue")
+	rejected(func(b):b.lines["seat"]=["周远/写偏了"],"speaker|text")
+	rejected(func(b):b.next["apricot"]="snack","Wrong default")
+	rejected(func(b):b.points.erase("dorm"),"No action point")
+	var clean=Audit.Scenario.new()
+	clean.load_chapters()
+	s.points["girl"][0]=Vector3.ZERO
+	s.lines["looseleaf"].clear()
+	assert(not clean.lines["looseleaf"].is_empty() and clean.points["girl"][0]!=Vector3.ZERO)
+	print("SCENARIO_PASS 6 mutations and guest isolation")
+	quit()

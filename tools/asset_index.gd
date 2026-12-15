@@ -107,7 +107,7 @@ func relate_marks():
 		expect(Prints.Threads.QUESTION.has(id),"no bookmark sentence "+id)
 	lines.append("## 车窗上的书签")
 	lines.append("")
-	lines.append("%d 个书签。%s 读取玩家实际存档的最近四句对白和抵达时间，%s 提供各节引句。所有标记均可点击。"%[Prints.Book.PAGES.size(),link("scripts/ui/sleeve.gd"),link("scripts/ui/threads.gd")])
+	lines.append("%d 个书签。%s 读取玩家实际存档的最近四句对白和抵达时间，%s 提供各节引句。所有标记均可点击。"%[Prints.Book.PAGES.size(),link("scripts/ui/sleeve.gd"),link("scripts/chapters/atlas_data.gd")])
 	lines.append("")
 
 func startup():
@@ -163,15 +163,6 @@ func _initialize():
 		lines.append("- %s · %.2f MiB"%[link(src),size_of(src)/1048576.])
 	lines.append("")
 	lines.append("标题四字由 [edition.gd](../scripts/ui/edition.gd) 按笔画采样绘制。发布时两份 OFL 原文另附于程序目录。")
-	if not bad:
-		var contents="\n".join(lines)+"\n"
-		if "--verify" in OS.get_cmdline_user_args():
-			expect(FileAccess.file_exists(OUTPUT) and FileAccess.get_file_as_string(OUTPUT).replace("\r","")==contents,"regenerate "+OUTPUT)
-		else:
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs"))
-			var dst=FileAccess.open(OUTPUT,FileAccess.WRITE)
-			if expect(dst!=null,"cannot write "+OUTPUT):
-				dst.store_string(contents)
-				dst.close()
+	if not bad:expect(preload("res://tools/report.gd").up_to_date(OUTPUT,"\n".join(lines)+"\n"),"regenerate "+OUTPUT)
 	if not bad:print("ASSETS_OK rooms=",Catalog.ROOMS.size()," GLB=",Catalog.ROOMS.size()+4," runtime=",runtime.size()," MiB=%.2f"%(total/1048576.)," music=%.2f"%duration)
 	quit(2 if bad else 0)

@@ -4,11 +4,13 @@ extends SceneTree
 const Program=preload("res://scripts/main.gd")
 const Book=preload("res://scripts/chapters/timetable.gd")
 const Memory=preload("res://scripts/play/memory.gd")
+const Writer=preload("res://tools/report.gd")
+const Audit=preload("res://tools/plot_index.gd")
 const OUTPUT="res://docs/章节索引.md"
 const GAME=[
 	["chapters/line_7","world/conductor","play/rail_race","chapters/semester"],
 	["chapters/semester","chapters/autumn","play/backboard","chapters/watch","play/glint","world/under_chalk"],
-	["chapters/semester","chapters/afterward","chapters/pavilion","play/lids"],
+	["chapters/semester","chapters/afterward","chapters/pavilion","play/walk_form","play/lids"],
 	["chapters/morning","chapters/refectory","chapters/semester","chapters/face_down","world/return_slip","chapters/report"],
 	["chapters/saturday","chapters/booth","audio/tin_keys","play/duet","play/trial","play/charcoal","chapters/semester"],
 	["chapters/story","play/mist","chapters/second_half","chapters/landing"],
@@ -52,7 +54,7 @@ func run():
 		require(ids[0]==row[0] and Book.STOPS[i][0][0]==row[0],row[2]+" must start at "+ids[0])
 		for id in ids:
 			require(not all.has(id),"duplicate phase "+id)
-			var separate=id in ["downhill","uphill"] and game.saturday.has_method("pedal")
+			var separate=id in Book.RIDING and game.saturday.has_method("pedal")
 			if id=="breakfast":separate=game.meal.TARGETS.has(id) and game.meal.has_method("use")
 			require(game.spots.has(id) and (game.story.has(id) or separate),"missing prompt or text for "+id)
 			all[id]=true
@@ -96,7 +98,7 @@ func run():
 		if game.next.has(id):require(all.has(game.next[id]),"unlisted destination for "+id)
 	report.append("# 放学以后 · 章节与回读索引")
 	report.append("")
-	report.append("从 [游戏内时刻表](../scripts/chapters/timetable.gd) 和主场景载入。修改剧情后运行 [生成脚本](../tools/story_index.gd)，手工笔记写在 [全篇设计](../docs/全篇设计.md)。")
+	report.append("从 [游戏内时刻表](../scripts/chapters/timetable.gd) 和主场景载入。修改剧情后运行 [生成脚本](../tools/story_index.gd)，手工笔记写在 [全篇设计](全篇设计.md)。")
 	report.append("")
 	report.append("共 %d 章，%d 个记忆位置，%d 个按章选读入口，%d 个独立书签。记忆位置包括可选回头路，不能据此推算单次游玩时长。"%[count,all.size(),previews.size(),Book.PAGES.size()])
 	report.append("")
@@ -119,7 +121,7 @@ func run():
 	report.append("")
 	report.append("## 四份回忆")
 	report.append("")
-	report.append("广播原带和校门口的谈话，影响周一那一小段回忆，决定尾声标题。其他变化见[叙事设计](../docs/全篇设计.md)。")
+	report.append("广播原带和校门口的谈话，影响周一那一小段回忆，决定尾声标题。其他变化见[叙事设计](全篇设计.md)。")
 	report.append("")
 	report.append("| 录音机 | 推车时 | 尾声 | 周一传回的话 |")
 	report.append("| --- | --- | --- | --- |")
@@ -134,17 +136,13 @@ func run():
 	report.append("## 旁路")
 	report.append("")
 	report.append("西楼可以从标题单独进，也可以从主线中途借道。雨廊、借阅室、播音室、暗房、球台和水面用[同一套场景](../scripts/world/west.gd)。互动由[课间脚本](../scripts/play/recess.gd)和[公示栏](../scripts/play/backboard.gd)接回主线。西楼口袋互动有"+"、".join(uses.get("west",[]))+"。")
+	var audit=Audit.new()
+	audit.check(game.scenario)
+	for message in audit.failures:require(false,message)
 	if not failed:
-		var bytes="\n".join(report)+"\n"
-		if "--verify" in OS.get_cmdline_user_args():
-			require(FileAccess.file_exists(OUTPUT) and FileAccess.get_file_as_string(OUTPUT).replace("\r","")==bytes,"regenerate "+OUTPUT)
-		else:
-			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://docs"))
-			var f=FileAccess.open(OUTPUT,FileAccess.WRITE)
-			require(f!=null,OUTPUT)
-			if f:
-				f.store_string(bytes)
-				f.close()
+		require(Writer.up_to_date(OUTPUT,"\n".join(report)+"\n"),"regenerate "+OUTPUT)
+		require(Writer.up_to_date(Audit.OUTPUT,audit.build(game.scenario)),"regenerate "+Audit.OUTPUT)
+		print("STORY_COUNTS ",JSON.stringify(audit.numbers(audit.choices.size(),audit.seen.size(),all.size())))
 	if not failed:print("TIMETABLE_OK ",count," phases=",all.size()," stops=",previews.size()," pages=",Book.PAGES.size())
 	game.score.stop()
 	root.remove_child(game)

@@ -4,7 +4,6 @@ extends RefCounted
 const TARGETS={
 	"blink":[Vector3(-.046,1.132,-3.771),"把检查表还给李佳","检查表搁在讲台上。小满在第三排等我。",2.243],
 	"ray":[Vector3(-2.693,.932,.099),"坐回去，借她的手表","靠窗第三排，练习册上那块绿表",2.633]}
-const ORDER={"looseleaf":"blink","blink":"duty","ray":"blink"}
 const INTRO=[
 	"!blink_day","校内广播|请同学们坐好。眼保健操，现在开始。",
 	"李佳|周远，你帮我盯一会儿。我上水房洗把脸。",
@@ -37,12 +36,8 @@ var time=0.
 var called_at_seat=false
 var sheet_time=.0
 
-func install(g):
-	g.spots.merge(TARGETS)
-	g.next.merge(ORDER,true)
-	g.story["looseleaf"]=g.story.looseleaf+INTRO
-	g.story["blink"]=["!look_sheet"]
-	g.story["ray"]=WATCH
+const LINES={"blink":["!look_sheet"],"ray":WATCH}
+const CONTINUATIONS={"looseleaf":INTRO}
 
 func enter(g):
 	g.term.scene(g,"newmate")

@@ -9,7 +9,6 @@ const TARGETS={
 	"downhill":[Vector3(220,1.,-20),"","W 踩车   A D 转把   S 刹车   空格 响铃   E 自动骑行",0.],
 	"uphill":[Vector3(220,3.,24),"","W 踩车   A D 转把   S 刹车   空格 响铃   E 自动骑行",0.]
 }
-const ORDER={"ride":"downhill","palace":"paper","paper":"study","study":"racks","racks":"uphill"}
 const LINES={
 	"ride":["赵小满|你爸那辆绿色的？","周远|嗯。后座的弹簧别碰，夹手。","赵小满|我妈让我问完学费就回。",
 	"赵小满|要是老师问我想学多久，你就说你在外边等。","周远|你想学多久？","赵小满|一直学。",

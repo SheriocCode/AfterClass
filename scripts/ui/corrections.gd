@@ -21,33 +21,7 @@ const SHIFT=Vector2(-603,-361)
 const BLUE=Print.BLUE
 const RED=Print.RED
 const TEAL=Print.TEAL
-const PLACE=[
-	["stop alight bus notice","2006.06    19:30","七路  /  县中站"],
-	["newmate looseleaf","2000.09.01","高二三班   窗边"],
-	["blink","2000.09.22    15:10","高二三班   眼操第二节"],
-	["duty erase","2000.10.13","放学后   值日"],
-	["soda caps","2000.10.13    17:06","操场   长亭"],
-	["proof rank findname","2000.11.10    07:10","早读   月考"],
-	["breakfast","2000.11.10    07:37","早饭   一食堂"],
-	["slip extension","2000.11.10","高二年级组"],
-	["ride downhill palace paper study racks uphill snack","2000.11.11","星期六   画室"],
-	["dub dub_gate","2000.11.11","后街口   音像店"],
-	["girl book drawer orange podium door","2000.12.15","家长会前   三班"],
-	["window four five home","2000.12.15","走廊   第三间"],
-	["player satchel answer","2000.12    00:37","夜间早读   长亭"],
-	["roll receipt rewind","2000.12    00:37","第七排   家长席"],
-	["return tin peel exit","2000.12.15","散会   三班门口"],
-	["father saddle gate","2000.12.15","初雪   校门外"],
-	["monday","2000.12.18","星期一   换座"],
-	["snowcut nightline firelight","2001.01.23","除夕   北巷十二号"],
-	["exhibit stapler","2001.04.13","春季作品展"],
-	["village apricot hill","2001.07.26","北巷   一起回村"],
-	["dorm","2001.09.21","三〇六   下雨的晚上"],
-	["stand","2002.04","西看台   体育课"],
-	["bags swipe walkout","2002.05.31    21:47","晚自习   东楼梯"],
-	["camera goodbye","2002.06","毕业照   东门"],
-	["blackrag raincheck","2002.06.28","最后一次值日   三班"],
-	["lastdesk lastglass","2006.06","放学以后   三班"]]
+const PLACE=preload("res://scripts/chapters/atlas_data.gd").PLACE
 const Back=preload("res://scripts/ui/margins.gd")
 const Keys=preload("res://scripts/audio/tin_keys.gd")
 const SHEET=Vector2(936,330)

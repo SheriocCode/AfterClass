@@ -27,9 +27,6 @@ var race=preload("res://scripts/play/rail_race.gd").new()
 
 
 func install(g):
-	g.spots.merge(TARGETS)
-	g.next.merge({"stop":"alight","alight":"bus"})
-	g.story.merge(LINES)
 	var w=g.room
 	body=w.load_set("Line7")
 	g.add_child(body)

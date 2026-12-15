@@ -1,57 +1,9 @@
 extends RefCounted
 # A named moment is a real saved starting point. One moment may belong to several people.
 const Book=preload("res://scripts/chapters/timetable.gd")
-const THREAD=[
-	["赵小满","不顺路","newmate duty palace dub snack return village apricot goodbye raincheck"],
-	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
-	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
-	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
-	["李佳","没署名","duty rank monday exhibit camera blackrag"],
-	["田昊","不熄的灯","breakfast dorm bags blackrag"],
-	["小时候","过了桥","stop blink player roll snowcut village apricot lastdesk"]]
-
-# Defaults only hint at the loose end, and never assert a choice that wasn't made.
-const QUESTION={
-	"stop":"车窗上跑的那个人，后面还跟着谁？",
-	"bus":"今晚，老楼最迟几点关门？",
-	"newmate":"她头一张画里，车后座怎么空着？",
-	"blink":"闭眼的人里头，怎么会有人看见我？",
-	"duty":"后黑板有篇征文，讲台上压着两张表。",
-	"soda":"红的压了线。算谁赢？",
-	"proof":"答卷的背面，也要填上自己的姓名。",
-	"breakfast":"老师端着一碗粥，找不到地方坐。",
-	"rank":"分数条折得那么窄，一路上谁打开过？",
-	"slip":"车间在倒班。这通电话，先说什么好？",
-	"ride":"我们骑过了两家理发店，还没到。",
-	"palace":"纸够大，画谁都行。",
-	"racks":"总得有个人先说骑不动了。",
-	"dub":"她只记得一半的曲子，剩下的我来。",
-	"snack":"车票的背面只够写一句话。",
-	"girl":"速写本翻到哪一页了？",
-	"podium":"轮到你站在讲台上。你会怎么写？",
-	"window":"门里面讲的话，传到这儿还剩几句？",
-	"player":"谁把小学的早读，录在家长会背面？",
-	"roll":"空椅子在过道上，会挡住一个人的路。",
-	"return":"铁盒夹层里有她没交的那一面。",
-	"father":"书包那么沉，怎么不给我拎？",
-	"snowcut":"斜着再折一回，展开是几瓣？",
-	"nightline":"传到小卖部，哪句该写在条上？",
-	"firelight":"奶奶让我替她扶一会儿门。",
-	"monday":"从这排往前数，谁跟谁挨着？",
-	"exhibit":"画是她画的。窗玻璃上的线，是我描的。",
-	"village":"小满在站上等我。院里的豆子该晒干了。",
-	"apricot":"踩到豆荚会响。黄黄替我们多踩了两脚。",
-	"hill":"那么多屋顶，能不能一眼认出我家？",
-	"dorm":"手电拿稳了，床单后面有条河。",
-	"stand":"纸飞机飞得出操场吗？",
-	"bags":"领走自己的那份就行了。只拿一份。",
-	"swipe":"东楼梯的出门条，每人限写一个名字。",
-	"walkout":"一声是老师，两声是我。",
-	"camera":"拍照的人也得在里面。",
-	"goodbye":"那些书卖完以后，还能剩下几个字？",
-	"blackrag":"等考完了，最想做什么？",
-	"raincheck":"第四把伞应该在我的书包里。",
-	"lastdesk":"替他带一张，还是给自己留一张？"}
+const Atlas=preload("res://scripts/chapters/atlas_data.gd")
+const THREAD=Atlas.THREAD
+const QUESTION=Atlas.QUESTION
 
 static func root_of(key):
 	for j in Book.CHAPTERS.size():

@@ -7,7 +7,6 @@ const TARGETS={
 	"slip":[Vector3(258.772,.813,-1.201),"拿走自己的成绩条","左边窗下那张办公桌，红笔旁边压着一张小纸条",2.19],
 	"extension":[Vector3(262.123,.922,-1.294),"给机修车间打电话","去右边桌上的绿色电话机旁，分机写在便签上",1.883]
 }
-const ORDER={"findname":"slip","slip":"extension","extension":"ride"}
 const LINES={
 	"slip":["!show_slip","班主任|你上次二十九，这次三十七。差在哪儿，自己说说。",
 	"周远|英语卷子背面还有篇阅读，我没翻过去。",

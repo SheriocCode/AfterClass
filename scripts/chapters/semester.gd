@@ -15,7 +15,6 @@ const TARGETS={
  "lastdesk":[Vector3(147.55,.82,.11),"摸一摸桌缝","窗边第三排只剩下一张双人桌",2.24],
  "lastglass":[Vector3(146.08,1.59,1.817),"朝玻璃呵一口气","回到那扇窗前，暖气片已经凉了",2.26]
 }
-const ORDER={"bus":"notice","notice":"newmate","newmate":"looseleaf","looseleaf":"blink","duty":"rank","rank":"findname","snack":"girl","monday":"camera","camera":"goodbye","goodbye":"blackrag","lastdesk":"lastglass"}
 const LINES={
  "bus":["站牌|七路。下一站，老书店。",
  "周远|我在这儿下了车，才看见时刻表上贴了张纸。","站牌|明日起，县中站临时西移三百米。",

@@ -11,7 +11,6 @@ const TARGETS={
 	"june_left":[Here+Vector3(-3.277,1.888,-4.713),"看考场安排","",1.862],
 	"june_rear":[Here+Vector3(.053,1.594,4.665),"凑近听一听","",2.007],
 	"june_drip":[Here+Vector3(4.611,.672,-1.044),"撑一下她的伞","",1.758]}
-const ORDER={"blackrag":"raincheck","raincheck":"lastdesk"}
 const LINES={
 	"blackrag":["李佳|你拿抹布蘸点水，干擦他们说有印儿。","赵小满|留一句给我吧。","周远|留胳膊上？","赵小满|这张描图纸。趁粉笔末没干，按一下。","!pass_rag"],
 	"dry_first":["赵小满|再绞绞。你看，水顺着胳膊往下流呢。"],

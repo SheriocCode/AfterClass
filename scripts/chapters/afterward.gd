@@ -4,7 +4,6 @@ const TARGETS={
 	"exhibit":[Vector3(.062,1.853,4.603),"取下最后一张画","去后黑板看看，正中间只剩下一张画了",2.432],
 	"stapler":[Vector3(2.12,1.167,-2.14),"把画递给小满","靠门第一排，小满在给作业本钉封皮",2.112]
 }
-const ORDER={"duty":"erase","erase":"rank","exhibit":"stapler","stapler":"camera"}
 const LINES={
 	"erase":["!paper","周远|黑板上还留着上一届的粉笔印儿。",
 	"赵小满|你擦中间。我擦边上。","!wipe","赵小满|行了。右边别动，我明天还想看一眼。","周远|值日生，赵小满、周远。",

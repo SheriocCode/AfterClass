@@ -14,7 +14,6 @@ const TARGETS={
 	"kettle":[HERE+Vector3(-1.071,1.336,2.451),"看看水房的留言","",1.873],
 	"latepaper":[HERE+Vector3(1.796,1.78,-4.259),"读交班本","",1.948],
 	"lastnight":[HERE+Vector3(1.794,1.782,11.086),"瞧瞧出门条","",2.08]}
-const ORDER={"stapler":"bags","bags":"swipe","swipe":"walkout","walkout":"camera"}
 const LINES={
 	"bags":["!on_bag","周远|两根笔。一块橡皮。两支削好的铅笔。笔尖套着一截吸管。",
 		"周远|标签上用蓝笔写着我名字。那个「远」，最后一捺拖到了背面。",

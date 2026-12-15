@@ -3,7 +3,6 @@ extends RefCounted
 const Paper=preload("res://scripts/play/rosette.gd")
 const HERE=Vector3(2300.,0.,0.)
 const PANE=Vector3(.10375,1.458,-2.314)
-const ORDER={"monday":"snowcut","snowcut":"nightline","nightline":"firelight","firelight":"exhibit"}
 const TARGETS={
 	"snowcut":[HERE+Vector3(-.511,.806,.122),"拿起剪子","方桌上有一沓红纸。",2.036],
 	"nightline":[HERE+Vector3(.699,.929,-1.954),"接电话","铃响了。窗台下有一部红电话。",1.966],

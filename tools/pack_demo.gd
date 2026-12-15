@@ -9,7 +9,8 @@ func fail(reason):
 	quit(1)
 
 func _initialize():
-	if not Catalog.VERSION.is_valid_filename() or Catalog.VERSION.split(".").size()!=3:
+	var numbers=Catalog.VERSION.split(".")
+	if numbers.size()!=3 or not Array(numbers).all(func(part):return part.is_valid_int() and str(int(part))==part and int(part)>=0):
 		fail("Invalid game version")
 		return
 	var dest=ProjectSettings.globalize_path(DIR)
