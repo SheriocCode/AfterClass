@@ -70,6 +70,7 @@ func verify_title():
 			check(g.phase==expected and not paused and g.ui.side_trip and not g.ui.album and not g.ui.title,str("map route ",expected," ",g.phase))
 			g.saves.save(g)
 			check(g.saves.last_page=="","map preview wrote a page")
+			if expected in ["apricot","village"]:check(g.north.running and g.north.land.unlocked==(expected=="apricot"),"village restored")
 			if expected=="dorm":check(g.dorm.running and g.dorm.nodes.Kettle.visible,"dorm props")
 			if expected=="breakfast":check(g.meal.running,"breakfast")
 			if expected=="bags":check(g.night.running,"senior")
@@ -99,7 +100,7 @@ func test_preview():
 	tap(g,KEY_DOWN)
 	tap(g,KEY_DOWN)
 	await snap("fold_seven")
-	var p=a.stub(g.ui)*a.row(2).get_center()
+	var p=a.stub(g.ui)*a.row(4,a.STOPS[7].size()).get_center()
 	mouse(g,p)
 	await yield_frames()
 	var d=current_scene

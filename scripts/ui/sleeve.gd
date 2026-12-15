@@ -9,7 +9,8 @@ const CUTS=[
 	"palace","racks","snack","girl","podium",
 	"window","player","roll","return","father",
 	"monday","exhibit","dorm","bags","swipe",
-	"walkout","camera","goodbye","lastdesk","stand"]
+	"walkout","camera","goodbye","lastdesk","stand",
+	"village","apricot","hill"]
 const FRAME=Vector2i(448,252)
 const COLS=5
 const SHEET="res://assets/props/Proofs06.webp"

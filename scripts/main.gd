@@ -31,6 +31,7 @@ var west=preload("res://scripts/world/west.gd").new()
 var night=preload("res://scripts/chapters/night_study.gd").new()
 var dorm=preload("res://scripts/chapters/dormitory.gd").new()
 var pe=preload("res://scripts/chapters/last_pe.gd").new()
+var north=preload("res://scripts/chapters/north_lane.gd").new()
 var visitor=preload("res://scripts/chapters/visiting.gd").new()
 var sunny=preload("res://scripts/chapters/watch.gd").new()
 var meal=preload("res://scripts/chapters/refectory.gd").new()
@@ -140,6 +141,10 @@ func _ready():
 	spots.merge(pe.TARGETS)
 	next.merge(pe.ORDER,true)
 	story.merge(pe.LINES,true)
+	spots.merge(north.TARGETS)
+	next.merge(north.ORDER,true)
+	for label in north.LINES:assert(not story.has(label),"Overlapping line id "+label)
+	story.merge(north.LINES)
 	spots.merge(park.TARGETS)
 	next.merge(park.ORDER,true)
 	story.merge(park.LINES)
@@ -362,6 +367,9 @@ func _input(ev):
 	if key==KEY_F and can_browse() and visitor.waiting_for(self):
 		visitor.shortcut(self)
 		return
+	if key==KEY_F and north.running and not west.active and can_browse():
+		north.frame(self)
+		return
 	if key==KEY_F and not west.active and phase=="stop" and can_browse():
 		last_bus.play_window(self)
 		return
@@ -449,6 +457,7 @@ func _physics_process(dt):
 	if get_tree().paused or locked or report.dialing or mist.open or saturday.sketch.drawing or ui.title or ui.final: return
 	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
 	if not west.active:visitor.tick(self,dt)
+	if north.running and ui.game:north.tick(self,dt)
 	if west.active and ui.game:west.around(self,dt)
 	if ui.game:
 		ui.game.step(self,dt)
@@ -491,6 +500,7 @@ func _physics_process(dt):
 	if sunny.running:sunny.step(self,dt)
 	if dorm.running:dorm.walk(self,dt)
 	if pe.running:pe.field.tick(self,dt)
+	if north.running:north.tick(self,dt)
 	resale.walk(self,dt)
 	room.landing.record(self,motion,dt)
 	if meal.running:meal.advance(self,dt)
@@ -545,6 +555,7 @@ func update_target():
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
 	if pe.running:pe.offer(self,candidates)
+	if north.running:north.offer(self,candidates)
 	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
 	results.candidate(self,candidates)
@@ -604,6 +615,7 @@ func play_lines(id):
 	room.landing.recall(self,id)
 	dorm.recall(self,id)
 	pe.recall(self,id)
+	north.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
@@ -701,6 +713,7 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
+	if cmd.begins_with("north_"):return north.event(self,cmd.trim_prefix("north_"))
 	match cmd:
 		"watch_glass","look_sheet":return sunny.event(self,cmd)
 		"count_board":
@@ -717,7 +730,7 @@ func cue(cmd):
 		"punch_meal","lift_meal","settle_meal","food_back","flip_meal_card":return meal.event(self,cmd)
 		"lift306","warm306","film306","wait306","ding306","leave306":return dorm.event(self,cmd)
 		"throw","outcome":return pe.event(self,cmd)
-		"senior_day","again_day","breakfast_day","dorm_day","stand_day":
+		"senior_day","again_day","breakfast_day","dorm_day","stand_day","village_day","july_day":
 			transition(cmd)
 			return true
 		"on_bag","bag_taken","at_machine","reject","window_sound","at_glass","signal","glass_answer","back_window","return_card","night_exit":
@@ -1035,7 +1048,11 @@ func stage_scene(id):
 		"pavilion_day","seek_day": park.enter(self,id=="seek_day")
 		"dawn_day": morning.scene(self)
 		"breakfast_day":meal.enter(self)
-		"dorm_day":dorm.enter(self)
+		"july_day":north.july(self)
+		"village_day":north.enter(self,"village")
+		"dorm_day":
+			north.leave(self)
+			dorm.enter(self)
 		"blink_day":sunny.enter(self)
 		"stand_day":pe.enter(self)
 		"senior_day","again_day":

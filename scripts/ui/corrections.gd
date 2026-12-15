@@ -39,6 +39,7 @@ const PLACE=[
 	["father saddle gate","2020.12.11","初雪   校门外"],
 	["monday","2020.12.14","星期一   换座"],
 	["exhibit stapler","2021.04.16","春季作品展"],
+	["village apricot hill","2021.07.26","北巷   一起回村"],
 	["dorm","2021.09.24","三〇六   下雨的晚上"],
 	["stand","2022.04","西看台   体育课"],
 	["bags swipe walkout","2022.05.27    21:47","晚自习   东楼梯"],
@@ -52,6 +53,9 @@ var heading=""
 var date=""
 var hint=""
 var photo
+const Summer=preload("res://scripts/play/three_seconds.gd")
+var clippings={}
+var latest=""
 var negative
 var lent=1
 var quote=[]
@@ -162,6 +166,20 @@ func collect(g):
 		add("小纸条","十二月十四日","铅笔头","胶布缠了两圈，拇指的位置有个窝。","再写小一点，又够写一个学期了。","stub")
 	if r.has("stapler"):
 		add("校刊","四月十六日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
+	clippings.clear()
+	latest=r.get("north_cut","")
+	for id in Summer.SUBJECTS:
+		var images=r.get("north_reel",{}).get(id,[])
+		var film=[]
+		for frame in images:
+			var still=Summer.develop(frame)
+			if still:film.append(still)
+		if film.is_empty():continue
+		clippings[id]=film
+		var public_cut=latest==id and not r.get("north_alone",true)
+		var caption="班会上放的那三秒。" if public_cut else "留在咱俩的手机里。"
+		if public_cut and r.north_muted:caption="班会短片，声音关了。"
+		add("河湾","七月廿六",Summer.SUBJECTS[id],caption,"有人喊我。镜头歪了一下。" if id!="shells" else "黄黄的前爪跟我的鞋，挨得好近。","clip_"+id)
 	boat_port=r.get("ferry_port","")
 	if boat_port!="":
 		add("电影票","九月廿四","下雨的晚上","船从桥底下过。我们把桃儿洗干净。" if boat_port=="bridge" else "船开过了他家，他爸已经走到路口。","田昊说他看见了三条鱼。" if r.get("ferry_hidden") else "查寝的阿姨也给了一块糖。","lantern")
@@ -302,6 +320,27 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind.begins_with("clip_"):
+		var key=kind.trim_prefix("clip_")
+		var roll=clippings[key]
+		var index=floori(fmod(now,3.)*roll.size()/3.)%roll.size()
+		var shell=Color("172327")
+		var frame=Rect2(-230,-131,456,239)
+		ui.draw_rect(frame.grow(6.),Color("475151"))
+		ui.draw_rect(frame,shell)
+		for x in [-230.,226.]:
+			for y in [-131.,108.]:
+				ui.draw_circle(Vector2(x,y),6.44,Color("475151"))
+		ui.draw_texture_rect(roll[index],Rect2(-202,-124,400,225),false)
+		ui.draw_circle(Vector2(-215,-11),5.,Color("111519"))
+		ui.draw_circle(Vector2(-214,-12),2.,Color("334453"))
+		ui.draw_line(Vector2(211,-36),Vector2(211,25),Color("ccd2c8"),2.7)
+		var n=(index+1.)/roll.size()
+		ui.draw_line(Vector2(-202,105),Vector2(-202.+400.*n,105),Color("c39b41"),2.2)
+		Print.tape(ui,Vector2(-211,-113),101,-.55)
+		label(ui,"00:03   /   07.26",2,159,23,TEAL)
+		if latest==key:Print.checkmark(ui,Vector2(175,133),1.)
+		return
 	if kind=="carbon":
 		for n in 3:
 			var y=-131+96*n

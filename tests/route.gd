@@ -22,6 +22,40 @@ func fail(s):
 	push_error(str("ROUTE FAILED ",s," at ",g.player.position," phase ",g.phase))
 	tree.quit(2)
 
+func summer():
+	assert(g.north.running and g.phase=="village")
+	var base=g.north.land.P.x
+	var short="--reverse-tape" in OS.get_cmdline_user_args()
+	if not short:
+		await walk(base+4.511,8.982)
+		await interact("shoal")
+		assert(g.read.north_fish>0)
+	await walk(base+.199,8.45)
+	await walk(base+.24,-4.302)
+	await walk(base-.83,-5.414)
+	await interact("village")
+	assert(g.phase=="apricot" and g.north.land.unlocked)
+	if not short:
+		for i in 95:await tree.physics_frame
+		await walk(base-4.728,-5.267)
+		await interact("shells")
+		assert(g.read.has("north_duet"))
+		await walk(base-7.226,-5.417)
+		await interact("sunshower")
+		assert(g.read.north_bow and g.read.north_water==7)
+		await walk(base-3.71,-5.447)
+		await walk(base-.069,-5.453)
+	await walk(base-.358,-14.414)
+	await interact("apricot")
+	await walk(base-.433,-28.874)
+	if not short:await interact("turnout")
+	await walk(base-.431,-40.956)
+	await walk(base+3.909,-41.978)
+	await interact("hill")
+	assert(not g.north.running and g.read.north_alone==short)
+	assert(g.read.north_cut==("ridge" if short else "minnows"))
+	print("NORTH_ROUTE_PASS ",g.read.north_cut," private=",short)
+
 func cycling(returning):
 	var sat=g.saturday
 	if not sat.mounted or sat.back!=returning:
@@ -99,6 +133,7 @@ func draw_test():
 
 func walk(x,z):
 	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight","stand"] else 0.,z)
+	if g.north.running:target.y=g.north.land.height(z)
 	var frames=0
 	key(KEY_W)
 	while g.player.position.distance_to(target)>.144:
@@ -270,6 +305,31 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.north.games:
+		if v.mode=="edit":
+			for i in 274:
+				if g.north.film.stage=="edit":break
+				await tree.physics_frame
+			assert(g.north.film.stage=="edit")
+			if "--reverse-tape" in OS.get_cmdline_user_args():tap(KEY_F)
+			else:tap(KEY_E)
+		elif v.mode in ["replay","wait"]:
+			for i in 211:
+				if not g.ui.game:return
+				await tree.physics_frame
+		else:
+			var game_id=v.mode
+			if game_id=="beans":
+				tap(KEY_SPACE)
+				for i in 43:await tree.physics_frame
+				tap(KEY_E)
+			else:tap(KEY_E)
+			for i in 950:
+				if not g.ui.game:return
+				if game_id=="beans" and i==360:tap(KEY_F)
+				await tree.physics_frame
+			fail("village activity "+game_id)
+		return
 	if v==g.pe.game:
 		tap(KEY_E)
 		for frame in 1570:
@@ -816,6 +876,8 @@ func run(game):
 	await interact("exhibit")
 	await walk(1.224,-3.08)
 	await interact("stapler")
+	if not second:await summer()
+	else:assert(g.read.has("north_shift") and not g.read.has("north_fare"))
 	assert(g.read.has("byline")==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("全压成饼" if second else "签字得签我的")))
 	assert(g.dorm.running and g.phase=="dorm")
@@ -892,7 +954,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("第二张，我在修笔"))==go_back)
 	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
-	if not g.ui.final or g.truth==second or choices!=8 or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
+	if not g.ui.final or g.truth==second or choices!=(9 if second else 10) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
 		fail("ending mismatch")
 		return
 	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))

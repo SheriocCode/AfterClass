@@ -1,0 +1,70 @@
+extends RefCounted
+# A short centreline with spurs. Only steer toward the next visible segment.
+# The bridge, double gate and stairway all have enough room to pass each other.
+var graph=AStar3D.new()
+var node=0
+var goal=0
+var pace=0.
+var aim=Vector3.ZERO
+var direction=Vector3.ZERO
+const MARKS=[
+	[0,.0,12.12],[-.71,0,8.481],[-.71,0,1.035],[-.78,0,-3.675],
+	[.453,0,-5.43],[.653,0,-13.78],[.745,0,-16.842],[.745,9.9,-39.713],
+	[2.897,9.9,-41.515],[5.967,9.9,-41.634],[1.832,9.9,-44.187],
+	[2.393,0,10.748],[4.82,0,10.995],[3.418,0,7.846],[5.049,0,13.259],
+	[-2.519,0,-5.466],[-4.026,0,-5.463],[-5.277,0,-7.278],[-7.941,0,-7.529],
+	[-5.537,0,-3.395],[-8.143,0,-3.108],[-2.18,9.9,-41.747],[-3.371,9.9,-45.024],
+	[.682,2.655,-22.901],[.712,4.95,-28.], [.732,7.65,-34.],[.696,0,-9.045],
+	[-.441,0,4.711],[2.887,0,14.144],[-1.229,0,15.06]]
+
+func _init():
+	for i in MARKS.size():
+		var item=MARKS[i]
+		graph.add_point(i,Vector3(item[0],item[1],item[2]))
+	for row in [[0,1,27,2,3,4,26,5,6,23,24,25,7,8,9],[7,21,22],[8,10],[0,11,12,14,28,0],[1,13,12],[1,11,13],[0,29],[4,15,16,17,18],[16,19,20],[17,19],[18,20]]:
+		for i in range(1,row.size()):graph.connect_points(row[i-1],row[i])
+
+func start(g,base,p):
+	pace=.0
+	g.girl.stride=.0
+	g.girl.position=base+p
+	var look=g.player.position-g.girl.position
+	g.girl.rotation.y=atan2(look.x,look.z)
+	g.girl.update_contact()
+	node=graph.get_closest_point(p)
+	goal=node
+	aim=p
+
+func stop(g):
+	g.girl.stride=0.
+	if g.girl.rig:g.girl.stand(true)
+
+func walk(g,base,dt):
+	var girl=g.girl
+	var current=girl.position-base
+	var foot=g.player.position-base
+	var gap=foot.distance_to(current)
+	var closest=graph.get_closest_point(foot)
+	if gap>3.074 or (gap>2.377 and closest!=goal):
+		goal=closest
+	var dist=current.distance_to(aim)
+	if dist<.144:
+		var path=graph.get_id_path(node,goal)
+		if path.size()>1:
+			node=path[1]
+			aim=graph.get_point_position(node)
+	var delta=aim-current
+	var go=gap>1.363 and delta.length()>.091
+	var desired=clampf(gap*.628,.78,2.726) if go else .0
+	var stride=dt*pace
+	var toward=delta.normalized() if go else (foot-current).normalized()
+	if toward.length_squared()>.01:
+		var yaw=atan2(toward.x,toward.z)
+		girl.rotation.y=lerp_angle(girl.rotation.y,yaw,1.-exp(-dt*6.48))
+		if absf(angle_difference(yaw,girl.rotation.y))>1.04:desired=0.
+	pace=move_toward(pace,desired,dt*6.062)
+	if go:
+		girl.position=girl.position.move_toward(base+aim,stride)
+		girl.update_contact()
+	girl.stride=move_toward(girl.stride,minf(1.,pace*.756),dt*6.)
+	girl.steps+=stride*4.972

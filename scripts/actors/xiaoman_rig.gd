@@ -1,6 +1,7 @@
 extends "res://scripts/actors/actor_rig.gd"
 var tin: Node3D
 var eye_material := ShaderMaterial.new()
+var walking=false
 
 func attach(actor, room) -> bool:
 	var doc := GLTFDocument.new()
@@ -60,13 +61,24 @@ func update(actor,dt: float):
 	var apart=.073*sin(t*1.238)+.078*smoothstep(.61,.899,sin(t*.877))
 	eye_material.set_shader_parameter("gaze",Vector2(yaw*.061+.021*sin(t*2.1)+apart*(.63+unsure),.005+.019*sin(t*1.66)+.046*(1.-awake)+.043*unsure))
 	if not actor.seated:
+		if actor.stride>.001 or walking:
+			walking=actor.stride>.001
+			var stride=actor.stride if walking else .0
+			for side in ["Left","Right"]:
+				var turn_at=actor.steps+(PI if side=="Right" else 0.)
+				var swing=cos(turn_at)
+				var flex=pow(maxf(0.,sin(turn_at)),1.61)
+				orient(side+"UpLeg",Basis(Vector3.RIGHT,(-.341*swing-.215*flex)*stride))
+				orient(side+"Leg",Basis(Vector3.RIGHT,(-.314*swing+.368*flex)*stride))
+				orient(side+"Foot",Basis(Vector3.RIGHT,(.248*flex-.063*swing)*stride))
+			actor.model.position.y=(-.016-.022*pow(cos(actor.steps),2))*stride
 		if actor.portfolio and actor.portfolio.visible:
 			actor.portfolio.position.y=1.119+.004*breath
 			actor.portfolio.position.z=.166+lean*.21
 			reach("Left",1.,actor.portfolio.transform*Vector3(.152,-.048,.042),Vector3(-.92,.33,-.07),Vector3.FORWARD)
 			reach("Right",-1.,actor.portfolio.transform*Vector3(-.149,-.139,.041),Vector3(.98,.31,-.05),Vector3.FORWARD)
 		else:
-			var ease=.025*sin(t*.81)
+			var ease=.025*sin(t*.81)+.231*cos(actor.steps)*actor.stride
 			for side in ["Right","Left"]:
 				var s = 1. if side=="Left" else -1.
 				orient(side+"Arm",Basis.from_euler(Vector3(-.09+ease*s,.0,-s*.186)))

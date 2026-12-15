@@ -98,7 +98,7 @@ func stub(u):
 	return Transform2D(.057+.06*exp(-time*20.),u.size*.5+SHIFT+Vector2(1075,2.+46.*exp(-time*16.)))
 
 func row(i,total=4):
-	var pitch=39 if total>4 else 46
+	var pitch=30 if total>=7 else (39 if total>4 else 46)
 	return Rect2(22,249+i*pitch,314,pitch)
 func act(g):
 	var id=g.ui.leaf
@@ -433,7 +433,7 @@ func inset(u):
 			var col=RED if on else PENCIL
 			var text_x=78+(2 if j==1 else -1)
 			var y=at.y+10.+cos(j*3.6)
-			tag(u,text,text_x,y,27 if on else 25,col,d.hand,0,237)
+			tag(u,text,text_x,y,(25 if on else 23) if count>5 else (27 if on else 25),col,d.hand,0,237)
 			d.rule(u,Vector2(38,y+9),Vector2(324,y+6),Color(PENCIL,.18),1.1)
 			var tick=Vector2(53,y-9.)
 			if on:
@@ -458,12 +458,16 @@ func inset(u):
 		tag(u,p[2],37,foot+72,23,INK,d.body,0,284)
 	var evidence=marginalia(i) if campus else traces(i)
 	if evidence.is_empty() and one and count>2:evidence=[p[1],p[2]]
-	if one and i==7 and branch==3:
+	if one and i==7 and STOPS[i][branch][0] in ["village","apricot"]:
+		evidence=["桥边有个竹筛。","在村里按 F 录三秒。"] if branch==2 else ["一条狗有四只脚。","踩起豆子来，谁赢？"]
+		if now.has("north_cut"):
+			evidence=[preload("res://scripts/play/three_seconds.gd").SUBJECTS[now.north_cut],"只留给我们。" if now.north_alone else "班会要放。"]
+	if one and i==7 and STOPS[i][branch][0]=="stand":
 		evidence=["那摞纸印反了。","她先折了一架黄的。"]
 		if now.has("flight"):
 			var loc=preload("res://scripts/play/airflow.gd").NAMES[now.flight]
 			evidence=["第一志愿，"+loc+"。","两架一起飞过了中线。" if now.get("alongside",false) else "球门里捡到两架黄的。"]
-	if one and i==7 and branch==2 and now.has("ferry_port"):
+	if one and i==7 and STOPS[i][branch][0]=="dorm" and now.has("ferry_port"):
 		evidence=["船停在桥底下。" if now.ferry_port=="bridge" else "船到了他家门口。","田昊说他看见了三条鱼。" if now.get("ferry_hidden") else "还有一块糖，蓝纸包的。"]
 	for j in mini(2,evidence.size()):
 		tag(u,evidence[j],38,481+j*38,22,PENCIL,d.hand,0,291)

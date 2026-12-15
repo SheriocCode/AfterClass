@@ -6,6 +6,8 @@ uniform float breeze = 0.0;
 uniform vec3 leaf_tint=vec3(1.0);
 uniform float coast=0.0;
 uniform float sway=0.0;
+uniform vec2 puppy=vec2(-200.);
+uniform vec3 companion=vec3(-200.);
 varying vec3 world_pos;
 varying vec3 plane;
 varying flat int finish;
@@ -92,5 +94,23 @@ void fragment(){
 		ao*=.98-.35*exp(-3.*abs(min(4.-abs(p.x-150.),5.-abs(p.z))));
 	}
 	ao*=.77+.23*smoothstep(0.,.23,p.y);
+	if(p.x>1620. && p.x<1810. && finish==8 && plane.y>.55){
+		vec2 yard=p.xz-vec2(1710.,0.);
+		if(p.y<.135 && p.y>-.12){
+			vec2 paws=yard-puppy;
+			ao*=1.-.64*exp(-dot(paws,paws)*14.);
+			if(yard.x<-2.754 && yard.y>-9.91 && yard.y<-.44){
+				float edge=min(abs(yard.y+8.997),min(abs(yard.y+.51),abs(yard.x+10.6)));
+				ao*=.62+.38*smoothstep(0.,.57,edge);
+				float bark=length(yard-vec2(-4.575,-2.491));
+				ao*=.56+.44*smoothstep(.13,.89,bark);
+			}else if(yard.y<1.56 && yard.y>-16.9 && abs(yard.x)<2.55){
+				ao*=.65+.35*smoothstep(.0,.78,abs(abs(yard.x)-2.44));
+				base-=vec3(.046,.048,.043)*exp(-9.*pow(abs(abs(yard.x)-.734),2.));
+			}
+		}
+		vec3 child=vec3(yard.x,p.y,yard.y)-companion;
+		ao*=1.-.64*exp(-dot(child,child)*16.);
+	}
 	ALBEDO=clamp(base*(1.+wear)*ao,vec3(.009),vec3(.97));
 }

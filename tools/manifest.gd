@@ -6,6 +6,7 @@ const Score=preload("res://scripts/audio/score.gd")
 const ROOMS={
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
 	"Bleachers06":["sports","西看台、跑道、铁路线和两架纸飞机","world/sports_day"],
+	"NorthLane06":["north_lane","暑假北巷、河湾、十二号院、黄黄与社庙","world/village"],
 	"BusWindow06":["passing","和平街、隔离栏和修车摊","world/conductor"],
 	"EastGate06":["east","铁门、站牌、毕业照、搬空的教室","chapters/semester"],
 	"Classroom06":["classroom","窗框、课桌、玻璃和粉笔槽","world/room"],

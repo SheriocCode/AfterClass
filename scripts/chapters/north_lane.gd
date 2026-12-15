@@ -1,0 +1,344 @@
+extends RefCounted
+# Fictional summer visit. All bus stops, private messages and class groups
+# are in-world details. Never post or request a camera or microphone device.
+const Street=preload("res://scripts/world/village.gd")
+const Reel=preload("res://scripts/play/three_seconds.gd")
+const P=Street.P
+const TARGETS={
+	"village":[P+Vector3(-2.197,1.214,-5.39),"试试奶奶家的锁","过小铁桥，找左手那扇木门。钥匙挂在门檐下。",2.687],
+	"apricot":[P+Vector3(-1.609,1.57,-15.833),"问小满要不要上坡","巷子最里头有块木牌。去坡上之前，也可以到院里和黄黄玩。",2.767],
+	"hill":[P+Street.VIEW+Vector3(.112,.646,.063),"挨着她坐一会儿","上完石阶朝右拐。长凳上放着两瓶沙棘汁。",2.45],
+	"noon_bus":[P+Vector3(-2.87,2.381,9.535),"看看几点往回走","",3.44],
+	"parcel_shop":[P+Vector3(6.708,1.279,15.272),"帮忙找件快递","",2.902],
+	"ice_box":[P+Vector3(6.637,.84,9.577),"拉开冰柜门","",2.34],
+	"screen_pay":[P+Vector3(7.44,1.6,11.064),"扫不上的收款码","",2.183],
+	"shoal":[P+Vector3(4.568,.181,7.349),"用竹筛子捞鱼","",2.964],
+	"river_rail":[P+Vector3(-1.766,1.032,4.441),"碰一碰铁栏杆","",2.47],
+	"clinic":[P+Vector3(2.277,1.458,-1.477),"认一认通知上的笔迹","",2.382],
+	"red_loop":[P+Vector3(-1.983,2.376,-4.211),"摘下红绳上的钥匙","",2.186],
+	"wrong_address":[P+Vector3(2.321,1.172,-7.349),"敲隔壁的门","",2.34],
+	"shells":[P+Vector3(-5.787,.051,-5.42),"和黄黄踩镰豆","",2.712],
+	"sunshower":[P+Street.GARDEN,"捏住水管口","",2.536],
+	"sprouts":[P+Vector3(-9.848,1.599,-4.398),"向日葵朝着哪边","",2.364],
+	"bucket":[P+Vector3(-11.71,.511,-1.875),"铲斗里盛着什么","",3.277],
+	"fruit":[P+Vector3(-4.588,1.711,-2.579),"树上的杏","",2.32],
+	"video_call":[P+Vector3(-7.113,.61,-8.322),"接奶奶的视频","",2.416],
+	"screen_door":[P+Vector3(-8.772,1.259,-9.643),"看看纱门后的划痕","",2.273],
+	"baked_potato":[P+Vector3(-5.191,.636,-9.058),"找盆底下扣着的东西","",2.161],
+	"turnout":[P+Vector3(-1.46,6.411,-29.136),"扶一下小满","",2.416],
+	"incense":[P+Vector3(.0,10.871,-45.143),"看一眼香灰","",2.365],
+	"birds_eye":[P+Vector3(-5.065,10.582,-39.204),"从高处认一认我家","",2.712],
+	"carved":[P+Vector3(7.069,11.034,-42.182),"树干背面的箭头","",2.288]}
+const ORDER={"stapler":"village","village":"apricot","apricot":"hill","hill":"dorm"}
+const AT_HOME=["shells","sunshower","sprouts","bucket","fruit","video_call","screen_door","baked_potato"]
+const REPEAT=["shells","sunshower","shoal"]
+const LINES={
+	"summer_text":["!north_msg","高三三班群|开学班会剪个小片子。每人交三秒，拍个跟家里有关的地方。横屏，别转网上的。",
+		"李佳|不要给我发成三分钟！","赵小满|周远，你说那条能挽起裤腿走过去的河，真有啊？",
+		"周远|我给她发了个定位。","赵小满|你发的是北城一中。","周远|发成我现在的位置了。",
+		"赵小满|你在学校？","周远|嗯，给我妹开转学证明。","赵小满|那抬一下头。","!north_meet",
+		"赵小满|你走这么急干吗，我电动车都撵不上你。","周远|你也来开证明？","赵小满|笨。我从北站过来的。",
+		"赵小满|我姥姥家那条街现在全是车库。我站了一早上，三秒都没拍出来。",
+		"周远|那你想拍什么？","赵小满|你那条河。","赵小满|跟我妈说过了，五点四十坐末班回来。你去不去？",
+		["那我给奶奶打声招呼。","今天得帮我爸送货。","same_bus","at_work"]],
+	"same_bus":["周远|我给奶奶拨了个视频。她接起来，拿后置镜头对着半锅土豆。",
+		"奶奶|来几个？","周远|就两个。","奶奶|哦。那我再洗六个。","!village_day",
+		"赵小满|你别光顾着跟司机说话，手机落座上了！","周远|我去追。","赵小满|我给你拿了。开相机给我。",
+		"赵小满|桥这边，你想从哪儿拍起？","!north_tip"],
+	"at_work":["!north_stay","周远|她把车钥匙在手指上绕了好几圈。","赵小满|行。那我去给我姥姥拍车库。",
+		"周远|晚上十点，班群里多了一段三秒钟的车库门。","周远|她姥姥在画面外头报了个菜名。她问了三遍，还是没听清。",
+		"赵小满|听出来没？","周远|过油肉。","赵小满|那你抽空给我补一顿吧。","!north_september"],
+	"noon_bus":["站牌|北城东站，河湾。末班 17:40。","周远|来回的二维码在一个小程序里，你找到了没？","赵小满|找到了，我在看这儿。",
+		"赵小满|你以前每周日就从这个站走？","周远|小学那会儿。","赵小满|那我知道奶奶家是哪一家了。",
+		"周远|你知道啥？","赵小满|从门口能看见你上车的那一家。"],
+	"parcel_shop":["店主|小远？替你奶奶把这包拿走，尾号三七。","周远|这上面可没写我奶奶。","店主|你再念念。",
+		"周远|收件人，黄黄。","赵小满|谁呀？","店主|有个小子在外头上学，净给家里狗买些没用的。上回是雨鞋，四只。",
+		"赵小满|好啊周远。你说下雨没钱打车那回？","!north_parcel"],
+	"ice_box":["店主|两根绿豆的？","周远|嗯。","赵小满|要一个双棒，掰开就行。","周远|你不吃绿豆的？",
+		"赵小满|里头有三包冻饺子，你往下掏掏。","周远|我找着了。掰歪了，哪半给你？",
+		["这边大。拿稳点。","我从小就吃短的那半。","long_half","little_half"]],
+	"long_half":["赵小满|大的要化得慢一点。","周远|我说呢，你还剩那么长。","赵小满|我在等你吃完。帮我把这个头咬掉。","!north_ice"],
+	"little_half":["赵小满|我不信。","周远|你看，刚好四口。","赵小满|你再说一遍。","周远|刚好四口？",
+		"赵小满|我录下了。回去给你妹妹听听，问她是不是真的。","!north_short"],
+	"screen_pay":["店主|不用掏手机，门口晒脆了，扫不上。","周远|那我回去给您转。","店主|欠着。","赵小满|您都不记一下？",
+		"店主|记。","周远|她打开手机，给奶奶的微信发了一条语音。","店主|远远今天带来个姑娘。","周远|钱呢？","店主|……对，俩人还欠两块。"],
+	"shoal":["赵小满|谁把漏勺搁河边呢？","周远|我的。小时候拿回去，奶奶说我把鱼汤全漏了。","赵小满|青石头边上！动了，看见没？","!north_fish"],
+	"river_rail":["!north_rail","周远|以前的桥只到我这儿。","赵小满|你站直了，再比一次。","周远|奇怪，还是到这儿。","赵小满|桥也长高了。",
+		"周远|河对岸有个穿蓝校服的小孩，踮着脚，正够这根栏杆。","赵小满|你在冲谁摆手？"],
+	"clinic":["周远|周三休息。三年级我把脚崴了，背我的大爷说，挑得真准。","赵小满|这是你写的？",
+		"周远|以前大夫让我写个大的，我就照药盒上的字描。","赵小满|跟黑板报上那个「周」一样，里头少一横。","周远|你别告诉奶奶。"],
+	"red_loop":["周远|我摸了半天。","赵小满|往左。还往左。","周远|你来过我家？",
+		"赵小满|你奶奶视频里说了两遍。你那会儿忙着往我这边看。","!north_key"],
+	"wrong_address":["周远|奶奶，开门！","赵小满|你喊早了。","周远|……她家以前确实在右边。",
+		"赵小满|你以前是从坡上往下走的吧。","周远|我还以为我记错了。","赵小满|记错了也没啥。我到现在还把我姥姥家的门画反。"],
+	"village":["!north_unlock","!north_open","周远|黄黄！怎么还认得我？","赵小满|它闻的是你手里的袋子。",
+		"周远|奶奶没在家。小板凳上搁着她的旧手机，屏碎成一朵花。","赵小满|别急着去坡上。你当我来这儿就是来交作业啊？",
+		"周远|那你来干什么？","赵小满|来你家玩啊。","!north_yard"],
+	"shells":["赵小满|这一地，踩了不要紧吧？","周远|我小时候磨磨蹭蹭不回屋，奶奶就把豆荚铺开，哪里响，人就在哪儿。",
+		"赵小满|那我能藏哪儿去？","周远|站着别动。黄黄，找她！","!north_beans"],
+	"sunshower":["周远|这截水管你别小看。天气好，我拿它架过一座桥。","赵小满|要我站哪边？","周远|背朝太阳。手机拿高点儿。","!north_hose"],
+	"sprouts":["赵小满|我问过生物老师，向日葵晚上怎么转回去。","周远|她咋说？","赵小满|说先记住这题考什么。",
+		"周远|那你问我？","赵小满|别回头。咱俩装成往外走。","!north_turn"],
+	"bucket":["周远|原来我爷爷开挖机。铲斗舍不得卖，翻过来搁院里接雨水。",
+		"赵小满|要不就拍它？上头还有个我。","周远|那是倒影。","赵小满|我当然知道。我得站在哪儿，才能把你也装进去？"],
+	"fruit":["周远|小时候在这儿掰杏吃，我和我妹一人一半。","赵小满|核呢？",
+		"周远|谁赢了谁拿走，去跟邻居家的小孩换卡。","赵小满|我还以为你要说，埋下去，长成了旁边那棵树。",
+		"周远|那棵是网上买的。发来一根棍儿，我奶奶差点拿它去钩窗帘。"],
+	"video_call":["!north_msg","奶奶|是我。给你妈打个电话，看见我手机没？","周远|奶奶，您给哪个手机拨的视频？",
+		"奶奶|……哦。搁咱家呢？","赵小满|奶奶好。","奶奶|哎，小满好。","周远|您咋知道她叫啥？",
+		"奶奶|他昨天就问我，家里万一来个叫小满的同学，该做啥饭。","赵小满|他昨天就知道我要来？",
+		["我想过。没敢问你。","奶奶，您那边信号不好。","yesterday","signal_bad"]],
+	"yesterday":["!north_secret","赵小满|那你早点问啊。","周远|早多少？","赵小满|早一天。昨天坐我旁边那个大爷，让我给他删了一路手机垃圾。"],
+	"signal_bad":["奶奶|我这儿无线网好得很。你姑给装的。","赵小满|奶奶，我听得清。您说，我把他支出去。"],
+	"screen_door":["周远|门上划的，上面的是我，下面的是我妹。","赵小满|最底下这道？","周远|我奶奶说我小时候长得慢。","赵小满|下面写着黄黄。"],
+	"baked_potato":["周远|山药蛋还烫着。","赵小满|我给你剥皮，你给我照亮。","周远|大白天还要照亮？",
+		"赵小满|开你手机手电。你没给它们拍过证件照啊？","周远|后来她拿那张土豆当了好久的头像。",
+		"周远|听她的，把旁边那颗也拍上就好了。"],
+	"apricot":["赵小满|坡上能看见村里所有的房顶？","周远|能。路有点长。","赵小满|那你走慢点，我还想说会儿话。","!north_steps"],
+	"turnout":["周远|脚给崴了？","赵小满|没有，想试试。","周远|试什么？",
+		"赵小满|我一说等一下，你会不会又往前跑，假装听不见。","周远|那天你真叫我了？","赵小满|嗯。家长会散场，楼道里。",
+		"周远|……等一下。","赵小满|我又没走。","周远|那只手，我是不是还可以再牵一下？",
+		"赵小满|先说好，手心里全是土豆皮。","!north_hand"],
+	"incense":["周远|我爷爷每年都要来这儿。","赵小满|求啥？","周远|头一年说让我考上，第二年说让我妹妹也考上。",
+		"赵小满|第三年？","周远|第三年求我别给他乱调电视。"],
+	"birds_eye":["赵小满|有两棵杏树那家，对不对？","周远|你再数数。","赵小满|一、二、三……四？",
+		"周远|隔壁也长了两棵。","赵小满|怎么每一家的院子里都有个你，坐在台阶上写作业？","!north_eaves",
+		"周远|我走到哪儿，哪座屋里就有人把台灯按灭。"],
+	"carved":["周远|树上那半根箭头是我刻的。","赵小满|指着你家？","周远|镇上的班车。小时候我一门心思想走。",
+		"赵小满|你现在呢？","周远|现在？先看看车走了没。","赵小满|还有半个钟头。"],
+	"hill":["!north_sit","赵小满|沙棘的，酸。别一下子喝完。","周远|你还没说，你姥姥那儿原来是啥样呢。",
+		"赵小满|楼底下有个铁门，每天下午三点，往外推一车刚出锅的馒头。",
+		"赵小满|有一回姥姥领我去买馒头，在那儿等了老半天。门就没开。",
+		"周远|改成车库了？","赵小满|后来问我妈。我妈说那时候，这底下已经是车库了。",
+		"周远|……","赵小满|还好我没交。我都打好字了。画面上方飘过去一行，最怀念姥姥家的老馒头铺。",
+		"周远|我都能看见那个门了。","赵小满|对吧。你说咱交的这个，过两年我会不会也记错？",
+		["那就让以后的你来问我。","你小时候闻见的那股味儿，总是真的。","ask_later","flour"]],
+	"ask_later":["!north_remind","赵小满|行。你先考考我。","周远|我家第几号？","赵小满|十二。你微信号后头那俩数。",
+		"周远|这个我可没跟你说过。","赵小满|……小点儿声，录着呢。","!north_edit"],
+	"flour":["赵小满|也可能是我饿了。","周远|你兜里那俩土豆呢？","赵小满|吃了一个。剩下那个，给司机大叔，他还没吃饭。",
+		"赵小满|来，拿你手机。咱挑一段。","!north_edit"]
+}
+
+var land=Street.new()
+var games=preload("res://scripts/play/river_day.gd").new()
+var film=Reel.new()
+var sounds=preload("res://scripts/audio/field_record.gd").new()
+var running=false
+var echo=.0
+var last_zone=""
+var skip_tips=.0
+
+func july(g):
+	if not g.snd.bank.has("ping"):g.snd.bank["ping"]=sounds.bake("ping")
+	g.spring.mark.hide()
+	g.term.scene(g,"ride")
+	g.term.blocks.JuneLeaves.show()
+	g.term.motor.light_energy=.634
+	g.term.motor.light_color=Color("fff2d4")
+	g.girl.carry(false)
+	g.girl.hide()
+	g.ui.date_card="七    暑假    ·    2021 年 7 月 26 日"
+	g.ui.date_time=3.9
+	g.hold_view(Vector3(100.153,.0,1.474),Vector3(100.661,.48,-.261),57.)
+
+func enter(g,id):
+	running=true
+	last_zone=""
+	echo=.0
+	g.read["north_fare"]=true
+	if id!="village":g.read["village"]=true
+	if id=="hill":g.read["apricot"]=true
+	land.enter(g,id)
+	games.beans.build(g)
+	games.hose.build(g)
+	for j in 3:games.hose.patch[j].visible=(g.read.get("north_water",0)&(1<<j))!=0
+	sounds.enter(g)
+	skip_tips=2.434
+	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"低头看看豆荚和水管。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段"}[id],5.871)
+
+func leave(g):
+	if not running:return
+	land.leave(g)
+	sounds.leave()
+	film.cancel()
+	film.shots.clear()
+	running=false
+
+func offer(g,ids):
+	if not running:return
+	var p=g.player.position-P
+	for key in TARGETS:
+		if key in ["village","apricot","hill"]:continue
+		if key not in REPEAT and g.read.has(key):continue
+		if key=="red_loop" and land.unlocked:continue
+		if key in AT_HOME and (not land.unlocked or p.x> -2.81):continue
+		if key=="shoal" and (p.z<6.88 or p.x<1.89):continue
+		if key in ["turnout","birds_eye","incense","carved"] and g.phase!="hill":continue
+		ids.append(key)
+
+func frame(g):
+	g.pending=g.phase
+	g.timeline=[]
+	g.active=""
+	games.begin(g,"lens")
+
+func recall(g,id):
+	match id:
+		"village":
+			if g.read.has("parcel_shop"):g.timeline.insert(4,"赵小满|还真给它买了四只。先说好，这回你自己给它穿。")
+			else:g.timeline[3]="赵小满|它对谁都这么摇尾巴吗？"
+		"shoal","shells","sunshower":
+			if g.read.has("north_again_"+id):g.timeline=[g.timeline.back()]
+			g.read["north_again_"+id]=true
+		"theatre":
+			if g.read.get("north_fish",0)>0:g.timeline.insert(2,"周远|她把鱼尾巴剪了个小豁口。桥底那条小的，就缺这么一块。")
+			elif g.read.has("north_shift"):g.timeline.insert(2,"周远|那扇卷帘门我也见过。她后来把车库的照片发给我了。")
+		"invite":
+			if g.read.has("north_hand"):g.timeline+=["周远|上车前你说一声等一下。","赵小满|你还真记得。","周远|这一回我来叫你。"]
+		"swipe":
+			if g.read.has("north_duet"):g.timeline.append("周远|一声轻，一声重。黄黄踩开豆荚的那两下。")
+		"camera":
+			if g.read.has("north_secret"):g.timeline.push_front("赵小满|你奶奶又发视频问我了，考完去不去。你怎么还没学会提前一天问？")
+		"goodbye":
+			if g.read.has("north_fare"):
+				var line=["赵小满|有段视频还在你手机里吧？三秒的。","周远|在。","赵小满|别再转了，压来压去，都快看不清了。"]
+				if g.read.has("north_hand"):line=["赵小满|等一下。","周远|我停下来。她的手在我手上搭了一秒，又把一颗杏核塞给了我。","赵小满|给你妹妹，别让她再输了。"]
+				elif g.read.has("north_bow"):line=["周远|你袖口怎么又湿了？","赵小满|我洗了个手。你看，又想往你那边拽我袖子。"]
+				var cut=g.timeline.find("!photo_reply")
+				if cut>=0:g.timeline=g.timeline.slice(0,cut)+line+g.timeline.slice(cut)
+		"lastglass":
+			if g.read.has("north_cut"):
+				var story=last_three(g)
+				var i=g.timeline.find("!answer_group")
+				if i>=0:g.timeline=g.timeline.slice(0,i)+story+g.timeline.slice(i)
+			elif g.read.has("north_shift"):
+				g.timeline.insert(2,"周远|我走到那家车库前头才想起来，欠小满那顿过油肉，到今天还没补。")
+
+func event(g,id):
+	match id:
+		"summer":g.play_lines("summer_text");return true
+		"meet":
+			g.girl.position=Vector3(100.139,.0,-.723)
+			g.girl.rotation.y=.423
+			g.girl.stand(true)
+			g.girl.show()
+			g.hold_view(Vector3(101.184,.0,1.461),g.girl.position+Vector3.UP*1.39,43.)
+		"msg":g.snd.fx("ping",-13.)
+		"stay":g.read["north_shift"]=true
+		"parcel":g.snd.fx("paper",-16.)
+		"ice","short":g.read["north_ice"]=id
+		"key":g.snd.fx("key",-18.,1.063)
+		"secret":g.read["north_secret"]=true
+		"remind":g.read["north_remind"]=true
+		"hand":g.read["north_hand"]=true
+		"tip":g.ui.tip("桥右边，竹筛子还在。  F   拿手机拍三秒",6.7)
+		"eaves":
+			echo=6.14
+			g.snd.fx("ringing",-21.,.711)
+			g.read["north_shadow"]=true
+		"rail":
+			g.snd.fx("tin",-19.,.723)
+			g.snd.fx("chime",-19.,.821)
+		"turn":
+			g.read["turn_home"]=true
+			g.snd.fx("paper",-21.,.634)
+		"unlock":
+			g.snd.fx("key",-14.,.89)
+			if not g.read.has("red_loop"):
+				g.timeline=["周远|我往左手的门檐底下一摸。","赵小满|钥匙真在那儿啊。","周远|红绳都没换过。"]+g.timeline
+		"open":
+			land.unlocked=true
+			g.snd.fx("door",-16.,.92)
+			g.snd.fx("huang",-16.,.967,P+Street.TURN)
+			g.place(P+Vector3(-.663,0,-5.37),P+Vector3(-5.1,.774,-5.375))
+		"yard":
+			g.ui.tip("院里有水管和豆荚。出门左拐，沿巷子能上坡。",6.)
+		"steps":
+			land.stair.set_deferred("disabled",true)
+			g.place(P+Vector3(-.456,.0,-15.716),P+Vector3(.0,4.418,-21.842))
+			g.ui.tip("快到半坡时，可以停下来等等小满。",5.75)
+		"sit":
+			land.companion.start(g,P,Vector3(3.19,9.9,-40.14))
+			g.hold_view(P+Vector3(4.805,9.78,-41.811),P+Vector3(2.924,11.14,-39.822),49.)
+			g.snd.fx("tin",-24.,.792)
+		"fish","beans","hose","edit","wait","replay":
+			games.begin(g,id)
+			return true
+		"september":
+			g.pending="dorm"
+			g.timeline=g.story["september"].duplicate(true)
+			if g.read.has("north_cut"):
+				var c=g.read.north_cut
+				var letter="你俩在视频里笑啥呢？一开班会，全班跟着乐。"
+				if g.read.get("north_alone",false):letter="你交的那段，咋全是等红灯的车？你不是回村了？"
+				elif g.read.north_muted:letter="李佳说你那一段没声儿，她拔了两回音箱。"
+				elif c=="minnows":letter="你那条鱼一出来，班主任没忍住，在投影上点了个赞。"
+				elif c=="shells":letter="黄黄的片子上次没放完。隔壁班看了，问它学号多少。"
+				g.timeline.insert(2,"王杰|"+letter)
+			g.advance()
+			return true
+	return false
+
+func good_take(g):
+	var clip=g.read.north_cut
+	var result=[]
+	if g.read.north_alone:
+		result=["周远|这一段我舍不得给他们看。","赵小满|我也是。回城给你拍个红灯，三秒多得是。",
+			"周远|那你呢？","赵小满|拍我姥姥。让她站在车库门口，说说她非要我带走的那袋馍。"]
+	elif g.read.north_muted:
+		result=["赵小满|为什么关了声音？","周远|你把我的小名喊进去了。","赵小满|那我只好私下里叫了。","周远|你小点儿声。","赵小满|远远。"]
+	else:
+		result=["李佳|已收。你俩谁交的？怎么有两个人的声音。","周远|这道题我不会。","赵小满|拿来，我回。",
+			"赵小满|咱班拍短片。哪条规定不许两个人一起玩？","周远|你真这么回的？","赵小满|没有。我回了个土豆。"]
+	if clip=="ridge":
+		result+=["周远|不对。咱们上坡的时候，有打上课铃吗？","赵小满|你再听。",
+			"!north_eaves","校内广播|周远同学，请把手机交到讲台。","周远|我拨小了一格。","校内广播|不要调小音量。"]
+	result+=["赵小满|走吧。得下去了。","周远|我把手往长凳上一撑。","赵小满|再等一会儿。","周远|多久？","赵小满|三秒。","!north_wait","!north_september"]
+	return result
+
+func last_three(g):
+	var clip=g.read.north_cut
+	var line={
+		"minnows":"她笑的时候镜头一直在抖。放到最后一格，水面下还有一条小的。",
+		"rainbow":"水管快从我手里脱开了。画面最下面，她伸了只手过来帮我。",
+		"shells":"画面里两只白鞋，一条摇个不停的尾巴。第三秒，四只脚一起跳了起来。",
+		"ridge":"有人在点名。光从屋顶上挪过去，只有奶奶的窗户还亮着。",
+		"window":"我忘了那时候怎么会在这儿站那么久。她倒是很有耐心，一直等我拍完。",
+		"second":"我想不起来第一遍拍了什么。第二遍，镜头刚转过去，车就来了。"}[clip]
+	var intro="我在旧手机的收藏夹里翻到那段视频。文件名叫「别发」。" if g.read.north_alone else "班群相册里，开学那条视频的缩略图还在。三秒钟，我手机里留了原片。"
+	var result=["周远|"+intro,"!north_replay","周远|"+line]
+	if g.read.has("north_remind"):result+=["周远|我答应过的。她要是哪天问起，我就说，十二号。门开着。"]
+	return result
+
+func tick(g,dt):
+	if not running or g.west.active:return
+	land.tick(g,dt,games.mode)
+	film.expose(g,dt)
+	sounds.tick(g,land,dt)
+	if echo>.0:
+		echo=move_toward(echo,.0,dt)
+		g.ui.lens.set_shader_parameter("fright",.39*smoothstep(.0,1.,echo))
+	var here=g.player.position-P
+	var late=smoothstep(16.1,39.,-here.z)
+	var sun=.045+.223*float(land.unlocked)+late*.673
+	if absf(land.dusk-sun)>.003:land.daylight(g,move_toward(land.dusk,sun,dt*.189))
+	if g.ui.game or g.ui.caption!="" or g.focusing:return
+	skip_tips=maxf(.0,skip_tips-dt)
+	if skip_tips>0.:return
+	var zone=""
+	var note=""
+	if here.z>7.28 and here.x>1.82 and here.x<5.541 and here.z<11.:
+		zone="bank";note="赵小满    石头缝里有鱼！你看，岸边有个筛子。"
+	elif here.z<6.362 and here.z>2.27:
+		zone="creek";note="赵小满    这么窄啊。我还认真带了双拖鞋。"
+	elif here.x< -3.12:
+		zone="garden";note="赵小满    低头。你脚底下都响了。"
+	elif here.z< -23.412 and here.z> -31.531:
+		zone="steps";note="赵小满    周远，等一下。"
+	elif here.z< -38.478:
+		zone="above";note="赵小满    还有时间。凳子底下有点儿凉快。"
+	if zone!="" and zone!=last_zone and not g.read.has("north_hint_"+zone):
+		g.read["north_hint_"+zone]=true
+		last_zone=zone
+		g.ui.tip(note,3.81)
+		skip_tips=4.414

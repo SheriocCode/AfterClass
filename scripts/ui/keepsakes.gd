@@ -95,6 +95,14 @@ func collect(g,reset=true):
 		var back=["王杰让我们拍一张空台子。","等我开了相机，她还站在那儿。"]
 		if r.has("returned_signal"):back=["我把相机往左挪了半步。","那天她也往左挪了半步。"]
 		add("graduation","毕业照拍完以后","2022.06",back,ImageTexture.create_from_image(Image.create_from_data(540,360,false,Image.FORMAT_RGB8,photo)))
+	var summer=preload("res://scripts/play/three_seconds.gd")
+	var chosen=r.get("north_cut","")
+	var strip=r.get("north_reel",{}).get(chosen,[])
+	if not strip.is_empty():
+		var frame=summer.develop(strip[floori(strip.size()*.527)])
+		if frame:
+			var note="她说，留给我们。" if r.north_alone else ("那次班会，只有这三秒没声儿。" if r.north_muted else "她说把笑声也留在里面。")
+			add("river",summer.SUBJECTS[chosen],"2021.07.26",[note,"相机记得那天，星期一。"],frame)
 	var img=g.spring.read_drawing(r.get("charcoal"))
 	if not img.is_empty():
 		var byline="周远  赵小满" if state.both else "一长一短"
