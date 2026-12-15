@@ -24,7 +24,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [forms.py](forms.py) 以米为单位写 Godot 坐标，Y 向上，+Z 朝向正面。生成网格时转为 Blender 的 X、−Z、Y。保持脚底、铰链、桌面与灯光的局部原点。建模阶段看活动颜色属性 `Paint`，引擎使用[表面着色器](../../shaders/enamel.gdshader)。`Finish` 的 U 编码材质类型，0 至 8 分别对应漆面、木材、墙、金属、纸、发光物、布料、枝叶、地面。9 留给车厢吊环。
 - [stage.gd](../../scripts/world/stage.gd) 的 `load_set` 载入一整套场景，`kit` 按节点名提取原型，`module` 放置独立物件，`repeat_module` 将重复网格集中提交。层级型场景在 Godot 里找活动部件。不要把门扇、秤盘、指针、可翻的纸页、灯罩或投影面合成一个静态网格。
 - [east.py](east.py) 从 [早期东门场景](../EastGate.blend) 起步，再由 [east_detail.py](east_detail.py) 和车架部件细化。老文件名 [cycles_2014.py](cycles_2014.py) 是复用的自行车建模库。修车摊在 [lanes.py](lanes.py) 中，车窗外平移的镜头见 [conductor.gd](../../scripts/world/conductor.gd)。
-- [seatwork.py](seatwork.py) 给八类桌面和两个主角各做一套物件。三班六排，靠窗两列，中间三列，靠门三列。[room.gd](../../scripts/world/room.gd) 的 `seat_position` 和 `chair_position` 也是月考名牌和家长的定位依据。窗外 [quarter.py](quarter.py) 的三层树叶随 `set_month` 分开显隐。手机穿回十月时也会暂时切换季节。
+- [seatwork.py](seatwork.py) 给八类桌面和两个主角各做一套物件。三班六排，靠窗两列，中间三列，靠门三列。[room.gd](../../scripts/world/room.gd) 的 `seat_position` 和 `chair_position` 也是月考名牌和家长的定位依据。窗外 [quarter.py](quarter.py) 的三层树叶随 `set_month` 分开显隐。从书签回到十月时也要恢复相应的树色。
 - [noon.py](noon.py) 包括停表、检查表与黑板里的第二座球场。场景在独立的 SubViewport 里，只在照黑板时渲染。[attendance.py](attendance.py) 的临时座和翻牌器在第七排拿铅笔时才读入。
 - 寝室软物在 [bedding.py](bedding.py)，旧书袋和封皮在 [bundles.py](bundles.py)，食堂餐具在 [messware.py](messware.py)。[west_rooms.py](west_rooms.py) 和 [west_yard.py](west_yard.py) 共用西楼入口。[night_props.py](night_props.py) 配合夜间走廊。这些库由场景脚本加载。
 - [sports.py](sports.py) 建西看台、旧水塔、跨线桥、跑道、羽毛球拍和两张折纸，导出 [Bleachers06.blend](Bleachers06.blend) 和 [Bleachers06.glb](../../assets/scenes/Bleachers06.glb)。[sports_day.gd](../../scripts/world/sports_day.gd) 拼接树和楼，安排九节车厢。上层地面高 4.604 米。改北墙或考桌时同时校验 [airflow.gd](../../scripts/play/airflow.gd) 的落点，运行 [updraft.gd](../../tests/updraft.gd) 看是否越线。
@@ -32,6 +32,12 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [actors.py](actors.py) 使用 `tools/xiaoman_v03/Xiaoman_Actor.blend` 和 `tools/father_v03/Father_Actor.blend`，输出目录是 `assets/actors/`。人物已有过渡版，等游戏定型再换。直接预览可用 [Preview-Xiaoman.cmd](../../Preview-Xiaoman.cmd)。原始 Tripo 导出只在制作库中保留。
 - [music.py](music.py) 用 NumPy 生成听力机的六首曲子。[score_suite.py](score_suite.py) 生成四首场景曲《自习铃以前》《北巷的杏》《复写纸》《水桥》。使用安装有 NumPy 的 Python，或随 Blender 安装的 Python 解释器直接运行。文件为 24 kHz、16 位立体声 PCM WAV。
 - `assets/.gdignore` 与 `tools/.gdignore` 有意保留。用 Godot 直接读原始 GLB、TTF 和 WAV，避免将母版当运行资源重复导入。
+
+## 手上的东西
+
+- [walk_form.py](walk_form.py) 导出两联路线表。不同轴心分别控制掀页、抽掉复写纸与笔尖。蓝线和红线来自 [walk_form.gd](../../scripts/play/walk_form.gd)。两张纸在游戏里共用同一组路线，底联只记下垫过复写纸的几笔。
+- [satchel.py](satchel.py) 做口袋里的票、工具和册子。磁带取自 [oxide.py](oxide.py)，倒带和近看用同一盘。[receiver.py](receiver.py) 做听力机、挎带和调台旋钮。不要把三套模型的支点归到世界原点。
+- [winter_room.py](winter_room.py) 做冬季堂屋，夏天使用北巷的外墙和窗框。两处都要能显示 [rosette.gd](../../scripts/play/rosette.gd) 从玩家下剪位置折出的窗花。
 
 ## 新增一套场景
 
