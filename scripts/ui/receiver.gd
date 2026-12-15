@@ -30,7 +30,6 @@ var frequency=888.
 var velocity=0
 var repeated=0.
 var playing=-1
-var intensity=0.
 var quality=0.
 var drag=""
 var pointer=Vector2.ZERO
@@ -47,7 +46,6 @@ var glow=0.
 var temporary=false
 var desk_note=""
 var ref=[]
-var peak=0.
 
 var direct=false
 func open(g,from_title=false):
@@ -159,7 +157,6 @@ func advance(dt):
 	if playing>=0 and quality>=.82:
 		elapsed+=dt
 		sentence=mini(2,int(elapsed/4.4))
-	peak=lerpf(peak,quality*(.77+.124*cos(age*21.)+.105*sin(age*29.)),1.-exp(-dt*11.))
 
 func tick(g,dt):
 	if velocity:
@@ -174,7 +171,7 @@ func body(u):
 	return Transform2D(.032,u.size*.5+HOUSE+Vector2(0,exp(-age*13.)*44.))
 
 func page(u):
-	return Transform2D(-.105,u.size*.5+LEAF+Vector2(-exp(-age*11.)*43.,0.))
+	return Transform2D(-.082,u.size*.5+LEAF+Vector2(-exp(-age*11.)*43.,0.))
 
 func sheet_row(g,point):
 	var p=page(g.ui).affine_inverse()*point
@@ -277,14 +274,20 @@ func note_page(u):
 	var edge=PackedVector2Array([Vector2(-199,-263),Vector2(169,-263),Vector2(207,-225),Vector2(207,224)])
 	for i in range(59):
 		edge.append(Vector2(207-i*7.,226+1.78*sin(i*.42)+2.48*cos(i*3.42)))
-	u.draw_colored_polygon(edge,Color("c4c4aa"))
-	u.draw_colored_polygon(PackedVector2Array([Vector2(169,-263),Vector2(165,-219),Vector2(207,-225)]),Color("b5a887"))
-	u.draw_colored_polygon(PackedVector2Array([Vector2(169,-263),Vector2(171,-226),Vector2(207,-225)]),Color("d9d4b4"))
+	for shadow in [Vector2(9,12),Vector2(5,8),Vector2(2,3)]:
+		u.draw_set_transform_matrix(page(u)*Transform2D(0.,shadow))
+		u.draw_colored_polygon(edge,Color(.02,.035,.051,.156))
+	u.draw_set_transform_matrix(page(u))
+	var paper=PackedColorArray()
+	for v in edge:paper.append(Color("aaab93").lerp(Color("cac2a7"),clampf(.64+.0018*v.x-.0014*v.y,.03,1.)))
+	u.draw_polygon(edge,paper)
+	u.draw_colored_polygon(PackedVector2Array([Vector2(169,-263),Vector2(165,-219),Vector2(207,-225)]),Color("897d63"))
+	u.draw_colored_polygon(PackedVector2Array([Vector2(169,-263),Vector2(171,-226),Vector2(207,-225)]),Color("b3ad90"))
 	d.rule(u,Vector2(-166,-258),Vector2(-166,218),Color("b97868"),1.45)
 	for i in 6:
 		u.draw_circle(Vector2(-184,-202+i*74),6.7,Color("1e2929"),true,-1.,true)
-	printed(u,"英语听力试音单",Vector2(6,-206),31,TEAL,d.header)
-	printed(u,"高 二 （ 三 ）     ·     周  远",Vector2(7,-164),21,TEAL,d.hand)
+	printed(u,"听 力 试 音",Vector2(6,-206),31,TEAL,d.header)
+	printed(u,"高二（三）      周  远",Vector2(7,-164),21,TEAL,d.hand)
 	d.rule(u,Vector2(-166,-145),Vector2(207,-145),Color("498278"),2.)
 	for i in 6:
 		var y=-96+49*i
@@ -306,29 +309,24 @@ func note_page(u):
 		shades.append(Color(.67,.644,.491,.062))
 	u.draw_polygon(edge,shades,uv,u.grain)
 	u.draw_set_transform_matrix(page(u)*Transform2D(-.302,Vector2(-102,-253)))
-	d.box(u,Vector2(-63,-18),Vector2(126,36),Color("b0ab8da9"))
+	d.box(u,Vector2(-63,-18),Vector2(126,36),Color("948e7397"))
 	d.rule(u,Vector2(-54,6),Vector2(56,6),Color("ffe8a254"),1.2)
 
 func face(u):
 	var d=u.press
 	u.draw_set_transform_matrix(body(u))
-	box.draw(u)
-	var strong=Color("162b2e")
-	var tone=Color("493829")
-	var tune="TF    93"
-	printed(u,"调频收音机      ·      校园型",Vector2(-170,-173),22,strong,d.header)
-	printed(u,tune,Vector2(224,-173),20,tone,d.mono)
+	var strong=Color("d3d1b5")
+	printed(u,"高 二 三 班    借",Vector2(-217,-174),23,Color("212b29"),d.hand)
+	printed(u,"校  园  调  频",Vector2(201,-173),19,strong,d.header)
 	for j in 9:
-		printed(u,str(76+4*j),Vector2(-320+j*80,-70),20,Color("d8d3b7"),d.narrow)
-	var name=Score.STATION[playing] if playing>=0 and quality>.82 else "搜台中"
-	printed(u,"FM   %5.1f   MHz"%(frequency*.1),Vector2(-195,-100),23,Color("ecc385"),d.mono)
-	printed(u,name,Vector2(61,-100),22,Color("d6d7af"),d.hand)
-	for i in 10:
-		var c=Color("51665c") if (i+.2)/10.>peak else (Color("d89456") if i>6 else Color("bfc896"))
-		d.box(u,Vector2(197+i*12,-109.-i*.774),Vector2(5.1,9+i*.774),c)
+		printed(u,str(76+4*j),Vector2(-320+j*80,-70),20,Color("c4c1a8"),d.narrow)
+	var name=Score.STATION[playing] if playing>=0 and quality>.82 else "……"
+	printed(u,"F M",Vector2(-279,-103),20,Color("c7af7f"),d.header)
+	printed(u,"%.1f   MHz"%(frequency*.1),Vector2(-159,-102),21,Color("dfbe89"),d.mono)
+	printed(u,name,Vector2(225,-102),21,Color("d6d7af"),d.hand)
 	printed(u,"配 乐",Vector2(52,13),20,strong,d.header)
 	printed(u,"开" if background else "关",Vector2(27 if background else 76,42),17,MILK,d.hand)
-	printed(u,"音量    "+str(gain*10)+"%",GAIN+Vector2(0,73),21,strong,d.hand)
+	printed(u,"音量  "+str(gain),GAIN+Vector2(0,73),21,strong,d.hand)
 	printed(u,"调    频",DIAL+Vector2(0,112),21,strong,d.header)
 	if hover in ["music","volume","tune","scale"]:
 		var at={"music":Vector2(51,16),"volume":GAIN+Vector2(0,78),"tune":DIAL+Vector2(0,117),"scale":Vector2(-201,-95)}[hover]
@@ -338,13 +336,15 @@ func face(u):
 func draw(u):
 	var d=u.press
 	var mid=u.size*.5
+	u.draw_set_transform_matrix(body(u))
+	box.draw(u)
 	note_page(u)
 	face(u)
 	u.draw_set_transform(mid)
 	printed(u,"Esc     收起来",Vector2(582,-371),25,AMBER if hover=="close" else d.CHALK,d.hand)
 	var name=lines()
 	var line="……嘶……" if quality<.82 else name[sentence+1]
-	var title="调频耳机没插好？" if quality<.82 else name[0]
+	var title="没调准" if quality<.82 else name[0]
 	if glow>0.:
 		title="周远"
 		line="算了，还是等那天再说。" if mark<0 else "散场那天，放这首《"+Score.TITLES[mark]+"》。"
@@ -356,5 +356,5 @@ func draw(u):
 		var c=AMBER if hover==["save","music","scan","advance"][j] else d.CHALK
 		if j==0 and quality<.82:c=Color(c,.47)
 		printed(u,labels[j],Vector2(places[j],352),24,c,d.hand)
-	printed(u,"A  D    调频         W  S    音量         或者点试音单、拖动指针和旋钮",Vector2(0,407),21,d.MINT,d.narrow)
+	printed(u,"A  D    调频         W  S    音量         或者点试音单、拖动指针和旋钮",Vector2(0,407),22,Color("bbc9bd"),d.hand)
 	u.draw_set_transform(Vector2.ZERO)

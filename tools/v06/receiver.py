@@ -23,7 +23,7 @@ def horizontal(p,x,y,z,a,b,w,c,tag=PAINT,r=.75):
     for i in range(int(a/27)):
         xj=x+u(-a*.452,a*.449)
         mark(p,xj,y+u(-.37,.24),z+w*.5+.072,u(1,a*.047),u(.11,.34),.11,pick(['696b60','bcac87','c0b9a3']),tag)
-cream='bfb79f'; grey='596058'; brown='847057'; ink='21292a'
+cream='6a7467'; grey='596058'; brown='847057'; ink='21292a'
 deep='152426'; tin='737669'; warm='d2b479'; russet='9b4434'
 def casing():
     p=Part('TuningCase')
@@ -31,7 +31,7 @@ def casing():
     face(p,0,.7,-76,802,448,8,'242c2b',36,b=2.5)
     face(p,0,.1,-67.,806,453,8,'99937d',36,METAL,2.)
     face(p,0,0,-62.,806,452,5,'484e42',35,b=1.)
-    face(p,0,0,-27.,803,447,65,'8c9078',35,b=9.)
+    face(p,0,0,-27.,803,447,65,'54594d',35,b=9.)
     face(p,0,0,-22.,798,443,59,cream,32,b=6.)
     for y in [-207,209]:horizontal(p,0,y,8,724,2.3,1.7,'7d7a6b')
     face(p,0,-86.,10.,712,143,14,'7e765f',13,METAL,3.)
@@ -79,7 +79,7 @@ def speaker():
     for i in range(13):
         y=10+i*12.56
         edge=max(0.,abs(6-i)-4)
-        col=pick(['818675','787d70','898e7b'])
+        col=pick(['626657','626759','686c5f'])
         horizontal(p,-191.65,y,19.,312.-5*edge,6.9,9.7,col,METAL,2.)
         mark(p,-191.66,y-2.341,24.,307.-5*edge,.62,1.47,'aea48c',METAL)
     for j in [0,1,2]:
@@ -88,7 +88,7 @@ def speaker():
     for j in range(242):
         x=u(-386,375)
         y=pick([u(192,203),u(-209,-192),u(-15,-7)])
-        mark(p,x,y,8.,u(.842,7.5),u(.273,.844),.684,pick(['9b977e','988e77','cec5ab','c3b99e']),PAINT,u(-.57,.406))
+        mark(p,x,y,8.,u(.842,7.5),u(.273,.844),.684,pick(['7a7d65','696856','97997f','5e6253']),PAINT,u(-.57,.406))
     # A thumb-worn patch between the two knobs. No printed image files.
     for i in range(80):
         a=u(-1.8,.4)
@@ -109,7 +109,7 @@ def controls():
             a=i*tau/count if r>40 else -3.93+i*.47124
             l=r*1.203+3.
             z=8.48
-            mark(p,x+cos(a)*l,y+sin(a)*l,z,7.89 if r>40 and i%3==0 else 4.68,1.88,1.82,'595440' if i else '91432a',PAINT,-a)
+            mark(p,x+cos(a)*l,y+sin(a)*l,z,7.89 if r>40 and i%3==0 else 4.68,1.88,1.82,'c7bd96' if i else 'c57c56',PAINT,-a)
     p.finish()
     p=Part('SwitchTab')
     face(p,0,0,22.,41,25,13.,'784832',5,b=2.)
@@ -151,8 +151,78 @@ def cable():
         p.rod(v(-296,-268+j*6,-42),v(-296,-271+j*6,-42),16*S,'363c35',PAINT,16)
     p.pipe([v(-296-124*sin(t*pi*.886)+58*sin(t*pi*2.45),-265-432*t,-43.-23*t) for t in [j/84 for j in range(85)]],5*S,'222826',FABRIC,10)
     p.finish()
+def bench():
+    # Two real boards, the grooved front edge and the dark underlip of the desk.
+    p=Part('ListeningTable')
+    for i,(y,h) in enumerate([(-406,278),(-61,410),(332,370)]):
+        z=-171-u(0.,1.)
+        face(p,-160,y,z,1890,h-3.5,42.,['735543','836349','74523e'][i],3,WOOD,1.32)
+        for j in range(114):
+            x=u(-1025,702)
+            yy=y+u(-h*.47,h*.47)
+            w=u(5.,62.)
+            d=u(.41,1.37)
+            tone=pick(['82684d','7c624a','6f5240','9a7d5e'])
+            mark(p,x,yy,z+21.21,w,d,.19,tone,WOOD,u(-.084,.079))
+        for side in [-1,1]:
+            for x in [-895.,459.]:
+                yy=y+side*(h*.5-31.)
+                disc(p,x,yy,z+20.,9.9,'412e23',2.,METAL,n=21)
+                disc(p,x,yy,z+22.,7.78,'655e4d',1.,METAL,n=21)
+                mark(p,x,yy,z+23.22,13.86,2.91,.5,'39362a',METAL,u(-1,.5))
+    face(p,-160,310,-149,1511.,41.,4.,'4d372c',19,WOOD,1.)
+    face(p,-160,303,-146,1501.,23.,4.,'564130',10,WOOD,1.)
+    p.finish()
+    # Exercise book and badly folded listening sheets behind the receiver.
+    p=Part('BlueCover')
+    for i in range(6):
+        x=515.+u(-2,2)
+        y=-78.+u(-4,4)
+        face(p,x,y,-136.+i,387.,575.,1.13,'8b876a' if i%2 else 'b7ad8d',2,PAPER,.12,.108)
+    face(p,514,-79,-129,392.,579.,3.1,'4c655f',4,PAPER,.76,.108)
+    for j in [0,1,2]:
+        mark(p,484.+j*4.,-300+j*9.,-126.9,330.,1.57,.61,'879477',PAPER,.108)
+    for i in range(31):
+        mark(p,506.+u(-38,24),u(-250,159),-126.,u(3.,11.),u(.49,1.8),.35,'617369',PAPER,u(-.3,.3))
+    for i in range(3):
+        face(p,-623.+u(-6,6),-84.+u(-6,4),-147.+i*1.3,529.,661.,1.4,pick(['988f71','beb28f','aca17f']),2,PAPER,.26,u(-.22,.18))
+    for j in range(3):
+        y=-316.+6*j
+        mark(p,-711.,y,-142.1,248.,1.64,.6,'746c5a',PAPER,.108)
+    p.finish()
+    p=Part('MendedStrap')
+    # Brown webbing hanging from the side; a strip of linen tape holds an old crack.
+    for y in [-88.,88.]:
+        face(p,401,y,-76.,22.,33.,29.,'514934',5.,METAL,2.)
+        face(p,413,y,-79.,13.,22.,22.,'393325',5.,FABRIC,1.)
+    pts=[]
+    for i in range(43):
+        a=(i/42)*pi
+        pts.append((419+73*sin(a)**.97,-89*cos(a)-32*sin(a)**2,-79-53*sin(a)**.68))
+    for k in range(-6,7):
+        p.pipe([v(x,y+k*.76,z+k*1.56) for x,y,z in pts],1.62*S,'68533a' if k%2 else '524634',FABRIC,7)
+    for k in [-4,4]:
+        p.pipe([v(x,y+k*.76,z+k*1.56+1.63) for x,y,z in pts],.83*S,'938361',FABRIC,7)
+    for x,y,w,h,rot in [(-357,-173,34.,98.,.233),(-349,-167,20.,92.,.294)]:
+        mark(p,x,y,8.2,w,h,1.53,'978462',FABRIC,rot)
+    # Hand-torn strip above the tuning scale; a printed inventory number sits here.
+    for i in range(20):
+        xx=-218.+(i-9.5)*10.31
+        mark(p,xx,-181.1-.021*(xx+218.)+u(-.5,.5),8.96,10.6,u(28.7,33.45),1.65,'aca080' if i%3 else 'aaa07e',PAPER,.024)
+    mark(p,-217.,-165.5,9.92,196.,1.,.6,'746853',PAPER,.018)
+    p.finish()
+    # The empty pencil groove points towards a worn green pencil.
+    p=Part("CopyPencil")
+    for x,length,ra,col,ra2,tag in [(4.,282.,13.,'435b4c',13.,PAINT),(-155.,36.,3.76,'ab8254',13.,WOOD),(-177.,9.,.1,'322c27',4.,PAINT),(150.,18.,14.,'837156',14.,METAL),(166.,13.,12.5,'8d5949',12.,PAINT)]:
+        p.rod(v(x-length*.5,0.,0.),v(x+length*.5,0.,0.),ra*S,col,tag,7,ra2*S)
+    for x in [147,150,156]:
+        p.rod(v(x-1.,0,0),v(x+1.,0,0),14.71*S,'51473b',METAL,10)
+    for j in range(15):mark(p,u(-126.,86.),1.,12.1,u(2.,9.),1.2,.79,'64583b',PAPER)
+    pen=p.finish(v(287.,-303.,-136.))
+    pen.rotation_euler[1]=-.117
 casing()
 speaker()
 controls()
 cable()
+bench()
 output("Receiver06",(-.03,.101,.28),(0.,.034,0.))

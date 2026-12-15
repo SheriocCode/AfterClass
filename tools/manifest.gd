@@ -37,7 +37,7 @@ const ROOMS={
 	"Homeroom06":["tape_deck","回听用的磁带机","play/deck"],
 	"Pocket06":["satchel","校服口袋与十五件旧物，另借用 Oxide06 的磁带","ui/touchable"],
 	"Oxide06":["oxide","倒带用旧磁带、两盘卷芯、半支木铅笔和刻字课桌","ui/oxide"],
-	"Receiver06":["receiver","调频收音机、伸缩天线、指针、旋钮和实体拨片","ui/fm_set"],
+	"Receiver06":["receiver","晚自习试音桌、收音机、旧挎带、天线与可拨动的旋钮","ui/fm_set"],
 	"ReturnDesk06":["desktop","片尾木桌、铁盒、刨花和瓶盖","ui/keepsakes"]}
 const ACTORS=["Xiaoman06","Father06","Xiaoman"]
 const FONTS=["LXGWWenKai-Medium.ttf","SmileySans-Oblique.ttf","LXGWWenKai-OFL.txt","SmileySans-OFL.txt"]
