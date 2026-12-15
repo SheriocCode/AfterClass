@@ -20,10 +20,15 @@ var county=preload("res://scripts/ui/county.gd").new()
 const PERSON=Rect2(539,22,213,67)
 const CHAPTER=Rect2(306,22,211,67)
 const CLOSE=Rect2(1211,680,245,80)
-const ENTER=Rect2(985,568,414,106)
+const ENTER=Rect2(1120,568,287,106)
+const SINGLE=Rect2(1214,574,192,65)
+const REPLAY=Rect2(984,573,229,68)
+var torn=""
+var until=.0
 var thread=false
 var who=0
 var here=""
+var anchor_id=""
 var saved=[]
 var branch=0
 const Book=preload("res://scripts/chapters/timetable.gd")
@@ -59,8 +64,14 @@ func sync(g):
 	branch=0
 	thread=false
 	here=g.phase if not g.ui.title else ""
+	anchor_id=here
 	saved.clear()
-	for item in g.saves.pages:saved.append(item.id)
+	torn=""
+	until=.0
+	var book=g.origin.saves if is_instance_valid(g.origin) else g.saves
+	for item in book.pages:saved.append(item.id)
+	for key in book.written:
+		if not key in saved:saved.append(key)
 	index=-1
 	now=g.read.duplicate()
 	visited.clear()
@@ -73,7 +84,8 @@ func sync(g):
 	if g.ui.title:
 		index=-1
 		if not g.saves.pages.is_empty():
-			var page=g.saves.read_page(g.saves.pages[g.saves.index].id)
+			anchor_id=g.saves.pages[g.saves.index].id
+			var page=g.saves.read_page(anchor_id)
 			if page.has("read"):now=page.read.duplicate()
 		visited.clear()
 		for j in CHAPTERS.size():
@@ -98,14 +110,22 @@ func open(g,plan=false):
 	elif g.saves.pages.is_empty():g.ui.leaf=clampi(g.ui.leaf,0,9)
 	elif not g.saves.pages.is_empty():g.ui.leaf=maxi(0,ThreadBook.root_of(g.saves.pages[g.saves.index].id))
 	if not campus:
-		var here_now=county.opening(here if here!="" or g.saves.pages.is_empty() else g.saves.pages[g.saves.index].id)
-		var choices=stops(g.ui)
-		for j in choices.size():
-			if choices[j][0]==here_now:branch=j
+		branch=nearest_stop(g.ui,county.current)
 	g.get_tree().paused=true
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	time=0.
 	g.ui.journal.rustle()
+
+# A checkpoint may sit between two named stops. Keep the exact page for
+# the town drawing and fold it back onto the preceding chapter stop.
+func nearest_stop(u,id):
+	var list=stops(u)
+	var chapter=ThreadBook.root_of(id)
+	if list.is_empty() or chapter!=u.leaf or chapter<0:return 0
+	var order=Book.CHAPTERS[chapter].split(" ")
+	for j in range(list.size()-1,-1,-1):
+		if order.find(list[j][0])<=order.find(id):return j
+	return 0
 
 func close(g):
 	g.ui.album=false
@@ -178,8 +198,8 @@ func page(g,n):
 		point=county.current_id()
 	elif not campus and not list.is_empty():
 		point=list[clampi(branch,0,list.size()-1)][0]
-		if not thread and branch==0 and here in Book.PAGES and ThreadBook.root_of(here)==g.ui.leaf and not list.any(func(row_info):return row_info[0]==here):
-			point=here
+		if not thread and ThreadBook.root_of(county.current)==g.ui.leaf and branch==nearest_stop(g.ui,county.current):
+			point=county.current
 	var from_town=county.active
 	var from_here=near.active
 	campus=n==2
@@ -191,15 +211,54 @@ func page(g,n):
 	elif county.active:county.enter(self,point)
 	elif n==0 and point!="west" and (from_town or from_here):
 		g.ui.leaf=maxi(0,ThreadBook.root_of(point))
-		list=stops(g.ui)
-		for j in list.size():
-			if list[j][0]==point:branch=j
+		branch=nearest_stop(g.ui,point)
 	g.ui.journal.rustle()
+
+func selected_id(u):
+	if near.active or campus:return ""
+	if county.active:return county.current_id()
+	var pages=stops(u)
+	if pages.is_empty():return ""
+	return pages[clampi(branch,0,pages.size()-1)][0]
+
+func again(g):
+	var id=selected_id(g.ui)
+	if id not in saved:return
+	var book=g.origin.saves if is_instance_valid(g.origin) else g.saves
+	var data=book.read_page(id)
+	if data.is_empty():
+		torn=id
+		until=time+3.23
+		return
+	close(g)
+	g.revisit_chapter(ThreadBook.root_of(id),id,data,book.recovered)
+
+func bookmark(u,p,key):
+	if key not in saved:return
+	var paper=Color("db977d")
+	u.draw_colored_polygon(PackedVector2Array([p+Vector2(-4,-9),p+Vector2(5,-8),p+Vector2(4,9),p+Vector2(.66,4),p+Vector2(-5,8)]),paper)
+	u.draw_line(p+Vector2(-3,-6),p+Vector2(5,-5),Color("6f423a"),1.,true)
+
+func replay_ink(u,mouse):
+	var id=selected_id(u)
+	if id not in saved:return false
+	var point=Vector2(1013,620)
+	bookmark(u,point+Vector2(-16,-9),id)
+	var faded=Color("e8b590")
+	mark(u,"R    读我的书签",point,26,LIT if REPLAY.has_point(mouse) else faded)
+	mark(u,"E    单独选读",Vector2(1394,620),26,LIT if SINGLE.has_point(mouse) else MILK,2)
+	var hint="两种选读都不会改动存档" if mode==1 or mode==2 and not u.can_return else "选读不改存档    ·    退格回原处"
+	if torn==id and time<until:hint="这页受潮了。还可以单独选读。"
+	mark(u,hint,Vector2(1394,664),21,FAR,2,414,u.press.narrow)
+	return true
 
 func input(g,ev,k,click):
 	var u=g.ui
 	if k in [KEY_ESCAPE,KEY_M] or ev is InputEventMouseButton and ev.button_index==MOUSE_BUTTON_RIGHT and ev.pressed:
 		close(g)
+		return
+	if k==KEY_R or click and REPLAY.has_point(takeoff(u).affine_inverse()*ev.position) and selected_id(u) in saved:
+		again(g)
 		return
 	if k==KEY_N and can_look:
 		if near.active:close(g)
@@ -238,7 +297,7 @@ func input(g,ev,k,click):
 			if CLOSE.has_point(p):close(g);return
 			if TOWN.has_point(p):page(g,0 if county.active else 3);return
 			if can_look and AROUND.has_point(p):page(g,4);return
-			if not county.active and not near.active and ENTER.has_point(p):act(g);return
+			if not county.active and not near.active and (SINGLE if selected_id(u) in saved else ENTER).has_point(p):act(g);return
 			if CAMPUS.has_point(p):page(g,0 if campus else 2);return
 			if PERSON.has_point(p):page(g,0 if thread else 1);return
 			if CHAPTER.has_point(p):page(g,0);return
@@ -455,6 +514,7 @@ func route(u):
 			strand(u,pos,pos+off,Color("d3bf9285"),13.)
 			u.draw_circle(pos+off,2.7,LIT,true,-1,true)
 		station(u,pos,active,seen)
+		bookmark(u,pos+Vector2(23,6),at)
 		mark(u,name,pos-Vector2(0,29),29 if active else 24,LIT if active else MILK,1,width)
 		if at==here:mark(u,"此刻",pos+Vector2(-6,36),19,LIT,1)
 		var obj=county.KEEPS.get(at,"")
@@ -543,8 +603,9 @@ func draw(u):
 		else:route(u)
 		var head="去"+ROOMS[site][0] if campus else ("翻看西楼" if not thread and u.leaf==10 else "从这里读起")
 		var foot="按 X 回原处" if campus else ("选读不会改动存档" if mode==1 or mode==2 and not u.can_return else "选读期间按退格可回原处")
-		mark(u,"E    "+head,Vector2(1394,606),29,MILK if not ENTER.has_point(cursor) else LIT,2)
-		mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
+		if not replay_ink(u,cursor):
+			mark(u,"E    "+head,Vector2(1394,606),29,MILK if not ENTER.has_point(cursor) else LIT,2)
+			mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
 		help="方向键     选地方" if campus else (("← →    换人" if thread else "← →    换章")+"           ↑ ↓    选片段           实心  ·  到过")
 	mark(u,"X   回原处" if wet else "X   去西楼",Vector2(29,737),22,FAR,0,286,d.narrow)
 	mark(u,help,Vector2(728,737),22,FAR,1,789,d.narrow)

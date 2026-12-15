@@ -78,6 +78,7 @@ if ($Captures -or $ReviewOnly) {
         arrive='ARRIVAL_PASS 2'
         threads='THREADS_PASS 7'
         county='COUNTY_PASS'
+        personal='MAP_CLIP_PASS'
         comfort='COMFORT_PASS'
         stations='STATION_RETURN_PASS'
         receiver='RADIO_PASS'
@@ -141,6 +142,7 @@ Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) @('RESUME_
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @('ROUTE_BOOK_PASS 35','STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
+Invoke-GodotCheck 'personal' ($head + @('1100','--script','res://tests/personal.gd','--','--west')) @('MAP_CLIP_PASS') -Source
 Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @('THREADS_PASS 7')
 Invoke-GodotCheck 'west' ($head + @('6500','--script','res://tests/west_walk.gd','--','--west')) @('WEST_ALL_OK')
 Invoke-GodotCheck 'title' @('--quit-after','95','--','--photos') @('LINE7_OK','EAST_GATE_OK','OpenGL')

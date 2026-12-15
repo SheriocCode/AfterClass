@@ -9,10 +9,13 @@ var recovered=false
 var index=0
 var last_page=""
 var pages=[]
+# A bookmark just written in the active run is not in the title index yet.
+var written=[]
 
 func scan(g,qa):
 	if qa:prefix="user://afterclass06_test_"
 	pages.clear()
+	written.clear()
 	index=0
 	g.ui.resume_label=""
 	g.ui.sleeve.attach(self)
@@ -143,6 +146,7 @@ func write_data(g,data):
 	var path=prefix+data.id+".dat"
 	var rotate=FileAccess.file_exists(path) and not read_file(path,data.id,false,false).is_empty()
 	if Record.write(path,data,rotate):
+		if data.id not in written:written.append(data.id)
 		g.ui.bookmark=PAGES[data.id]
 		last_page=data.id
 		return
@@ -154,20 +158,25 @@ func resume(g):
 	if data.is_empty():
 		g.ui.resume_label="无法读取这一页，请换一页"
 		return
+	restore_data(g,data)
+	g.ui.tip(("已找回上一份   " if recovered else "")+g.ui.bookmark+"    ·    Tab 回看",5. if recovered else 3.)
+
+func restore_data(g,data,as_guest=false):
+	# The scene preview owns its own copy of every mutable record.
+	g.ui.side_trip=as_guest
 	g.heard=data.heard
 	g.truth=data.truth
 	g.praised=data.praised
 	g.wish=data.wish
 	g.ui.history=data.history.duplicate(true)
-	g.read=data.read.duplicate()
+	g.read=data.read.duplicate(true)
 	g.ui.replay.picked=g.read.underline.duplicate() if g.ui.replay.safe_quote(g.read.get("underline")) else []
 	g.ui.title=false
 	g.ui.bookmark=PAGES[data.id]
-	last_page=data.id
+	last_page="" if as_guest else data.id
 	g.mist.marks.set_data(512,640,false,Image.FORMAT_RGBA8,data.marks)
 	g.mist.tex.update(g.mist.marks)
 	restore(g,data.id)
-	g.ui.tip(("已找回上一份   " if recovered else "")+g.ui.bookmark+"    ·    Tab 回看",5. if recovered else 3.)
 	if not g.testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func preview(g,id):

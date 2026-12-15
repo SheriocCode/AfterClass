@@ -249,19 +249,19 @@ func go_west(target):
 
 # Selected chapters play in their own scene. Keep the real scene in memory
 # so even an unsaved spot, drawing and dialogue history can be restored.
-func revisit_chapter(ch,where=""):
+func revisit_chapter(ch,where="",snapshot={},from_backup=false):
 	if locked:return
 	locked=true
 	ui.hint_time=0.
-	open_preview.call_deferred(ch,where)
+	open_preview.call_deferred(ch,where,snapshot,from_backup)
 
-func open_preview(ch,where=""):
+func open_preview(ch,where="",snapshot={},from_backup=false):
 	var tree=get_tree()
 	var swapped=get_script().new()
 	swapped.preview_save=true
-	swapped.origin=origin if ui.side_trip else self
+	var old=ui.side_trip and (snapshot.is_empty() or origin!=null)
+	swapped.origin=origin if old else self
 	origin=null
-	var old=ui.side_trip
 	var baseline=tree.current_scene==self
 	score.hand_off(self,swapped.score)
 	tree.root.remove_child(self)
@@ -271,8 +271,13 @@ func open_preview(ch,where=""):
 	swapped.testing=testing
 	swapped.score.copy_preferences(self,swapped)
 	swapped.ui.can_return=swapped.origin!=null
-	swapped.saves.preview(swapped,ui.CONTENTS[ch][0] if where=="" else where)
-	if swapped.ui.can_return:swapped.ui.tip("选读    ·    退格键可回到刚才的位置",5.)
+	if snapshot.is_empty():
+		swapped.saves.preview(swapped,ui.CONTENTS[ch][0] if where=="" else where)
+		if swapped.ui.can_return:swapped.ui.tip("选读    ·    退格键可回到刚才的位置",5.)
+	else:
+		swapped.saves.restore_data(swapped,snapshot,true)
+		var head="借用备份" if from_backup else "当时的书签"
+		swapped.ui.tip(head+"    ·    选读不改档    ·    退格返回",6.)
 
 func resume_preview():
 	if not origin:return

@@ -41,7 +41,6 @@ const RIVER=[Vector2(623,106),Vector2(673,144),Vector2(697,196),Vector2(720,263)
 const WALL=[Vector2(49,144),Vector2(233,116),Vector2(568,134),Vector2(632,159),Vector2(664,280),Vector2(690,393)]
 const SIDE=[Vector2(684,447),Vector2(570,506),Vector2(316,534),Vector2(110,552),Vector2(64,357),Vector2(49,144)]
 const STREET=[Vector2(46,661),Vector2(142,612),Vector2(287,605),Vector2(363,623),Vector2(446,605),Vector2(562,564),Vector2(633,568),Vector2(708,498),Vector2(778,526),Vector2(894,572)]
-const END=Rect2(996,590,427,91)
 var active=false
 var belonging=""
 var stuck_to=""
@@ -88,7 +87,7 @@ func opening(page):
 func sync(a):
 	active=false
 	focus=-1
-	current=opening(a.here)
+	current=opening(a.anchor_id)
 	home=WEST if a.wet else pick(current).x
 	inked.clear()
 	for i in PLACES.size():
@@ -151,7 +150,7 @@ func input(g,a,ev,k,click,p):
 		a.close(g)
 		g.ui.pocket.open(g,belonging)
 		return
-	if k in [KEY_E,KEY_ENTER,KEY_SPACE] or click and END.has_point(p):
+	if k in [KEY_E,KEY_ENTER,KEY_SPACE] or click and (a.SINGLE if current_id() in a.saved else a.ENTER).has_point(p):
 		board(g,a)
 		return
 	var amount=0
@@ -426,7 +425,8 @@ func draw(u,a,mouse):
 		u.draw_circle(at,7.6,INK,true,-1,true)
 		u.draw_circle(at,5.24,ink,on,-1. if on else 1.68,true)
 		a.mark(u,m[0],label,29 if hot else 25,ink,1)
-		if j==home:a.mark(u,"我",at+YOU[j],19,Color("ffbd8c"),1)
+		if j==home and a.mode!=1:a.mark(u,"我",at+YOU[j],19,Color("ffbd8c"),1)
+		elif j==home and a.anchor_id!="":a.bookmark(u,at+YOU[j],a.anchor_id)
 	var notes=PLACES[place]
 	var list=lines[place]
 	a.mark(u,notes[0],Vector2(1019,146),38,WINDOW)
@@ -441,8 +441,9 @@ func draw(u,a,mouse):
 		var ink=WINDOW if j==selected else CHALK
 		a.mark(u,dates[key],pt+Vector2(4,-1),20,Color(ink,.88),0,84,d.narrow)
 		a.mark(u,list[j][1],pt+Vector2(108,0),27 if j==selected else 24,ink,0,240)
-		if a.here==key:a.mark(u,"此刻",pt+Vector2(371,0),19,WINDOW,2)
-		elif a.now.has(key) or key in a.saved:u.draw_circle(pt+Vector2(356,-7),3.91,HAZY,true,-1,true)
+		if a.here==key:a.mark(u,"此刻",pt+Vector2(363,0),19,WINDOW,2)
+		if key in a.saved:a.bookmark(u,pt+Vector2(378,-8),key)
+		elif a.now.has(key):u.draw_circle(pt+Vector2(378,-7),3.91,HAZY,true,-1,true)
 	var pos=Vector2(1022,564)
 	if tip.length()>16:
 		var cut=tip.find("。")+1
@@ -451,7 +452,8 @@ func draw(u,a,mouse):
 			a.mark(u,tip.left(cut),pos-Vector2(0,29),23,CHALK,0,395)
 			tip=tip.substr(cut)
 	a.mark(u,tip,pos,23,CHALK,0,397)
-	var press=END.has_point(mouse)
+	if a.replay_ink(u,mouse):return
+	var press=a.ENTER.has_point(mouse)
 	a.mark(u,"E    "+("翻开西楼" if place==WEST else "从这里读起"),Vector2(1394,623),29,WINDOW if press else CHALK,2)
 	var hint="按 X 可以回来" if place==WEST else ("选读不会改动存档" if a.mode==1 or a.mode==2 and not u.can_return else "选读期间按退格可回原处")
 	a.mark(u,hint,Vector2(1394,663),20,HAZY,2,407,d.narrow)
