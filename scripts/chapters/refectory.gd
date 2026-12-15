@@ -21,7 +21,7 @@ const TARGETS={
 	"lostlist":[CENTER+Vector3(7.611,2.141,9.219),"读窗口调价单","",2.36],
 	"twocents":[CENTER+Vector3(-9.13,1.884,-5.541),"看小黑板","",2.282]}
 const LESS=Vector3(-.098,.126,-.023)
-const COST=["2.00","2.50","1.50"]
+const COST=["0.60","1.00","0.50"]
 var root
 var nodes={}
 var board=[]
@@ -83,7 +83,7 @@ func build(g):
 	tray.hide()
 	ticket=nodes.GreenCard
 	add_text(g,"餐    卡",.17,.051,.047,.009,"253674",.174,-PI*.5,ticket,g.ui.press.hand)
-	add_text(g,"北城一中",.177,.051,.022,.0076,"ffedaf",.174,-PI*.5,ticket)
+	add_text(g,"县第一中学",.177,.051,.022,.0076,"ffedaf",.174,-PI*.5,ticket)
 	soup_vapor=steam(g,-.098,.284,-.023,.117,.332,.298,tray)
 	water=w.lamp(.154,.396,.371,.144,"ffe9bb",.7,tray)
 	water.shadow_enabled=false
@@ -92,12 +92,12 @@ func build(g):
 	queue_card.material_override.set_shader_parameter("region",3)
 	queue_card.position=CARD
 	queue_card.rotation.y=-1.373
-	add_text(g,"北城一中    餐卡",0.,.00193,-.012,.0092,"fef6d1",0.,-PI*.5,queue_card)
+	add_text(g,"县第一中学    餐卡",0.,.00193,-.012,.0092,"fef6d1",0.,-PI*.5,queue_card)
 	add_text(g,"BC    190245",.009,.00195,.011,.0063,"103941",0.,-PI*.5,queue_card,g.ui.press.mono)
 	var sticker=w.pivot(Vector3.ZERO,queue_card)
 	sticker.rotation.x=PI
 	for i in 3:
-		add_text(g,["周一     6.00","周二     6.00","周三     8.50"][i],-.006,.00217,.0142*(i-1),.0077,"2d4055",[-.026,.032,-.042][i],-PI*.5,sticker,g.ui.press.hand)
+		add_text(g,["周一     2.00","周二     2.00","周三     3.50"][i],-.006,.00217,.0142*(i-1),.0077,"2d4055",[-.026,.032,-.042][i],-PI*.5,sticker,g.ui.press.hand)
 	# The glass panels cast no false shadows. They aren't scored or collectible.
 	tables(g)
 	write_walls(g)
@@ -171,7 +171,7 @@ func write_walls(g):
 		add_text(g,"刷 卡",x+.559,1.223,-5.186,.035,"fff1c1")
 		add_text(g,["吃多少，买多少","请自备餐具","一人一卡"][k],x+1.725,.648,-5.217,.117,"e5e3bb")
 		add_text(g,"排 队 提 醒",x-1.763,.653,-5.17,.072,"ffeac1")
-		add_text(g,"取餐时戴口罩\n\n排队间隔一米",x-1.765,.432,-5.194,.06,"613521",.0,.0,root,h)
+		add_text(g,"买饭请排队\n\n自带搪瓷缸",x-1.765,.432,-5.194,.06,"613521",.0,.0,root,h)
 		for j in range(4):
 			var stock=[["拌汤","烙饼","加鸡蛋","小菜"],["豆腐脑","油条","茶叶蛋","丸子"],["小米粥","馒头","花卷","咸菜"]][k][j]
 			var cost=[["1.0","1.0","1.0","0.5"],["1.5","1.0","1.5","0.5"],["0.5","1.0","1.0","0.5"]][k][j]
@@ -184,14 +184,14 @@ func write_walls(g):
 	for s in [-1,1]:
 		add_text(g,"本 周 供 应" if s<0 else "温 馨 提 示",9.244*s,2.534,-5.457,.148,"fdde96",.0,.0,root,h)
 		for j in range(5):
-			var line=["早上七点开","烙饼拌汤","黄米面油糕","豆面抿须儿","周六也开"] if s<0 else ["饭卡挂失","捡到饭卡","请交给左侧","一号窗口","别发班群"]
+			var line=["早上七点开","烙饼拌汤","黄米面油糕","豆面抿须儿","周六也开"] if s<0 else ["饭卡挂失","捡到饭卡","请交给左侧","一号窗口","报上学号"]
 			add_text(g,line[j],9.244*s,2.381-j*.241,-5.452,.121,"ebebb9",.0,.0,root,h)
 	for x in [-4.115,4.115]:
 		for z in [.74,5.813]:
 			for side in [-1,1]:add_text(g,"单\n向\n就\n座" if side<0 else "节\n约\n粮\n食",x,2.548,z+.273*side,.111,"ece6c6",PI if side<0 else 0.)
 	add_text(g,"东    门        教  学  楼   →",9.366,2.686,-.828,.308,"f7f0cd",-PI*.5)
 	add_text(g,"安 全 出 口   ↑",9.268,3.231,-.806,.151,"91fec1",-PI*.5)
-	add_text(g,"北城一中     一 食 堂     失 物 招 领",0,3.087,9.264,.432,"ffe1a6",PI)
+	add_text(g,"县第一中学     一 食 堂     失 物 招 领",0,3.087,9.264,.432,"ffe1a6",PI)
 	add_text(g,"餐    具    回    收",9.441,2.401,5.066,.338,"fae9bb",-PI*.5)
 	add_text(g,"餐 费 调 整 告 知 书",7.578,2.552,9.18,.118,"f6d594",PI)
 	for i in 5:
@@ -549,7 +549,7 @@ func side_story(g,id):
 			remember(g,CARD+Vector3(-.08,-1.389,0.),CARD-Vector3(0.,.013,0.),31.)
 			g.snd.fx("tin",-16,.64)
 			var opening="周远|就是黑板上那张。背后果然有一串数字。" if g.read.has("lanyard") else "周远|有张饭卡，背面贴着胶布。"
-			return [opening,"!flip_meal_card","周远|周一，六块。周二，六块。周三，八块五。",
+			return [opening,"!flip_meal_card","周远|周一，两块。周二，两块。周三，三块五。",
 				"食堂阿姨|别对着光看啦，替人家留点儿秘密。","周远|我朝反面扣好，推了过去。",
 				"食堂阿姨|周三有炸鸡腿，连我都记着。你猜怎么着，买完了拿回去，得让全宿舍一人掰一口。"]
 		"lostlist":

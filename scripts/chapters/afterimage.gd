@@ -86,7 +86,7 @@ func begin(g):
 	g.room.sun.hide()
 	g.room.show()
 	g.room.fan_setting=.467
-	g.term.page_date("十月","16","星期五","我 的 理 想")
+	g.term.page_date("十月","13","星期五","我 的 理 想")
 	g.term.set_board("明 天 交 作 文","《 我 的 理 想 》    不 少 于 八 百 字","值日生\n────\n赵小满\n周 远")
 	if feed:feed.render_target_update_mode=SubViewport.UPDATE_ALWAYS
 	g.snd.fx("tin",-20,1.28)
@@ -178,11 +178,11 @@ func finish(g,index):
 	if index>=0:
 		# There is no network action. These are choices in the fiction.
 		g.read.recent_to="class" if index==0 else "me"
-		g.read.recent_era=2020 if old else 2026
+		g.read.recent_era=2000 if old else 2006
 		g.read.recent_frame=place
 		if texture:g.read.recent_pixels=texture.get_image().get_data()
 		g.saves.remember_walk(g)
-		g.ui.tip("三班同学群  ·  王杰正在输入……" if index==0 else "我把这张照片留给了自己。",4.3)
+		g.ui.tip("洗出来，给三班留一张。" if index==0 else "我把这张照片留给了自己。",4.3)
 		g.snd.fx("charge" if g.snd.bank.has("charge") else "tick",-17,.819)
 	texture=null
 	g.update_target()
@@ -206,7 +206,7 @@ func input(g,ev,k,click):
 		elif ev is InputEventMouse:
 			var q=ev.position-g.ui.size*.5
 			for i in 3:
-				if [FIRST,SECOND,AGAIN][i].has_point(q) or (click and i==confirm and q.distance_to(Vector2(473,0))<=37.):
+				if [FIRST,SECOND,AGAIN][i].has_point(q):
 					confirm=i
 					if click:
 						if i==2:again(g)
@@ -227,15 +227,15 @@ func input(g,ev,k,click):
 
 func echo(g):
 	var destination=g.read.get("recent_to","")
-	var era=g.read.get("recent_era",2026)
+	var era=g.read.get("recent_era",2006)
 	var subject_id=g.read.get("recent_frame","free")
 	if destination=="":
-		return ["王杰|算了啊，别拍了。你一发过来，他们又得开一遍同学会。",
-			"周远|我就在输入框里打了两个字。到了。"]
+		return ["王杰|算了啊，别拍了。你一寄过来，他们又得开一遍同学会。",
+			"周远|我在短信里回了两个字。到了。"]
 	if destination=="me":
-		return ["王杰|你进去了没？","周远|嗯。","王杰|够了，不用拍了，大家在猜你还认不认得路。","周远|我把那张照片加进了收藏。"]
-	var lines=["三班同学群|你发了一张照片。"]
-	if era==2020:
+		return ["王杰|你进去了没？","周远|嗯。","王杰|够了，不用拍了，大家在猜你还认不认得路。","周远|我把照片塞进邮册。硬币、烟标、邮票。又多了样收藏。"]
+	var lines=["周远|那晚回到家，拨号拨了三次。总算把照片贴到了班级同学录上。"]
+	if era==2000:
 		lines+=["王杰|你等会儿。你从哪儿翻出来的老照片？",
 			"周远|刚拍的啊。","王杰|……那把风扇还转着呢？"]
 	match subject_id:
@@ -244,7 +244,7 @@ func echo(g):
 				"周远|用记号笔写了六个字。","李佳|「关声音，按两次」。"]
 		"board":
 			lines+=["王杰|谁记得那块黑板擦往哪儿一拍就能掉一堆灰？",
-				"赵小满|左下。","周远|班群里弹出一只黄猫的头像。隔了四年，还是那张。"]
+				"赵小满|左下。","周远|名字边上还是那只黄猫。隔了四年，左耳朵上又添了一颗星。"]
 		"fog":
 			lines+=["李佳|咱们班玻璃上，冬天老有一辆车。","王杰|我天天擦，第二天又有。","周远|我俩轮着画的。"]
 		"paper":
@@ -257,9 +257,6 @@ func echo(g):
 			lines+=["王杰|有谁一进门就知道自己坐哪儿的？","周远|屏幕上冒出来一串位置。好几个人坐的都是同一张椅子。"]
 	return lines
 
-func box(u,rect,c,r=9):
-	u.pass_card.cardrect(u,rect,c,r)
-
 func readout(u,text,p,size,ink,font=null,crop=0):
 	u.press.print_ink(u,text,p,size,ink,font if font else u.press.hand,1,1,crop)
 
@@ -269,19 +266,9 @@ func draw(u):
 	var lift=59.*exp(-age*15.)
 	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.64,u.size.x,u.size.y*.36),false)
 	u.draw_set_transform(base+Vector2(0,lift))
-	var ink=Color("151d20")
-	var glass=Color("151f25")
-	# A cheap bumper case. Gold paint left around the buttons.
-	box(u,Rect2(-521,-245,1052,528),Color("000e1696"),64)
-	for x in [-362,-253,228]:
-		box(u,Rect2(x,-269,92,16),Color("8f8c76"),8)
-	box(u,Rect2(-534,-263,1068,538),Color("102127"),64)
-	box(u,Rect2(-534,-266,1068,530),Color("878770"),63)
-	box(u,Rect2(-531,-265,1062,526),Color("b2a88e"),62)
-	box(u,Rect2(-527,-261,1054,518),Color("283034"),59)
-	box(u,Rect2(-521,-257,1042,510),Color("0b1014"),57)
-	box(u,Rect2(-512,-251,1024,497),glass,52)
-	var c=Vector2(473,0)
+	# A 2006 compact camera. The room itself fills the finder. No phone bezel.
+	u.draw_rect(Rect2(-base-Vector2(0,lift),u.size),Color("101819cc"))
+	for i in 3:u.draw_rect(GLASS.grow(4.+3.*i),Color("020b12a7"),false,3.)
 	var t=texture if frozen else (feed.get_texture() if feed else null)
 	if t:
 		u.draw_texture_rect(t,GLASS,false,Color("eee7d9") if old else Color("dae1df"))
@@ -299,45 +286,28 @@ func draw(u):
 		if fade>.001:
 			u.draw_rect(GLASS,Color(.01,.018,.015,fade*.69))
 		if frozen and tick>0.:u.draw_rect(GLASS,Color(.943,.963,.89,tick*(.088 if u.dim_flash else .973)))
-	var y="2020.10.16" if old else "2026.06"
+	var y="2000.10.13" if old else "2006.06"
 	d.print_ink(u,y,Vector2(-395,-194),22,INK,d.mono,0,2)
 	var stamp="高 二 三 班" if old else "旧 教 学 楼"
 	d.print_ink(u,stamp,Vector2(-396,-158),21,INK,d.hand,0,2)
-	var w=Color("f8ffdf")
-	d.box(u,Vector2(353,-213),Vector2(43,17),w,1.6)
-	d.box(u,Vector2(397,-208),Vector2(3,7),w)
-	d.box(u,Vector2(356,-210),Vector2(11,11),Color("f2a572"))
-	# The fitted glass has a crack on the bezel, away from the subject.
-	for side in [-1,1]:
-		var crack=Vector2(453*side,218)
-		for j in 3:
-			var n=crack+Vector2((23.-j*14.)*side,-15*j)
-			d.rule(u,crack,n,Color("d6d2b85b"),1.2)
-			d.rule(u,n,n+Vector2(33*side,-7.*j),Color("dee2d137"),1.)
-	u.draw_circle(Vector2(-481,-104),14.,Color("070d12"),true,-1.,true)
-	u.draw_circle(Vector2(-482,-106),7.,Color("213542"),true,-1.,true)
-	u.draw_circle(Vector2(-484,-108),2.,Color("769090"))
-	box(u,Rect2(-485,-71,7,142),ink)
-	for j in 16:d.rule(u,Vector2(-485,j*9-70),Vector2(-479,j*9-67),Color("061419"),1.8)
-	var circle=Color("fbf3e1")
-	u.draw_arc(c,35.,0.,TAU,64,circle,3.6,true)
-	u.draw_circle(c,28.,circle if not frozen else GREEN,true,-1.,true)
-	if frozen:u.draw_polyline(PackedVector2Array([c+Vector2(-14,-2),c+Vector2(-4,9),c+Vector2(15,-10)]),ink,4.,true)
-	else:u.draw_circle(c,20.,Color("e6e5d4"),true,-1.,true)
-	u.draw_set_transform(base+Vector2(473,-114+lift),PI*.5)
-	readout(u,"实况" if not frozen else "预览",Vector2(0,9),21,GOLD,d.narrow)
-	u.draw_set_transform(base+Vector2(473,117+lift),PI*.5)
-	readout(u,"1 ×",Vector2(0,9),21,INK,d.mono)
+	var w=Color("d4d2b9")
+	readout(u,"PLAY" if frozen else "AUTO",Vector2(353,-193),20,w,d.mono)
+	readout(u,"1 / 60      F 2.8",Vector2(-282,211),18,w,d.mono)
+	readout(u,"037",Vector2(363,211),19,w,d.mono)
+	for a in [-1,1]:
+		for b in [-1,1]:
+			var pin=GLASS.size*.5*Vector2(a,b)
+			u.draw_polyline(PackedVector2Array([pin-Vector2(a*23,0),pin,pin-Vector2(0,b*23)]),w,1.5,true)
 	u.draw_set_transform(base)
 	if frozen:
 		for i in 3:
 			var area=[FIRST,SECOND,AGAIN][i]
 			var p=area.get_center()
 			var col=GOLD if i==confirm else INK
-			readout(u,["1    发到三班同学群","2    留给自己","R    重拍"][i],p+Vector2(0,9),26,col)
+			readout(u,["1    贴在班级同学录上","2    留给自己","R    重拍"][i],p+Vector2(0,9),26,col)
 			if i==confirm:d.rule(u,p+Vector2(-68,23),p+Vector2(71,21),GOLD,1.54)
-		readout(u,"F    放下手机        这张照片拍的是   ·   "+TITLE.get(place,"三班"),Vector2(0,396),22,GREEN,d.narrow)
+		readout(u,"F    放下相机        这张照片拍的是   ·   "+TITLE.get(place,"三班"),Vector2(0,396),22,GREEN,d.narrow)
 	else:
 		readout(u,"E    拍一张             右键 / R    换个年份             F    收起来",Vector2(0,343),25,INK)
-		readout(u,"王杰    「老楼还在吗？给群里拍一张呗。」",Vector2(0,398),23,GREEN)
+		readout(u,"王杰    「老楼还在吗？帮拍张照吧。」",Vector2(0,398),23,GREEN)
 	u.draw_set_transform(Vector2.ZERO)

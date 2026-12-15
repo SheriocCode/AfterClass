@@ -97,7 +97,7 @@ func set_print(g):
 	emulsion.albedo_color=Color("faebd1")
 	card.material_override=emulsion
 	var byline="周 赵 远 满" if g.read.has("byline") else ("筷 子" if g.read.has("stapler") else "高 三 （ 三 ） 班")
-	w.ink("2022 . 6      北城东门       "+byline,.0,.0021,.061,.00665,"473729",0,-PI*.5,on_desk).shaded=false
+	w.ink("2002 . 6      县中东门       "+byline,.0,.0021,.061,.00665,"473729",0,-PI*.5,on_desk).shaded=false
 	print("PRINT_OK ",data.size())
 
 func reveal(g):

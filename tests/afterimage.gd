@@ -77,7 +77,7 @@ func run():
 	tap(KEY_E)
 	await wait_frames(17)
 	tap(KEY_2)
-	assert(g.read.recent_to=="me" and g.read.recent_era==2026)
+	assert(g.read.recent_to=="me" and g.read.recent_era==2006)
 	assert(f.echo(g)[-1].contains("收藏") and FileAccess.get_sha256(path)==prev)
 	for k in ["recent_to","recent_era","recent_pixels","recent_frame"]:g.read.erase(k)
 	g.ui.side_trip=false
@@ -92,7 +92,7 @@ func run():
 	await wait_frames(32)
 	click(u.size*.5+f.FIRST.get_center())
 	assert(not g.focusing and not u.game and g.room.visible==show_earlier)
-	assert(not f.allowed(g) and g.read.recent_frame=="board" and g.read.recent_to=="class" and g.read.recent_era==2020)
+	assert(not f.allowed(g) and g.read.recent_frame=="board" and g.read.recent_to=="class" and g.read.recent_era==2000)
 	assert(f.echo(g)[-2].contains("左下"))
 	var check=g.saves.read_page("lastdesk")
 	assert(check.read.recent_frame=="board" and check.read.recent_to=="class")

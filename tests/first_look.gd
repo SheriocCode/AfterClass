@@ -23,9 +23,9 @@ func frame(id="",n=5):
 		assert(pic.save_png("res://.test/first_"+id+".png")==OK)
 func run():
 	assert(DisplayServer.get_name()!="headless")
-	var boot=ProjectSettings.get_setting("application/boot_splash/image")
+	assert(not ProjectSettings.get_setting("application/boot_splash/show_image",true))
 	var app=ProjectSettings.get_setting("application/config/icon")
-	for path in [boot,app]:
+	for path in [app]:
 		var art=Image.new()
 		assert(art.load_png_from_buffer(FileAccess.get_file_as_bytes(path))==OK)
 		assert(art.get_width()>=256)

@@ -1,5 +1,5 @@
 extends RefCounted
-# The 2020 playground and the primary school share a track. A flip of the same
+# The 2000 playground and the primary school share a track. A flip of the same
 # cassette changes the attendance sheet, never the listener's position.
 const CENTER=Vector3(310,0,0)
 const STONE=Vector3(309.597,.83,-1.56)
@@ -205,7 +205,7 @@ func swap(g,new_band,manual=true):
 	if manual:
 		g.snd.fx("rewind",-14,2.2 if old else 1.687)
 		g.ui.flash=.24
-		g.ui.band="B 面     早 读    2012    07:10" if old else "A 面     家长会    2020    00:37"
+		g.ui.band="B 面     早 读    1992    07:10" if old else "A 面     家长会    2000    00:37"
 		g.ui.band_time=3.4
 		g.ui.hint_time=0
 		g.update_target()
@@ -264,7 +264,7 @@ func event(g,cmd):
 			g.focusing=false
 			g.eye.fov=66.
 			tape.hide()
-			g.ui.band="A 面     家长会    2020    00:37"
+			g.ui.band="A 面     家长会    2000    00:37"
 			g.ui.band_time=3.
 			g.place(CENTER+Vector3(.793,0,-1.217),START+Vector3.UP)
 			g.ui.tip("F    翻到 B 面，找回那个早晨",6.)

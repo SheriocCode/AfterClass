@@ -1,4 +1,4 @@
-"""Small studies on 2020 classroom desks. Units are metres. Each arrangement
+"""Small studies on 2000 classroom desks. Units are metres. Each arrangement
 shares a single material and is instanced in a few different places in Godot."""
 from pathlib import Path
 import sys
@@ -93,17 +93,25 @@ def page(p,x,z,a,form=True,c='ded4bc',y=0):
             dash(-.023,.051*j-.053,.098,.002,'72827e')
     return y+.003
 
-def mask(p,x,z,a):
-    p.start((x,.004,z),a)
-    for s in [-1,1]:
-        p.pipe([(s*.079,0,-.038),(s*.111,-.001,-.045),(s*.129,-.002,-.019),
-                (s*.137,-.002,.024),(s*.12,-.002,.043),(s*.081,0,.04)],.00155,'dcdbca',FABRIC,4)
-    p.slab(0,.001,0,.166,.003,.093,'8db4b8',FABRIC,.004,.001,steps=1)
+def cassette(p,x,z,a):
+    # Two reels under a cream language-lab label. A loose end pokes past the case.
+    p.start((x,.002,z),a)
+    p.slab(0,.005,.0,.103,.011,.065,'41474c',PAINT,.003,.001)
+    p.box(0,.011,.0,.094,.001,.046,'d2cba6',PAPER)
+    p.box(0,.0116,-.016,.09,.001,.007,'ac4336',PAPER)
+    p.slab(0,.012,.0,.071,.0015,.018,'454340',PAINT,.005,.0004)
     for i in [-1,1]:
-        p.box(0,.003,i*.042,.16,.001,.005,'c1cfc8',FABRIC)
-        p.box(i*.077,.003,0,.005,.001,.093,'d1d1be',FABRIC)
-    for i in range(-1,2):
-        p.box(0,.0035,.019*i,.147,.0018,.014,'aec9c7',FABRIC,(.17,0,0))
+        p.rod((i*.021,.012,-.001),(i*.021,.014,-.001),.0076,'c7c3a9',PAINT,9)
+        p.rod((i*.021,.014,-.001),(i*.021,.0145,-.001),.0046,'343638',PAINT,6)
+        p.rod((i*.045,.01,.027),(i*.045,.012,.027),.0019,'918875',METAL,7)
+    p.box(0,.012,.017,.061,.002,.002,'576463',PAPER)
+    p.box(0,.011,.028,.071,.003,.009,'212829')
+    p.pipe([(-.026,.007,.033),(-.036,.006,.046),(-.042,.001,.063),(-.064,.001,.067),(-.076,.001,.058),(-.065,.001,.047),(-.032,.001,.052),(.024,.006,.033)],.0015,'5b2d1f',FABRIC,4)
+    p.start((x-.015,.001,z-.096),a-.112)
+    p.slab(0,.008,0,.111,.016,.069,'969c91',PAINT,.003,.001)
+    p.box(0,.015,0,.102,.004,.063,'cfc7a3',PAPER)
+    for n in range(8):p.box(-.034+.01*n,.018,-.009,.006,.001,.009,'4c6671')
+    p.box(.003,.018,.016,.093,.001,.007,'84362b')
 
 def triangle(p,x,z,rot):
     p.start((x,.0068,z),rot)
@@ -133,7 +141,7 @@ def maths():
 def afternoon():
     p=Part('LateReturn')
     pile(p,.129,-.046,1,['b7a472'],.012,.207,.277)
-    mask(p,-.122,.052,-.313)
+    cassette(p,-.122,.052,-.313)
     pen(p,.137,.001,.152,.104,graphite)
     p.finish((.368,.796,0))
 

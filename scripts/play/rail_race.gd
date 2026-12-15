@@ -282,7 +282,7 @@ func draw(u):
 	elif distance>18. and distance<24.:note="今天，后头还有一个。"
 	elif distance>=SLOW and not gone and not waited:note="她书包挂住了。"
 	elif waited and slow_time<3.8 and distance<SLOW+9.:note="她跟上来了。"
-	elif at_end:note="和平街。"
+	elif at_end:note="县中。"
 	if note!="":print_line(u,note,w*.5,h-108,29,d.CHALK)
 	var hint="空格 / 左键    跑起来        E    帮我跳        C    离开窗边"
 	if moving:hint="空格 / 左键    跳        E    "+("自己跳" if assisted else "帮我跳")+"        C    离开窗边"

@@ -15,7 +15,7 @@ const KEYS=[KEY_M,KEY_B,KEY_R,KEY_Q]
 const PAIR={
 	"正好":["铅笔芯只剩下一小截。","写到那个「好」字，才断。"],
 	"上坡":["我把车往路边挪了挪。","她下坡的时候，按了一下铃。"],
-	"挂历纸":["那年十二月过得特别快。","十二月的挂历，十一号就撕了。"],
+	"挂历纸":["那年十二月过得特别快。","十二月的挂历，十五号就撕了。"],
 	"后座":["气打得太足了。","过了两天，爸给放掉一点。"]}
 const STOCK="user://相册"
 var still
@@ -86,15 +86,15 @@ func collect(g,reset=true):
 	if recent:
 		var posted=r.get("recent_to")=="class"
 		var left="发完，名字一排排冒出来。" if posted else "这张没发。"
-		var right="我截了个图，存进了毕业照那个文件夹。" if posted else "第二天早上，手机替我起了个名。回忆。"
-		var earlier=r.get("recent_era")==2020
-		if earlier:right="手机上明明写着二〇二六年。"
-		add("recent","我回去那天" if not earlier else "窗边还有人坐过","2026.06",[left,right],recent)
+		var right="王杰把这张洗了四十八份。" if posted else "胶卷袋上写着，自己来取。"
+		var earlier=r.get("recent_era")==2000
+		if earlier:right="明明给相机对过钟。二〇〇六年。"
+		add("recent","我回去那天" if not earlier else "窗边还有人坐过","2006.06",[left,right],recent)
 	var photo=r.get("class_print")
 	if photo is PackedByteArray and photo.size()==540*360*3:
 		var back=["王杰让我们拍一张空台子。","等我开了相机，她还站在那儿。"]
 		if r.has("returned_signal"):back=["我把相机往左挪了半步。","那天她也往左挪了半步。"]
-		add("graduation","毕业照拍完以后","2022.06",back,ImageTexture.create_from_image(Image.create_from_data(540,360,false,Image.FORMAT_RGB8,photo)))
+		add("graduation","毕业照拍完以后","2002.06",back,ImageTexture.create_from_image(Image.create_from_data(540,360,false,Image.FORMAT_RGB8,photo)))
 	var summer=preload("res://scripts/play/three_seconds.gd")
 	var chosen=r.get("north_cut","")
 	var strip=r.get("north_reel",{}).get(chosen,[])
@@ -102,11 +102,11 @@ func collect(g,reset=true):
 		var frame=summer.develop(strip[floori(strip.size()*.527)])
 		if frame:
 			var note="她说，留给我们。" if r.north_alone else ("那次班会，只有这三秒没声儿。" if r.north_muted else "她说把笑声也留在里面。")
-			add("river",summer.SUBJECTS[chosen],"2021.07.26",[note,"相机记得那天，星期一。"],frame)
+			add("river",summer.SUBJECTS[chosen],"2001.07.26",[note,"纸套上写着，星期四。"],frame)
 	var img=g.spring.read_drawing(r.get("charcoal"))
 	if not img.is_empty():
 		var byline="周远  赵小满" if state.both else "一长一短"
-		add("sketch",byline,"2020.11",["她拿透明胶粘在窗上，描了一张。","撕的时候带下来一块墙皮。"],ImageTexture.create_from_image(img))
+		add("sketch",byline,"2000.11",["她拿透明胶粘在窗上，描了一张。","撕的时候带下来一块墙皮。"],ImageTexture.create_from_image(img))
 	var film=r.get("west_negative")
 	if r.get("west_pin")!=true and film is PackedByteArray and film.size()==702*468:
 		add("west","在西楼洗出来的","No. 037",["那天我留了原件。","水池里浮着一层细细的银灰。"],ImageTexture.create_from_image(Image.create_from_data(702,468,false,Image.FORMAT_L8,film)))
@@ -297,15 +297,15 @@ func back_side(u,page):
 	for y in [-16,15]:
 		d.rule(u,seal+Vector2(-49,y),seal+Vector2(49,y),Sepia,1.3)
 	d.print_ink(u,"山 西",seal-Vector2(0,24),19,Sepia,d.header,1)
-	d.print_ink(u,"2026.6",seal+Vector2(0,7),19,Sepia,d.mono,1)
-	d.print_ink(u,"忻 州",seal+Vector2(0,39),19,Sepia,d.header,1)
+	d.print_ink(u,"2006.6",seal+Vector2(0,7),19,Sepia,d.mono,1)
+	d.print_ink(u,"县 局",seal+Vector2(0,39),19,Sepia,d.header,1)
 	for i in 5:
 		var path=PackedVector2Array()
 		for j in 64:
 			var t=j/63.
 			path.append(seal+Vector2(-153+143*t,-22+i*11+5.*cos(t*11.)))
 		u.draw_polyline(path,Color(Sepia,.507),1.24,true)
-	d.print_ink(u,"收   北城一中    窗边第三排",Vector2(-269,-82),25,Sepia,d.hand)
+	d.print_ink(u,"收   县第一中学    窗边第三排",Vector2(-269,-82),25,Sepia,d.hand)
 	for i in 3:d.rule(u,Vector2(-272,9+76*i),Vector2(279,9+76*i),Color("afa180"),1.28)
 	for i in 2:d.print_ink(u,page.note[i],Vector2(-242+i*18,-6+i*76),31,Blue,d.hand,0,0,496.)
 	d.print_ink(u,"周   远",Vector2(104,147),27,Blue,d.hand)
@@ -415,7 +415,7 @@ func draw(u):
 	var left=m+Vector2(-662,0)
 	d.masthead(u,left+Vector2(-9,-208),1.133)
 	d.seal(u,left+Vector2(501,-157),"散","场",.96,-.073)
-	d.print_ink(u,"二 〇 二 六  年  六 月",left+Vector2(0,-269),22,Color("dfdbc5"),d.hand,0,2)
+	d.print_ink(u,"二 〇 〇 六  年  六 月",left+Vector2(0,-269),22,Color("dfdbc5"),d.hand,0,2)
 	d.rule(u,left+Vector2(212,-277),left+Vector2(278,-277),Color("caa669"),1.65)
 	d.print_ink(u,u.epilogue,left+Vector2(2,-21),52,d.OCHRE,d.hand,0,2)
 	var stanza=PAIR.get(u.epilogue,PAIR["正好"])

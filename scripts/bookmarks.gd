@@ -60,7 +60,9 @@ func read_file(path,id,brief,legacy):
 	if data.read.has("recent_pixels") and data.read.recent_pixels.size()!=560*315*3:return {}
 	if data.read.has("class_print") and data.read.class_print.size()!=540*360*3:return {}
 	if data.read.get("west_negative",PackedByteArray()).size() not in [0,702*468]:return {}
-	if data.read.get("recent_era",2026) not in [2020,2026]:return {}
+	if data.read.has("recent_era"):
+		if data.read.recent_era not in [2000,2006,2020,2026]:return {}
+		if data.read.recent_era>=2020:data.read.recent_era-=20
 	if data.read.get("recent_to","me") not in ["me","class"]:return {}
 	var trip=data.read.get("rail_marks",[])
 	if not trip is Array or trip.size()>44 or not data.read.get("rail_wait",false) is bool:return {}
@@ -87,22 +89,28 @@ func read_file(path,id,brief,legacy):
 		if not data.get(k) is bool: return {}
 	for pair in data.history:
 		if not pair is Array or pair.size()!=2 or not pair[0] is String or not pair[1] is String: return {}
-		if legacy:
-			for part in 2:pair[part]=translate_old(pair[part])
+		if data.get("term")!=2000:
+			for part in 2:pair[part]=translate_old(pair[part],legacy)
+	data.term=2000
 	return data
 
 # Only strings in a legacy transcript are migrated. The old .dat stays intact.
-static func translate_old(words):
-	var places={"市三中至少年宫":"和平街至图书大厦","市青少年宫":"七一路画室","下一站，少年宫":"下一站，图书大厦",
-		"市三中站":"和平街站","市三中":"北城一中","少年宫":"画室","三中东门":"北城东门",
-		"2014":"2020","2016":"2022","2006":"2012","二〇一四":"二〇二〇","二〇〇六":"二〇一二",
-		"十年":"四年","十二月十二号":"十二月十一号","十二月十五日":"十二月十四日"}
+static func translate_old(words,legacy=true):
+	# Only convert an early release's 2006 flashback when this is a 0.5 file.
+	if legacy:
+		words=words.replace("2006","1992").replace("二〇〇六","一九九二")
+		words=words.replace("十年","四年").replace("十二月十二号","十二月十五号").replace("十二月十五日","十二月十八日")
+	var places={"市三中至少年宫":"县中至老书店","市青少年宫":"后街口画室","下一站，少年宫":"下一站，老书店",
+		"市三中站":"县中站","市三中":"县第一中学","少年宫":"画室","三中东门":"县中东门",
+		"2014":"2000","2016":"2002","二〇一四":"二〇〇〇","2012":"1992","二〇一二":"一九九二",
+		"2020":"2000","2021":"2001","2022":"2002","2026":"2006","二〇二六":"二〇〇六","二〇二〇":"二〇〇〇",
+		"和平街":"县中","图书大厦":"老书店","北城一中":"县第一中学","七一路":"后街口","太原":"省城","忻州":"县里"}
 	for source in places:words=words.replace(source,places[source])
 	return words
 
 func save(g):
 	if g.ui.side_trip or not g.phase in PAGES: return
-	var data={"id":g.phase,"time":Time.get_unix_time_from_system(),"version":1,
+	var data={"term":2000,"id":g.phase,"time":Time.get_unix_time_from_system(),"version":1,
 		"marks":g.mist.marks.get_data(),"history":g.ui.history,"read":g.read,"wish":g.wish,
 		"heard":g.heard,"truth":g.truth,"praised":g.praised}
 	write_data(g,data)

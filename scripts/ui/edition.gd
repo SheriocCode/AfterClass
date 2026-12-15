@@ -153,12 +153,14 @@ func key(ui,s,p,ink=CHALK):
 	return w
 
 func strip(ui):
-	return Vector2(ui.size.x*.078,ui.size.y*.552)
+	# The aisle and the date never move with each other on a wide monitor.
+	return Vector2(maxf(137.,ui.size.x*.109),ui.size.y*.5+34.)
 
 func row(ui,i):
 	if i==1 and ui.resume_label=="":return Rect2(-40,-50,1,1)
-	var y=(i if i==0 or ui.resume_label!="" else i-1)*82
-	return Rect2(strip(ui)+Vector2(-25,y-42),Vector2(523,81))
+	var y=(i if i==0 or ui.resume_label!="" else i-1)*66
+	return Rect2(strip(ui)+Vector2(-38,y-43),Vector2(451,63))
+
 func resume_action(ui,point):
 	if not row(ui,1).has_point(point):return ""
 	var pos=row(ui,1).position
@@ -166,144 +168,63 @@ func resume_action(ui,point):
 	if point.x>=pos.x+396 and point.x<pos.x+445:return "next"
 	return "load"
 
-# Pictograms drawn like pen marginalia on each tear-off ticket.
-func symbol(ui,i,p,c):
-	match i:
-		0:
-			for side in [-1,1]:
-				rule(ui,p+Vector2(-14,15*side),p+Vector2(14,15*side),c,2.5)
-				rule(ui,p+Vector2(16*side,-12),p+Vector2(16*side,13),c,2.5)
-				rule(ui,p+Vector2(12*side,15),p+Vector2(12*side,20),c,4.2)
-				rule(ui,p+Vector2(17*side,-6),p+Vector2(21*side,-6),c,2.)
-				ui.draw_circle(p+Vector2(10*side,9),2.45,c)
-			box(ui,p+Vector2(-12,-8),Vector2(24,11),c)
-			rule(ui,p+Vector2(-6,-12),p+Vector2(6,-12),c,1.8)
-		1:
-			ui.draw_arc(p,15.,.87,TAU+.69,56,c,2.6,true)
-			rule(ui,p,p+Vector2(0,-9),c,2.4)
-			rule(ui,p,p+Vector2(8,4),c,2.4)
-			ui.draw_circle(p,2.7,c)
-		2:
-			var pts=[Vector2(-18,-12),Vector2(-6,-17),Vector2(6,-12),Vector2(17,-17)]
-			for j in 4:
-				rule(ui,p+pts[j],p+pts[j]+Vector2(0,30),c,1.8)
-				if j>0:
-					for h in [0,30]:rule(ui,p+pts[j-1]+Vector2(0,h),p+pts[j]+Vector2(0,h),c,2.2)
-			dashed(ui,p+Vector2(-14,6),p+Vector2(13,-8),c,2.,3.5)
-			ui.draw_circle(p+Vector2(12,-8),2.3,c)
-		3:
-			ui.draw_arc(p+Vector2(0,5),19.,PI+.16,TAU-.16,34,c,2.3,true)
-			rule(ui,p+Vector2(0,-19),p+Vector2(0,14),c,2.4)
-			ui.draw_arc(p+Vector2(-4,14),4.,-.1,PI+.24,14,c,2.1,true)
-			for k in [-13,0,13]: ui.draw_arc(p+Vector2(k,6),7.67,PI+.55,TAU-.55,20,c,1.96,true)
-			for side in [-1,1]:rule(ui,p+Vector2(0,-14),p+Vector2(side*7,0),c,1.6)
-
-func ticket(ui,n,pos,selected):
-	var labels=["登上末班车","接着读","剧情地图","西楼雨廊"]
-	var legends=["带上西楼笔记" if ui.rain_note else "开始故事",ui.resume_label,"翻阅章节","课间十分钟"]
-	var shortcut=["E","Enter","M","X"][n]
-	var f=1. if selected else 0.
-	var at=pos+Vector2(-4+f*14,-2)
-	var left=at+Vector2(-21,-36)
-	var w=491.
-	var r=Rect2(left,Vector2(w,69))
-	var fg=BLACK if selected else CHALK
-	var ink=VERMILION if selected else MINT
-	if selected:
-		# Ragged outer edge, clipped corners and a detachable stub.
-		var pts=PackedVector2Array()
-		for side in range(2):
-			for j in range(25):
-				var x=4.4 if j%2==1 else 0.
-				pts.append(left+Vector2(w-x if side else x,(24-j if side else j)*69./24.))
-		ui.draw_colored_polygon(pts,Color("eddbab"))
-		ui.draw_texture_rect(ui.grain,r.grow(-3),false,Color(.84,.599,.376,.137))
-		rule(ui,left+Vector2(13,5),left+Vector2(w-14,5),Color(ink,.41),1.)
-		rule(ui,left+Vector2(13,64),left+Vector2(w-14,64),Color(ink,.41),1.)
-		rule(ui,left+Vector2(12,7),left+Vector2(12,62),ink,4.)
-		for y in [0,69]:ui.draw_circle(left+Vector2(409,y),5.8,Color("1c2c2c"))
-	else:
-		rule(ui,left+Vector2(81,68),left+Vector2(387,68),Color(MINT,.2),1.)
-	dashed(ui,left+Vector2(409,5),left+Vector2(409,65),Color(ink,.72 if selected else .53),1.5,5.)
-	symbol(ui,n,left+Vector2(44,34),ink)
-	var name=labels[n]
-	var length=print_ink(ui,name,left+Vector2(82,46),35,fg,sign,0,0,164)
-	if n==1:
-		var sub=legends[n]
-		if selected and ui.sleeve.showable():
-			var item=ui.sleeve.book
-			var ch=ui.sleeve.chapter_for(item.pages[item.index].id)
-			sub="序章" if ch==0 else ("尾声" if ch==9 else "第"+ui.sleeve.Book.CONTENTS[ch][1]+"章")
-		print_ink(ui,sub,left+Vector2(282,43),23,ink,hand,1,0,101)
-		for j in 2:
-			var x=left+Vector2(350+j*38,34)
-			ui.draw_polyline(PackedVector2Array([x+Vector2(6-12*j,-8),x,x+Vector2(6-12*j,8)]),ink,2.4,true)
-	else:
-		print_ink(ui,legends[n],left+Vector2(maxf(255.,118.+length),42),22,ink if selected else Color(MINT,.94),hand,0,0,138)
-	print_ink(ui,shortcut,left+Vector2(448,44),29 if n!=1 else 21,ink if selected else Color(CHALK,.93),sign if n!=1 else mono,1)
-	if selected:preload("res://scripts/ui/paper_ink.gd").oval(ui,left+Vector2(448,34),61 if n==1 else 43,44,Color(ink,.84),1.58,-.12)
-
 func service_row(ui,tune):
-	var anchor=strip(ui)
-	var floor_y=anchor.y+(243. if ui.resume_label=="" else 325.)
-	return Rect2(anchor.x+(-14. if tune else 172.),floor_y-26.,174. if tune else 255.,58.)
+	var base=strip(ui)+Vector2(0,311)
+	return Rect2(base+Vector2(-6 if tune else 144,-37),Vector2(142 if tune else 238,57))
 
-func service_sign(ui,point,tune):
-	var rect=service_row(ui,tune)
-	var over=rect.has_point(point)
-	var c=OCHRE if over else Color(MINT,.926)
-	var corner=rect.position+Vector2(18,27)
-	if tune:
-		for r in [7.,13.,19.]:ui.draw_arc(corner,r,-.84,.84,11,c,1.75,true)
-		ui.draw_circle(corner,2.7,c)
-	else:
-		var p=corner+Vector2(7,0)
-		ui.draw_arc(p,11.,0.,TAU,22,c,1.88,true)
-		ui.draw_arc(p,5.,0.,TAU,14,c,1.68,true)
-		for i in 6:
-			var arm=Vector2.from_angle(i*PI/3.+.183)
-			rule(ui,p+arm*10.,p+arm*16.,c,2.)
-	var label="F8" if tune else "Esc"
-	print_ink(ui,label,corner+Vector2(36,7),20,c,mono)
-	var w=print_ink(ui,"听力机" if tune else "画面与按键",corner+Vector2(70 if tune else 85,8),23,c,hand)
-	if over:rule(ui,corner+Vector2(32,16),corner+Vector2((70 if tune else 85)+w,14),c,1.52)
+# Tiny folded corner in two strokes. It follows the active word, never all rows.
+func corner(u,p,c):
+	var a=p+Vector2(-21,-2)
+	var b=p+Vector2(3,-7)
+	var l=p+Vector2(-13,3)
+	u.draw_colored_polygon(PackedVector2Array([a,b,l]),Color(c,.96))
+	u.draw_colored_polygon(PackedVector2Array([l+Vector2(3,1),b,p+Vector2(-5,8)]),Color(c,.63))
 
 func title(ui):
-	var pos=strip(ui)
-	var whole=Rect2(Vector2.ZERO,ui.size)
-	ui.draw_texture_rect(shadow,whole,false)
-	ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y*.45,ui.size.x,ui.size.y*.56),false,Color(1.,1.,1.,.82))
-	var t=pos+Vector2(-6,-262)
-	print_ink(ui,"和 平 街 站",t+Vector2(0,-43),26,MINT,hand)
-	rule(ui,t+Vector2(151,-51),t+Vector2(225,-51),Color(MINT,.67))
-	print_ink(ui,"2026 . 06",t+Vector2(251,-44),20,CHALK,mono)
-	print_ink(ui,"19:30",t+Vector2(383,-44),20,OCHRE,mono)
-	masthead(ui,t,1.335)
-	seal(ui,t+Vector2(581,62),"北","城",.89,.063)
-	print_ink(ui,"A F T E R    C L A S S",t+Vector2(7,167),19,Color(CHALK,.86),mono)
+	ui.draw_texture_rect(shadow,Rect2(Vector2.ZERO,ui.size),false)
+	ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y*.54,ui.size.x,ui.size.y*.46),false,Color(1.,1.,1.,.68))
+	var base=strip(ui)
 	var mouse=ui.get_local_mouse_position()
-	if mouse!=seen_mouse:
-		nav_key=false
-		var held=cursor==1 and ui.sleeve.showable() and (mouse.x>row(ui,1).end.x-80. or mouse.x>seen_mouse.x+1 and ui.sleeve.grace>.0)
-		cursor=-1
+	if mouse.distance_to(seen_mouse)>1.:
+		var held=cursor==1 and ui.sleeve.showable() and (mouse.x>row(ui,1).end.x-28. or mouse.x>seen_mouse.x+1 and ui.sleeve.grace>.0)
+		var hit=-1
 		for i in 4:
-			if row(ui,i).has_point(mouse):cursor=i
-		if held:cursor=1
+			if row(ui,i).has_point(mouse):hit=i
+		if not held and (hit>=0 or not nav_key):
+			cursor=hit
+			nav_key=false
 		seen_mouse=mouse
-	var focus=0 if cursor<0 else cursor
-	for i in 4:
-		if i==1 and ui.resume_label=="": continue
-		ticket(ui,i,row(ui,i).position+Vector2(27,41),i==focus)
-	var pt=Vector2(ui.size.x-76,ui.size.y-79)
-	print_ink(ui,"07",pt+Vector2(0,-36),58,CHALK,sign,2)
-	var c=Color(CHALK,.79)
-	rule(ui,pt+Vector2(-184,-20),pt+Vector2(0,-20),c,1.6)
-	for j in 5:ui.draw_circle(pt+Vector2(-184+j*46,-20),3.1,c)
-	print_ink(ui,"图书大厦   —   和平街",pt+Vector2(0,15),23,c,hand,2)
+	var focus=maxi(0,cursor)
+	var t=base+Vector2(-21,-264)
+	masthead(ui,t+Vector2(1,3),1.227,Color("121a1e62"))
+	masthead(ui,t,1.227,Color("ecead7"))
+	print_ink(ui,"二 〇 〇 六 年   ·   六 月",base+Vector2(1,-89),21,Color("b5c2b8"),hand,0,1)
+	var names=["从头开始","接着读","剧情地图","去西楼"]
+	for n in 4:
+		if n==1 and ui.resume_label=="":continue
+		var p=row(ui,n).position+Vector2(38,43)
+		var active=n==focus
+		var color=Color("ffe6b6") if active else Color("d7dcd0")
+		if active:corner(ui,p+Vector2(-14,-12),color)
+		var length=print_ink(ui,names[n],p,34 if active else 31,color,hand,0,1)
+		var keyname=["E","Enter","M","X"][n]
+		if n!=1:
+			if active:print_ink(ui,keyname,p+Vector2(length+24,-3),19,Color("d9c7ab"),narrow)
+		else:
+			var sub=ui.resume_label.replace("  "," ").strip_edges()
+			print_ink(ui,sub,p+Vector2(123,-3),21,Color("dbd3bc"),hand,0,1,173)
+			for side in 2:
+				var q=row(ui,n).position+Vector2(371+49*side,31)
+				var w=Vector2(6-12*side,7)
+				var hover=resume_action(ui,mouse)==("previous" if side==0 else "next")
+				ui.draw_polyline(PackedVector2Array([q+w*Vector2(1,-1),q,q+w]),CHALK if hover else Color("b6c2bc"),2.,true)
 	if focus==1:ui.sleeve.render(ui)
-	service_sign(ui,mouse,true)
-	service_sign(ui,mouse,false)
-	if ui.hint_time>0.:print_ink(ui,ui.hint,Vector2(ui.size.x-75,70),24,OCHRE,hand,2,2,482)
+	for n in 2:
+		var rect=service_row(ui,n==0)
+		var col=Color("ffe5b4") if rect.has_point(mouse) else Color("bdc9c1")
+		print_ink(ui,["F8   声音","Esc   画面与按键"][n],rect.position+Vector2(6,35),22,col,narrow,0,1)
+	if ui.hint_time>0.:print_ink(ui,ui.hint,Vector2(ui.size.x-75,70),24,CHALK,hand,2,2,482)
+
 func title_move(ui,step):
 	var idx=posmod(maxi(cursor,0)+step,4)
 	if idx==1 and ui.resume_label=="":idx+=step
@@ -314,77 +235,71 @@ func title_move(ui,step):
 func dialogue(ui):
 	var mid=ui.size*.5
 	var h=ui.size.y
-	ui.draw_texture_rect(ui.grad,Rect2(0,h-314,ui.size.x,314),false)
+	ui.draw_texture_rect(ui.grad,Rect2(0,h-300,ui.size.x,300),false)
 	if not ui.options.is_empty():
 		ui.reply.sheet(ui)
 		return
-	var p=Vector2(mid.x,h-112)
+	var p=Vector2(mid.x,h-104)
+	var public_voice=ui.who.contains("广播") or ui.who.contains("报站")
+	var tone=Color("c2d5d5") if ui.who in ["周远","小时候的周远"] else Color("efcb99")
+	if public_voice:tone=Color("dca595")
 	if ui.who!="":
 		var who=ui.who.replace("   /   ","  ·  ")
-		var tone=MINT if ui.who in ["周远","小时候的周远"] else OCHRE
-		if ui.who.contains("广播"):tone=Color("ffb39a")
-		var wide=print_ink(ui,who,p+Vector2(0,-54),26,tone,sign,1,1)
-		for j in [-1,1]:
-			var at=p+Vector2(j*(wide*.5+19),-62)
-			if ui.who.contains("广播"):
-				for i in 12:
-					var hh=(2.+4.*sin(i*7.+ui.intro*4.)+3.*sin(i+.76*ui.intro))*exp(-i*.096)
-					rule(ui,at+Vector2(j*i*5,-hh),at+Vector2(j*i*5,hh),Color(tone,.65),1.6)
-			else:
-				rule(ui,at,at+Vector2(j*48,0),Color(tone,.61),1.)
-				ui.draw_circle(at,1.75,tone)
-	print_ink(ui,ui.caption,p,33,CHALK,hand if not ui.who.contains("广播") else body,1,2,minf(ui.size.x*.846,1266.))
+		print_ink(ui,who,p+Vector2(0,-59),25,tone,narrow if public_voice else hand,1,1)
+	var face=body if public_voice else hand
+	var limit=minf(ui.size.x*.79,1160.)
+	var size=34
+	var text=ui.caption
+	if face.get_string_size(text,0,-1,size).x>limit*1.06:
+		# Let a longer thought keep its natural pause and its type size.
+		var cut=text.length()/2
+		for j in range(0,mini(cut,9)):
+			if text[cut-j] in "，。？！…、":cut+=1-j;break
+			if text[cut+j] in "，。？！…、":cut+=j+1;break
+		print_ink(ui,text.left(cut),p+Vector2(0,-8),31,CHALK,face,1,2,limit)
+		print_ink(ui,text.substr(cut),p+Vector2(0,34),31,CHALK,face,1,2,limit)
+	else:print_ink(ui,text,p,size,CHALK,face,1,2,limit)
 	var note=""
-	if ui.offering:note="E     接过铁盒"
-	elif ui.turning:note="A  D   翻看      ·      E   继续"
-	elif ui.history.size()<=2:note="E   继续      ·      Tab   回看"
-	if note!="":
-		print_ink(ui,note,p+Vector2(0,65),20,Color(CHALK,.89),narrow,1)
+	if ui.offering:note="E   接过铁盒"
+	elif ui.turning:note="A  D   翻看      E   继续"
+	elif ui.history.size()<=2:note="E   继续      Tab   回看"
+	if note!="":print_ink(ui,note,p+Vector2(0,74),20,Color(CHALK,.81),narrow,1)
 	else:
-		var v=p+Vector2(0,60+sin(ui.intro*3.)*2.)
-		ui.draw_polyline(PackedVector2Array([v+Vector2(-6,-4),v,v+Vector2(6,-4)]),Color(OCHRE,.82),1.55,true)
+		var v=p+Vector2(0,68+sin(ui.intro*2.7)*1.88)
+		ui.draw_circle(v,2.18,Color(tone,.75),true,-1,true)
 
 func caption_card(ui):
-	var alpha=minf(1.,ui.date_time*1.5)
-	# Put a little shade behind pale date ink on sunlit windows.
-	ui.draw_set_transform(Vector2(.0,145.),PI,Vector2.ONE)
-	ui.draw_texture_rect(ui.grad,Rect2(-ui.size.x,.0,ui.size.x,145.),false,Color(1.,1.,1.,.52*alpha))
+	var alpha=minf(1.,ui.date_time*1.55)
+	ui.draw_set_transform(Vector2(.0,175.),PI,Vector2.ONE)
+	ui.draw_texture_rect(ui.grad,Rect2(-ui.size.x,.0,ui.size.x,175.),false,Color(1.,1.,1.,.57*alpha))
 	ui.draw_set_transform(Vector2.ZERO)
-	var x=Vector2(68,74)
-	var side=ui.date_card.split("    ·    ")
-	var w=print_ink(ui,side[0],x,29,Color(CHALK,alpha),header,0,1)
-	if side.size()>1:
-		rule(ui,x+Vector2(w+21,-23),x+Vector2(w+21,3),Color(OCHRE,alpha))
-		print_ink(ui,side[1],x+Vector2(w+42,-2),21,Color(CHALK,alpha),narrow,0,1)
-	rule(ui,x+Vector2(0,13),x+Vector2(29,13),Color(OCHRE,alpha),3.5)
+	var side=ui.date_card.split("    ·    ",true,1)
+	print_ink(ui,side[0],Vector2(68,75),31,Color(CHALK,alpha),hand,0,1)
+	if side.size()>1:print_ink(ui,side[1],Vector2(70,111),21,Color("cfdbcf",alpha),narrow,0,1)
 
 func action(ui):
 	var mid=ui.size*.5
-	var at=Vector2(mid.x,ui.size.y-64)
+	var at=Vector2(mid.x,ui.size.y-69)
 	var close=ui.action!=""
-	ui.draw_circle(mid,3.3,Color("10171d99"))
-	ui.draw_circle(mid,1.91 if close else 1.68,Color(CHALK,.88))
+	ui.draw_circle(mid,3.22,Color("10171d77"),true,-1,true)
+	ui.draw_circle(mid,2.1 if close else 1.54,Color(CHALK,.91),true,-1,true)
 	if close:
-		for i in range(2):ui.draw_arc(mid,10.,PI*i+.39,PI*i+2.73,27,CHALK,1.35,true)
-		ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y-162,ui.size.x,162),false,Color(1,1,1,.8))
-		var w=body.get_string_size(ui.action,0,-1,25).x
-		key(ui,"E",at-Vector2(w*.5+27,0),OCHRE)
-		print_ink(ui,ui.action,at+Vector2(28,0),25,CHALK,body,1,1)
-	elif ui.hint_time>0.:
-		ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y-175,ui.size.x,175),false)
-		print_ink(ui,ui.hint,at,24,CHALK,body,1,1)
+		ui.draw_arc(mid,7.8+.7*cos(ui.intro*2.8),0,TAU,35,Color(CHALK,.81),1.28,true)
+		ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y-184,ui.size.x,184),false,Color(1,1,1,.78))
+		var w=hand.get_string_size(ui.action,0,-1,28).x
+		print_ink(ui,"E",at-Vector2(w*.5+14,2),23,Color("f1d2a6"),narrow,1,2)
+		print_ink(ui,ui.action,at+Vector2(17,0),28,CHALK,hand,1,2)
+	elif ui.hint_time>0. and ui.bike_talk<=0.:
+		ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y-185,ui.size.x,185),false)
+		print_ink(ui,ui.hint,at,25,CHALK,hand,1,1,ui.size.x*.8)
 		if ui.guide!=Vector2.ZERO:
 			var u=ui.guide.normalized()
 			var p=mid+u*119.
 			for j in [-1.,1.]:rule(ui,p,p-u.rotated(j*.55)*12.,OCHRE,2.)
 
 func margin(ui):
-	var p=Vector2(ui.size.x-325,71)
-	var ink=Color(CHALK,minf(1.,ui.journal_tip)*.95)
-	for i in 2:
-		key(ui,["M","B"][i],p,ink)
-		print_ink(ui,["剧情地图","错题本"][i],p+Vector2(43,-1),21,ink,narrow,0,1)
-		p.x+=152.
+	var ink=Color(CHALK,minf(1.,ui.journal_tip)*.88)
+	print_ink(ui,"M   地图       B   错题本",Vector2(ui.size.x-68,74),22,ink,narrow,2,1)
 
 func paused(ui):
 	ui.pass_card.draw(ui)

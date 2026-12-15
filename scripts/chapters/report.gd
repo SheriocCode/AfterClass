@@ -111,7 +111,7 @@ func setup_slip(g):
 	slip.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var hand=w.module("Grip",Vector3(.141,-.072,.0),slip_holder)
 	hand.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	tag(w,"北城一中   十一月月考",Vector3(-.072,.051,.0015),.0124,"22291e",slip)
+	tag(w,"县第一中学   十一月月考",Vector3(-.072,.051,.0015),.0124,"22291e",slip)
 	surname=tag(w,"高二三班   周 远",Vector3(.066,.051,.002),.0121,"202a25",slip)
 	var cols=["语文","数学","英语","合计","名次"]
 	# The word 'name' is the only thing that moves. The columns stay put.
@@ -186,7 +186,7 @@ func enter(g):
 func dismiss(g):
 	office.hide()
 	g.term.scene(g,"newmate")
-	g.term.page_date("十一月","13","星期五","我 的 理 想")
+	g.term.page_date("十一月","10","星期五","我 的 理 想")
 	g.term.set_board("晚 自 习 照 常","试 卷 订 正     家 长 签 字","值日生\n────\n王  杰\n李  佳")
 	g.ui.date_card="三    月考    ·    放学"
 	g.ui.date_time=3.41

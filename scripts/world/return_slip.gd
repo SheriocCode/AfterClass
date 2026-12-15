@@ -87,7 +87,7 @@ func write(leaf):
 			d.dashed(leaf,Vector2(x,0),Vector2(x,H),Color("b49e7b"),2.6,5.)
 		for x in [58,1094]:line(leaf,x,0,0,H,mark,1.8)
 		if i==0:
-			d.print_ink(leaf,"北 城 一 中      ·     高 二 年 级",Vector2(580,79),52,PRINT,d.header,1)
+			d.print_ink(leaf,"县 第 一 中 学      ·     高 二 年 级",Vector2(580,79),52,PRINT,d.header,1)
 			d.print_ink(leaf,"十月",Vector2(83,68),41,BORDER,d.sign)
 			d.print_ink(leaf,"家 校 联 系 单",Vector2(576,144),49,BORDER,d.sign,1)
 			d.print_ink(leaf,Names[seat],Vector2(955,143),46,INK,d.hand,1)

@@ -198,6 +198,7 @@ func input(g,play,ev,key,click):
 
 func skip(g,play):
 	if stage=="pan":
+		if packet.is_empty() and DisplayServer.get_name()!="headless":return
 		keep(g)
 		edit(g)
 		return
@@ -246,8 +247,8 @@ func leave(g):
 	if stage=="kept":
 		var kept=g.read.get("north_reel",{})
 		if not kept.has("window"):
-			return ["赵小满|没存上。要不拿我的试试？"]
-		if not kept.has("second"):return ["赵小满|行，这三秒归你。坡上信号好，到了咱们再挑。"]
+			return ["赵小满|没转。把带子倒一下再试试？"]
+		if not kept.has("second"):return ["赵小满|行，这三秒归你。到坡上找个背光的地方，咱们再挑。"]
 		return []
 	if stage=="edit":return g.north.good_take(g)
 	return []
@@ -285,10 +286,10 @@ func draw(u):
 			u.draw_polyline(PackedVector2Array([p-Vector2(24.*a,0),p,p-Vector2(0,22.*b)]),hi,2.,true)
 	var recording=tape!=""
 	var color=Color("f37758") if recording else hi
-	var elapsed_text="00:0%d    /    00:03"%clampi(int(elapsed),0,3) if recording else "三秒     横屏"
+	var elapsed_text="00:0%d    /    00:03"%clampi(int(elapsed),0,3) if recording else "待机     SP"
 	u.draw_circle(Vector2(rect.position.x+9.,rect.position.y*.56),7.,color)
 	d.print_ink(u,elapsed_text,Vector2(rect.position.x+31.,rect.position.y*.56+8),23,color,d.hand,0,1)
-	d.print_ink(u,"河湾   /   7月26日",Vector2(rect.end.x,rect.position.y*.56+8),22,hi,d.hand,2)
+	d.print_ink(u,"2001. 7.26     河湾",Vector2(rect.end.x,rect.position.y*.56+8),22,hi,d.hand,2)
 	var label="看一眼来时的路         F  先挑片子" if stage=="pan" else ("录制中       F  取消" if recording else "鼠标或 WASD  取景       空格  录三秒       F  收起")
 	d.print_ink(u,label,Vector2(x,rect.end.y+rect.position.y*.56),23,hi,d.hand,1,2,x*1.66)
 	if recording:u.draw_line(Vector2(rect.position.x,rect.end.y+4),Vector2(rect.position.x+rect.size.x*clampf(elapsed/3.,.0,1.),rect.end.y+4),color,4.)
@@ -311,7 +312,7 @@ func draw_edit(u):
 	var length=minf(832.,u.size.x*.741)
 	u.draw_texture_rect(u.grad,Rect2(0,h*.493,u.size.x,h*.51),false)
 	u.draw_texture_rect(u.grad,Rect2(0,0,u.size.x,-h*.271),false)
-	d.print_ink(u,"开学班会   /   高三三班",Vector2(x-length*.5,h*.092),23,d.CHALK,d.body,0,4)
+	d.print_ink(u,"校庆带   ·   高三三班",Vector2(x-length*.5,h*.092),23,d.CHALK,d.body,0,4)
 	d.print_ink(u,"7月26日     17:08",Vector2(x+length*.5,h*.092),22,d.CHALK,d.hand,2,4)
 	var text="「"+AFTER[id]+"」" if not mute else "只留画面"
 	if playing and position<.55 and not mute:text="听听原声"
@@ -328,4 +329,4 @@ func draw_edit(u):
 	u.draw_line(cursor-Vector2(0,14),cursor+Vector2(0,16),d.CHALK,2.3)
 	d.print_ink(u,"%02d  /  %02d"%[slot+1,list.size()],p+Vector2(0,44),22,d.CHALK,d.hand,0,2)
 	d.print_ink(u,"← →  换镜头     ↑ ↓  原声开关     空格  "+("暂停" if playing else "播放"),frame+Vector2(length*.5,44),21,d.CHALK,d.hand,2,3,length*.832)
-	d.print_ink(u,"E  放进班会短片             F  只留给我们",Vector2(x,h*.931),24,d.OCHRE,d.hand,1,2,length)
+	d.print_ink(u,"E  抄进校庆带             F  只留给我们",Vector2(x,h*.931),24,d.OCHRE,d.hand,1,2,length)

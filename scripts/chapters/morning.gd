@@ -12,7 +12,7 @@ const LINES={
 	"赵小满|我去窗户底下占个座，你想吃啥自己打啊。","值周生|要回班的从东门走，别从打饭的队里头穿。"]
 }
 const HEADERS=["一、黑板上，今天是哪一年？","二、铃声停下时，长针指着几？","三、早读七点十分开始。周远迟到了几分钟？"]
-const OPTIONS=[["2020 年","2012 年","2026 年"],["2","7","12"],["1 分钟","3 分钟","5 分钟"]]
+const OPTIONS=[["2000 年","1992 年","2006 年"],["2","7","12"],["1 分钟","3 分钟","5 分钟"]]
 const CORRECT=[1,0,-1]
 const EYES=Vector3(-2.763,-.311,.537)
 const PAGE=Vector3(-2.732,.839,.118)
@@ -53,7 +53,7 @@ func scene(g):
 	w.kit("Practice06")
 	w.module("UnendingForms",Vector3.ZERO,pile)
 	note=w.ink("随 堂 练 习  37",0,.851,-.086,.016,"393833",.018,-PI*.5,pile)
-	hidden=w.ink("二 〇 一 二 年",-.196,1.952,-4.709,.29,"ebd99d")
+	hidden=w.ink("一 九 九 二 年",-.196,1.952,-4.709,.29,"ebd99d")
 	hidden.shaded=false
 	hidden.hide()
 	g.place(Vector3(-1.182,0,-.437),Vector3(-2.627,1.117,.227))
@@ -248,7 +248,7 @@ func draw(ui):
 		ui.draw_circle(Vector2(27,105+i*214),6.,Color("918368"))
 		ui.draw_circle(Vector2(28,107+i*214),5.,Color("635c4d"))
 	for i in 3:Paper.ink(ui,"密封线"[i],Vector2(34,186+119*i),20,Paper.TEAL,true)
-	Paper.ink(ui,"北 城 一 中    ·    语 文 组" if item==0 else "第 二 小 学    ·    语 文 组",Vector2(108,61),20,Paper.TEAL)
+	Paper.ink(ui,"县 第 一 中 学    ·    语 文 组" if item==0 else "第 二 小 学    ·    语 文 组",Vector2(108,61),20,Paper.TEAL)
 	Paper.ink(ui,"第 37 页     共 37 页" if item<2 else "第 %d 页     共 37 页"%(37+again),Vector2(654,61),21)
 	Paper.ink(ui,"早 读 随 堂 练 习",Vector2(483,114),41,Paper.DARK,true)
 	Paper.ink(ui,"班级    "+("高二（三）" if item==0 else "二年（三）")+"        姓名    周 远",Vector2(108,161),24,Paper.BLUE)

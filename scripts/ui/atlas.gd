@@ -1,17 +1,25 @@
 extends RefCounted
-# Two faces of a folded bus map. Only the reader's decisions mark this copy.
-const Ink=preload("res://scripts/ui/paper_ink.gd")
-const GREEN=Color("1e504b")
-const WARM=Color("e9ddbd")
-const INK=Color("273838")
-const RED=Color("a43b2b")
-const PENCIL=Color("385a77")
-const TITLE=Color("243d3c")
+# All geometry is shared by drawing and interaction. Coordinates are relative
+# to a 1440×760 safe area within Godot's expanded canvas.
+const ThreadBook=preload("res://scripts/ui/threads.gd")
+const MILK=Color("ecebdc")
+const LIT=Color("ffdfa7")
+const FAR=Color("bdcac7")
+const FAINT=Color("97aca8")
 const PATH=[
-	Vector2(99,211),Vector2(349,211),Vector2(605,211),Vector2(878,211),
-	Vector2(906,409),Vector2(647,409),Vector2(385,409),Vector2(160,409),
-	Vector2(385,605),Vector2(803,605),Vector2(103,605)]
-var prints=preload("res://scripts/ui/street_print.gd").new()
+	Vector2(139,144),Vector2(139,196),Vector2(139,248),Vector2(139,300),Vector2(139,352),
+	Vector2(139,404),Vector2(139,456),Vector2(139,508),Vector2(139,560),Vector2(139,612),
+	Vector2(139,671)]
+const SHIFT=Vector2(-720,-380)
+const CAMPUS=Rect2(776,22,201,67)
+const PERSON=Rect2(539,22,213,67)
+const CHAPTER=Rect2(306,22,211,67)
+const CLOSE=Rect2(1211,680,245,80)
+const ENTER=Rect2(985,568,414,106)
+var thread=false
+var who=0
+var here=""
+var saved=[]
 var branch=0
 const Book=preload("res://scripts/chapters/timetable.gd")
 const CHAPTERS=Book.CHAPTERS
@@ -24,9 +32,8 @@ const ROOMS=[
 	["暗房","镜头底下有张空走廊。","多照一会儿，看看玻璃。","显影"],
 	["球台","墙那边有个手很稳的人。","一打铃，他就失误。","对打"],
 	["水房","伞柄上缠满不同的毛线。","最后一个去借的人没登记。","借伞"]]
-const ROOM_XY=[Vector2(545,580),Vector2(236,245),Vector2(545,245),Vector2(854,245),Vector2(827,511),Vector2(240,511)]
+const ROOM_XY=[Vector2(964,563),Vector2(656,204),Vector2(964,204),Vector2(1270,204),Vector2(1255,483),Vector2(668,483)]
 const MARK=["visit","card","mix","proof","rally","umbrella"]
-const SHIFT=Vector2(-718,-374)
 var campus=false
 var site=0
 var index=-1
@@ -43,6 +50,10 @@ var time=0.
 
 func sync(g):
 	branch=0
+	thread=false
+	here=g.phase if not g.ui.title else ""
+	saved.clear()
+	for item in g.saves.pages:saved.append(item.id)
 	index=-1
 	now=g.read.duplicate()
 	visited.clear()
@@ -57,6 +68,10 @@ func sync(g):
 		if not g.saves.pages.is_empty():
 			var page=g.saves.read_page(g.saves.pages[g.saves.index].id)
 			if page.has("read"):now=page.read.duplicate()
+		visited.clear()
+		for j in CHAPTERS.size():
+			for bit in CHAPTERS[j].split(" "):
+				if now.has(bit) and not j in visited:visited.append(j)
 	elif index<0:index=0
 	if g.ui.west:
 		player=g.player.position-g.west.CENTER
@@ -72,6 +87,7 @@ func open(g,plan=false):
 	campus=plan or wet
 	g.ui.album=true
 	if index>=0:g.ui.leaf=index
+	elif not g.saves.pages.is_empty():g.ui.leaf=maxi(0,ThreadBook.root_of(g.saves.pages[g.saves.index].id))
 	g.get_tree().paused=true
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	time=0.
@@ -85,24 +101,39 @@ func close(g):
 	g.ui.hint_time=0.
 
 func zone(i):
-	if campus:return Rect2(ROOM_XY[i]-Vector2(119,39),Vector2(238,81))
-	var p=PATH[i]
-	var upper=i<4 or i>=8
-	return Rect2(p-Vector2(97,78 if upper else 30),Vector2(194,109))
+	if campus:return Rect2(ROOM_XY[i]-Vector2(109,37),Vector2(218,74))
+	return Rect2(PATH[i]-Vector2(134,24),Vector2(296,49))
 
 func takeoff(u):
-	var t=exp(-time*18.)
-	return Transform2D(-.027-.024*t,u.size*.5+SHIFT+Vector2(1,34*t))
+	return Transform2D(.0,u.size*.5+SHIFT)
 
 func stub(u):
-	return Transform2D(.057+.06*exp(-time*20.),u.size*.5+SHIFT+Vector2(1075,2.+46.*exp(-time*16.)))
+	return takeoff(u)*Transform2D(.0,Vector2(334,0))
+
+func stops(u):
+	if thread:return ThreadBook.entries(who)
+	if u.leaf>=STOPS.size():return []
+	return STOPS[u.leaf]
+
+func knot(i,total):
+	var count=total if total<=4 else ceili(total*.5)
+	var later=i>=count
+	var places=count if not later else total-count
+	var j=i if not later else total-1-i
+	var span=minf(840.,(places-1)*378.)
+	var dx=0. if places<=1 else span*j/(places-1)-span*.5
+	var y=336.
+	if total>=5:y=423. if later else 251.
+	var noise=[0.,-43.,24.,-19.,-18.,22.,-16.,21.,-22.,26.]
+	return Vector2(571.+dx,y+noise[i%noise.size()])
 
 func row(i,total=4):
-	var pitch=30 if total>=7 else (39 if total>4 else 46)
-	return Rect2(22,249+i*pitch,314,pitch)
+	var w=clampf(845./maxi(1,ceili(total*.5)-1 if total>=5 else total-1)-7.,139.,239.)
+	return Rect2(knot(i,total)-Vector2(w*.5,56),Vector2(w,103))
+
 func act(g):
-	var id=g.ui.leaf
-	if not campus and id==10:
+	var u=g.ui
+	if not campus and not thread and u.leaf==10:
 		campus=true
 		site=0
 		return
@@ -110,17 +141,27 @@ func act(g):
 	if campus:
 		g.go_west(site)
 	else:
-		var where=STOPS[id][branch][0]
-		if g.ui.title:g.saves.preview(g,where)
-		else:g.revisit_chapter(id,where)
+		var where=stops(u)[branch][0]
+		if u.title:g.saves.preview(g,where)
+		else:g.revisit_chapter(ThreadBook.root_of(where),where)
 
 func change(u,i):
-	if u.leaf!=i:branch=0
-	u.leaf=i
+	if thread:
+		if who!=i:branch=0
+		who=i
+	else:
+		if u.leaf!=i:branch=0
+		u.leaf=i
+
+func page(g,n):
+	campus=n==2
+	thread=n==1
+	branch=0
+	g.ui.journal.rustle()
 
 func input(g,ev,k,click):
 	var u=g.ui
-	if k in [KEY_ESCAPE,KEY_TAB,KEY_M] or ev is InputEventMouseButton and ev.button_index==MOUSE_BUTTON_RIGHT and ev.pressed:
+	if k in [KEY_ESCAPE,KEY_M] or ev is InputEventMouseButton and ev.button_index==MOUSE_BUTTON_RIGHT and ev.pressed:
 		close(g)
 		return
 	if k==KEY_X:
@@ -132,214 +173,64 @@ func input(g,ev,k,click):
 			site=0
 			act(g)
 		return
-	if k in [KEY_F,KEY_Q]:
-		campus=not campus
-		u.journal.rustle()
+	if k in [KEY_F,KEY_Q,KEY_TAB]:
+		page(g,(0 if thread else 1) if k==KEY_TAB else (0 if campus else 2))
 		return
-	var on_slip=false
+	var local=k in [KEY_W,KEY_S,KEY_UP,KEY_DOWN]
+	var choices=stops(u)
+	var total=ThreadBook.THREAD.size() if thread else PATH.size()
 	if ev is InputEventMouse:
 		var p=takeoff(u).affine_inverse()*ev.position
-		var ticket=stub(u).affine_inverse()*ev.position
-		var foot=ev.position-u.size*.5-SHIFT
-		on_slip=Rect2(-5,-6,378,693).has_point(ticket)
+		var pt=stub(u).affine_inverse()*ev.position
 		if click:
-			if Rect2(697,17,339,89).has_point(p):
-				campus=not campus
-				u.journal.rustle()
+			if CLOSE.has_point(p):close(g);return
+			if ENTER.has_point(p):act(g);return
+			if CAMPUS.has_point(p):page(g,0 if campus else 2);return
+			if PERSON.has_point(p):page(g,0 if thread else 1);return
+			if CHAPTER.has_point(p):page(g,0);return
+			if Rect2(-12,680,240,80).has_point(p):
+				input(g,null,KEY_X,false)
 				return
-			if Rect2(8,551,342,83).has_point(ticket):
-				act(g)
-				return
-			if Rect2(1169,683,299,88).has_point(foot):
-				close(g)
-				return
-			if Rect2(-13,685,256,79).has_point(foot):
-				if wet:
-					close(g)
-					g.west.leave(g)
-				else:
-					campus=true
-					site=0
-					act(g)
-				return
-		if click or ev.position.distance_to(last_mouse)>.7:
+		if click or ev.position.distance_to(last_mouse)>1.:
 			last_mouse=ev.position
-			if on_slip and not campus and u.leaf<10:
-				for i in STOPS[u.leaf].size():
-					if row(i,STOPS[u.leaf].size()).has_point(ticket):
-						branch=i
+			if not campus:
+				for j in choices.size():
+					if row(j,choices.size()).has_point(pt):
+						branch=j
 						if click:act(g)
 						return
-			if not on_slip:
-				for i in (ROOM_XY.size() if campus else PATH.size()):
-					if zone(i).has_point(p):
-						if campus:site=i
-						else:change(u,i)
+			for i in (ROOM_XY.size() if campus else total):
+				if zone(i).has_point(p):
+					if campus:
+						site=i
 						if click:act(g)
-						return
+					else:
+						change(u,i)
+						if click and not thread and i==10:act(g)
+					return
+		if ev is InputEventMouseButton:local=pt.x>0.
 	var inc=0
-	var local=k in [KEY_W,KEY_S,KEY_UP,KEY_DOWN]
 	if ev is InputEventMouseButton and ev.pressed:
 		if ev.button_index==MOUSE_BUTTON_WHEEL_UP:inc=-1
 		if ev.button_index==MOUSE_BUTTON_WHEEL_DOWN:inc=1
-		local=on_slip
 	if k in [KEY_LEFT,KEY_UP,KEY_W,KEY_A]:inc=-1
 	if k in [KEY_RIGHT,KEY_DOWN,KEY_D,KEY_S]:inc=1
 	if inc:
 		if campus:site=posmod(site+inc,ROOM_XY.size())
-		elif local and u.leaf<10 and STOPS[u.leaf].size()>1:
-			branch=posmod(branch+inc,STOPS[u.leaf].size())
-		else:change(u,posmod(u.leaf+inc,PATH.size()))
+		elif local and choices.size()>1:branch=posmod(branch+inc,choices.size())
+		else:change(u,posmod((who if thread else u.leaf)+inc,total))
 	if k>=KEY_0 and k<=KEY_9:
 		campus=false
+		thread=false
 		change(u,k-KEY_0)
 		branch=0
 	if k in [KEY_ENTER,KEY_SPACE,KEY_E]:act(g)
-
-func tag(u,s,x,y,px,c=GREEN,f=null,a=0,w=0):
-	return u.press.print_ink(u,s,Vector2(x,y),px,c,f,a,0,w)
-
-func paper(u):
-	var d=u.press
-	var stock=Color("e9ddbd") if not campus else Color("d3ddc7")
-	# A large route sheet folded in thirds. The last fold is under the smaller
-	# ticket, which is drawn in a different local coordinate system.
-	Ink.paper(u,Rect2(1,6,1084,665),stock)
-	for i in range(202):
-		var c=Color("80542f",.071+.048*cos(i*31.))
-		var x=5.+fmod(i*217.62,1065.)
-		var y=13.+fmod(i*47.442,652.)
-		d.rule(u,Vector2(x,y),Vector2(x+1.91+cos(i*.6),y-1.7),c,.93)
-	for x in [344,709,1047]:
-		for i in range(23):
-			var pt=Vector2(x-i*1.8,6.)
-			d.rule(u,pt,pt+Vector2(4.,664.),Color(INK,.046*(1.-i/23.)),1.86)
-		d.rule(u,Vector2(x,6.),Vector2(x+4,670.),Color(INK,.22),1.51)
-		d.rule(u,Vector2(x+4,6.),Vector2(x+8.,670.),Color(Color.WHITE,.62),1.422)
-	for y in [109,113]:
-		d.rule(u,Vector2(34,y),Vector2(1032,y),Color(GREEN,.874),2.33 if y==109 else 1.)
-	# Printed monthly pass, the number is surrounded by the old wings logo.
-	u.draw_circle(Vector2(76,65),38.5,GREEN,true,-1,true)
-	tag(u,"07",75,80,42,stock,d.sign,1)
-	for j in range(3):
-		d.rule(u,Vector2(107,54+j*8),Vector2(142-j*6,54+j*8),GREEN,4.7)
-	tag(u,"西楼平面图" if campus else "剧情地图",158,84,47,TITLE,d.sign)
-	tag(u,"北 城 一 中    /    西 楼" if campus else "和 平 街    经   七 一 路",434,75,23,GREEN,d.hand)
-	var note=Vector2(851,70)
-	var brush=Color(PENCIL,.9)
-	tag(u,"翻回七路车" if campus else "背面是西楼",note.x-27,note.y+4,25,brush,d.hand,1)
-	u.draw_polyline(PackedVector2Array([note+Vector2(47,-2),note+Vector2(96,2),note+Vector2(117,-8),note+Vector2(127,-19),note+Vector2(125,-31),note+Vector2(114,-34),note+Vector2(101,-26)]),brush,2.,true)
-	d.rule(u,note+Vector2(101,-26),note+Vector2(113,-22),brush,2.2)
-	d.rule(u,note+Vector2(101,-26),note+Vector2(103,-39),brush,2.4)
-	Ink.oval(u,note+Vector2(161,-6),42.,44.,PENCIL,1.7)
-	tag(u,"F",note.x+161,note.y+1,22,PENCIL,d.mono,1)
-	Ink.tape(u,Vector2(368,15),128.,-.083)
-
-func route(u):
-	var d=u.press
-	prints.ridge(u)
-	var line=PackedVector2Array([Vector2(99,211),Vector2(952,211),Vector2(992,251),Vector2(992,368),
-		Vector2(951,409),Vector2(160,409),Vector2(106,463),Vector2(106,483),Vector2(174,551),
-		Vector2(295,551),Vector2(349,605),Vector2(803,605)])
-	u.draw_polyline(line,Color("b5a67c"),14.,true)
-	u.draw_polyline(line,Color("32766e"),9.7,true)
-	for j in [0,4,8,10]:
-		var v=line[j].lerp(line[j+1],.55)
-		var n=(line[j+1]-line[j]).normalized()
-		u.draw_polyline(PackedVector2Array([v-n.rotated(.69)*10,v,v-n.rotated(-.69)*10]),WARM,2.9,true)
-	u.draw_polyline(PackedVector2Array([PATH[10],Vector2(207,605),Vector2(261,551),Vector2(287,551)]),RED,4.1,true)
-	# Station transfers. Only stops one can actually enter have punch holes.
-	for i in PATH.size():
-		var p=PATH[i]
-		var selected=i==u.leaf
-		var done_here=i in visited or i in leafs or (i==10 and now.has("west_visit"))
-		var c=RED if selected or i==10 else GREEN
-		var upper=i<4 or i>=8
-		var title=u.CONTENTS[i][2] if i<10 else "西楼"
-		var n=u.CONTENTS[i][1] if i<10 else "支"
-		u.draw_circle(p,23.42,WARM,true,-1.,true)
-		u.draw_circle(p,19.5,c,done_here or selected,-1. if done_here or selected else 2.851,true)
-		tag(u,n,p.x,p.y+7.,22,WARM if done_here or selected else c,d.header,1)
-		if selected:
-			Ink.oval(u,p,63,56,RED,2.41,-.19)
-			Ink.oval(u,p+Vector2(1.8,-1.42),58,52,Color(RED,.48),1.55,.217)
-		var y=p.y+(-42 if upper else 59)
-		tag(u,title,p.x,y,32 if selected else 27,c,d.sign if selected else d.header,1)
-		if selected:d.rule(u,Vector2(p.x-title.length()*15.9,y+7),Vector2(p.x+title.length()*16.4,y+4),Color(RED,.8),1.69)
-		if (i==index and not wet) or (wet and i==10):
-			var q=p+Vector2(51,3.)
-			u.draw_circle(q,13.,WARM,true)
-			tag(u,"我",q.x,q.y+6,19,RED,d.hand,1)
-	prints.tandem(u,Vector2(942,549),1.02,Color(GREEN,.87))
-	var pencilled=Color(PENCIL,.824)
-	if now.has("ferry_port"):
-		prints.fish(u,Vector2(194,499),.83,pencilled)
-		prints.fish(u,Vector2(223,515),.491,pencilled)
-		tag(u,"周五来放电影",267,517,22,pencilled,d.hand)
-	elif now.has("called"):
-		tag(u,"有人替我答了一声",201,516,23,pencilled,d.hand)
-	else:
-		u.draw_circle(Vector2(216,516),6.1,GREEN,true,-1,true)
-		tag(u,"这一路的站，都到过了。" if visited.size()>=10 else "涂实的站，去过了。",237,524,20,pencilled,d.hand)
-	if now.has("fish"):
-		prints.fish(u,Vector2(641,522),.842,pencilled)
-		prints.fish(u,Vector2(691,537),.529,pencilled)
-	else:
-		prints.line(u,[Vector2(704,518),Vector2(747,496),Vector2(728,525),Vector2(721,513),Vector2(704,518)],pencilled,1.84)
-		d.rule(u,Vector2(721,513),Vector2(747,496),pencilled,1.35)
-		d.dashed(u,Vector2(618,531),Vector2(701,516),pencilled,1.48,6.)
-	d.dashed(u,Vector2(856,593),Vector2(987,593),Color(RED,.69),1.22,6.)
-	tag(u,"凭 票 乘 车",933,623,20,GREEN,d.hand,1)
-
-func floor_plan(u):
-	var d=u.press
-	var tint=Color(GREEN,.63)
-	d.box(u,Vector2(82,153),Vector2(926,479),Color(GREEN,.59),2.)
-	d.box(u,Vector2(84,331),Vector2(922,84),Color(GREEN,.077))
-	for j in range(4):
-		d.rule(u,Vector2(82+j*309,154),Vector2(82+j*309,331),GREEN,5.)
-	for j in range(3):
-		var p=ROOM_XY[j+1]
-		for side in [-1.,1.]:
-			d.rule(u,Vector2(p.x+side*26,331),Vector2(p.x+side*154,331),GREEN,6.)
-			d.rule(u,Vector2(p.x+side*26,331),Vector2(p.x+side*26,302),GREEN,1.4)
-			d.rule(u,Vector2(p.x+side*49,156),Vector2(p.x+side*123,156),GREEN,4.)
-			u.draw_arc(Vector2(p.x+side*26,331),25.7,PI*1.5,(2. if side<0. else 1.)*PI,18,tint,1.5,true)
-		tag(u,"10"+str(j+1),p.x,190,19,PENCIL,d.mono,1)
-	for i in 12:
-		d.box(u,Vector2(106+i*79,399),Vector2(11,11),GREEN)
-	tag(u,"连    廊",546,376,22,GREEN,d.narrow,1)
-	for side in [-1.,1.]:
-		d.dashed(u,Vector2(542+side*66,371),Vector2(544+side*393,371),Color(GREEN,.66),1.3)
-	prints.grounds(u)
-	for i in ROOM_XY.size():
-		var p=ROOM_XY[i]
-		var on=i==site
-		var name=ROOMS[i][0]
-		var mark=now.has("west_"+MARK[i])
-		if on:
-			d.box(u,p-Vector2(80,29),Vector2(160,58),Color(RED,.08))
-			Ink.oval(u,p,170.,64.,RED,2.31,-.046)
-		tag(u,name,p.x,p.y+9,30,RED if on else GREEN,d.header if on else d.body,1)
-		if mark:Ink.checkmark(u,p+Vector2(73,-12),.62)
-	tag(u,"N",57,197,20,INK,d.mono,1)
-	d.rule(u,Vector2(57,216),Vector2(57,262),INK,1.7)
-	u.draw_colored_polygon(PackedVector2Array([Vector2(50,230),Vector2(57,205),Vector2(64,230),Vector2(57,224)]),INK)
-	if wet:
-		var you=Vector2(545.+player.x*28.,373.+player.z*22.)
-		var heading=Vector2(-sin(face),-cos(face))
-		u.draw_circle(you,10.,WARM,true,-1,true)
-		u.draw_circle(you,7.,RED,true,-1,true)
-		u.draw_arc(you,15.,heading.angle()-.78,heading.angle()+.78,24,RED,3.4,true)
-		d.rule(u,you+heading*16,you+heading*22,RED,3.)
-		tag(u,"红点是你",115,607,19,RED,d.hand)
-	else:tag(u,"院门",545,656,19,RED,d.hand,1)
 
 func traces(i):
 	match i:
 		0:
 			if now.has("rail_wait"):return ["在栏杆上等过她。" if now.rail_wait else "栏杆断了。她在后面。"]
-			return ["和平街的站牌要搬走了。"] if now.has("bus") else []
+			return ["县中的站牌要搬走了。"] if now.has("bus") else []
 		1:
 			if now.has("sunspot"):return ["黑板背后还有个操场。","记名字的人，也睁着眼。"] if not now.has("rubbed") else ["黑板背后还有个操场。","检查表的底联还在。"]
 			if now.has("empty_list"):return ["检查表上没写名字。"]
@@ -388,116 +279,195 @@ func marginalia(i):
 		5:return ["黄伞还在手里。" if now.get("west_open") else "放回了那把黄伞。"]
 	return []
 
-func inset(u):
+func mark(u,txt,p,sz,color=MILK,align=0,width=0,body=null):
+	u.press.print_ink(u,txt,p,sz,color,body if body else u.press.hand,align,1,width)
+
+# A pencilled line. The fly-by takes the shape of each run of scenes, with
+# one old thread hanging loose on the far side of each decided fork.
+func strand(u,a,b,c,fall=15.,around=false):
+	var path=PackedVector2Array()
+	var bend=Vector2(0,fall)
+	var l=a.lerp(b,.37)+bend
+	var r=a.lerp(b,.68)+bend
+	if around:
+		l=a+Vector2(117,14)
+		r=b+Vector2(152,-12)
+	for j in 60:
+		var t=j/59.
+		var pt=a.bezier_interpolate(l,r,b,t)
+		pt+=Vector2(sin(pt.y*.133),sin(pt.x*.17))*sin(PI*t)*.593
+		path.append(pt)
+	u.draw_polyline(path,Color(c,c.a*.18),3.2,true)
+	u.draw_polyline(path,c,1.16,true)
+
+func station(u,at,on,seen):
+	var col=LIT if on else (MILK if seen else FAR)
+	if on:
+		for j in 7:u.draw_circle(at,7+j*2.81,Color(col,.037),true,-1,true)
+		u.draw_arc(at,13.3+sin(time*2.668)*.871,-.468,5.67,47,Color(LIT,.89),1.43,true)
+	u.draw_circle(at,6.7,Color("1c2627"),true,-1,true)
+	u.draw_circle(at,5.7,col,seen,-1. if seen else 1.57,true)
+
+func path_index(u):
+	var titles=ThreadBook.THREAD if thread else Book.CONTENTS
+	var count=titles.size() if thread else PATH.size()
+	for j in count:
+		var active=(who if thread else u.leaf)==j
+		var p=PATH[j]+Vector2(-114,10)
+		var name=titles[j][0] if thread else ("西楼雨廊" if j==10 else titles[j][2])
+		if active:u.press.corner(u,p-Vector2(8,12),LIT)
+		if not thread:
+			var number="外" if j==10 else titles[j][1]
+			mark(u,number,p+Vector2(16,-3),21,LIT if active else FAR,1)
+			p.x+=56
+		mark(u,name,p,31 if active else 26,LIT if active else MILK)
+		if not thread:
+			if j==index:mark(u,"此处",PATH[j]+Vector2(169,6),17,Color("ebbd92"),2)
+			elif j in visited or j in leafs:u.draw_circle(PATH[j]+Vector2(156,0),2.7,MILK,true,-1,true)
+
+func detail(u,id,n):
+	var parts=traces(n)
+	if id in ["apricot","hill","village"]:
+		parts=[]
+		if now.has("north_shift"):parts=["那天，我替爸爸送了趟货。"]
+		if now.has("north_cut"):parts=[preload("res://scripts/play/three_seconds.gd").SUBJECTS[now.north_cut]]
+	if id=="stand":
+		parts=[]
+		if now.has("flight"):parts=["第一志愿，"+preload("res://scripts/play/airflow.gd").NAMES[now.flight]+"。"]
+	if id=="dorm":
+		parts=[]
+		if now.has("ferry_port"):parts=["船停在桥底下。" if now.ferry_port=="bridge" else "船到了他家门口。"]
+	var forks=ThreadBook.forks(id,now)
+	if not forks.is_empty():
+		var foot=Vector2(128,626)
+		mark(u,"那天",foot,21,FAR)
+		var pitch=Vector2(121,0)
+		for j in 2:
+			var point=foot+pitch+Vector2(0,j*38-29)
+			strand(u,foot+Vector2(62,-6),point,Color(LIT,.74) if j==0 else Color(FAR,.53))
+			mark(u,("我记得    " if j==0 else "要是        ")+forks[j],point+Vector2(14,9),23,LIT if j==0 else FAR,0,379)
+	elif parts.size()>0:mark(u,parts[0],Vector2(129,625),24,Color("bfcebe"),0,613)
+
+func route(u):
+	path_index(u)
 	var d=u.press
-	var i=site if campus else u.leaf
-	var p=ROOMS[i] if campus else INSERT[i]
-	var heading=p[0] if campus else ("西楼雨廊" if i==10 else u.CONTENTS[i][2])
-	var tag_name="西楼" if campus else ("支线" if i==10 else "第"+u.CONTENTS[i][1]+"章")
-	if not campus:
-		if i==0:tag_name="序章"
-		if i==9:tag_name="尾声"
-	var warm=Color("f3e7c9")
-	var foil=Color("974332")
-	var one=not campus and i<10
-	var stock=Color("e8dfbf") if campus else warm
-	# Tear-off portion of a local day ticket. Uneven end cuts and a carbon
-	# impression below the numbers keep it legible on a dim monitor.
-	Ink.paper(u,Rect2(0,0,365,677),stock)
-	for j in 39:
-		var x=j*9.28+4.
-		for a in [-1,1]:
-			var y=0. if a<0 else 677.
-			u.draw_colored_polygon(PackedVector2Array([Vector2(x-4.75,y-a*.31),Vector2(x+4.76,y-a*.31),Vector2(x+2.,y+a*4.42)]),stock)
-	d.box(u,Vector2(15,14),Vector2(335,651),Color(foil,.87),1.48)
-	d.rule(u,Vector2(22,79),Vector2(344,79),foil,1.69)
-	tag(u,"北 城 客 运",36,57,23,foil,d.sign)
-	tag(u,"№  "+("00"+str(i) if i<10 else "010")+" • 037",329,58,18,foil,d.mono,2)
-	tag(u,tag_name,34,118,23,foil,d.header)
-	var date="西楼   /   "+p[3] if campus else ("课间十分钟" if i==10 else u.CONTENTS[i][3])
-	if one:date=Book.TIMES.get(STOPS[i][branch][0],date)
-	tag(u,date,325,117,19,INK,d.hand,2,183)
-	tag(u,heading,36,177,43,TITLE,d.sign,0,291)
-	if branch>0 and one:
-		tag(u,"从这儿搭一段",37,223,24,PENCIL,d.hand)
-	else:
-		tag(u,"随车便条",37,222,24,PENCIL,d.hand)
-	d.dashed(u,Vector2(33,237),Vector2(329,237),Color(RED,.58),1.27,4.)
-	var count=STOPS[i].size() if one else 0
-	var foot=255.+count*46.
-	if one:
-		for j in count:
-			var at=row(j,count).get_center()
-			var text=STOPS[i][j][1]
-			var on=branch==j
-			var col=RED if on else PENCIL
-			var text_x=78+(2 if j==1 else -1)
-			var y=at.y+10.+cos(j*3.6)
-			tag(u,text,text_x,y,(25 if on else 23) if count>5 else (27 if on else 25),col,d.hand,0,237)
-			d.rule(u,Vector2(38,y+9),Vector2(324,y+6),Color(PENCIL,.18),1.1)
-			var tick=Vector2(53,y-9.)
-			if on:
-				Ink.oval(u,tick,27,25,Color(RED,.9),1.831)
-				u.draw_circle(tick,4.74,RED)
-				d.rule(u,Vector2(text_x-2,y+7),Vector2(text_x+minf(223.,25.*text.length()),y+4),RED,1.76)
-			else:
-				u.draw_circle(tick,6.4,Color(INK,.611),true,-1.,true)
-				u.draw_circle(tick+Vector2(1.6,1.4),4.7,Color("b9af95"))
-			if now.has(STOPS[i][j][0]):Ink.checkmark(u,Vector2(308,y-7.),.61)
-		if count>1:
-			tag(u,"↑ ↓",305,222,19,RED,d.mono,2)
-	if count<=2:
-		if not one:
-			if campus:
-				Ink.oval(u,Vector2(177,304),172,69,RED,2.149,-.123)
-				tag(u,["雨 棚","借 阅","试 音","显 影","对 打","借 伞"][i],177,314,33,RED,d.sign,1)
-			else:
-				prints.bus(u,Vector2(183,298),1.78,foil)
-			foot=354.
-		tag(u,p[1],37,foot+34,23,INK,d.body,0,284)
-		tag(u,p[2],37,foot+72,23,INK,d.body,0,284)
-	var evidence=marginalia(i) if campus else traces(i)
-	if evidence.is_empty() and one and count>2:evidence=[p[1],p[2]]
-	if one and i==7 and STOPS[i][branch][0] in ["village","apricot"]:
-		evidence=["桥边有个竹筛。","在村里按 F 录三秒。"] if branch==2 else ["一条狗有四只脚。","踩起豆子来，谁赢？"]
-		if now.has("north_cut"):
-			evidence=[preload("res://scripts/play/three_seconds.gd").SUBJECTS[now.north_cut],"只留给我们。" if now.north_alone else "班会要放。"]
-	if one and i==7 and STOPS[i][branch][0]=="stand":
-		evidence=["那摞纸印反了。","她先折了一架黄的。"]
-		if now.has("flight"):
-			var loc=preload("res://scripts/play/airflow.gd").NAMES[now.flight]
-			evidence=["第一志愿，"+loc+"。","两架一起飞过了中线。" if now.get("alongside",false) else "球门里捡到两架黄的。"]
-	if one and i==7 and STOPS[i][branch][0]=="dorm" and now.has("ferry_port"):
-		evidence=["船停在桥底下。" if now.ferry_port=="bridge" else "船到了他家门口。","田昊说他看见了三条鱼。" if now.get("ferry_hidden") else "还有一块糖，蓝纸包的。"]
-	for j in mini(2,evidence.size()):
-		tag(u,evidence[j],38,481+j*38,22,PENCIL,d.hand,0,291)
-	if evidence.size()==0 and count<3:
-		Ink.oval(u,Vector2(275,491),79,74,Color(foil,.75),2.,-.13)
-		Ink.oval(u,Vector2(275,491),70,65,Color(foil,.69),1.15,-.13)
-		tag(u,"学 生",275,498,22,Color(foil,.9),d.header,1)
-	var action="到这里去" if campus else ("翻看西楼" if i==10 else "从这里读起")
-	var detail="西楼按 X 返回" if campus else ("西楼雨廊  ·  课间十分钟" if i==10 else ("选读期间不写存档" if mode==1 or (mode==2 and not u.can_return) else "退格可回原处"))
-	for j in 21:u.draw_circle(Vector2(11+j*17.,552+sin(j*3.21)),2.09,Color("b3a789"),true,-1.,true)
-	tag(u,"E",66,608,29,foil,d.mono,1)
-	Ink.oval(u,Vector2(66,597),45,45,foil,2.2,-.087)
-	tag(u,action,113,608,30,foil,d.sign)
-	prints.line(u,[Vector2(286,596),Vector2(322,594),Vector2(313,586)],foil,2.53)
-	d.rule(u,Vector2(322,594),Vector2(311,603),foil,2.363)
-	tag(u,detail,183,649,20,GREEN,d.hand,1,302)
-	Ink.tape(u,Vector2(209,0),117,-.074)
+	var choices=stops(u)
+	var total=choices.size()
+	if not total:
+		mark(u,"雨还没停。",Vector2(514,361),45)
+		mark(u,"去借一本书，或者借一把伞。",Vector2(516,428),27,FAR)
+		return
+	branch=clampi(branch,0,total-1)
+	var id=choices[branch][0]
+	var n=ThreadBook.root_of(id)
+	var year=Book.TIMES.get(id,Book.CONTENTS[n][3])
+	var chapter=Book.CONTENTS[n][2]
+	var title=ThreadBook.THREAD[who][1] if thread else chapter
+	u.draw_set_transform_matrix(stub(u))
+	mark(u,title,Vector2(120,143),39,MILK)
+	mark(u,chapter+"    "+year if thread else year,Vector2(990,138),23,FAR,2,478,d.narrow)
+	var last=knot(0,total)-Vector2(107,33)
+	var pivot=ceili(total*.5)
+	for j in total+1:
+		var pos=knot(j,total) if j<total else (last+Vector2(-86,31) if total>=5 else last+Vector2(106,-24))
+		var tint=Color(LIT,.67) if j>0 and j<=branch else Color(FAR,.41)
+		if j in [0,total]:tint=Color(FAR,.242)
+		strand(u,last,pos,tint,18. if j%2==0 else -15.,j==pivot and total>=5)
+		last=pos
+	for j in total:
+		var pos=knot(j,total)
+		var at=choices[j][0]
+		var active=j==branch
+		var seen=now.has(at) or at in saved
+		var name=choices[j][1]
+		var width=row(j,total).size.x
+		var fork=not ThreadBook.forks(at,now).is_empty()
+		if fork:
+			var off=Vector2(54,32)
+			strand(u,pos,pos+off,Color("d3bf9285"),13.)
+			u.draw_circle(pos+off,2.7,LIT,true,-1,true)
+		station(u,pos,active,seen)
+		mark(u,name,pos-Vector2(0,29),29 if active else 24,LIT if active else MILK,1,width)
+		if at==here:mark(u,"此刻",pos+Vector2(-6,36),19,LIT,1)
+	var words=ThreadBook.QUESTION.get(id,Book.INSERT[n][1])
+	mark(u,words,Vector2(127,554),28,MILK,0,850)
+	detail(u,id,n)
+	u.draw_set_transform_matrix(takeoff(u))
+
+func floor_plan(u):
+	var d=u.press
+	var anchor=Vector2(964,346)
+	var ink=Color("b7cfc488")
+	# Coordinate scale matches the actual rooms (the court faces south).
+	for i in ROOM_XY.size():
+		var p=ROOM_XY[i]
+		var drop=Vector2(p.x,anchor.y)
+		if i in [1,2,3]:
+			for s in [-1,1]:
+				var end=p+Vector2(s*136,96)
+				d.rule(u,end,p+Vector2(s*136,-77),ink)
+				d.rule(u,end,p+Vector2(s*27,96),ink)
+				d.rule(u,p+Vector2(0,-77),p+Vector2(s*136,-77),ink)
+				u.draw_arc(p+Vector2(27*s,96),30.,-.5*PI if s>0 else PI,0. if s>0 else 1.5*PI,24,ink,1.2,true)
+			mark(u,"10"+str(i),p-Vector2(0,35),18,FAR,1,86,d.mono)
+		strand(u,drop,Vector2(anchor.x,drop.y),Color("a4bcac63"),12.)
+		if i>3:
+			var prop=Rect2(p-Vector2(81,31),Vector2(162,62))
+			u.draw_rect(prop,Color(ink,.56),false,1.2,true)
+			if i==4:d.rule(u,p+Vector2(0,-39),p+Vector2(0,-22),ink,2.)
+			if i==5:
+				for j in 5:u.draw_arc(p+Vector2(-63+j*32,-31),7.,PI,TAU,12,ink,1.6,true)
+		mark(u,ROOMS[i][0],p+Vector2(0,10),29 if i==site else 26,LIT if i==site else MILK,1)
+		if now.has("west_"+MARK[i]):u.draw_circle(p+Vector2(57,0),2.7,FAR)
+		if site==i:d.corner(u,p-Vector2(53,0),LIT)
+	for j in 13:d.rule(u,Vector2(514+j*73,335),Vector2(514+j*73,345),ink,4.)
+	if wet:
+		var p=anchor+Vector2(player.x*27.8,player.z*21.6)
+		var dir=Vector2(-sin(face),-cos(face))
+		u.draw_circle(p,6.6,Color("ffb58e"),true,-1,true)
+		u.draw_arc(p,14.,dir.angle()-.75,dir.angle()+.75,27,Color("ffd5ad"),3.1,true)
+	else:mark(u,"连  廊",anchor+Vector2(0,62),22,FAR,1)
+	var info=ROOMS[site]
+	mark(u,"西楼",Vector2(38,211),42)
+	mark(u,info[0],Vector2(38,276),29,LIT)
+	mark(u,info[1],Vector2(38,348),25,MILK,0,372)
+	mark(u,info[2],Vector2(38,390),25,MILK,0,372)
+	var notes=marginalia(site)
+	for i in notes.size():mark(u,notes[i],Vector2(38,498+i*39),23,FAR,0,379)
+	if wet:mark(u,"橘红色的点是你。",Vector2(38,624),22,FAR)
 
 func draw(u):
-	u.draw_rect(Rect2(Vector2.ZERO,u.size),Color("0a141ac7"))
+	var full=Rect2(Vector2.ZERO,u.size)
+	u.draw_texture_rect(u.press.shadow,full,false)
+	u.draw_rect(full,Color("101c29b2"))
+	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.5,u.size.x,u.size.y*.5),false,Color(1,1,1,.53))
 	u.draw_set_transform_matrix(takeoff(u))
-	paper(u)
+	var d=u.press
+	mark(u,"剧情地图",Vector2(26,73),38)
+	var tab=2 if campus else (1 if thread else 0)
+	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
+	for j in 3:
+		var area=[CHAPTER,PERSON,CAMPUS][j]
+		var on=j==tab
+		var text=["旧事","人物","西楼"][j]
+		var key=["0 — 9","Tab","F"][j]
+		var c=LIT if on or area.has_point(cursor) else FAR
+		var p=area.get_center()+Vector2(0,12)
+		mark(u,text,p,28 if on else 25,c,1)
+		mark(u,key,p+Vector2(48,-1),19,c,0,84,d.narrow)
+		if on:d.corner(u,p-Vector2(48,9),LIT)
+	if not campus:
+		var cap="实心  ·  到过" if index<0 else "实心  ·  到过      细枝  ·  另一条路"
+		mark(u,cap,Vector2(1390,64),19,FAR,2,387,d.narrow)
+		if index<0:mark(u,"细枝  ·  另一条路",Vector2(1232,64),19,FAR,2,190,d.narrow)
 	if campus:floor_plan(u)
 	else:route(u)
-	u.draw_set_transform_matrix(stub(u))
-	inset(u)
-	u.draw_set_transform(u.size*.5+SHIFT)
-	var d=u.press
-	var controls="← →    选地方           F    翻面           回车 / 左键    过去" if campus else "← →    选章         ↑ ↓    选小站         0 – 9    章号         F    翻面"
-	d.print_ink(u,"X   回原处" if wet else "X   去西楼",Vector2(24,738),24,d.OCHRE,d.hand,0,2)
-	d.print_ink(u,controls,Vector2(703,739),23,d.CHALK,d.hand,1,2)
-	d.print_ink(u,"M / Esc   收好",Vector2(1411,739),24,d.CHALK,d.hand,2,2)
+	var head="去"+ROOMS[site][0] if campus else ("翻看西楼" if not thread and u.leaf==10 else "从这里读起")
+	var foot="按 X 回原处" if campus else ("选读不会改动存档" if mode==1 or mode==2 and not u.can_return else "选读期间按退格可回原处")
+	mark(u,"E    "+head,Vector2(1394,606),29,MILK if not ENTER.has_point(cursor) else LIT,2)
+	mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
+	var help="方向键     选地方" if campus else (("← →    换人" if thread else "← →    换章")+"           ↑ ↓    选片段           回车    进入")
+	mark(u,"X   回原处" if wet else "X   去西楼",Vector2(29,737),22,FAR,0,286,d.narrow)
+	mark(u,help,Vector2(728,737),22,FAR,1,789,d.narrow)
+	mark(u,"M / Esc   收起",Vector2(1394,737),22,LIT if CLOSE.has_point(cursor) else FAR,2,217,d.narrow)
 	u.draw_set_transform(Vector2.ZERO)

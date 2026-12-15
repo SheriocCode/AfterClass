@@ -74,6 +74,8 @@ if ($Captures -or $ReviewOnly) {
     $checks = [ordered]@{
         printshop='PRINTSHOP_OK'
         first_look='FIRST_LOOK_PASS 5'
+        arrive='ARRIVAL_PASS 2'
+        threads='THREADS_PASS 7'
         comfort='COMFORT_PASS'
         stations='STATION_RETURN_PASS'
         receiver='RADIO_PASS'
@@ -131,6 +133,7 @@ Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($requ
 Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) @('RESUME_PASS 33','CHAPTER_PASS 10')
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @('ROUTE_BOOK_PASS 31','STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
+Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @('THREADS_PASS 7')
 Invoke-GodotCheck 'west' ($head + @('6500','--script','res://tests/west_walk.gd','--','--west')) @('WEST_ALL_OK')
 Invoke-GodotCheck 'title' @('--quit-after','95','--','--photos') @('LINE7_OK','EAST_GATE_OK','OpenGL')
 Write-Host "BUILD_CHECKED $folder"

@@ -58,7 +58,7 @@ func build(g):
 		var y=20.36+1.066*i
 		w.ink(str(1+i),-18.28,.023,y-36.,.644,"dfd9be",-PI*.5,-PI*.5,root)
 		w.ink(str(1+i),19.05,.023,y-36.,.636,"dfd9be",-PI*.5,-PI*.5,root)
-	w.ink("北  城",-38.,17.651,-71.704,1.287,"a74e38",0,0,root)
+	w.ink("校  园",-38.,17.651,-71.704,1.287,"a74e38",0,0,root)
 	# A real, slightly irregular skyline. Reuse meshes but break the rhythm
 	# with offsets in height, shutters, orientation and roof lines.
 	var rnd=RandomNumberGenerator.new()
@@ -200,7 +200,7 @@ func enter(g):
 	g.girl.update_contact()
 	stored=[g.eye.far,g.room.env.fog_light_energy,g.room.env.fog_sun_scatter]
 	g.eye.far=474.
-	g.ui.date_card="七    最后一节体育课    ·    2022 年 4 月"
+	g.ui.date_card="七    最后一节体育课    ·    2002 年 4 月"
 	g.ui.date_time=4.291
 	g.ui.band=""
 	g.ui.journal_tip=0.

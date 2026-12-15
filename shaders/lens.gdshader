@@ -2,6 +2,7 @@ shader_type canvas_item;
 uniform sampler2D frame : hint_screen_texture, filter_linear_mipmap;
 uniform float cold = 0.;
 uniform float darken = 0.;
+uniform float quiet = 0.;
 uniform float fright = 0.;
 uniform float memory = 1.;
 uniform float eyelet = 0.;
@@ -96,6 +97,16 @@ void fragment(){
 		ink+=(grain(floor(FRAGCOORD.xy)+floor(TIME*9.))-.5)*.04;
 		vec3 iris=mix(ink,c,clamp(.37+.37*c.r-.87*arc,.0,.865));
 		c=mix(c,iris,mix_lid);
+	}
+	if(quiet>.5){
+		float rest=step(1.5,quiet);
+		vec3 halo=textureLod(frame,SCREEN_UV,mix(2.1,4.45,rest)).rgb;
+		float thickness=1.-smoothstep(.03,.73,SCREEN_UV.x);
+		float fogmix=mix(.084+.51*thickness,.598+.245*thickness,rest);
+		c=mix(c,halo,fogmix);
+		c=mix(c,vec3(.105,.144,.162),.073+.084*rest);
+		c*=1.-.366*thickness+.03*rest;
+		c+=(grain(floor(FRAGCOORD.xy)+floor(TIME*8.))-.5)*.024*memory;
 	}
 	COLOR=vec4(mix(c,vec3(.025,.033,.04),darken),1.);
 }

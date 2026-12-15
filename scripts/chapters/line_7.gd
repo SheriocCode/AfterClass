@@ -6,7 +6,7 @@ const TARGETS={
 }
 const LINES={
 	"seatglass":["!play_window"],
-	"stop":["!request_stop","车内报站|和平街，到了。请下车的乘客从后门下车。","周远|我上学那会儿，这个铃就是坏的。","司机|哎，后面那个。和平街下不下？",
+	"stop":["!request_stop","车内报站|县中，到了。请下车的乘客从后门下车。","周远|我上学那会儿，这个铃就是坏的。","司机|哎，后面那个。县中下不下？",
 		"周远|下。","!open_bus","司机|今儿最后一趟。明儿绕行了。"],
 	"alight":["!step_out"]
 }
@@ -51,22 +51,22 @@ func install(g):
 		doors.append(door)
 	w.ink("请  勿  倚  靠",0,1.068,.064,.082,"9a3b28",0,0,doors[0])
 	w.ink("小  心  台  阶",0,1.068,.064,.082,"9a3b28",0,0,doors[1])
-	led=w.ink("7 路    ·    和 平 街",.126,2.388,.0,.174,"ff8d55",PI/2,0,body)
+	led=w.ink("7 路    ·    县 中",.126,2.388,.0,.174,"ff8d55",PI/2,0,body)
 	led.shaded=false
 	led.font=w.sans
-	line=w.ink("终点站    忻 州 西 站",-3.376,2.378,0,.164,"ff8c54",PI/2,0,body)
+	line=w.ink("终点站    汽 车 总 站",-3.376,2.378,0,.164,"ff8c54",PI/2,0,body)
 	line.shaded=false
 	overhead=w.ink("请 提 前 按 铃",1.175,2.474,-1.023,.151,"eee0ab",0,0,body)
 	w.ink("下 车 铃",.422,1.736,-.716,.051,"fff0be",PI/2,0,body).shaded=false
-	w.ink("7     和平街    图书大厦",-5.232,2.439,0,.175,"ff945a",-PI/2,0,body).shaded=false
+	w.ink("7     县中    老书店",-5.232,2.439,0,.175,"ff945a",-PI/2,0,body).shaded=false
 	w.ink("7    路",5.234,2.433,0,.18,"ffa562",PI/2,0,body).shaded=false
-	w.ink("7  路    忻 州 西 站   —   和 平 街   —   图 书 大 厦",-1.836,2.645,-1.245,.101,"fff1be",PI,0,body).shaded=false
+	w.ink("7  路    汽 车 总 站   —   县 中   —   老 书 店",-1.836,2.645,-1.245,.101,"fff1be",PI,0,body).shaded=false
 	for s in [-1.,1.]:
 		w.ink("A · 03157",5.206*s,.578,.0,.099,"43392d",s*PI/2,0,body)
 		w.ink("爱 心 专 座",-1.139,1.931,s*1.164,.112,"ffce81",-s*PI/2,0,body).shaded=false
 		w.ink("请为有需要的乘客让座",-1.139,1.776,s*1.164,.065,"ffedc8",-s*PI/2,0,body).shaded=false
 		w.ink("紧急出口",3.358,2.359,s*1.159,.072,"ffcf9a",-s*PI/2,0,body).shaded=false
-		w.ink("市 公 共 汽 车 公 司",-1.567,.836,1.246*s,.156,"fff0ce",0 if s>0 else PI,0,body)
+		w.ink("县 客 运 公 司",-1.567,.836,1.246*s,.156,"fff0ce",0 if s>0 else PI,0,body)
 	for x in [-3.967,-1.893,.056,2.061,4.202]:
 		w.lamp(x,2.421,0,.83,"ffe0a5" if x<1. else "c6e7d6",3.411,body)
 	for side in [-1,1]:
@@ -87,12 +87,12 @@ func install(g):
 func begin(g):
 	lane.board(g)
 	g.ui.date_time=3.6
-	g.ui.tip("W A S D   走动      E   互动      H   提示         F   靠窗坐坐",7.6)
+	g.ui.tip("W A S D   走动      E   互动      H   提示         F   靠窗坐坐",5.7)
 	g.snd.fx("brake",-12,.64)
 	g.snd.fx("chime",-15)
-	g.ui.remember("车内报站","下一站，和平街。")
+	g.ui.remember("车内报站","下一站，县中。")
 	g.ui.bike_speaker="车内报站"
-	g.ui.pedal_text="下一站，和平街。"
+	g.ui.pedal_text="下一站，县中。"
 	g.ui.bike_talk=3.3
 
 func open(g):

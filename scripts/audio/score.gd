@@ -4,7 +4,7 @@ extends RefCounted
 const Book=preload("res://scripts/chapters/timetable.gd")
 const TAIL=6.26
 const PATH="user://afterclass06_sound.cfg"
-const TITLES=["和平街末班车","两个瓶盖","后座","无人缺席","拆掉一页挂历","放学以后"]
+const TITLES=["县中末班车","两个瓶盖","后座","无人缺席","拆掉一页挂历","放学以后"]
 const SONGS=["Terminus","TwoCaps","Backseat","Vacant","FirstSnow","OpenGate"]
 static var ALL=SONGS+["BeforeBell","NorthLane","CarbonCopy","WaterThread"]
 const SCENES=["自习铃以前","北巷的杏","复写纸","水桥"]

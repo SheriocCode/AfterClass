@@ -141,6 +141,9 @@ func _ready():
 	spots.merge(pe.TARGETS)
 	next.merge(pe.ORDER,true)
 	story.merge(pe.LINES,true)
+	for id in north.TARGETS:
+		var point=north.TARGETS[id]
+		assert(point.size()==4 and point[0] is Vector3 and north.LINES.has(id),"Missing landscape point "+id)
 	spots.merge(north.TARGETS)
 	next.merge(north.ORDER,true)
 	for label in north.LINES:assert(not story.has(label),"Overlapping line id "+label)
@@ -351,7 +354,7 @@ func _input(ev):
 		if key==KEY_R:
 			get_tree().paused=false
 			drop_preview()
-			get_tree().reload_current_scene()
+			get_tree().change_scene_to_file("res://scenes/main.tscn")
 		if key==KEY_ESCAPE and ui.paused: pause_game(false)
 		return
 	if key==KEY_ESCAPE:
@@ -534,7 +537,7 @@ func guide():
 	ui.tip(current_clue(),6.)
 
 func current_clue():
-	if phase in ["lastdesk","lastglass"] and not read.has("recent_to"):return spots[phase][2]+"   ·   F 拿出手机"
+	if phase in ["lastdesk","lastglass"] and not read.has("recent_to"):return spots[phase][2]+"   ·   F 举起相机"
 	if phase=="blink" and read.has("sunspot"):return "有人动了讲台上的检查表。"
 	if phase=="findname":return results.tip()
 	if night.running:return night.clue(self)
@@ -697,7 +700,7 @@ func set_phase(id,write=true):
 		"exhibit","stapler","goodbye":girl.feeling=.046
 	if id in ["door","window","return","father"]:dad.feeling=-.416 if id!="father" else -.091
 	if id=="home" and not read.has("doorstep"):ui.tip(room.landing.HINT,6.9)
-	if id=="lastdesk" and not read.has("recent_to"):ui.tip("王杰还等着照片。   F   拿出手机",7.5)
+	if id=="lastdesk" and not read.has("recent_to"):ui.tip("王杰还等着照片。   F   举起相机",7.5)
 	if id=="receipt" and not heard: ui.tape_choice=true
 	if id=="receipt" and heard: snd.fx("knock",-6,.82,spots["receipt"][0])
 	if id=="door":

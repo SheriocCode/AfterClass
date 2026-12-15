@@ -76,7 +76,7 @@ func cover():
 			ink(ps,Color("d3c985",.39),1.644)
 		draw_circle(Vector2(457,294),18.5,sand)
 		draw_circle(Vector2(286,410),30.,Color("cb803c"))
-		tag("二 轮 复 习     ·     2022",72,80,29,sand,edition.header)
+		tag("二 轮 复 习     ·     2002",72,80,29,sand,edition.header)
 		line(71,100,468,100,sand,2.)
 		tag("物  理",71,212,105,OLD,face)
 		tag("选修   3-5    /    课后题",72,664,32,OLD)
@@ -86,7 +86,7 @@ func cover():
 		draw_rect(Rect2(51,49,429,620),c,false,3.)
 		# A red, slightly uneven photocopier frame.
 		draw_rect(Rect2(58,58,415,605),c,false,1.84)
-		tag("北 城 一 中",265,138,36,c,edition.header,1)
+		tag("县 第 一 中 学",265,138,36,c,edition.header,1)
 		line(95,178,436,178,c,4.)
 		line(95,186,436,186,c,1.)
 		tag("周练合订本",268,296,70,c,face,1)
@@ -173,7 +173,7 @@ func physics():
 func marks():
 	# The entire centre column can be torn from this overlay (see ledger.gdshader).
 	tag("三班   月考原始成绩",265,79,43,INK,edition.header,1)
-	tag("2020    ·    11    ·    13",265,125,26,RED,edition.mono,1)
+	tag("2000    ·    11    ·    10",265,125,26,RED,edition.mono,1)
 	var ranks=["35","36","37","38","39","40","41"]
 	var names=["陶森","吴薇","周远","陈科","乔丹","李想","赵小满"]
 	var totals=["501","499","497","494","491","489","488"]

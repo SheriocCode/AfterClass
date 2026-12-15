@@ -22,29 +22,29 @@ const BLUE=Print.BLUE
 const RED=Print.RED
 const TEAL=Print.TEAL
 const PLACE=[
-	["stop alight bus notice","2026.06    19:30","七路  /  和平街站"],
-	["newmate looseleaf","2020.09.01","高二三班   窗边"],
-	["blink","2020.09.25    15:10","高二三班   眼操第二节"],
-	["duty erase","2020.10.16","放学后   值日"],
-	["soda caps","2020.10.16    17:06","操场   长亭"],
-	["proof rank findname","2020.11.13    07:10","早读   月考"],
-	["breakfast","2020.11.13    07:37","早饭   一食堂"],
-	["slip extension","2020.11.13","高二年级组"],
-	["ride downhill palace paper study racks uphill snack","2020.11.14","星期六   画室"],
-	["girl book drawer orange podium door","2020.12.11","家长会前   三班"],
-	["window four five home","2020.12.11","走廊   第三间"],
-	["player satchel answer","2020.12    00:37","夜间早读   长亭"],
-	["roll receipt rewind","2020.12    00:37","第七排   家长席"],
-	["return tin peel exit","2020.12.11","散会   三班门口"],
-	["father saddle gate","2020.12.11","初雪   校门外"],
-	["monday","2020.12.14","星期一   换座"],
-	["exhibit stapler","2021.04.16","春季作品展"],
-	["village apricot hill","2021.07.26","北巷   一起回村"],
-	["dorm","2021.09.24","三〇六   下雨的晚上"],
-	["stand","2022.04","西看台   体育课"],
-	["bags swipe walkout","2022.05.27    21:47","晚自习   东楼梯"],
-	["camera goodbye","2022.06","毕业照   东门"],
-	["lastdesk lastglass","2026.06","放学以后   三班"]]
+	["stop alight bus notice","2006.06    19:30","七路  /  县中站"],
+	["newmate looseleaf","2000.09.01","高二三班   窗边"],
+	["blink","2000.09.22    15:10","高二三班   眼操第二节"],
+	["duty erase","2000.10.13","放学后   值日"],
+	["soda caps","2000.10.13    17:06","操场   长亭"],
+	["proof rank findname","2000.11.10    07:10","早读   月考"],
+	["breakfast","2000.11.10    07:37","早饭   一食堂"],
+	["slip extension","2000.11.10","高二年级组"],
+	["ride downhill palace paper study racks uphill snack","2000.11.11","星期六   画室"],
+	["girl book drawer orange podium door","2000.12.15","家长会前   三班"],
+	["window four five home","2000.12.15","走廊   第三间"],
+	["player satchel answer","2000.12    00:37","夜间早读   长亭"],
+	["roll receipt rewind","2000.12    00:37","第七排   家长席"],
+	["return tin peel exit","2000.12.15","散会   三班门口"],
+	["father saddle gate","2000.12.15","初雪   校门外"],
+	["monday","2000.12.18","星期一   换座"],
+	["exhibit stapler","2001.04.13","春季作品展"],
+	["village apricot hill","2001.07.26","北巷   一起回村"],
+	["dorm","2001.09.21","三〇六   下雨的晚上"],
+	["stand","2002.04","西看台   体育课"],
+	["bags swipe walkout","2002.05.31    21:47","晚自习   东楼梯"],
+	["camera goodbye","2002.06","毕业照   东门"],
+	["lastdesk lastglass","2006.06","放学以后   三班"]]
 var opened=false
 var entries=[]
 var cursor=0
@@ -88,7 +88,7 @@ func collect(g):
 	if r.has("rail_wait"):
 		together=r.rail_wait
 		arcs=r.get("rail_marks",[])
-		add("车窗","和平街","栏杆上跑的人","后面那个背了个红书包。","我一慢，她就越过去了。" if together else "我看见她的书包挂住了。","crossing")
+		add("车窗","县中","栏杆上跑的人","后面那个背了个红书包。","我一慢，她就越过去了。" if together else "我看见她的书包挂住了。","crossing")
 	if r.has("bus"):
 		add("七路","六月","最后一班车","毕业四年，七路还在跑。","后门那个坏铃，比我坐车的年头还长。","ticket")
 	if r.has("looseleaf"):
@@ -100,9 +100,9 @@ func collect(g):
 	elif r.has("empty_list"):
 		add("检查表","九月廿五","第二节","她去洗了把脸。我把表翻过来了。","下了操，谁也不用签字。","watch")
 	if r.has("duty"):
-		add("值日表","十月十六日","暗 号","敲两下。我先下楼，或者她先下楼。","没说过要是哪天谁都没敲，该怎么办。","knocks")
+		add("值日表","十月十三日","暗 号","敲两下。我先下楼，或者她先下楼。","没说过要是哪天谁都没敲，该怎么办。","knocks")
 	if r.has("cap"):
-		add("蓝瓶盖","十月十六日","压线算到","我把她的红盖撞出去了。" if r.has("bumped") else ("这一回是我自己弹中的。" if r.has("landed") else "她拿指甲比了一下，叫我轻点儿弹。"),"她把校门往前挪了一指头，正好。","caps")
+		add("蓝瓶盖","十月十三日","压线算到","我把她的红盖撞出去了。" if r.has("bumped") else ("这一回是我自己弹中的。" if r.has("landed") else "她拿指甲比了一下，叫我轻点儿弹。"),"她把校门往前挪了一指头，正好。","caps")
 	if r.get("frequency") is int and r.frequency>=0 and r.frequency<6:
 		station=r.frequency
 		add("听力卷","试音","留到散场","英语老师怕我们把电池装反。","我怕她开机就听见我点的歌。","fm")
@@ -127,11 +127,11 @@ func collect(g):
 		add("雨廊","课间","水面下面","我爸等我的时候，坐得真直。","放学就到这儿接他。","fold")
 	folded=r.get("covered",0)
 	if folded:
-		add("反面","十一月十三日","倒扣着传","明明空着的桌子，挨个儿响了一遍。","我的这张，小满照着我的手心折的。" if r.has("findname") else "手搭在纸上，能感觉到有人在拽。","carbon")
+		add("反面","十一月十日","倒扣着传","明明空着的桌子，挨个儿响了一遍。","我的这张，小满照着我的手心折的。" if r.has("findname") else "手搭在纸上，能感觉到有人在拽。","carbon")
 	if r.has("morning"):
 		var n=0
 		if r.get("copies") is int:n=clampi(r.copies,0,999)
-		add("最后一题","十一月十三日","漏印的选项","交卷时发现，手心有一圈锯齿印。","写到第 "+str(37+n)+" 页，才把那个零补上。","zero")
+		add("最后一题","十一月十日","漏印的选项","交卷时发现，手心有一圈锯齿印。","写到第 "+str(37+n)+" 页，才把那个零补上。","zero")
 	var last=int(r.get("meal_place",-1))
 	if r.has("dish"):
 		menu=clampi(int(r.dish),0,2)
@@ -139,33 +139,33 @@ func collect(g):
 		add("早饭","七点三十七",["烙饼拌汤","豆腐脑","小米粥"][menu],"一食堂   ·   "+["一号窗口","二号窗口","三号窗口"][menu],txt,"bill")
 	if r.has("meal_pick"):add("饭卡","回收台","谁的饭卡","背面那串数字，我没拍下来。","周三有鸡腿。","mealcard")
 	if r.has("extension"):
-		add("分机","十一月十三日","机修二班","问他吃没吃饭。他说，包子。" if r.has("asked_lunch") else "头一回打到车间。电流声好响。","以后给家里打电话，好像都得先吸气。","phone")
+		add("分机","十一月十日","机修二班","问他吃没吃饭。他说，包子。" if r.has("asked_lunch") else "头一回打到车间。电流声好响。","以后给家里打电话，好像都得先吸气。","phone")
 	if r.has("charcoal"):
 		var im=g.spring.read_drawing(r.charcoal)
 		if not im.is_empty():art=ImageTexture.create_from_image(im)
-		add("画纸","十一月十四日","一长一短","她说长的那个是她，短的才是我。","这张纸，刚好够我们两个人写名字。","sketch")
+		add("画纸","十一月十一日","一长一短","她说长的那个是她，短的才是我。","这张纸，刚好够我们两个人写名字。","sketch")
 	if r.has("snack"):
-		add("学生票","十一月十四日","在背面写的","两条鱼挤一块儿，倒挺像个八。" if r.has("fish") else "字写歪了，想再写一张。","她把票夹进本子里了。","fish" if r.has("fish") else "promise")
+		add("学生票","十一月十一日","在背面写的","两条鱼挤一块儿，倒挺像个八。" if r.has("fish") else "字写歪了，想再写一张。","她把票夹进本子里了。","fish" if r.has("fish") else "promise")
 	if r.has("book"):
-		add("画本","十二月十一日","第三张画","她低头画我低头的样子。","难怪我们俩的脖子都酸。","knocks")
+		add("画本","十二月十五日","第三张画","她低头画我低头的样子。","难怪我们俩的脖子都酸。","knocks")
 	if r.has("player"):
-		add("随身听","十二月十一日","两面的磁带","B 面的早晨，鞋印停在一条白线上。","站在原地按 F 翻回 A 面，再敲两下。","tape")
+		add("随身听","十二月十五日","两面的磁带","B 面的早晨，鞋印停在一条白线上。","站在原地按 F 翻回 A 面，再敲两下。","tape")
 	if r.has("called"):
-		add("点名册","二〇一二年","我在这儿","点完名，门卫把书包送到教室。","他替我把书包装反了，搭扣朝里。","arrived")
+		add("点名册","一九九二年","我在这儿","点完名，门卫把书包送到教室。","他替我把书包装反了，搭扣朝里。","arrived")
 	if r.get("seat_for","")=="row":
-		add("临时座","十二月十一日","还多一个","我垫好的那条腿，又开始晃。","多出来的那个，声音还没变。","seated")
+		add("临时座","十二月十五日","还多一个","我垫好的那条腿，又开始晃。","多出来的那个，声音还没变。","seated")
 	elif r.get("seat_for","")=="door":
-		add("临时座","十二月十一日","在门外听","爸没签过到。门底下有一小截没亮。","我把他那件蓝大褂搭在椅背上。","porch")
+		add("临时座","十二月十五日","在门外听","爸没签过到。门底下有一小截没亮。","我把他那件蓝大褂搭在椅背上。","porch")
 	if g.heard:
-		add("原带","十二月十一日","没播完的话","她说给我买一支好点儿的笔吧。","录音的最后，车铃响了两声。" if r.has("bell_twice") else "最后那一句，我回去又听了一遍。","tape")
+		add("原带","十二月十五日","没播完的话","她说给我买一支好点儿的笔吧。","录音的最后，车铃响了两声。" if r.has("bell_twice") else "最后那一句，我回去又听了一遍。","tape")
 	if g.wish:
-		add("回执","十二月十一日","背 面","这行字写得小，怕爸爸看不清。","他停了好一会儿才说话。" if r.has("father") else "我写在自己的手背上。","say" if g.wish==1 else "door")
+		add("回执","十二月十五日","背 面","这行字写得小，怕爸爸看不清。","他停了好一会儿才说话。" if r.has("father") else "我写在自己的手背上。","say" if g.wish==1 else "door")
 	if r.has("saddle"):
-		add("后座","十二月十一日","焊好的车架","爸推车的时候，两只手都攥在车把上。","到家才知道，手套一直在我书包里。","bike")
+		add("后座","十二月十五日","焊好的车架","爸推车的时候，两只手都攥在车把上。","到家才知道，手套一直在我书包里。","bike")
 	if r.has("monday"):
-		add("小纸条","十二月十四日","铅笔头","胶布缠了两圈，拇指的位置有个窝。","再写小一点，又够写一个学期了。","stub")
+		add("小纸条","十二月十八日","铅笔头","胶布缠了两圈，拇指的位置有个窝。","再写小一点，又够写一个学期了。","stub")
 	if r.has("stapler"):
-		add("校刊","四月十六日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
+		add("校刊","四月十三日","作 者","那张纸，借了快半年，终于还我了。","写岔了也挺好。" if r.has("byline") else "编辑说，这笔名挺好记。","byline" if r.has("byline") else "sticks")
 	clippings.clear()
 	latest=r.get("north_cut","")
 	for id in Summer.SUBJECTS:
@@ -177,7 +177,7 @@ func collect(g):
 		if film.is_empty():continue
 		clippings[id]=film
 		var public_cut=latest==id and not r.get("north_alone",true)
-		var caption="班会上放的那三秒。" if public_cut else "留在咱俩的手机里。"
+		var caption="班会上放的那三秒。" if public_cut else "只在原带上听得见。"
 		if public_cut and r.north_muted:caption="班会短片，声音关了。"
 		add("河湾","七月廿六",Summer.SUBJECTS[id],caption,"有人喊我。镜头歪了一下。" if id!="shells" else "黄黄的前爪跟我的鞋，挨得好近。","clip_"+id)
 	boat_port=r.get("ferry_port","")
@@ -201,7 +201,7 @@ func collect(g):
 		add("旧书摊","六月","八毛钱一斤","阿姨说，这个票给你拿着。","一长条名字刚好够做书签。" if pulled else ("书包一点也没轻。" if kg==0 else "可别把钥匙卖了。"),"balance")
 	empty_room=LastPic.photo(r)
 	if empty_room:
-		add("手机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "班群好久没这么热闹了。","照片左上角，二〇二六年六月。" if r.get("recent_era")==2026 else "拍摄日期，二〇二〇年十月十六日。","recent")
+		add("相机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "同学录好久没这么热闹了。","照片左上角，二〇〇六年六月。" if r.get("recent_era")==2006 else "拍摄日期，二〇〇〇年十月十三日。","recent")
 	if r.has("lastdesk"):
 		add("旧课桌","六月","最后一页","两把椅子剩下一把。","我把那张小车票摊在手心。","return")
 	if not quote.is_empty():
@@ -216,12 +216,12 @@ func open(g):
 			heading=row[2]
 			break
 	if g.phase in ["satchel","answer"] and g.park.band==1:
-		date="2012    07:10"
+		date="1992    07:10"
 		heading="早读   起跑线"
 	hint="在西楼走走，按 X 可原路返回" if g.ui.west else g.current_clue()
 	if g.ui.west:
 		heading="西楼   课间十分钟"
-		date="2020.10     雨"
+		date="2000.10     雨"
 	if g.ui.tape_choice:hint="去前面签字，或先回身去听原带。"
 	if final:hint="把本子合上。放学了。"
 	cursor=entries.size()-1
@@ -291,21 +291,21 @@ func ticket(ui,kind):
 			ui.draw_circle(Vector2(x,-68+15*i),3.8,Color("746a51"))
 	ui.draw_rect(Rect2(-158,-69,316,138),TEAL,false,1.7,true)
 	if kind=="ticket":
-		label(ui,"市 公 共 汽 车 公 司",0,-34,21,TEAL)
+		label(ui,"县 客 运 公 司",0,-34,21,TEAL)
 		label(ui,"7   路      伍 角",0,14,33,TEAL)
-		label(ui,"和平街    至    图书大厦",0,50,21,TEAL)
+		label(ui,"县中    至    老书店",0,50,21,TEAL)
 		Print.oval(ui,Vector2(112,-33),64,61,Color(RED,.63))
 	elif kind=="fish":
-		label(ui,"十二月十二日    九点",0,-22,25)
+		label(ui,"十二月十六日    九点",0,-22,25)
 		for i in [0,1]:
 			var k=119*i-81
 			stroke(ui,[k,33,k+20,17,k+46,16,k+65,29,k+48,42,k+17,43,k,33,k-20,18,k-20,46,k,33])
 			ui.draw_circle(Vector2(k+49,26),2.6,BLUE)
 	elif kind=="return":
-		label(ui,"和平街    ·    图书大厦",0,-27,23,TEAL)
+		label(ui,"县中    ·    老书店",0,-27,23,TEAL)
 		bicycle(ui,Vector2(0,16),.5)
 	else:
-		label(ui,"十二月十二日",0,-23,26)
+		label(ui,"十二月十六日",0,-23,26)
 		label(ui,"等  我",0,35,40)
 	Print.tape(ui,Vector2(6,-75),126,-.065)
 func bicycle(ui,at,scale=1.):
@@ -455,7 +455,7 @@ func keepsake(ui,kind):
 		rule(ui,-184,-60,275,RED)
 		label(ui,"净重     "+str(kg)+" 克",-45,-17,25,BLUE)
 		label(ui,"合计     %.2f 元"%(Scale.cents(kg)*.01),-45,35,25,BLUE)
-		label(ui,"2022 年 6 月   学生联",-46,86,22,RED)
+		label(ui,"2002 年 6 月   学生联",-46,86,22,RED)
 		if pulled:
 			Print.paper(ui,Rect2(104,-194,112,377),Color("d8cba8"))
 			for i in 8:
@@ -485,7 +485,7 @@ func keepsake(ui,kind):
 		return
 	if kind=="bill":
 		Print.paper(ui,Rect2(-134,-171,268,347),Color("f6f1dc"))
-		label(ui,"北城一中  一食堂",0,-116,26,TEAL)
+		label(ui,"县第一中学  一食堂",0,-116,26,TEAL)
 		label(ui,"11月13日   07:37",0,-76,21,BLUE)
 		rule(ui,-109,-51,218,BLUE)
 		label(ui,["烙饼拌汤","豆腐脑   油条","小米粥   馒头"][menu],0,-7,25,BLUE)
@@ -498,7 +498,7 @@ func keepsake(ui,kind):
 	if kind=="mealcard":
 		Print.paper(ui,Rect2(-179,-111,355,222),Color("c8d5ba"))
 		ui.draw_rect(Rect2(-179,-96,355,61),TEAL)
-		label(ui,"北城一中      饭 卡",0,-55,26,Color("f0e6cb"))
+		label(ui,"县第一中学      饭 卡",0,-55,26,Color("f0e6cb"))
 		label(ui,"一  6      二  6",0,18,24,BLUE)
 		label(ui,"三  8.5",3,69,29,BLUE)
 		Print.tape(ui,Vector2(3,63),254,-.075)
@@ -510,7 +510,7 @@ func keepsake(ui,kind):
 	if kind in ["two_pass","one_pass"]:
 		Print.paper(ui,Rect2(-180,-119,360,230),Color("eee0ae"))
 		ui.draw_rect(Rect2(-180,-119,360,62),Color("2b625c"))
-		label(ui,"北城一中   通校证",0,-78,26,Color("f0e2bc"))
+		label(ui,"县第一中学   通校证",0,-78,26,Color("f0e2bc"))
 		label(ui,"周  远",-86,9,31,BLUE)
 		label(ui,"21:47    东楼梯",0,78,24,TEAL)
 		Print.oval(ui,Vector2(73,0),105,81,RED,2.4)
@@ -600,7 +600,7 @@ func keepsake(ui,kind):
 		else:label(ui,"未冲印" if kind=="negative" else "这张借我两天。",0,8,29)
 		Print.tape(ui,Vector2(-126,-144),123,-.232)
 		Print.tape(ui,Vector2(162,137),128,-.462)
-		if kind=="photo":label(ui,"东 门    2022.06",0,145,18)
+		if kind=="photo":label(ui,"东 门    2002.06",0,145,18)
 		if kind=="negative":label(ui,"西 楼      课 间     037",0,145,18)
 		return
 	if kind=="caps":
@@ -615,7 +615,7 @@ func keepsake(ui,kind):
 		Print.paper(ui,Rect2(-174,-107,348,214),Color("353c3c"))
 		Print.paper(ui,Rect2(-159,-89,318,142),Color("e8dec1"),false)
 		rule(ui,-155,-49,310,RED,5.)
-		label(ui,"2012    语文    第三册",0,-60,22,Color("3a3434"))
+		label(ui,"1992    语文    第三册",0,-60,22,Color("3a3434"))
 		ui.draw_rect(Rect2(-115,-31,230,66),Color("414543"))
 		for i in [-1.,1.]:
 			var at=Vector2(i*79,1)
@@ -642,7 +642,7 @@ func keepsake(ui,kind):
 		label(ui,"语    文",0,-40,38,TEAL)
 		label(ui,"高  二  （ 三 ） 班",0,1,22,TEAL)
 		label(ui,"姓 名    周 远",0,40,25)
-		label(ui,"二〇二〇年秋",0,77,22,TEAL)
+		label(ui,"二〇〇〇年秋",0,77,22,TEAL)
 	elif kind=="duty":
 		label(ui,"星 期 五      值 日 生",0,-35,24,TEAL)
 		label(ui,"赵小满     周 远",0,38,29)
@@ -707,7 +707,7 @@ func draw(ui):
 		label(ui,"%02d"%(i+1),r.position.x+26,r.position.y+29,22,c)
 		label(ui,entries[i][0],r.position.x+67,r.position.y+30,24,c,false)
 		label(ui,entries[i][1],r.end.x-86,r.position.y+29,21,TEAL)
-	label(ui,"北 城 一 中      高 二 （ 三 ） 班      周 远",298,681,19,TEAL)
+	label(ui,"县 第 一 中 学      高 二 （ 三 ） 班      周 远",298,681,19,TEAL)
 	var info=entries[cursor]
 	var shift=direction*27.*smoothstep(0.,.258,turn)
 	ui.draw_set_transform(pivot+Vector2(shift,0),0.)

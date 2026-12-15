@@ -18,11 +18,11 @@ const GAIN=Vector2(51,110)
 const LOW=760
 const HIGH=1080
 const AIR=[
-	["司机师傅","和平街下一站呢？","后排有个小孩儿天天背，今天怎么不背了？","我以为他放假了。刚一靠站，人都跟我一般高了。"],
+	["司机师傅","县中下一站呢？","后排有个小孩儿天天背，今天怎么不背了？","我以为他放假了。刚一靠站，人都跟我一般高了。"],
 	["值周生","操场西边，捡到半张照片。","正面没照着人，背面写的「我」。","……另半张也捡到了。俩人各写了一个「我」。"],
 	["播音员","高二三班有位同学，给同桌点了这首歌。","他说请一定一定不要念他的名字。","周远，听见了吗？给你放了啊。"],
 	["试音员","下面试音。听到自己名字的，请举手。","周远。","后三排的家长，把他的手放下。"],
-	["出租车司机","有个姑娘，出了考场，叫我绕北城一中开一圈。","我说这是你学校？她说是。","我说今天不堵，给你绕两圈。她说，那表开着啊。"],
+	["出租车司机","有个姑娘，出了考场，叫我绕县第一中学开一圈。","我说这是你学校？她说是。","我说今天不堵，给你绕两圈。她说，那表开着啊。"],
 	["英语老师","听力最后一题。Where does the conversation take place?","你们都填教室，我听着怎么像咱们楼底下？","听。一放学，卖凉粉的就开始拿勺子敲盆儿。"]]
 var active=false
 var frequency=888.
@@ -266,7 +266,11 @@ func respond(g,ev,key):
 	return -1
 
 func roundbox(u,r,c,radius=12.):
-	u.pass_card.cardrect(u,r,c,radius)
+	var faceplate=StyleBoxFlat.new()
+	faceplate.bg_color=c
+	faceplate.set_corner_radius_all(roundi(radius))
+	faceplate.corner_detail=7
+	u.draw_style_box(faceplate,r)
 
 func printed(u,s,v,size=24,color=LETTER,font=null,maxw=0):
 	u.press.print_ink(u,s,v,size,color,font if font else u.press.narrow,1,0,maxw)
@@ -360,7 +364,7 @@ func face(u):
 	roundbox(u,Rect2(-375,-203,746,392),Color("296061"),30.)
 	for x in [-371,364]:
 		for y in [-193,180]:contact(u,Vector2(x,y))
-	printed(u,"北  城    /    英语听力专用机",Vector2(-196,-164),20,MILK,d.header)
+	printed(u,"校  园    /    英语听力专用机",Vector2(-196,-164),20,MILK,d.header)
 	printed(u,"BC - 22",Vector2(237,-164),18,MILK,d.mono)
 	u.draw_circle(Vector2(322,-172),7.,Color("102b30"),true,-1.,true)
 	u.draw_circle(Vector2(322,-172),5.,Color("ffb556") if quality>.85 else Color("73322d"),true,-1.,true)

@@ -127,17 +127,15 @@ func relate_prints():
 	lines.append("")
 
 func startup():
-	for name in ["NightBus","Fare"]:
-		var path="assets/props/"+name+".png"
-		var key="application/boot_splash/image" if name=="NightBus" else "application/config/icon"
-		expect(ProjectSettings.get_setting(key,"")=="res://"+path,"project setting "+key)
-		var mark=Image.new()
-		expect(mark.load_png_from_buffer(FileAccess.get_file_as_bytes("res://"+path))==OK,path)
-		expect(mark.get_size()==(Vector2i(840,440) if name=="NightBus" else Vector2i(256,256)),path+" shape")
+	expect(not ProjectSettings.get_setting("application/boot_splash/show_image",true),"splash disabled")
+	var icon="assets/props/Fare.png"
+	expect(ProjectSettings.get_setting("application/config/icon","")=="res://"+icon,"project icon")
+	var badge=Image.new()
+	expect(badge.load_png_from_buffer(FileAccess.get_file_as_bytes("res://"+icon))==OK and badge.get_size()==Vector2i(256,256),icon)
 	exists("tools/cold_start.gd")
 	lines.append("## 乘车前")
 	lines.append("")
-	lines.append("启动用的[末班站牌](../assets/props/NightBus.png)和[车头图标](../assets/props/Fare.png)由 [cold_start.gd](../tools/cold_start.gd) 绘制。引擎启动期间直接读取两张 PNG。")
+	lines.append("起始报站由 [opening.gd](../scripts/opening.gd) 排字，随后显示实时车厢。发行版只使用 [车头图标](../assets/props/Fare.png)。")
 	lines.append("")
 
 func _initialize():

@@ -185,7 +185,7 @@ func render(u):
 	Ink.line(u,-267,-191,534,Color("885a3c"),2.)
 	u.draw_set_transform(pt+Vector2(-13,-7),.024)
 	Ink.paper(u,Rect2(-274,-222,548,412),teal)
-	d.print_ink(u,"北 城 照 相 馆",Vector2(-253,-190),24,MILK,d.sign)
+	d.print_ink(u,"向 阳 照 相 馆",Vector2(-253,-190),24,MILK,d.sign)
 	d.print_ink(u,"彩扩   过塑   证件快照",Vector2(-77,-191),17,Color("bdd6c5"),d.hand)
 	d.print_ink(u,"取片号 %02d"% (book.index+1),Vector2(232,-194),19,Color("ecc484"),d.hand,2)
 	Ink.line(u,-255,-182,508,Color("ceb67f"))

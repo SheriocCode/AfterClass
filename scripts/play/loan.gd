@@ -58,7 +58,7 @@ func stationery():
 	for i in range(7):
 		u.draw_circle(Vector2(27,76+i*126),12.,Color("926448"))
 		u.draw_circle(Vector2(26,77+i*126),9.,Color("4e3624"))
-	ink.print_ink(u,"北城一中     课间借阅簿",Vector2(102,103),59,INK,ink.header)
+	ink.print_ink(u,"县第一中学     课间借阅簿",Vector2(102,103),59,INK,ink.header)
 	ink.print_ink(u,"西楼   101",Vector2(1025,103),41,INK,ink.hand,2)
 	ink.rule(u,Vector2(102,133),Vector2(1040,133),INK,4.5)
 	for j in 3:

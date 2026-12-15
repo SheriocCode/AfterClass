@@ -46,8 +46,8 @@ func install(g):
 
 func enter(g):
 	g.term.scene(g,"newmate")
-	g.ui.date_card="九月二十五日    ·    眼操第二节"
-	g.term.page_date("九月","25","星期五","秋 天 的 午 后")
+	g.ui.date_card="九月二十二日    ·    眼操第二节"
+	g.term.page_date("九月","22","星期五","秋 天 的 午 后")
 	g.term.set_board("","","")
 	g.room.fan_setting=2.731
 	g.room.sun.light_color=Color("ffdfaa")

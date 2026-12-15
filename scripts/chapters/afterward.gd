@@ -98,7 +98,7 @@ func spring(g):
 	apply_page(g)
 	g.term.scene(g,"newmate")
 	w.set_month(4)
-	g.ui.date_card="七    换座    ·    2021 年 4 月 16 日"
+	g.ui.date_card="七    换座    ·    2001 年 4 月 13 日"
 	g.ui.date_time=4.
 	g.late=true
 	w.stub.hide()
@@ -114,7 +114,7 @@ func spring(g):
 	for light in w.tubes: light.light_energy=.23
 	w.fan_setting=1.44
 	g.term.set_board("诚 信 应 考","本 考 场    已 清 场","值日生\n────\n李  佳\n周  远")
-	g.term.page_date("四月    04","16","星期五","春 季 作 品 展")
+	g.term.page_date("四月    04","13","星期五","春 季 作 品 展")
 	first_leaves.show()
 	for tag in placecards: tag.show()
 	binder.show()

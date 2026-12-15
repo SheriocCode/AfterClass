@@ -75,7 +75,7 @@ var focal=50
 var album=false
 var side_trip=false
 var rain_note=false
-var leaf=4
+var leaf=0
 const CONTENTS=preload("res://scripts/chapters/timetable.gd").CONTENTS
 func title_row():return press.row(self,2)
 func start_row():return press.row(self,0)
@@ -149,7 +149,7 @@ func _process(dt):
 	if not paused and not album:
 		if not log_open and not journal.opened:reply.advance(dt)
 		if final and not journal.opened:stack.step(dt)
-		hint_time-=dt
+		if bike_talk<=0. or riding or action!="":hint_time-=dt
 		touch_time-=dt
 		if not riding: bike_talk-=dt
 		intro+=dt
@@ -158,6 +158,7 @@ func _process(dt):
 		band_time=maxf(0.,band_time-dt)
 		if caption=="":journal_tip=maxf(0.,journal_tip-dt)
 	lens.set_shader_parameter("darken",fade)
+	lens.set_shader_parameter("quiet",2. if paused or album else (1. if title else 0.))
 	queue_redraw()
 
 func say(txt,pos,px=26,c=Color.WHITE,align=HORIZONTAL_ALIGNMENT_CENTER,hand=false):
@@ -220,8 +221,8 @@ func _draw():
 		return
 	if not riding and bike_talk>0. and caption=="" and action=="":
 		draw_texture_rect(grad,Rect2(0,h-202,size.x,202),false)
-		say(bike_speaker,Vector2(x,h-149),22,amber,1,true)
-		say(pedal_text,Vector2(x,h-104),27,white)
+		press.print_ink(self,bike_speaker,Vector2(x,h-158),24,amber,press.narrow,1,1)
+		press.print_ink(self,pedal_text,Vector2(x,h-96),33,press.CHALK,press.hand,1,2,size.x*.82)
 	if riding:
 		if bike_talk>0. or bike_help>0.:
 			draw_texture_rect(grad,Rect2(0,h-252,size.x,252),false)

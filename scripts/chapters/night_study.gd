@@ -1,5 +1,5 @@
 extends RefCounted
-# May 27th 2022. An ordinary trip to the end of the hall, and a second trip
+# May 31st 2002. An ordinary trip to the end of the hall, and a second trip
 # back to a door that remembers letting you out. Stopping is an available verb.
 const HERE=Vector3(580.,0.,0.)
 const READ=Vector3(-.981,1.29,10.041)
@@ -7,7 +7,7 @@ const PANE=Vector3(1.947,1.66,.502)
 const TABLE=Vector3(-.043,.948,-10.232)
 const TARGETS={
 	"bags":[HERE+TABLE,"领透明考试袋","走到倒计时牌下，长桌上还压着一个透明袋",2.362],
-	"swipe":[HERE+READ,"刷通校证","另一头是东楼梯，铁门右手有一台刷卡机",2.22],
+	"swipe":[HERE+READ,"把出门卡插进去","另一头是东楼梯，铁门右手支着一台铁皮打卡钟",2.22],
 	"walkout":[HERE+READ,"从东楼梯下去","可以径直出门。也可以在黄号码布旁边停下来，听听响声。",2.22],
 	"tapglass":[HERE+PANE,"敲敲这扇窗","",2.27],
 	"bib":[HERE+Vector3(1.866,1.83,1.468),"认认运动会号码布","",2.169],
@@ -16,12 +16,12 @@ const TARGETS={
 	"lastnight":[HERE+Vector3(1.794,1.782,11.086),"瞧瞧出门条","",2.08]}
 const ORDER={"stapler":"bags","bags":"swipe","swipe":"walkout","walkout":"camera"}
 const LINES={
-	"bags":["!on_bag","周远|两根笔。一块橡皮。两个口罩。口罩的带子绞在了一起。",
+	"bags":["!on_bag","周远|两根笔。一块橡皮。两支削好的铅笔。笔尖套着一截吸管。",
 		"周远|标签上用蓝笔写着我名字。那个「远」，最后一捺拖到了背面。",
 		"李佳|她说一筐四十八份，就你那个最费墨。","周远|谁写的？",
-		"李佳|没看出来？那我可得告诉她。","!bag_taken","值班老师|走读生从东楼梯下。都刷上卡，别让家里跟着等。"],
-	"swipe":["!at_machine","!reject","门禁|周远。二十一点四十七分，已离校。","周远|我还没出去呢。",
-		"门禁|请勿重复离校。","!again_day","校内广播|高三三班，应到四十八，已离校四十九。",
+		"李佳|没看出来？那我可得告诉她。","!bag_taken","值班老师|走读生从东楼梯下。把卡打了，别让家里跟着等。"],
+	"swipe":["!at_machine","!reject","打卡钟|周远。二十一点四十七分，已离校。","周远|我还没出去呢。",
+		"打卡钟|请勿重复离校。","!again_day","校内广播|高三三班，应到四十八，已离校四十九。",
 		"校内广播|请最后一位同学留下，等数字对上。","!window_sound","周远|这两下，我听过。"],
 	"walkout":["!at_machine","!return_card","!night_exit","!photo_day"],
 	"tapglass":["!at_glass","!signal","!glass_answer","!back_window"],
@@ -100,16 +100,16 @@ func build(g):
 		printed(g,"高三（"+["二","三","四"][i]+"）班",1.721,2.88,z-2.854,.105,"f2dda1",-PI*.5).font=g.ui.press.sign
 		printed(g,"值日安排",1.702,2.071,z-3.744,.052,"68452b",-PI*.5)
 		printed(g,"晚自习值周",1.792,2.112,z+3.427,.059,"fff2cc",-PI*.5)
-		printed(g,["周五  交接记录\n\n调座位  1 份\n\n桌椅  四十八套","无故缺席  零\n\n新领考试袋\n\n检查  口罩","团员档案\n\n清点  就绪\n下楼请关灯"][i],1.79,1.613,z+3.427,.051,"443a27",-PI*.5).font=g.ui.press.hand
-		printed(g,"距高考还有  11  天",6.716,2.076,z-3.564,.241,"dccd8d")
-		printed(g,"5 月 27 日    星期五",6.261,1.616,z-3.565,.155,"e6dfbe")
+		printed(g,["周五  交接记录\n\n调座位  1 份\n\n桌椅  四十八套","无故缺席  零\n\n新领考试袋\n\n检查  铅笔","团员档案\n\n清点  就绪\n下楼请关灯"][i],1.79,1.613,z+3.427,.051,"443a27",-PI*.5).font=g.ui.press.hand
+		printed(g,"距高考还有  37  天",6.716,2.076,z-3.564,.241,"dccd8d")
+		printed(g,"5 月 31 日    星期五",6.261,1.616,z-3.565,.155,"e6dfbe")
 		# Each of the three rooms has its own bank of seats and paper stacks.
 		desks(g,z,i)
 	for z in [-6.64,6.65]:
 		printed(g,"安 全 出 口   →",0.,2.903,z+.053,.1,"f1ffe5").font=g.ui.press.sign
 		printed(g,"←   东 楼 梯",0.,2.903,z-.053,.1,"f1ffe5",PI).font=g.ui.press.sign
 		w.lamp(0,2.771,z,.417,"9febaf",2.696,root)
-	semester=printed(g,"距 高 考 还 有   0 1 1   天",0,2.601,-11.093,.246,"ff744a")
+	semester=printed(g,"距 高 考 还 有   0 3 7   天",0,2.601,-11.093,.246,"ff744a")
 	semester.font=g.ui.press.sign
 	call_lamp=w.lamp(0.,2.445,-10.669,1.072,"f34b25",3.607,root)
 	printed(g,"高 三 （ 3 ） 班",0,1.868,-11.197,.117,"fee6af")
@@ -118,9 +118,9 @@ func build(g):
 	printed(g,"正 常 饮 水",-.974,1.474,2.435,.065,"eef6dc",-PI*.5)
 	printed(g,"3 7",1.854,1.829,1.469,.163,"6a2a23",-PI*.5).font=g.ui.press.sign
 	printed(g,"东 楼 梯   ↑",.0,2.781,11.151,.169,"d9ffe6",PI).font=g.ui.press.sign
-	printed(g,"通 校 生\n请 刷 卡",-.982,.695,10.079,.054,"74382c",PI).font=g.ui.press.sign
+	printed(g,"通 校 生\n请 插 卡",-.982,.695,10.079,.054,"74382c",PI).font=g.ui.press.sign
 	printed(g,"临 时 出 门 条\n\n高 三 （3） 班\n\n王   杰\n\n备用眼镜",1.56,1.67,11.186,.057,"564a32",PI)
-	machine=printed(g,"请 刷 卡",-.981,1.229,10.028,.044,"d9ffe5",PI)
+	machine=printed(g,"请 插 卡",-.981,1.229,10.028,.044,"d9ffe5",PI)
 	machine.font=g.ui.press.sign
 	scanner=w.lamp(-.938,1.42,9.729,.672,"6aeeab",1.965,root)
 	for z in [-9.,-.2,8.]:
@@ -237,8 +237,8 @@ func enter(g,location):
 	g.focusing=false
 	dark=location=="walkout"
 	var done=g.read.has("returned_signal")
-	semester.text="距 高 考 还 有   0 1 1   天" if not dark else ("高 三 三 班   共   0 4 8   人" if done else "实 到   0 4 8     离 校   0 4 9")
-	machine.text="请 刷 卡" if not dark else ("请 通 行" if done else "已 离 校")
+	semester.text="距 高 考 还 有   0 3 7   天" if not dark else ("高 三 三 班   共   0 4 8   人" if done else "实 到   0 4 8     离 校   0 4 9")
+	machine.text="请 插 卡" if not dark else ("请 通 行" if done else "已 离 校")
 	scanner.light_color=Color("ff7836" if dark and not done else "79fec4")
 	machine.modulate=Color("ff9160" if dark and not done else "d2ffe5")
 	call_lamp.light_color=Color("fb3f23" if dark else "ff9f55")
@@ -254,7 +254,7 @@ func enter(g,location):
 	g.snd.hum.volume_db=-29.
 	g.ui.band=""
 	g.ui.journal_tip=0.
-	g.ui.date_card="七    晚自习    ·    2022 年 5 月 27 日" if not dark else "七    晚自习    ·    21:47"
+	g.ui.date_card="七    晚自习    ·    2002 年 5 月 31 日" if not dark else "七    晚自习    ·    21:47"
 	g.ui.date_time=4.412
 	if location=="bags":g.place(HERE+Vector3(-.467,0.,9.214),HERE+Vector3(.364,1.356,-6.05))
 	else:g.place(HERE+Vector3(.037,0.,-8.829),HERE+Vector3(-.22,1.342,8.364))
@@ -362,7 +362,7 @@ func offer(g,ids):
 
 func clue(g):
 	if g.phase=="walkout":
-		if g.read.has("returned_signal"):return "走到写着东楼梯的铁门，刷卡回家。"
+		if g.read.has("returned_signal"):return "走到写着东楼梯的铁门，打卡回家。"
 		return "你可以直接去东楼梯。也能在三班黄号码布旁边，朝窗上敲两下。"
 	return g.spots[g.phase][2]
 
@@ -371,8 +371,12 @@ func swipe(g,accepted):
 	machine.text="请 通 行" if accepted else "已 离 校"
 	machine.modulate=Color("beffdb" if accepted else "ffab64")
 	scanner.light_color=Color("86ffd5" if accepted else "fc4829")
-	badge.position=READ+Vector3(.012,.149,.173)
-	badge.rotation=Vector3(.046,.154,.018)
+	badge.position=READ+Vector3(.0,.421,.218)
+	badge.rotation=Vector3(-PI*.5,0.,.0)
+	var drop=g.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	drop.tween_property(badge,"position:y",READ.y+.132,.22).set_trans(Tween.TRANS_SINE)
+	drop.tween_interval(.13)
+	drop.tween_property(badge,"position:y",READ.y+.191,.14)
 	badge.show()
 	g.snd.fx("tick",-7,1.5)
 	g.snd.fx("chime" if accepted else "key",-12,1.262 if accepted else .753)
@@ -451,11 +455,11 @@ func event(g,cmd):
 		"return_card":
 			swipe(g,true)
 			if g.read.has("returned_signal"):
-				g.timeline=["门禁|两人。请依次通行。","周远|小满走在我前头。楼梯灯坏了，她每下一级，就往旁边让半步。",
+				g.timeline=["打卡钟|两人。请依次通行。","周远|小满走在我前头。楼梯灯坏了，她每下一级，就往旁边让半步。",
 				"赵小满|周远，考试袋你可别扔。","周远|怎么？","赵小满|上头那个名字，我拿你那支笔练了一晚上。"]+g.timeline
 			else:
 				g.read["unanswered"]=true
-				g.timeline=["门禁|实到四十八人。离校四十八人。","周远|走出东门，保安师傅问我怎么不等等另一个。",
+				g.timeline=["打卡钟|实到四十八人。离校四十八人。","周远|走出东门，保安师傅问我怎么不等等另一个。",
 					"周远|我把袋子翻过来。多出来的是一张通校证。",
 					"周远|上面的我穿着高一新领的校服，袖口一直盖着手背。"]+g.timeline
 		"night_exit":g.read["walkout"]=true

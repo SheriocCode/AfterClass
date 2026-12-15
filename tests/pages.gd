@@ -38,6 +38,7 @@ func run():
 	check(bytes.size()<before.size()/2,"unexpected compression ratio")
 	check(save.read_page("blink",true).size()==2,"index unpacked the full record")
 	# The actual old Godot store_var encoding. Only write a scratch copy.
+	v.erase("term")
 	v.history=[["周远","2014 年，市三中站。"],["报站","下一站，少年宫。"]]
 	var old=PREFIX+"earlier.dat"
 	var f=FileAccess.open(old,FileAccess.WRITE)
@@ -45,7 +46,7 @@ func run():
 	f.close()
 	var digest=FileAccess.get_sha256(old)
 	var page=save.read_file(old,"blink",false,true)
-	check(page.history[0][1]=="2020 年，和平街站。" and page.history[1][1]=="下一站，图书大厦。","legacy transcript")
+	check(page.history[0][1]=="2000 年，县中站。" and page.history[1][1]=="下一站，老书店。","legacy transcript")
 	check(FileAccess.get_sha256(old)==digest and Record.read(old,"blink").history==v.history,"mutated older file")
 	var marks=PackedByteArray()
 	marks.resize(560*315*3)
@@ -55,7 +56,7 @@ func run():
 	second.resize(540*360*3)
 	g.read.recent_pixels=marks
 	g.read.recent_to="class"
-	g.read.recent_era=2020
+	g.read.recent_era=2000
 	g.read.class_print=second
 	g.read.sunspot=true
 	save.save(g)

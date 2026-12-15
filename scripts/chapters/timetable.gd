@@ -41,8 +41,8 @@ const INSERT=[
 
 const TIMES={
 	"blink":"九月 · 下午三点十分",
-	"bus":"六月 · 和平街","soda":"十月 · 放学后","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
-	"slip":"十一月 · 年级组","ride":"十一月 · 七一路","racks":"十一月 · 回程","snack":"傍晚 · 冷面摊",
+	"bus":"六月 · 县中","soda":"十月 · 放学后","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
+	"slip":"十一月 · 年级组","ride":"十一月 · 后街口","racks":"十一月 · 回程","snack":"傍晚 · 冷面摊",
 	"podium":"十二月 · 讲台","window":"十二月 · 楼道","roll":"十二月 · 操场","return":"十二月 · 散会",
 	"father":"十二月 · 初雪","exhibit":"四月 · 作品展","village":"七月 · 北巷","apricot":"七月 · 奶奶家","dorm":"九月 · 雨夜","stand":"四月 · 西看台","bags":"五月 · 晚自习",
 	"goodbye":"六月 · 站牌旁"
@@ -66,7 +66,7 @@ const STOPS=[
 # Persistent entries may be more frequent than the public preview cuts.
 const PAGES={
 	"blink":"一  眼操第二节",
-	"bus":"序  和平街站",
+	"bus":"序  县中站",
 	"soda":"二  长亭汽水","proof":"三  早读","player":"六  夜间点名",
 	"breakfast":"三  一食堂",
 	"newmate":"一  新同桌","duty":"二  值日生","rank":"三  月考","ride":"四  星期六",

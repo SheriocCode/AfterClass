@@ -1,7 +1,7 @@
 extends RefCounted
 # The three dated drawings are lit by the same window as their author.
 const Paper=preload("res://scripts/play/charcoal.gd")
-const DATES=["十一月廿六   雪","十二月三日   第六节","十二月十日   放学后"]
+const DATES=["十一月廿六   雪","十二月五日   第六节","十二月十四日   放学后"]
 const NOTES=["窗户上的冰花，第一节课还在。","修一支笔，动用了两支好笔。","他在给我写便利贴。我假装没看见。"]
 const GRIP=Vector3(.114,-.142,.002)
 var book

@@ -93,7 +93,7 @@ func label(g):
 	if g.ui.west:return "西楼 · 雨天"
 	for row in g.ui.journal.PLACE:
 		if g.phase in row[0].split(" "):return row[1].split(" ")[0]+"   "+row[2].replace("   ","  ")
-	return "北城一中"
+	return "县第一中学"
 
 func open(g):
 	prepare(g)
@@ -393,7 +393,7 @@ func page(u,mid):
 	for i in 9:Paper.line(u,42,116+i*66,865,Color("8da6a0"),1.04)
 	text(u,"随 堂 摘 抄",76,77,42,GREEN,p.header)
 	u.draw_line(Vector2(293,65),Vector2(374,65),Color("809987"),1.6)
-	text(u,"高 三 （ 三 ） 班" if "2022" in prompt else "北 城 一 中",395,75,23,GREEN,p.hand)
+	text(u,"高 三 （ 三 ） 班" if "2002" in prompt else "县 第 一 中 学",395,75,23,GREEN,p.hand)
 	text(u,"第 "+str(first+1 if sequence.size() else 0).pad_zeros(2)+" — "+str(mini(first+WINDOW,sequence.size())).pad_zeros(2)+" 句",862,77,22,RUST,p.hand,2)
 	Paper.tape(u,Vector2(858,1),135,.135)
 	if sequence.is_empty():
@@ -456,6 +456,6 @@ static func ticket(u,pair,w=502.):
 	if cut<words.length() and "，？！。…、；」".contains(words[cut]):cut+=1
 	p.print_ink(u,words.left(cut),Vector2(0,10 if cut==words.length() else -10),25,PEN,p.hand,1,0,w-46.)
 	if cut<words.length():p.print_ink(u,words.substr(cut),Vector2(0,31),24,PEN,p.hand,1,0,w-46.)
-	p.print_ink(u,"和平街  ·  图书大厦",Vector2(x+23,84),18,RUST,p.body)
+	p.print_ink(u,"县中  ·  老书店",Vector2(x+23,84),18,RUST,p.body)
 	p.print_ink(u,pair[0].split("   /")[0],Vector2(-x-47,86),21,PEN,p.hand,2,0,w*.4)
 	Paper.tape(u,Vector2(x+37,-102),102,-.369)

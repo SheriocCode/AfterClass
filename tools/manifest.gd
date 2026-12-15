@@ -7,10 +7,10 @@ const ROOMS={
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
 	"Bleachers06":["sports","西看台、跑道、铁路线和两架纸飞机","world/sports_day"],
 	"NorthLane06":["north_lane","暑假北巷、河湾、十二号院、黄黄与社庙","world/village"],
-	"BusWindow06":["passing","和平街、隔离栏和修车摊","world/conductor"],
+	"BusWindow06":["passing","县中站、隔离栏和修车摊","world/conductor"],
 	"EastGate06":["east","铁门、站牌、毕业照、搬空的教室","chapters/semester"],
 	"Classroom06":["classroom","窗框、课桌、玻璃和粉笔槽","world/room"],
-	"Seatwork06":["seatwork","课桌上的作业、口罩、水壶和借书证","world/room"],
+	"Seatwork06":["seatwork","课桌上的作业、英语磁带、水壶和借书证","world/room"],
 	"Quarter06":["quarter","家属楼、晾衣杆、喜鹊与四季杨树","world/room"],
 	"Kept06":["kept","铁盒、画本、粉笔擦和倒带铅笔","world/room"],
 	"FirstDay06":["firstday","新同桌、笔袋与橘子","chapters/autumn"],
@@ -21,7 +21,7 @@ const ROOMS={
 	"Practice06":["practice","早读随堂卷","chapters/morning"],
 	"Breakfast06":["canteen","一食堂、窗口、餐具和回收台","chapters/refectory"],
 	"Faculty06":["faculty","高二年级组和座机","chapters/report"],
-	"Saturday06":["saturday","七一路、车道、画室、门廊与回程","chapters/saturday"],
+	"Saturday06":["saturday","县城后街、车道、画室、门廊与回程","chapters/saturday"],
 	"Evening06":["evening","四班、五班和门后亮着灯的饭桌","world/room"],
 	"Landing06":["landing","四〇二门内的楼道和家里","chapters/landing"],
 	"Yard06":["yard","椅阵、楼门和签字桌","world/court"],
@@ -35,7 +35,7 @@ const ROOMS={
 	"ReturnDesk06":["desktop","片尾木桌、铁盒、刨花和瓶盖","ui/keepsakes"]}
 const ACTORS=["Xiaoman06","Father06","Xiaoman"]
 const FONTS=["LXGWWenKai-Medium.ttf","SmileySans-Oblique.ttf","LXGWWenKai-OFL.txt","SmileySans-OFL.txt"]
-const CHECKS=["chapters","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","sunspot","pages","soundstage"]
+const CHECKS=["chapters","threads","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","sunspot","pages","soundstage"]
 
 static func scan(path,kind,items):
 	for stem in DirAccess.get_files_at("res://"+path):
@@ -44,7 +44,7 @@ static func scan(path,kind,items):
 		if not folder.begins_with("."):scan(path+"/"+folder,kind,items)
 
 static func files():
-	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb","assets/props/Proofs06.webp","assets/props/NightBus.png","assets/props/Fare.png"]
+	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb","assets/props/Proofs06.webp","assets/props/Fare.png"]
 	for room in ROOMS:result.append("assets/scenes/"+room+".glb")
 	for actor in ACTORS:result.append("assets/actors/"+actor+".glb")
 	for track in Score.ALL:result.append("assets/music/"+track+".wav")
