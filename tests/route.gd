@@ -234,15 +234,18 @@ func town_walk(short):
 		await walk(base+6.718,-1.779)
 		await walk(base+6.621,-5.052)
 		await interact("town_doctor")
-		await walk(base+5.632,-5.676)
-		await walk(base+4.733,-5.661)
-		await walk(base+4.231,-6.692)
-		await interact("town_flags")
-		assert(g.read.town_steps==("water" if second else "brick"))
-		await walk(base+4.733,-5.661)
-		await walk(base+5.671,-5.654)
-		await walk(base+6.641,-5.028)
-		await walk(base+6.726,1.677)
+	else:
+		await walk(base+6.729,-1.503)
+		await walk(base+6.674,-5.143)
+	await walk(base+5.632,-5.676)
+	await walk(base+4.733,-5.661)
+	await walk(base+4.231,-6.692)
+	await interact("town_flags")
+	assert(g.read.town_steps==("water" if second else "brick"))
+	await walk(base+4.733,-5.661)
+	await walk(base+5.671,-5.654)
+	await walk(base+6.641,-5.028)
+	await walk(base+6.726,1.677)
 	await walk(base+9.348,4.504)
 	await walk(base+11.164,4.823)
 	if second:
@@ -1698,6 +1701,8 @@ func run(game):
 		await walk(2101.854,-3.579)
 		await interact("rain_join")
 		assert(g.phase=="eaves" and g.drizzle.running)
+		assert(g.ui.history.any(func(h):return h[1].contains("抢着数三" if second else "她拿伞尖")))
+		print("CLINIC_RAIN_PASS ",g.read.town_steps)
 		await walk(3299.149,2.051)
 		await interact("rain_sign")
 		await walk(3300.181,2.227)
@@ -1759,8 +1764,8 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
-	# Both dates end at the shrine. The question on the bench is common.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+int(not extra)
+	# All routes visit the pennants. Long walks also examine the cloth flower.
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+int(not extra)+1
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))
