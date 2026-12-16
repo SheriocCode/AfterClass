@@ -73,6 +73,7 @@ $docs = @('--','--photos')
 if (!$UpdateDocs) { $docs += '--verify' }
 Invoke-GodotCheck 'two-doors' ($head + @('120','--script','res://tests/two_doors.gd')) @('TWO_DOORS_PASS states=821 moves=3284') -Source
 Invoke-GodotCheck 'lay-table' ($head + @('120','--script','res://tests/noon_rules.gd')) @('TABLE_RULES_PASS layouts=360 swaps=8640 needs=16 spare=8 stitch=201') -Source
+Invoke-GodotCheck 'rail-lines' ($head + @('100','--script','res://tests/rail_lines.gd')) @('RAIL_LINES_PASS 6480 strokes, 9 postcards') -Source
 Invoke-GodotCheck 'contract' ($head + @('70','--script','res://tests/scenario.gd')) @('SCENARIO_PASS') -Source
 Invoke-GodotCheck 'chapters' ($head + @('320','--script','res://tools/story_index.gd') + $docs) @('TIMETABLE_OK','STORY_COUNTS') -Source
 $stats = Get-Content -LiteralPath (Join-Path $run 'chapters.log') -Encoding UTF8 | Where-Object { $_ -match '^STORY_COUNTS ' }
@@ -117,6 +118,7 @@ if ($Captures -or $ReviewOnly) {
         lamps='GLASS_PASS'
         cat='CAT_PASS'
         first_coach='FIRST_COACH_PASS'
+        ticket_book='TICKET_BOOK_PASS'
         noon='NOON_PASS'
         market='MARKET_SURVEY_OK'
         personal='MAP_CLIP_PASS'
@@ -180,6 +182,7 @@ Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
 Invoke-GodotCheck 'coach-rules' ($head + @('50','--script','res://tests/station_rules.gd')) @('STATION_RULES_PASS') -Source
+Invoke-GodotCheck 'ticket-book' ($head + @('2100','--script','res://tests/ticket_book.gd','--','--west')) @('TICKET_BOOK_PASS') -Source
 Invoke-GodotCheck 'first-coach' ($head + @('2600','--script','res://tests/first_coach.gd','--','--west')) @('FIRST_COACH_PASS') -Source
 Invoke-GodotCheck 'cat-rules' ($head + @('50','--script','res://tests/grid_fish.gd')) @('BOXES_PASS') -Source
 Invoke-GodotCheck 'cat' ($head + @('7500','--script','res://tests/cat.gd','--','--west')) @('CAT_PASS') -Source

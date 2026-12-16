@@ -93,6 +93,13 @@ func run():
 	save.save(g)
 	var a=save.read_page("blink")
 	check(a.read.seat_for=="row" and not save.recovered,"recovery after semantic error")
+	for bad in [{"thumbbook":"yes","rail_story":[[],0]},{"thumbbook":true},{"rail_story":42},{"pack_bag":1},{"weigh":false},{"rain_reply":5},{"teastall":"是"},{"lantern":1,"glass_path":[1,3]},{"coach_egg":"dark"}]:
+		var record=a.duplicate(true)
+		record.read.merge(bad,true)
+		check(Record.write(PATH,record,true),"insert a stale note")
+		var restored=save.read_page("blink")
+		check(not restored.is_empty() and restored.read==a.read and save.recovered,"lost valid backup for "+str(bad))
+		save.save(g)
 	if failed:
 		quit(2)
 		return

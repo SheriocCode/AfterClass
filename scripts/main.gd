@@ -24,6 +24,7 @@ var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var clocks=preload("res://scripts/chapters/clock_street.gd").new()
 var market=preload("res://scripts/chapters/market_day.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
+var folio=preload("res://scripts/chapters/students_ticket.gd").new()
 var station=preload("res://scripts/chapters/first_coach.gd").new()
 var drizzle=preload("res://scripts/chapters/rain_walk.gd").new()
 var june=preload("res://scripts/chapters/june.gd").new()
@@ -428,7 +429,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -555,6 +556,7 @@ func offered():
 	var candidates=[phase]
 	projector.offer(self,candidates)
 	magazine.offer(self,candidates)
+	folio.offer(self,candidates)
 	if phase in ["duty","erase"] and not read.has("pouch_route"):candidates.append("walkform")
 	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
@@ -597,7 +599,7 @@ func update_target():
 		if diff.length()<=data[3] and alignment>safety and alignment>best and (k!="door" or player.position.x>2.1):
 			best=alignment
 			active=k
-			if k==phase and phase!="podium": break
+			if k==phase and not phase in ["lastdesk","podium"]: break
 	if phase=="answer" and park.allowed(self): active=phase
 	ui.action=spots[active][1] if active!="" else ""
 	if meal.running and active in meal.TARGETS:ui.action=meal.action(active)
@@ -649,6 +651,7 @@ func play_lines(id):
 	lab.recall(self,id)
 	projector.recall(self,id)
 	magazine.recall(self,id)
+	folio.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
@@ -724,6 +727,7 @@ func set_phase(id,write=true):
 	route_form.table(self)
 	projector.table(self)
 	magazine.table(self)
+	folio.game.table(self)
 	if id=="erase" and not read.has("pouch_route"):ui.tip("讲台上还压着两张路线表。",4.4)
 	if id=="receipt":visitor.start(self)
 	held=0.
@@ -776,6 +780,9 @@ func cue(cmd):
 	if cmd.begins_with("north_"):return north.event(self,cmd.trim_prefix("north_"))
 	match cmd:
 		"watch_glass","look_sheet":return sunny.event(self,cmd)
+		"leaf_begin":
+			folio.game.begin(self)
+			return true
 		"count_board":
 			visitor.show_board(self)
 			return true

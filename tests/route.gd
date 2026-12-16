@@ -438,6 +438,18 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.folio.game:
+		var pick=lamp_outcome()
+		assert(pick>=0)
+		tap(KEY_1+pick)
+		tap(KEY_E)
+		tap(KEY_3-pick)
+		tap(KEY_E)
+		assert(v.playing)
+		tap(KEY_E)
+		tap(KEY_E)
+		assert(not g.ui.game and g.folio.later(g.read)==g.folio.NOTES[pick][2-pick])
+		return
 	if v==g.station:
 		for i in 140:
 			if not g.ui.game:break
@@ -1352,6 +1364,9 @@ func run(game):
 	await interact("lastdesk")
 	var stamp=lamp_outcome()
 	if stamp>=0:
+		await interact("thumbbook")
+		assert(g.read.has("rail_story") and g.phase=="lastglass")
+	if stamp>=0:
 		await walk(149.31,-1.08)
 		await walk(149.31,2.658)
 		await interact("porchcat")
@@ -1364,6 +1379,8 @@ func run(game):
 	await walk(146.47,1.79)
 	await interact("lastglass")
 	await return_to_market()
+	assert(g.ui.stack.pages.any(func(p):return p.key=="leaves")==(stamp>=0))
+	if stamp>=0:assert(g.ui.history.any(func(a):return a[1]==g.folio.later(g.read)[0].get_slice("|",1)))
 	var held="--reverse-tape" in OS.get_cmdline_user_args()
 	assert(g.ui.history.any(func(row):return row[1].contains("你手心折的"))==held)
 	assert(g.ui.history.any(func(row):return row[1].contains("面和得比我软。昨天"))==(held and not second))

@@ -68,14 +68,17 @@ var roll=-1.
 var dropping=false
 
 static func valid(r):
+	for key in ["pack_bag","weigh","teastall"]:
+		if r.has(key) and (not r[key] is bool or not r[key]):return false
+	if r.has("rain_reply") and r.rain_reply not in ["meet","mail"]:return false
 	if r.has("coach_case")!=r.has("pack_bag") or r.has("coach_letter")!=r.has("weigh"):return false
 	if r.has("coach_egg")!=r.has("teastall"):return false
 	if r.has("coach_egg") and r.coach_egg not in ["pale","dark"]:return false
 	if r.has("coach_case"):
-		if r.get("pack_bag")!=true or r.has("coach_letter") or r.get("rain_reply","meet")!="meet":return false
+		if r.has("coach_letter") or r.get("rain_reply","meet")!="meet":return false
 		if not Case.new().valid(r.coach_case):return false
 	if r.has("coach_letter"):
-		if r.get("weigh")!=true or r.get("rain_reply","mail")!="mail":return false
+		if r.get("rain_reply","mail")!="mail":return false
 		if not Mail.valid(r.coach_letter):return false
 	return true
 

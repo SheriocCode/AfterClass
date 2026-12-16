@@ -51,6 +51,10 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [帆布箱](canvas_case.py)的画夹、外套和四件小东西各自带着原点。格宽 0.151 米。[装箱](../../scripts/play/case_game.gd)按实际投影取得落点，旋转方向与格子编号见[拼放规则](../../scripts/play/bag_tiles.gd)。箱盖的原点留在铰链处。
 - [柜台秤](letter_scale.py)和[寄信](../../scripts/play/post_game.gd)共用秤盘、邮票和红针。贴票时印章和票一起走，投递时使用同样的顺序。改尺寸后请试拖画夹和揭第一枚邮票，窄屏和宽屏各试一遍。
 
+## 翻页册
+
+[桌角的旧票](thumbbook.py)由布脊、钉子、纸边和短铅笔组成。可落笔的纸面是 252 × 144 毫米。两张薄面在[装订处](../../scripts/world/ticket_book.gd)共用[页角着色器](../../shaders/ticket_leaf.gdshader)和同一张正在画的纸。[票面](../../scripts/ui/rail_picture.gd)沿用[末班车窗的小人](../../scripts/play/pencil_kid.gd)。重做桌子时注意旧票、毕业照、蓝边碗、画册分开摆，玩家站在过道里应能分别瞄准。
+
 ## 新增一套场景
 
 把登记项写进 [manifest.gd](../manifest.gd)，检查 [asset_index.gd](../asset_index.gd) 能找到载入位置和源工程。新的制作辅助目录不要放进运行清单。图像、声音和字体有外部来源时一并记录出处与许可。游戏以外的角色预览、待选稿和早期模型留在发行包之外。

@@ -30,6 +30,7 @@ var zoom=.0
 var close_up=false
 var loop=[]
 var frame_age=.0
+var runner=preload("res://scripts/ui/rail_print.gd").new()
 var prev=1
 var focus=0
 var hint=""
@@ -128,6 +129,9 @@ func collect(g,reset=true):
 	var film=r.get("west_negative")
 	if r.get("west_pin")!=true and film is PackedByteArray and film.size()==702*468:
 		add("west","在西楼洗出来的","No. 037",["那天我留了原件。","水池里浮着一层细细的银灰。"],ImageTexture.create_from_image(Image.create_from_data(702,468,false,Image.FORMAT_L8,film)))
+	if r.has("rail_story"):
+		var tail=g.folio.later(r)
+		add("leaves","给你留了一段栏杆","2006.06",tail.slice(1),runner.load_note(g))
 	if r.has("rail_wait"):
 		add("rail","她跑在前头。" if state.together else "我一个人跑到站。","07",["隔着一层车窗玻璃，","我等了她一站地。" if state.together else "我看着她在一个路口停了一下。"])
 	var quote=g.ui.replay.picked
@@ -168,6 +172,7 @@ func step(dt):
 	if printing:return
 	idle+=dt
 	if close_up and front:frame_age+=dt
+	if leaf_open():runner.step(dt)
 	zoom=move_toward(zoom,1. if close_up else .0,dt*3.84)
 	notice=maxf(0.,notice-dt)
 	interval=maxf(0.,interval-dt)
@@ -193,14 +198,18 @@ func command(u,i):
 	if i==8:return Rect2(at+Vector2(-652.,-374.),Vector2(331.,58.))
 	return Rect2(at+Vector2(left[i],300.),Vector2([158.,158.,158.,89.][i],62.))
 
+func leaf_open():return close_up and front and not pages.is_empty() and pages[focus].key=="leaves"
+
 func toggle(g):
 	if pages.is_empty():return
 	close_up=not close_up
+	runner.reset()
 	frame_age=.0
 	g.snd.fx("slide",-14,1.02 if close_up else .86)
 
 func behind(g):
 	front=not front
+	runner.reset()
 	frame_age=.0
 	spin=1.
 	slide=0.
@@ -213,6 +222,7 @@ func turn(g,by):
 	slide=1.
 	frame_age=.0
 	focus=posmod(focus+by,pages.size())
+	runner.reset()
 	g.snd.fx("paper",-12,1.14 if by>0 else .84)
 
 func event(g,e,k,click):
@@ -236,6 +246,9 @@ func event(g,e,k,click):
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:k=KEY_LEFT
 		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:k=KEY_RIGHT
 		if e.button_index==MOUSE_BUTTON_RIGHT:k=KEY_F
+	if leaf_open() and k in [KEY_SPACE,KEY_UP,KEY_DOWN]:
+		runner.adjust(k)
+		return -1
 	if k in [KEY_RIGHT,KEY_D,KEY_DOWN,KEY_E,KEY_SPACE,KEY_ENTER,KEY_LEFT,KEY_UP,KEY_A]:
 		if pages.is_empty():return -1
 		if pages.size()==1:
@@ -511,6 +524,7 @@ func commands(u):
 	var gold=Color("ffdfa7",intensity)
 	if notice>0.:d.print_ink(u,hint,m+Vector2(-580,67) if close_up else m+Vector2(356,-341),23,d.CHALK,d.hand,1,2,334 if close_up else 605)
 	if intensity<=.0:return
+	if leaf_open():d.print_ink(u,("空格  停一停" if runner.playing else "空格  接着翻")+"       ↑ ↓  一张张看",m+Vector2(0,-398),23,milk,d.hand,1,2)
 	if not close_up:
 		if u.can_return:
 			var hover=command(u,8).has_point(mouse)

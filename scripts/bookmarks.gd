@@ -61,14 +61,15 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/noon_work.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pendulum.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/first_coach.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/rail_lines.gd").check(data.read):return {}
 	if not preload("res://scripts/play/raindrops.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/two_doors.gd").valid(data.read):return {}
 	if data.read.has("fish_by") or data.read.has("fish_grid") or data.read.has("paw_mark"):
 		if not preload("res://scripts/play/grid_fish.gd").new().valid(data.read):return {}
-	if data.read.has("glass_path") and (data.read.get("lantern")!=true or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
+	if data.read.has("glass_path") and (not data.read.get("lantern") is bool or not data.read.lantern or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
-		if data.read.get("pouch_route")!=true:return {}
+		if not data.read.get("pouch_route") is bool or not data.read.pouch_route:return {}
 	else:data.read.erase("pouch_route")
 	var keep=data.read.get("pouch_keep","")
 	if not keep is String or (keep!="" and not keep in preload("res://scripts/play/things.gd").OBJECT):return {}
@@ -151,7 +152,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):

@@ -10,6 +10,7 @@ const Market=preload("res://scripts/chapters/market_day.gd")
 const Work=Market.Work
 const Lab=preload("res://scripts/chapters/computer_class.gd")
 const Way=Lab.Way
+const Ticket=preload("res://scripts/chapters/students_ticket.gd")
 const July=preload("res://scripts/ui/july_copy.gd")
 const Coach=preload("res://scripts/chapters/first_coach.gd")
 const Rain=preload("res://scripts/chapters/rain_walk.gd")
@@ -455,6 +456,44 @@ func check_eaves(s):
 		require(s.lines.has(id) and s.lines[id].count(action)==1 and s.lines[id].back()==action,"Lost station game "+id)
 	for wet in Drip.LINE.size():check_lines(s,"rain.sleeves."+str(wet),Drip.LINE[wet],file)
 
+func check_tickets(s):
+	if not require(s.lines.has("thumbbook") and s.points.has("thumbbook") and s.lines.thumbbook.count("!leaf_begin")==1 and s.lines.thumbbook.back()=="!leaf_begin","Missing ticket book at desk"):return
+	require(not s.next.has("thumbbook"),"Ticket book cannot prevent the return to the desk")
+	var owner=s.origins.thumbbook
+	var path=Ticket.Road.new()
+	var written={}
+	for i in Ticket.Road.SKEL.size():
+		check_lines(s,"ticket.height."+str(i),Ticket.WINDOWS[i],owner)
+		check_lines(s,"ticket.wait."+str(i),Ticket.WAIT[i],owner)
+		path.shape(Ticket.Road.SKEL[i])
+		require(path.region()==i,"No matching pencil stroke")
+		for j in Ticket.Road.STOPS.size():
+			path.wait_at(path.pos(Ticket.Road.STOPS[j]))
+			var row=Ticket.later({"rail_story":path.record()})
+			if not require(path.stop()==j and row.size()==3 and not "" in row,"Lost ticket answer"):continue
+			require(not written.has(row[0]),"Duplicate ticket answer")
+			written[row[0]]=true
+			check_lines(s,"ticket.postcard.%d.%d"%[i,j],[row[0]],owner)
+	require(written.size()==9,"Expected the nine replies")
+
+func ticket_report():
+	outputs.append("")
+	outputs.append("## 借你一格")
+	outputs.append("")
+	outputs.append("在最后一张双人桌，摸桌缝前后都能翻[小满的车票](../scripts/chapters/students_ticket.gd)。[铅笔线](../scripts/play/rail_lines.gd)两头归到钉子上，中间九个落脚点的平均高度决定她看见什么。周远站在断口前、中间或后面，影响窗前的一句话和片尾的背面。纸上存 %d 个落脚高度和一处会合位置，能重放 %d 页。按 X 先放回，走到窗边之前还可以再来。"%[Ticket.Road.N,Ticket.Road.LAST+1])
+	outputs.append("")
+	outputs.append("| 笔迹 | 站在 | 小满想起 | 玻璃上的回话 | 翻面 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	var path=Ticket.Road.new()
+	for i in Ticket.Road.SKEL.size():
+		path.shape(Ticket.Road.SKEL[i])
+		for j in Ticket.Road.STOPS.size():
+			path.wait_at(path.pos(Ticket.Road.STOPS[j]))
+			var row=Ticket.later({"rail_story":path.record()})
+			outputs.append("| %s | %s | %s | %s | %s |"%[["晾衣绳","气窗","车棚"][path.region()],["路口","食品站","下一站"][path.stop()],Ticket.WINDOWS[path.region()][0].get_slice("|",1),row[0].get_slice("|",1),row[1]+row[2]])
+	outputs.append("")
+	outputs.append("开场坐过窗边、送站时留下铅笔盒、信里带上七路小册，各自还能接上不同的一句。参看[桌上操作](../scripts/play/thumb_game.gd)、[逐页画稿](../scripts/ui/rail_picture.gd)和[片尾重放](../scripts/ui/rail_print.gd)。")
+
 func coach_report(s):
 	outputs.append("")
 	outputs.append("## 七月的车站")
@@ -522,6 +561,7 @@ func check(s):
 	check_lab(s)
 	check_clock(s)
 	check_eaves(s)
+	check_tickets(s)
 	check_fish(s)
 	check_lamp(s)
 	check_data(s)
@@ -589,6 +629,7 @@ func build(s):
 	lamp_report()
 	rain_report(s)
 	coach_report(s)
+	ticket_report()
 	flow_report(s)
 	outputs.append("")
 	outputs.append("## 走到哪里")

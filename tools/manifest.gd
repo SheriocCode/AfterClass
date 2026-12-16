@@ -12,6 +12,7 @@ const ROOMS={
 	"SlideLamp07":["slide_lamp","家长会的透射式投影仪、折叠反光盖、挂轴和银幕","world/slide_lamp"],
 	"CountyCoach07":["coach_station","县汽车站、早班客车、茶叶蛋摊与邮政代办所","world/coach_yard"],
 	"CanvasCase07":["canvas_case","行李台帆布箱、活动箱盖、画夹与随身六件","play/case_game"],
+	"TicketBook07":["thumbbook","尾声车票翻页册、旧钉、铅笔、橡皮与木屑","world/ticket_book"],
 	"LetterScale07":["letter_scale","邮政机械秤、四种邮票、信封、纪念戳与夹寄物","play/post_game"],
 	"RainPath07":["rain_path","县中东门雨廊、搪瓷盆、第四把伞和收发室","world/rain_path"],
 	"Watchmaker07":["watchmaker","修表铺，双摆校时架、十九只旧钟、修理单和报饭针","world/watch_shop"],

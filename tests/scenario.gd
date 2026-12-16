@@ -46,6 +46,8 @@ func _initialize():
 	rejected(func(b):b.next.pack_bag="lastdesk","Station activity replaced departure")
 	rejected(func(b):b.lines.eaves.back()[3]="clock_door","Two promises")
 	rejected(func(b):b.lines.eaves.erase("!rain_start"),"Broken shelter")
+	rejected(func(b):b.lines.thumbbook.erase("!leaf_begin"),"Missing ticket book")
+	rejected(func(b):b.next.thumbbook="lastglass","Ticket book cannot")
 	rejected(func(b):b.lines.lantern.erase("!glass_show"),"Missing lantern entry")
 	rejected(func(b):b.next.lantern="door","must return to the lectern")
 	var clean=Audit.Scenario.new()
