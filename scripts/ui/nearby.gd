@@ -17,6 +17,7 @@ const BIND=Rect2(898,580,533,92)
 const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
+	"midnight":"躺到炕上","feast_out":"回院里","feast_treat":"八格糖盘","feast_bowl":"第三锅饺子","feast_leave":"铝饭盒","feast_ring":"挂好听筒","feast_glass":"窗花","feast_stool":"扣着的碗","feast_shell":"瓜子皮","feast_news":"电视晚会","feast_drink":"举杯","feast_fire":"灶台",
 	"mill_press":"摇压面机","mill_pool":"水里的逗号","mill_bar":"辘轳","mill_feed":"小米罐子","mill_straw":"草窝里的鸡蛋","mill_halter":"马嚼子","mill_squash":"南瓜底下","mill_tag":"谁家的面","mill_towel":"干毛巾","mill_cup":"凉白开","mill_flour":"比一比手指",
 	"terminal":"十七号机","send_17":"演示键","lab_retry":"再走那两条路","lab_shoes":"丢下的鞋套","lab_clock":"不走的挂钟","lab_leaf":"窗台的槐叶","lab_log":"上机簿","lab_print":"打印机","lab_names":"另一台电脑",
 	"take_watch":"慢下来的钟","watchdesk":"两只摆","clock_door":"珠帘","clock_cards":"交接班","clock_school":"县中绿钟","clock_other":"另一扇窗","clock_tag":"红头绳","clock_radio":"收音机","clock_rack":"手表","clock_then":"红针",
@@ -356,7 +357,7 @@ func room_plan(g):
 			text("堂 屋",2.079,-1.869)
 			text("北 巷",-4.49,-9.773)
 			text("积 雪",5.786,-6.439)
-		"snowcut","nightline","firelight":
+		"snowcut","nightline","firelight","midnight":
 			anchor=Vector2(g.eve.HERE.x,.0)
 			paper(-3.73,-3.047,7.46,6.094)
 			box(0.,.0,6.24,4.672,Wall)
@@ -364,7 +365,13 @@ func room_plan(g):
 			box(-2.358,-1.477,1.201,1.312,Graphite,.231)
 			box(.137,2.035,1.984,.683,Wall,.117)
 			box(2.529,.217,.883,1.342,Graphite,.113)
-			box(-.506,.047,1.593,1.025,Wall,.224)
+			if g.phase=="midnight":
+				for j in 34:
+					var p=Vector2(-.504,.049)+Vector2.from_angle(j*TAU/34.)*.782
+					var q=Vector2(-.504,.049)+Vector2.from_angle((j+1)*TAU/34.)*.782
+					stroke(p.x,p.y,q.x,q.y,Wall,2.)
+				box(1.527,1.64,.58,.4,Wall,.23)
+			else:box(-.506,.047,1.593,1.025,Wall,.224)
 			box(.742,-1.926,.686,.56,Graphite,.091)
 			for j in 2:stroke(-1.34,-2.27-j*.13,.971,-2.27-j*.13,Sage,1.54)
 			for j in 5:stroke(-1.34+j*.5775,-2.307,-1.34+j*.5775,-2.4,Sage)

@@ -24,6 +24,7 @@ var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var clocks=preload("res://scripts/chapters/clock_street.gd").new()
 var market=preload("res://scripts/chapters/market_day.gd").new()
 var yard=preload("res://scripts/chapters/snow_day.gd").new()
+var reunion=preload("res://scripts/chapters/last_bowl.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
 var folio=preload("res://scripts/chapters/students_ticket.gd").new()
 var station=preload("res://scripts/chapters/first_coach.gd").new()
@@ -450,7 +451,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==reunion.game or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -611,7 +612,8 @@ func offered():
 	if june.running or drizzle.running:drizzle.offer(self,candidates)
 	if station.running:station.offer(self,candidates)
 	if eve.running:
-		if not yard.land.outdoors:eve.offer(self,candidates)
+		if phase=="midnight":reunion.offer(self,candidates)
+		elif not yard.land.outdoors:eve.offer(self,candidates)
 		yard.offer(self,candidates)
 	if market.running:market.offer(self,candidates)
 	if market.running or clocks.running:clocks.offer(self,candidates)
@@ -725,6 +727,7 @@ func play_lines(id):
 	results.recall(self,id)
 	ui.pocket.Notes.echo(self,id)
 	mill.recall(self,id)
+	reunion.recall(self,id)
 	parcels.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["陈小满|你那天都走到楼梯口了，又站那儿等我。","远然|有那么明显？","陈小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["陈小满|发考试袋那天，怎么没再回一下头？","远然|你也在？","陈小满|嗯。回来拿我那支蓝笔。"]
@@ -845,7 +848,8 @@ func cue(cmd):
 	if cmd=="route_form":
 		route_form.begin(self)
 		return true
-	if cmd in ["yard_day","yard_back","yard_dark"]:transition(cmd);return true
+	if cmd.begins_with("feast_") and cmd!="feast_day":return reunion.event(self,cmd.trim_prefix("feast_"))
+	if cmd in ["yard_day","yard_back","yard_dark","feast_day"]:transition(cmd);return true
 	if cmd.begins_with("yard_"):return yard.event(self,cmd.trim_prefix("yard_"))
 	if cmd.begins_with("eve_") and cmd!="eve_day":return eve.event(self,cmd)
 	if cmd in ["pass_rag","grow_forms","come_back","stand_again","chalk_echo"]:return june.event(self,cmd)
@@ -1230,6 +1234,7 @@ func stage_scene(id):
 		"coach_post":station.enter(self,"mailbox")
 		"yard_day","yard_back":eve.enter(self,"northyard")
 		"yard_dark":eve.enter(self,"yardmeal")
+		"feast_day":eve.enter(self,"midnight")
 		"eve_day":eve.enter(self,"snowcut")
 		"dorm_day":
 			fair.leave(self)

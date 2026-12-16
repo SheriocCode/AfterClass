@@ -32,7 +32,9 @@ func row(i):
 	return Rect2(300.,138.+i*83.,420.,81.)
 
 func tab(i):
-	return Rect2(25.,128.+Trail.position(i)*58.,248.,56.)
+	var n=Trail.FAMILY.size() if Trail.family(i) else Trail.SCHOOL.size()
+	var spacing=minf(58.,464./n)
+	return Rect2(25.,128.+Trail.position(i)*spacing,248.,spacing-2.)
 
 func piles():
 	if Trail.family(group):return range(Trail.SCHOOL.size(),Trail.PILES.size())

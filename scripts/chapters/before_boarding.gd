@@ -3,6 +3,7 @@ extends RefCounted
 # map is separate. Never replace, rewind or copy a user's main book here.
 const Parcel=preload("res://scripts/play/pick_luggage.gd")
 const P=preload("res://scripts/world/bean_walk.gd").P
+const LINE_VARIANTS={"tell":["陈小满|你再跟我讲一遍%s的事儿吧。",["那只兔子","你爸爸缝扣子","过会"]]}
 const TARGETS={
 	"husk_bench":[P+Parcel.FOOT+Vector3(.0,.649,.0),"翻翻行李，还能往回走","",2.398]}
 const LINES={
@@ -78,7 +79,7 @@ func recall(g,id):
 			if cut<0:return
 			var got=r.get("husk_stories",[])
 			if got.size()==3:g.timeline.insert(cut,"远然|车身猛地一歪，手分开了。我俩谁也没往过道那头看，伸手又钩上了。")
-			elif got:g.timeline.insert(cut,"陈小满|你再跟我讲一遍"+{"longstreet":"那只兔子","backhill":"你爸爸缝扣子","oldfair":"过会"}[got[-1]]+"的事儿吧。")
+			elif got:g.timeline.insert(cut,LINE_VARIANTS.tell[0]%LINE_VARIANTS.tell[1][{"longstreet":0,"backhill":1,"oldfair":2}[got[-1]]])
 		"lastdesk":
 			if r.get("husk_stories",[]).size()==3:g.timeline.insert(1,"远然|我把小拇指从车票底下抽出来，伸手勾了勾桌底下挂书包的铁钩。")
 

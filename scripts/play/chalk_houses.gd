@@ -7,7 +7,8 @@ const NUMBERS=[[1],[2],[3,4],[5],[6,7],[8]]
 const VIEW=Vector3(1.19,4.257,18.471)
 const LOOK=Vector3(-2.318,.0,18.437)
 const LABELS=["","一","二","三","四","五","六","七","八"]
-const LETTERS=["","一个人住。","一人一扇窗。","我占了没晒着太阳那边。","挨着卖冰棍的窗。","我的房顶会漏雨。","从两家墙上都够得着杏。","七路正好到门口。","八号挨着天。"]
+const LETTERS=["","一号。一个人住。","二号。一人一扇窗。","三号。我占了没晒着太阳那边。","四号。挨着卖冰棍的窗。","五号。我的房顶会漏雨。","六号。从两家墙上都够得着杏。","七号。七路正好到门口。","八号。八号挨着天。"]
+const LINE_VARIANTS={"door":["远然|%s",LETTERS]}
 var area
 var pose=[]
 var mode=""
@@ -265,7 +266,7 @@ func close(g,keep):
 		g.read["town_hop"]=tile
 		g.read["town_lead"]="left" if feet[0]<0 else "right"
 		g.read["town_help"]=assisted
-		g.timeline=["远然|"+LABELS[tile]+"号。"+LETTERS[tile]]+g.story.south_ink.duplicate(true)
+		g.timeline=[LINE_VARIANTS.door[0]%LETTERS[tile]]+g.story.south_ink.duplicate(true)
 		g.town.south.recall(g,"south_ink")
 	elif mode not in ["choose","throw"]:
 		g.read["town_stone"]={"tile":tile,"feet":feet.duplicate()}

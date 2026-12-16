@@ -75,6 +75,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/chapters/late_summer.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/petals.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/noodle_day.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/night_table.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/custard.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pick.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
@@ -158,7 +159,7 @@ func save(g):
 	write_data(g,snapshot(g))
 
 # Optional scenes may finish between two full story checkpoints.
-const MARGINS=["fair_","field_","husk_","lane_","mill_","noon_","north_","paper_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
+const MARGINS=["fair_","feast_","field_","husk_","lane_","mill_","noon_","north_","paper_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
 func remember_walk(g):
 	# Update only the margin notes of this run's last committed page. Never
 	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
@@ -239,7 +240,7 @@ func restore(g,id):
 	elif id=="eaves":g.drizzle.enter(g)
 	elif id in ["sendoff","mailbox"]:g.station.enter(g,id)
 	elif id in ["noontable","reopen"]:g.market.enter(g,id=="reopen")
-	elif id in ["northyard","snowcut","nightline","firelight","yardmeal"]:g.eve.enter(g,id)
+	elif id in ["northyard","snowcut","nightline","firelight","yardmeal","midnight"]:g.eve.enter(g,id)
 	elif id in ["blackrag","raincheck"]:g.june.enter(g,id)
 	elif id=="goodbye":
 		g.term.scene(g,"camera")

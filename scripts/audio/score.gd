@@ -130,7 +130,7 @@ func program(g):
 		if chosen is int and chosen>=0 and chosen<SONGS.size():return "credits"+str(chosen)
 		return "open5"
 	if g.ui.title:return "bus0"
-	if g.phase in ["father","saddle","gate","northyard","snowcut","nightline","firelight","yardmeal"]:return "snow4"
+	if g.phase in ["father","saddle","gate","northyard","snowcut","nightline","firelight","yardmeal","midnight"]:return "snow4"
 	if g.phase in ["bags","swipe","walkout"]:return "night8"
 	if g.phase in ["village","bridge","north_lane","apricot","hill","oldfair","longstreet","backhill","homebus","send_home"]:return "village7"
 	if g.phase=="stand":return "kite9"

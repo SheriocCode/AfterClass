@@ -66,6 +66,9 @@ func open(g):
 		stamp="二〇〇六年   六月"
 		note="等一会儿" if not u.title and u.caption=="" else note
 		if not u.title:admission="下回来的时候，站牌得往西挪一挪。" if g.read.has("notice") else ""
+	elif g.phase=="midnight":
+		admission="第三锅。奶奶还在剥蒜。"
+		if u.caption=="":note="北巷十二号    ·    圆桌边"
 	elif g.phase in ["northyard","yardmeal"]:
 		admission="院里的旺火亮到初一早上。" if g.phase=="yardmeal" else "春联卷在一起，有记号的朝外。"
 		if u.caption=="":note="北巷十二号    ·    院子里"

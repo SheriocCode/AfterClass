@@ -3,6 +3,7 @@ extends RefCounted
 # state or extra save field. Each note describes a gesture already made.
 const Shops=preload("res://scripts/play/shops.gd")
 const Patch=preload("res://scripts/play/field_play.gd")
+const Treat=preload("res://scripts/play/night_table.gd")
 const N=7
 
 static func spread(out,key,title,sub,bits,id,remark):
@@ -27,6 +28,22 @@ static func make(r):
 	if r.get("yard_bowls",[]).size()==3:lines.append("大烩菜盛好了。三只碗，看着一样沉。")
 	if r.has("yard_shadow"):lines.append("爷爷脑袋挡住了半盏灯。")
 	spread(out,"snow","屋里屋外","除夕",lines,"halfmoon" if r.has("yard_shadow") else "snowcap","照着这道影子往上比，我那时候有这么高。")
+	lines=[]
+	if r.has("feast_glass"):lines.append("小妹站在窗玻璃后面，把我爸认出来了。")
+	if r.has("feast_drink"):lines.append("我爸说，咱俩小时候。")
+	if r.has("feast_stool"):lines.append("我奶奶爱吃白菜，扣碗底下热着一口。")
+	var tin=r.get("feast_tin",{})
+	for who in ["me","mei","aunt"]:
+		if tin.has(who):
+			var name=Treat.NAMES[tin[who]]
+			lines.append({"me":"我挑了"+name+"。","mei":"递给我妹一块"+name+"。","aunt":"留给姑姑的那一格，原来装着"+name+"。"}[who])
+	if r.has("feast_paper"):lines.append("隔着糖纸看，玻璃上都结了一层糖。")
+	if r.has("feast_luck"):
+		lines.append("我给了爷爷一份压岁钱。他问我留哪一个。" if r.feast_luck=="return" else "往我妹的枕头底下塞了五毛钱。")
+	elif r.get("feast_taps",[]):lines.append("盘子上推歪了几个，留着下回再试。")
+	if r.has("feast_lunch"):lines.append("给姑，饭盒捎回来。你也。" if r.feast_lunch=="note" else "姑让我替她看看，饺子让爷爷掏了馅儿没有。")
+	if r.has("feast_news"):lines.append("全家人等到最后一个节目放完。")
+	spread(out,"stay","第三锅","守岁",lines,"steel" if r.has("feast_luck") else "eight","奶奶，你明天叫我。我要头一个起来。")
 	lines=[]
 	if r.get("north_shift",false):lines.append("爸爸在送货单背面画了一座窄桥。")
 	elif returned(r,"village"):lines.append("她捏着车票，一上车先找两个人的座。")

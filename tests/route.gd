@@ -373,6 +373,17 @@ func eat_in_yard(quick):
 		await walk(x+2.185,-3.811)
 	else:await interact("yard_bright")
 	await interact("yardmeal")
+	assert(g.phase=="midnight" and g.eve.running and g.reunion.land.root.visible)
+	await walk(x+1.467,-.614)
+	if not quick:await interact("feast_bowl")
+	await walk(x+1.098,.683)
+	if not quick:await interact("feast_leave")
+	await walk(x+.62,1.117)
+	await walk(x-.458,1.146)
+	if not quick:
+		await interact("feast_treat")
+		assert(g.read.has("feast_luck") and g.read.has("feast_lunch") and g.read.feast_tin.size()==1)
+	await interact("midnight")
 	assert(not g.eve.running and not g.yard.land.outdoors and g.phase==("village" if g.ui.home.active else "exhibit"))
 	print("YARD_ROUTE_PASS ",quick," ",g.read.get("yard_hat","no hat"))
 
@@ -787,6 +798,17 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.reunion.game:
+		if v.playing=="tin":
+			tap(KEY_2 if second else KEY_1)
+			tap(KEY_E)
+			tap(KEY_3 if second else KEY_2)
+		else:
+			tap(KEY_F)
+			for i in 82:await tree.physics_frame
+			assert(v.found)
+			tap(KEY_E)
+		return
 	if v==g.town.south.hop:
 		tap(KEY_4 if second else KEY_7)
 		tap(KEY_F)
@@ -1988,7 +2010,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# All routes visit the pennants. Longer walks examine the cloth flower, walk uphill with Dad and record a private night.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
+	var total=15+2*int(not held)+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
 	assert(g.ui.history.any(func(r):return r[1].contains("车库前头有人吆喝" if second else "从门口跑到二楼"))==(not extra or not second))
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("我家还给你空着半间" if second else "刚买的馒头")))

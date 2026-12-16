@@ -27,7 +27,7 @@ const PLACE=[
 	["return tin peel exit","2000.12.15","散会   三班门口"],
 	["father saddle gate","2000.12.15","初雪   校门外"],
 	["monday","2000.12.18","星期一   换座"],
-	["northyard snowcut nightline firelight yardmeal","2001.01.23","除夕   北巷十二号"],
+	["northyard snowcut nightline firelight yardmeal midnight","2001.01.23","除夕   北巷十二号"],
 	["exhibit stapler","2001.04.13","春季作品展"],
 	["noontable","2001.05.01","旧菜站   第五只碗"],
 	["watchdesk","2001.05.01    11:40","对街   陈记钟表"],
@@ -68,7 +68,7 @@ const PLACES=[
 		{"margin":["wed","只让人看见卡号。","有人端着一碗粥站着。"],"me":Vector2(25,15),"paste":Vector2(63,24),"lane":[Vector2(339,265),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
 	["教学楼","exhibit bags swipe walkout blackrag raincheck lastdesk",Vector2(487,435),Vector2(2,47),"往上两层，往前四年。",
 		{"margin":["stairs","我带走的那张写着零。","有人会替你留着灯。"],"me":Vector2(-45,1),"paste":Vector2(-94,42),"lane":[Vector2(529,444),Vector2(589,416)]}],
-	["河湾村","northyard snowcut nightline firelight yardmeal village apricot hill oldfair longstreet backhill homebus",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。",
+	["河湾村","northyard snowcut nightline firelight yardmeal midnight village apricot hill oldfair longstreet backhill homebus",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。",
 		{"margin":["bells","她进门叫了一声奶奶。","小满在河对面等车。"],"me":Vector2(-39,-6),"paste":Vector2(14,134),"lane":[Vector2(816,221),Vector2(807,259),Vector2(790,314),Vector2(766,333),Vector2(717,366)]}],
 	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。",
 		{"margin":["silk","前一个人只等下课铃。","广播站里还亮着灯。"],"me":Vector2(-6,37),"paste":Vector2(66,26),"lane":[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
@@ -82,11 +82,11 @@ const PLACES=[
 const THREAD=[
 	["陈小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot longstreet homebus goodbye raincheck eaves sendoff mailbox reopen"],
 	["远然","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
-	["爸爸","下班的铃","slip girl window roll father northyard firelight yardmeal exhibit backhill dorm lastdesk"],
+	["爸爸","下班的铃","slip girl window roll father northyard firelight yardmeal midnight exhibit backhill dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
 	["李佳","没署名","duty terminal breakfast rank monday exhibit camera blackrag",{"breakfast":"paw","duty":"byline"}],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
-	["小时候","过了桥","stop blink terminal player roll northyard snowcut yardmeal watchdesk village apricot oldfair longstreet backhill homebus lastdesk"],
+	["小时候","过了桥","stop blink terminal player roll northyard snowcut yardmeal midnight watchdesk village apricot oldfair longstreet backhill homebus lastdesk"],
 	["小满妈妈","领她下班","snack podium window return noontable watchdesk longstreet goodbye sendoff reopen",{"noontable":"beads"}],
 	["食堂的猫","我的理想","duty breakfast rank snack lastdesk",{"duty":"byline","breakfast":"paw"}]]
 
@@ -94,7 +94,7 @@ const THREAD=[
 # can still be read at the top, next to the exact time and chapter.
 const SHORT={
 	"dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","backhill":"后山","homebus":"赶车前","dorm":"纸影戏",
-	"stand":"纸飞机","goodbye":"旧书摊","northyard":"雪院","snowcut":"剪窗花","yardmeal":"旺火","terminal":"十七号机",
+	"stand":"纸飞机","goodbye":"旧书摊","northyard":"雪院","snowcut":"剪窗花","yardmeal":"旺火","midnight":"守岁","terminal":"十七号机",
 	"palace":"画室","reopen":"北窗","breakfast":"食堂","lastdesk":"空教室",
 	"mailbox":"六角邮票","sendoff":"第一班车","player":"旧磁带","apricot":"北巷","raincheck":"等雨停","bags":"熄灯前"}
 
@@ -145,6 +145,7 @@ const QUESTION={
 	"father":"书包那么沉，怎么不给我拎？",
 	"northyard":"哪儿的雪还没叫人踩过？",
 	"yardmeal":"爷爷说他就爱吃那个带眼儿的。",
+	"midnight":"糖纸在灯底下是另外一种颜色。",
 	"snowcut":"斜着再折一回，展开是几瓣？",
 	"nightline":"传到小卖部，哪句该写在条上？",
 	"firelight":"奶奶让我替她扶一会儿门。",

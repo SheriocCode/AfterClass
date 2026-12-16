@@ -167,7 +167,7 @@ func reset(r):
 func dress(g,id):
 	build(g)
 	outdoors=id in ["northyard","yardmeal"]
-	meal=id in ["firelight","yardmeal"]
+	meal=id in ["firelight","yardmeal","midnight"]
 	hearth.sun.directional_shadow_max_distance=17.439 if outdoors else 8.689
 	hearth.pose.clear()
 	time=.0

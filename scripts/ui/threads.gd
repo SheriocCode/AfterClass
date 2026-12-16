@@ -118,6 +118,9 @@ static func forks(key,r):
 		"northyard":
 			if r.has("yard_hat"):return ["用妹妹的帽子能听见屋里。" if r.yard_hat=="knit" else "雪人头顶的桶漏着水。","去年，我给它戴了什么？"]
 			if r.has("yard_word"):return ["第一张是爷爷攥着的上联。","院子里还有一块干净的雪。"]
+		"midnight":
+			if r.has("feast_luck"):return ["第三锅捞到的五毛钱。","我搁在妹妹枕头底下了。" if r.feast_luck=="hide" else "爷爷还要给我找钱。"]
+			if r.has("feast_tin"):return ["糖盘里空了一格。","那张纸还在不在？"]
 		"yardmeal":
 			if r.has("yard_shadow"):return ["我记得半盏灯。","爷爷说灯是整的。"]
 			if r.has("yard_stew"):return ["绿色的那只碗给奶奶。","从锅底捞起的是什么？"]

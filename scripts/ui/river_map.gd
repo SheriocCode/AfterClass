@@ -49,6 +49,7 @@ var stem=""
 var pile=[[],[]]
 
 static func parent(id):
+	if id=="midnight":return DAYS.find("yardmeal")
 	return 1 if id in ["nightline","firelight"] else DAYS.find(id)
 
 func book_for(g):

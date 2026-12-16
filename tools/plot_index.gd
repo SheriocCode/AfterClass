@@ -86,6 +86,7 @@ func register_events():
 	cues_for("chapters/upper_path","event","field_")
 	cues_for("chapters/eve","event")
 	cues_for("chapters/snow_day","event","yard_")
+	cues_for("chapters/last_bowl","event","feast_")
 	cues_for("chapters/market_day","event")
 	cues_for("chapters/clock_street","event")
 	cues_for("chapters/cat_essay","event")
@@ -599,7 +600,7 @@ func check_lane(s):
 			require(key not in s.lines.get(id,[]),"Unexpected school cut in "+id)
 	var joins=Valley.Route.ENTRIES
 	for i in joins.size()-1:
-		if joins[i]!="yardmeal":require(s.next.get(joins[i])==joins[i+1],"Broken north lane path after "+joins[i])
+		if joins[i]!="midnight":require(s.next.get(joins[i])==joins[i+1],"Broken north lane path after "+joins[i])
 
 func lane_report(s):
 	outputs.append("")

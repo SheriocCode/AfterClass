@@ -743,6 +743,28 @@ const FAMILY=[
 			"script":"play/kitchen_yard","qa":"noodles",
 			"later":"勺子挪得快，小虾会弹开。手腕搁在谁手上，或是谁抽开蓝线头，过门槛或送别的时候就知道了。"
 		}
+	]},
+	{"name":"第三锅","notes":[
+		{
+			"id":"eight","entry":"midnight","spot":"feast_treat","where":"圆桌上的八格糖盘",
+			"by":"妹妹","title":"哪一块是你的",
+			"voice":["我先把堆在上面的找了一遍。","给咱姑留的，你可别又吃了。"],
+			"find":"进了堂屋往左边看，跟着圆桌绕到电视跟前。",
+			"hands":["左右转，E 拿。按 1、2、3 选吃糖的人。","按住空格看糖纸。X 放下，过会儿再分。"],
+			"when":"feast_tin","echo":"从纸里往外看，旺火也冻住了。",
+			"script":"play/night_table","qa":"third_pot",
+			"later":"八样果子各有三种话。桌上八格慢慢空出三格。谁拿了糖纸，睡下以后、夏天去镇上的路上还能说起。"
+		},
+		{
+			"id":"steel","entry":"midnight","spot":"feast_bowl","where":"案头的青花盘",
+			"by":"奶奶","title":"沉的那只",
+			"voice":["谁包的谁也认不出。","你听一听。"],
+			"find":"推门进来，右手边一双筷子，八个饺子。",
+			"hands":["点饺子试分量。也能左右挑，空格夹。","F 请妹妹帮找。X 放下，下回照着记号接。"],
+			"when":"feast_luck","echo":"屋里黑了，枕头底下响了一下。",
+			"script":"play/night_table","qa":"third_pot",
+			"later":"把五毛钱悄悄塞给妹妹，或给爷爷一份压岁钱。再出门、挤在炕上睡觉，或夏天去隔壁串门都能碰到后话。"
+		}
 	]}
 ]
 

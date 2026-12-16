@@ -4,6 +4,10 @@ extends RefCounted
 const Yard=preload("res://scripts/world/flour_yard.gd")
 const Chalk=preload("res://scripts/play/chalk_houses.gd")
 const Lift=preload("res://scripts/play/rope_basket.gd")
+const LINE_VARIANTS={
+	"again":["远然|这回捎给%s。",["三楼","二楼"]],
+	"seat":["陈小满|%s号的，回去坐我旁边。你还欠我半间屋。",Chalk.LABELS],
+	"hop":["远然|我拿%s脚在门槛上跳了一下。小满也跟着跳。",["左","右"]]}
 const P=Yard.P
 const TARGETS={
 	"south_shutter":[P+Vector3(-4.902,1.686,9.82),"听卷帘门里头的动静","",2.419],
@@ -75,7 +79,7 @@ func recall(g,id):
 		"south_chalk":
 			if r.has("town_stone"):g.timeline=["陈小满|鞋印还在，接着上回那一脚啊。","!south_game"]
 		"south_basket":
-			if r.has("town_baskets"):g.timeline=["远然|这回捎给"+("三楼" if 2 in r.town_baskets else "二楼")+"。","!south_hoist"]
+			if r.has("town_baskets"):g.timeline=[LINE_VARIANTS.again[0]%("三楼" if 2 in r.town_baskets else "二楼"),"!south_hoist"]
 			elif not r.has("town_hop"):g.timeline[0]="楼上|底下穿校服那俩！搭把手，拉一下！"
 			if r.has("south_bench"):g.timeline.push_front("陈小满|你看，我说的篮子。")
 		"south_tree":
@@ -91,11 +95,11 @@ func recall(g,id):
 			if k<0:return
 			if r.has("town_hop"):
 				var n=Chalk.LABELS[r.town_hop]
-				g.timeline.insert(k,"陈小满|"+n+"号的，回去坐我旁边。你还欠我半间屋。")
+				g.timeline.insert(k,LINE_VARIANTS.seat[0]%n)
 			if r.get("town_delivery")=="wait":g.timeline.insert(k,"远然|画了车的那张纸，她叠了四折，藏在手心。")
 			if r.get("town_delivery")=="ahead":g.timeline.insert(k,"陈小满|等会儿我翻窗户，先把篮子吊下去，你就跑。")
 		"husk_step":
-			if r.has("town_hop"):g.timeline.insert(0,"远然|我拿"+("左" if r.town_lead=="left" else "右")+"脚在门槛上跳了一下。小满也跟着跳。")
+			if r.has("town_hop"):g.timeline.insert(0,LINE_VARIANTS.hop[0]%("左" if r.town_lead=="left" else "右"))
 		"shade_bean":
 			if r.has("south_rabbit"):g.timeline.insert(2,"远然|给兔子当眼睛？")
 		"shade_keep":
@@ -166,6 +170,6 @@ func waypoint(g,dest):
 		if p.x>2.08:return P+Vector3(4.015,1.436,15.861)
 		return P+Vector3(.148,1.621,15.57)
 	if p.z>9.698:
-		if p.x>1.738 and p.x>5.29:return P+Vector3(4.184,1.312,p.z)
+		if p.x>5.29:return P+Vector3(4.184,1.312,p.z)
 		return P+Vector3(4.035 if p.x>1.738 else .137,1.477,9.421)
 	return dest

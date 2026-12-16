@@ -227,7 +227,7 @@ func enter(g,id):
 	interval=.179
 	opening=false
 	opened=.0
-	lit=id in ["firelight","yardmeal"]
+	lit=id in ["firelight","yardmeal","midnight"]
 	dusk=1. if lit else .0
 	broadcast(["县 有 线 台","恭 贺 新 春","二〇〇一年"])
 	pieces.FoldBlank.visible=id in ["northyard","snowcut"]
@@ -236,6 +236,7 @@ func enter(g,id):
 		if lit:g.place(HERE+Vector3(.732,.0,-.938),HERE+Vector3(1.224,1.533,-2.318))
 		else:g.place(HERE+Vector3(.618,.0,.377),HERE+Vector3(.46,1.249,-2.236))
 	g.yard.land.dress(g,id)
+	g.reunion.land.set_out(g,id)
 	tick(g,.0)
 	g.yard.tick(g,.0)
 
@@ -248,6 +249,7 @@ func leave(g):
 	if not running:return
 	running=false
 	g.yard.land.outdoors=false
+	g.reunion.land.set_out(g,"")
 	if is_instance_valid(crackling):crackling.queue_free()
 	root.hide()
 	g.ui.lens.set_shader_parameter("cold",.0)

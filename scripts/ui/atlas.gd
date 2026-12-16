@@ -512,6 +512,10 @@ func detail(u,id,n):
 		parts=[]
 		if now.has("yard_word"):parts=["出入平安，里外各念了一遍。" if now.yard_word=="peace" else "头一个字我小时候认成开。"]
 		if now.has("yard_hat"):parts.append("妹妹的红帽子。" if now.yard_hat=="knit" else "一个漏水的桶。")
+	if id=="midnight":
+		parts=[]
+		if now.has("feast_luck"):parts.append("枕头底下有个圆的。" if now.feast_luck=="hide" else "爷爷找了一枚回来。")
+		if now.has("feast_tin"):parts.append("盘子里少了%d份。"%now.feast_tin.size())
 	if id=="yardmeal":
 		parts=[]
 		if now.has("yard_shadow"):parts=["爷爷挡住半盏灯。"]
