@@ -7,17 +7,7 @@ const Memory=preload("res://scripts/play/memory.gd")
 const Writer=preload("res://tools/report.gd")
 const Audit=preload("res://tools/plot_index.gd")
 const OUTPUT="res://docs/章节索引.md"
-const GAME=[
-	["chapters/line_7","world/conductor","play/rail_race","chapters/semester"],
-	["chapters/semester","chapters/autumn","play/backboard","chapters/watch","play/glint","world/under_chalk"],
-	["chapters/semester","chapters/afterward","chapters/pavilion","play/walk_form","play/lids","chapters/computer_class","world/terminal_room","play/two_doors","play/home_keys","play/blank_form","ui/keyboard_lane","ui/soft_disk","audio/computer_keys"],
-	["chapters/morning","chapters/refectory","chapters/semester","chapters/face_down","world/return_slip","chapters/report"],
-	["chapters/saturday","chapters/booth","audio/tin_keys","play/duet","play/trial","play/charcoal","chapters/semester"],
-	["chapters/story","play/mist","chapters/second_half","chapters/landing"],
-	["chapters/pavilion","world/court","chapters/visiting","play/memory","chapters/second_half","chapters/snow_walk"],
-	["play/memory","chapters/eve","play/shears","play/rosette","chapters/afterward","chapters/market_day","world/market","chapters/clock_street","world/watch_shop","play/alarm_hand","play/pendulum","audio/clockwork","world/borrowed_bowl","ui/lunch_copy","play/market_table","play/noon_work","play/treadle","ui/noon_notes","chapters/north_lane","world/village","world/footpath","play/river_day","play/shoal","play/shells","play/sunshower","play/three_seconds","audio/field_record","chapters/dormitory","play/ferry","chapters/last_pe","world/sports_day","play/paper_flight","play/airflow","chapters/night_study"],
-	["chapters/graduation","chapters/resale","play/scale","chapters/semester","chapters/june","play/duster","play/slate_face"],
-	["chapters/semester","chapters/market_day","chapters/afterimage","ui/keepsakes"]]
+const Games=preload("res://tools/activity_index.gd")
 var failed=false
 var game
 var report=PackedStringArray()
@@ -28,14 +18,6 @@ func require(value,detail):
 		failed=true
 		push_error("Story index: "+detail)
 
-func unit_list(index):
-	var ids=PackedStringArray()
-	for stem in GAME[index]:
-		var script="scripts/"+stem+".gd"
-		require(FileAccess.file_exists("res://"+script),script)
-		ids.append("["+stem.get_file()+"](../"+script+")")
-	return " · ".join(ids)
-
 func run():
 	game=Program.new()
 	game.preview_save=true
@@ -43,11 +25,11 @@ func run():
 	game.testing=true
 	game.last_bus.install(game)
 	var count=Book.CONTENTS.size()
-	require(count==Book.STOPS.size() and count==GAME.size() and count==Book.CHAPTERS.size(),"chapter list lengths")
+	require(count==Book.STOPS.size() and count==Book.CHAPTERS.size(),"chapter list lengths")
 	var all={}
 	var previews={}
 	var grouped=[]
-	var links=[]
+	var games=Games.new()
 	for i in count:
 		var row=Book.CONTENTS[i]
 		var ids=Book.CHAPTERS[i].split(" ",false)
@@ -64,7 +46,8 @@ func run():
 			require(id=="stop" or Book.PAGES.has(id),"no restore point "+id)
 			previews[id]=stop[1]
 		grouped.append(ids)
-		links.append(unit_list(i))
+	games.scan(game.scenario,all)
+	for issue in games.failures:require(false,issue)
 	for id in Book.PAGES:require(all.has(id),"unlisted checkpoint "+id)
 	var places={}
 	var people={}
@@ -117,19 +100,21 @@ func run():
 	report.append("标题或自由行走时按 M，数字 0 至 9 翻章，方向键上下选择同章小站，E 进入。Tab 切到人物，G 按地点，N 在身边的平面图上看小物件。表中空格表示这一刻没有相应入口。标识符沿用旧存档。")
 	report.append("")
 	report.append("G 图上有 %d 处地点，含单独探索的西楼和 %d 处故事时刻。表中 I 列列出可以在对应场景里按 R 试的小事，有些做一次便不会再出现。%d 件随身物，%d 种用法。"%[atlas.county.PLACES.size(),places.size(),things.OBJECT.size(),things.USES.size()])
+	report.append("")
+	report.append("V 收到[课间纸条](玩法与回响.md)。下表按到达场景归类，每章的脚本链接由台本、交互点、纸条和这些文件直接引用的组件生成。")
 	for i in count:
 		var row=Book.CONTENTS[i]
 		report.append("")
 		report.append("## %d · %s　%s"%[i,row[2],row[3]])
 		report.append("")
-		report.append(links[i])
+		report.append(games.chapter_files(grouped[i],game.scenario))
 		report.append("")
-		report.append("| 位置 | M 选读 | 续玩书签 | 对准时显示 | G 县城 | Tab 人物 | I 口袋 |")
-		report.append("| --- | --- | --- | --- | --- | --- | --- |")
+		report.append("| 位置 | M 选读 | 续玩书签 | 对准时显示 | G 县城 | Tab 人物 | I 口袋 | V 纸条 |")
+		report.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
 		for id in grouped[i]:
 			var prompt=game.spots.get(id,["",""])[1]
 			if prompt=="":prompt=game.spots[id][2]
-			report.append("| `%s` | %s | %s | %s | %s | %s | %s |"%[id,previews.get(id,""),Book.PAGES.get(id,""),prompt.replace("|"," / "),places.get(id,""),"、".join(people.get(id,[])),"、".join(uses.get(id,[]))])
+			report.append("| `%s` | %s | %s | %s | %s | %s | %s | %s |"%[id,previews.get(id,""),Book.PAGES.get(id,""),prompt.replace("|"," / "),places.get(id,""),"、".join(people.get(id,[])),"、".join(uses.get(id,[])),games.str_for(id)])
 	report.append("")
 	report.append("## 四份回忆")
 	report.append("")
@@ -154,7 +139,12 @@ func run():
 	if not failed:
 		require(Writer.up_to_date(OUTPUT,"\n".join(report)+"\n"),"regenerate "+OUTPUT)
 		require(Writer.up_to_date(Audit.OUTPUT,audit.build(game.scenario)),"regenerate "+Audit.OUTPUT)
-		print("STORY_COUNTS ",JSON.stringify(audit.numbers(audit.choices.size(),audit.seen.size(),all.size())))
+		require(Writer.up_to_date(Games.OUTPUT,"\n".join(games.index)+"\n"),"regenerate "+Games.OUTPUT)
+		require(Writer.up_to_date(Games.GUIDE,games.guide),"regenerate "+Games.GUIDE)
+		var stats=audit.numbers(audit.choices.size(),audit.seen.size(),all.size())
+		stats.invites=games.total
+		stats.spots=games.pointed
+		print("STORY_COUNTS ",JSON.stringify(stats))
 	if not failed:print("TIMETABLE_OK ",count," phases=",all.size()," stops=",previews.size()," pages=",Book.PAGES.size())
 	game.score.stop()
 	root.remove_child(game)

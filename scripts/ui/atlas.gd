@@ -19,7 +19,8 @@ const TOWN=Rect2(983,22,177,67)
 var county=preload("res://scripts/ui/county.gd").new()
 var ink=preload("res://scripts/ui/map_ink.gd").new()
 const PERSON=Rect2(539,22,213,67)
-const CHAPTER=Rect2(306,22,211,67)
+const CHAPTER=Rect2(333,22,184,67)
+var invites=preload("res://scripts/ui/invitations.gd").new()
 const CLOSE=Rect2(1211,680,245,80)
 const ENTER=Rect2(1120,568,287,106)
 const SINGLE=Rect2(1214,574,192,65)
@@ -61,6 +62,7 @@ var time=0.
 
 func sync(g):
 	ink.reset()
+	invites.reset()
 	near.active=false
 	can_look=not g.ui.title and not g.ui.final and not g.focusing
 	branch=0
@@ -131,6 +133,7 @@ func nearest_stop(u,id):
 
 func close(g):
 	ink.reset()
+	invites.reset()
 	g.ui.album=false
 	g.pause_game(false)
 	if g.ui.final:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
@@ -219,7 +222,8 @@ func page(g,n):
 		branch=nearest_stop(g.ui,point)
 	g.ui.journal.rustle()
 
-func selected_id(u):
+func selected_id(u,underneath=false):
+	if invites.active and not underneath:return invites.note().entry
 	if near.active or campus:return ""
 	if county.active:return county.current_id()
 	var pages=stops(u)
@@ -235,8 +239,9 @@ func again(g):
 		torn=id
 		until=time+3.23
 		return
+	var request=invites.note().id if invites.active else ""
 	close(g)
-	g.revisit_chapter(ThreadBook.root_of(id),id,data,book.recovered)
+	g.revisit_chapter(ThreadBook.root_of(id),id,data,book.recovered,request)
 
 func bookmark(u,p,key):
 	if key not in saved:return
@@ -259,8 +264,14 @@ func replay_ink(u,mouse):
 
 func input(g,ev,k,click):
 	var u=g.ui
+	if invites.active:
+		invites.input(g,self,ev,k,click)
+		return
 	if county.active and ink.active:
 		ink.input(g,self,ev,k,click)
+		return
+	if k==KEY_V or click and invites.OPEN.has_point(takeoff(u).affine_inverse()*ev.position):
+		invites.open(g,self)
 		return
 	if county.active and not u.title and (k==KEY_Z or click and ink.OPEN.has_point(takeoff(u).affine_inverse()*ev.position)):
 		ink.enter(g,self)
@@ -588,15 +599,20 @@ func draw(u):
 	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.5,u.size.x,u.size.y*.5),false,Color(1,1,1,.53))
 	u.draw_set_transform_matrix(takeoff(u))
 	var d=u.press
+	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
+	if invites.active:
+		invites.draw(u,self,cursor)
+		u.draw_set_transform(Vector2.ZERO)
+		return
 	mark(u,"剧情地图",Vector2(26,73),38)
 	var tab=4 if near.active else (3 if county.active else (2 if campus else (1 if thread else 0)))
-	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
 	if ink.active:
 		mark(u,"县城      /      图边的空白处",Vector2(338,71),27,LIT)
 		county.draw(u,self,cursor)
 		ink.menu(u,self,cursor)
 		u.draw_set_transform(Vector2.ZERO)
 		return
+	invites.label(u,self,cursor)
 	for j in (5 if can_look else 4):
 		var area=[CHAPTER,PERSON,CAMPUS,TOWN,AROUND][j]
 		var on=j==tab

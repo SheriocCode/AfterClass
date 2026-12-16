@@ -249,6 +249,6 @@ func draw(u):
 		if echo!="":
 			d.print_ink(u,echo,pt-Vector2(0,51 if admission!="" else 0),25,Color(milk,.86),d.hand,2,1,612)
 		d.print_ink(u,admission,pt,27,Color("efb59a") if secret else Color(milk,.89),d.hand,2,1,618)
-		if not show_all:d.print_ink(u,"走动时可翻地图和错题本",pt+Vector2(0,48),22,cool,d.narrow,2,1)
+		if not show_all:d.print_ink(u,"走动时按 M 看地图，再按 V 看课间纸条",pt+Vector2(0,48),22,cool,d.narrow,2,1)
 	d.print_ink(u,"F8    声音",mid+Vector2(-582,371),23,warm if over_freq else cool,d.narrow,0,1)
 	d.print_ink(u,"F    收起按键说明" if reverse else "F    画面与按键",mid+Vector2(588,371),23,warm if over_card else cool,d.narrow,2,1)

@@ -1,0 +1,441 @@
+extends RefCounted
+# Each little flipbook is drawn in blue pen on a 370 × 144 margin.
+# No bitmap sheets. The red stroke marks the part the player can move.
+const I=Color("334f6b")
+const L=Color("47637aba")
+const R=Color("984e40")
+const P=Color("7e745a95")
+const T=Color("4c6a64")
+var u
+var at
+var t=.0
+var lean=.0
+
+func line(v,c=I,w=2.46):
+	var pts=PackedVector2Array()
+	for j in range(0,v.size(),2):
+		var p=Vector2(v[j],v[j+1])
+		if not pts.is_empty():
+			var a=pts[-1]
+			var n=ceili(p.distance_to(a)/22.)
+			for l in range(1,n):
+				var q=a.lerp(p,float(l)/n)
+				pts.append(q+Vector2(sin(.372*q.y),sin(.397*q.x))*.78)
+		pts.append(p)
+	if pts.size()>1:u.draw_polyline(pts,c,w,true)
+
+func ring(x,y,a,b,c=I,w=2.37):
+	var pts=PackedVector2Array()
+	for j in 25:
+		var k=j*TAU/24.
+		pts.append(Vector2(x,y)+Vector2(a*cos(k),b*sin(k+.038))*(1.+.024*sin(k*3.+x)))
+	u.draw_polyline(pts,c,w,true)
+
+func arc(x,y,r,start,end,c=L,w=1.75):
+	u.draw_arc(Vector2(x,y),r,start,end,22,c,w,true)
+
+func flap(x,y,c=I):
+	line([x-21,y-11,x-9,y-8,x,y,x+7,y-10,x+21,y-15,x+10,y-4,x+3,y+8,x,y+4,x-4,y+9,x-12,y-4,x-21,y-11],c,1.94)
+
+func fish(x,y,c=I):
+	line([x-30,y,x-15,y-10,x-1,y-11,x+8,y-8,x+22,y,x+34,y-9,x+32,y+10,x+20,y+2,x+7,y+9,x-9,y+10,x-23,y+5,x-30,y],c)
+	ring(x-18,y-2,1.,1.,c)
+	line([x-11,y-9,x-6,y-1,x-10,y+8],c,1.77)
+
+func desk(x,y,w=74.):
+	line([x,y,x+w,y-2,x+w+5,y+16,x+5,y+18,x,y])
+	for i in [8,w]:line([x+i,y+18,x+i+1,y+48],I,3.)
+	line([x+10,y+37,x+w,y+36],L,1.8)
+
+func house(x,y,c=I):
+	line([x,y+20,x+28,y-1,x+65,y+22,x+54,y+21,x+55,y+49,x+10,y+48,x+9,y+18,x,y+20],c)
+	line([x+18,y+48,x+18,y+27,x+31,y+28,x+31,y+49],c,2.)
+	line([x+40,y+29,x+48,y+28,x+48,y+37,x+40,y+36,x+40,y+27],c,1.65)
+	line([x+6,y+21,x+56,y+21],L,1.68)
+
+func chair(x,y,c=I):
+	line([x,y,x+29,y-3,x+31,y+9,x+1,y+11,x,y,x+4,y+62],c)
+	line([x+29,y+6,x+32,y+29,x+47,y+39,x+48,y+70],c)
+	line([x+2,y+32,x+31,y+29,x+47,y+39,x+15,y+42,x+3,y+32,x+15,y+42,x+16,y+71],c)
+	line([x+29,y+32,x+31,y+59],L,2.)
+
+func wheel(x,y,r,c=I):
+	ring(x,y,r,r,c)
+	ring(x-.7,y+1.,r-3.,r-3.,L,1.)
+	for j in 4:
+		var a=Vector2.from_angle(.19+j*PI/4.+lean*.19)*(r-3)
+		line([x+a.x,y+a.y,x-a.x,y-a.y],L,1.05)
+
+func bicycle():
+	wheel(101,96,34.)
+	wheel(245,95,34.)
+	line([101,96,134,44,169,93,100,96,135,44,222,41,168,94,224,44,245,95],I,3.23)
+	line([222,44,215,29,211,21,231,19,230,26,216,27],I,3.)
+	line([137,49,131,36,120,35,117,30,149,31,130,36])
+	line([74,52,138,51,101,96,89,54],R,2.61)
+	ring(169,94,9,9)
+	line([163,85,173,104,188,103],I,2.7)
+	for j in 3:line([36-j*10,83+11*j,60-j*10,82+10*j],L,2.)
+	line([190,33,185,23,184,13,192,9,211,9,213,16,215,31,208,34,190,33],T,1.95)
+
+func clock(x,y,r,a):
+	ring(x,y,r,r,I,2.8)
+	ring(x,y,r-5,r-4,L,1.22)
+	for k in 12:
+		var v=Vector2.from_angle(k*PI/6.)
+		var p=v*(r-9.)
+		var q=v*(r-(15 if k%3==0 else 12))
+		line([x+p.x,y+p.y,x+q.x,y+q.y],I,2.)
+	line([x+sin(a)*(r-13),y-cos(a)*(r-13),x,y,x-(r-16.)*.72,y+4],R,3.)
+	ring(x,y,1.8,1.8,I,2.7)
+
+func box(x,y,w,h,c=I,b=2.2):
+	line([x,y,x+w-2,y-.6,x+w,y+h,x+1,y+h+1,x-.5,y-1],c,b)
+
+func pen(x,y):
+	line([x,y,x+7,y-15,x+73,y-61,x+82,y-49,x+16,y-6,x,y],I,2.)
+	line([x+8,y-14,x+14,y-7,x+13,y-12,x+9,y-14],R,2.6)
+	line([x+64,y-54,x+73,y-44,x+79,y-48,x+70,y-58],L,2.59)
+
+func rings(x,y):
+	for n in [1,2,3]:arc(x,y,n*9.+lean,-.91,.78,R,2.1)
+
+func keyboard():
+	line([34,55,312,42,334,111,47,128,34,55])
+	for i in 15:
+		var xx=36+i*19.71
+		var y=55-.87*i
+		if i>0:line([xx,y,xx+14.+i*.5,y+72.-.2*i],I,1.61)
+		if i%7 in [1,2,4,5,6]:
+			line([xx,y,xx+8,y+34],I,7.)
+	var key=int(t*2.)%7
+	var x=65+key*39.
+	line([x,104-key*2,x+7,111-key*2,x+15,98-key*2],R,3.2)
+	for n in 3:
+		var xx=106+n*65
+		var yy=28+7*sin(t*1.85+n*1.72)
+		ring(xx,yy,6,4,R,3.6)
+		line([xx+5,yy-1,xx+5,yy-20,xx+16,yy-14],R)
+
+func catwalk():
+	line([17,110,95,111,101,61,112,59,112,110,217,110,216,90,258,89,259,110,349,108],I,3.)
+	for x in range(30,340,25):line([x,109,x-3,131],L,1.4)
+	for j in 14:
+		var a=j/13.
+		line([62+115*a,95-76*sin(a*PI),67+115*a,95-76*sin((a+.044)*PI)],L,1.6)
+	var z=fposmod(t*.32,1.)
+	var x=62+115*z
+	var y=90-76*sin(z*PI)
+	ring(x,y-12,5,5,I,3.)
+	line([x-10,y-3,x,y,x+7,y-8,x,y,x-2,y+9,x-12,y+12,x-16,y+6],I)
+	line([x-2,y+9,x+7,y+8,x+11,y+18],I)
+	box(218,56,28,29,R)
+	line([224,55,226,50,235,50,237,54,241,63,218,66],R,2.36)
+	flap(301,36,T)
+
+func sheet(id):
+	match id:
+		"race":catwalk()
+		"swallow":
+			line([60,37,14,27,9,82,52,88,61,37,163,25,157,73,116,79],I,2.5)
+			clock(87,64,39.,.09)
+			for j in 10:line([154+j*12,55-2.5*j,159+j*12,54-2.5*j],R,1.6)
+			for j in 3:flap(218+50*j,72-17*j+11.*sin(j*2.08+t*1.65))
+			line([174,111,220,98,286,103,340,80],L,1.66)
+			line([282,119,311,115],R,2.03)
+		"route":
+			box(76,38,178,88,L)
+			box(56,21,187,91)
+			house(69,39)
+			line([128,91,133,94,152,94,151,56,192,56,193,82,216,82],R,2.95)
+			for j in [0,1]:ring(151+j*42,56,4,4,R,1.6)
+			pen(232+lean*3,91-lean)
+			line([97,18,99,10,157,9,154,13],L,1.69)
+		"cap":
+			line([52,11,77,128,86,129,63,12,45,12],R)
+			for j in [0,1]:
+				var x=91 if j else 260+26*lean
+				var y=51 if j else 96
+				var c=R if j else I
+				ring(x,y,36,25,c)
+				ring(x,y,29,19,c,1.74)
+				for v in 10:
+					var dx=31*cos(v*PI/9.)
+					var dy=24*sin(v*PI/9.)
+					line([x+dx,y+dy+2,x+dx-2,y+dy+10],c,2.)
+				arc(x,y,10.,.08,TAU-.56,c,1.87)
+			line([206,74,129,68,146,59,129,68,140,79],L,2.)
+		"keys":
+			house(18,6)
+			house(292,79)
+			line([70,50,93,49,92,99,154,99,155,67,219,67,220,28,260,28,261,119,294,118],T,2.8)
+			line([163,11,164,43,109,42,107,84],L)
+			line([181,84,181,131,239,130,240,62],L)
+			var y=49+50*fposmod(t*.41,1.)
+			ring(94,y,5,5,R,4.3)
+			ring(261,y+18,5,5,R,4.3)
+			rings(317,36)
+		"address":
+			box(12,18,315,103)
+			for z in 3:line([15,43+26*z,327,43+26*z],I,1.49)
+			line([104,18,104,119,110,120,110,21],I,1.68)
+			for j in 4:
+				var x=30+j*4
+				line([x,31+26*j,x+32+j*7,29+26*j,x+14,34+26*j],L,2.16)
+			for j in 5:box(123+33*j,51,20,12,R,1.52)
+			line([301,51,302,83,168,83,180,76,168,83,181,90],R,2.9)
+			pen(254,127-3*lean)
+		"proof":
+			box(87,23,210,104,L)
+			box(71,15,211,101)
+			box(57,7,211,97)
+			for j in 3:
+				line([70,25+j*23,148+j*9,23+j*23,86,26+j*23],L,1.78)
+				ring(187,24+j*24,5,5)
+			ring(186,49,12,10,R,2.)
+			clock(264,72,50.,lean*.12)
+		"tray":
+			line([74,76,31,114,45,122,327,120,332,111,281,74,246,78],I,2.)
+			ring(152,58,76,14)
+			ring(152,61,64,8,R,1.6)
+			line([76,58,84,78,96,92,116,101,152,106,183,102,207,89,222,74,229,58])
+			for j in 3:
+				var x=121+31*j
+				line([x,35,x+3+lean*4,26,x-4,19,x+lean*6,5],L,2.)
+			line([250,26,261,67,298,102,269,63,255,26,250,26],R,2.3)
+			line([269,23,295,102],R,2.3)
+		"slip":
+			for i in 3:desk(15+124*i,34+17*i,74.)
+			line([13,121,81,118,83,88,159,89,172,126,264,129,300,113,296,125,300,113,288,109],L,2.)
+			var x=91+118*fposmod(t*.41,1.)
+			line([x,34,x+59,20,x+68,49,x+9,62,x,34,x+12,33,x+3,46],R,2.7)
+			line([x+19,39,x+48,31],R,1.8)
+		"phone":
+			line([99,57,245,55,268,121,84,122,99,56],I)
+			for y in 3:
+				for x in 3:ring(137+x*35,71+y*18,8,5,I,1.9)
+			line([58,26,91,11,200,8,275,20,295,33,288,56,243,46,237,33,115,31,101,48,63,54,58,26],I,3.36)
+			for j in 12:ring(61+11.*sin(j*.48+lean*.43),56+j*6,9,5,R,1.66)
+			line([51,121,65,134,85,127],R)
+			rings(302,51)
+		"chair":
+			for k in [0,1,3,4]:chair(11+67*k,30+7*abs(k-2),L)
+			ring(169,119,31,8,P,1.96)
+			chair(148+lean*5,32+12*lean,R)
+			line([158,5,160,15,154,8,150,16],R)
+			line([206,105,211,112,205,129],R,1.7)
+		"sketch":
+			line([75,129,119,13,172,13,201,126,189,127,157,85,113,83,83,129,75,129])
+			box(85,21,113,72)
+			line([123,42,131,31,149,35,155,45,152,58,143,67,127,66,123,59,123,41],I,2.)
+			line([105,80,129,71,145,77,153,68,179,81],I,1.7)
+			line([116,64,118,38,129,27,148,28,161,39,162,66,148,53,143,42,117,54],R,1.7)
+			pen(224-6*lean,89+9*lean)
+			line([221,103,279,93,232,107,314,94],L,1.64)
+		"bell":
+			bicycle()
+			rings(266,34)
+		"duet":keyboard()
+		"screen":
+			box(71,10,216,120)
+			box(87,21,150,94,I,3.)
+			ring(262,50,10,10,R)
+			ring(262,76,10,10)
+			line([128,1,159,11,188,1],I,1.8)
+			for j in 4:line([251,93+5*j,276,93+5*j],L)
+			for j in 11:
+				var y=25+fposmod(t*11.+j*8.,86.)
+				line([90,y,234,y+2],P,1.7)
+			box(137,34,46,73,R)
+			ring(172,69,2,2,R)
+			rings(306,63)
+		"window":
+			line([44,2,45,125,291,127,292,3],L,1.94)
+			for y in [0,9,17]:
+				line([60+y,29,83+y,10],L,1.64)
+			bicycle()
+			line([120,30,117,14,132,13,139,17,123,18],R,2.)
+			line([301,14,296,124,354,123],T,2.1)
+		"flower":
+			for j in 8:
+				u.draw_set_transform_matrix(at*Transform2D(j*PI/4.+lean*.058,Vector2(156,70)))
+				line([0,-12,-18,-39,-18,-53,0,-63,17,-53,19,-39,0,-12],R)
+				line([0,-19,-7,-46,1,-42,8,-49,0,-20],R,1.64)
+				ring(0,-55,2,2,R)
+			u.draw_set_transform_matrix(at)
+			var a=11*lean
+			line([233,36+a,290,66,326,113,290,70,237,96-a],I)
+			line([239,96-a,293,65,327,20,290,65,233,36+a],I,2.)
+			ring(229,33+a,13,14,I,3.)
+			ring(229,103-a,13,14,I,3.)
+			ring(292,65,3,3)
+		"seats":
+			box(49,48,113,45,L,2.)
+			box(165,48,114,45,L,2.)
+			for pt in [Vector2(78,29),Vector2(78,111),Vector2(165,111),Vector2(255,111)]:
+				ring(pt.x,pt.y,18,14)
+				ring(pt.x,pt.y,13,10,L,1.56)
+			line([116,76,121,58,144,65,168,58,169,78,144,84,116,76,144,84,144,65],T,1.64)
+			arc(203,48,39,PI*1.14,TAU-.23,R)
+			line([232,28,243,41,245,26],R)
+			for j in 5:line([304+j*9,32,293+j*9,57],L,1.43)
+		"sew":
+			line([53,91,53,25,86,18,221,31,238,99,192,99,185,67,151,58,91,53,87,87,52,92],I,2.85)
+			box(28,107,226,18)
+			ring(210,49,21,21,I,3.2)
+			ring(210,49,13,13,L,2.)
+			var x=210+cos(3*t)*15
+			var y=49+sin(3*t)*15
+			line([209,49,x,y],R,3.6)
+			line([70,94,70,102+4*sin(3*t)],I,2.2)
+			for j in 9:line([76+j*20,100+2.*sin(j),86+j*20,101+2.*sin(j)],R,2.49)
+			ring(298,50,27,8)
+			ring(298,112,27,7)
+			for i in 6:line([273,61+i*8,322,50+i*8],R,2.34)
+			line([273,52,273,113,323,113,323,50],I,1.8)
+		"beads":
+			box(54,10,253,112,I,3.3)
+			line([56,49,306,48],I,3.48)
+			for i in 7:
+				var x=76+i*35
+				var col=R if i==3 else I
+				line([x,13,x,118],L,1.5)
+				ring(x,21+(18*fposmod(t*.31,1.) if i==3 else 5),11,6,col,2.66)
+				for j in 4:ring(x,113-j*12-(8 if i==3 else 0),13,5,col,2.05)
+		"tick":
+			for j in 2:
+				var x=104+j*149
+				var swing=sin(t*3.957+j*.8)*.41
+				var offset=Vector2(sin(swing),cos(swing))*59.
+				line([x-43,10,x-45,116,x+43,125,x+48,13,x-43,10],L,2.02)
+				clock(x,45,33.,-1.6 if j else .07)
+				var y=58+offset.y
+				line([x,78,x+offset.x,y],I)
+				ring(x+offset.x,y,10,11,R,3.54)
+				arc(x,68,65.,1.11,1.96,T)
+			line([165,65,174,60,174,68,185,65],R)
+		"shoal":
+			ring(165,85,90,39)
+			ring(164,85,85,35,T,2.)
+			line([242,64,329,11,336,16,251,74],T,3.1)
+			for j in 7:
+				var x=102+j*19
+				var y=2.44*pow(float(j-3),2.)
+				line([x,52+y,x+14,114-y],P,1.64)
+			fish(136+42*lean,81+7*sin(2.*t),R)
+			fish(40,32)
+			line([245,102,266,108,315,100,361,102],L,2.)
+			line([283,119,332,117],L,2.)
+		"pods":
+			line([64,38,60,90,81,114,118,118,138,107,144,78,136,33,114,56,89,53,63,38])
+			line([64,40,46,78,52,84,62,79,64,40,77,64],I,2.)
+			line([132,37,149,61,159,79,148,79,139,65],I)
+			for j in [81,122]:ring(j,79,3,4,I,4.32)
+			ring(101,89,6,4,I,3.34)
+			line([89,98,95,102,101,97,101,92,101,97,109,103,117,99],I)
+			for i in 3:
+				var x=182+i*45
+				var y=97-25*(i%2)
+				line([x,y,x+11,y-29,x+38,y-45,x+32,y-22,x+19,y-5,x,y],T,2.4)
+				for j in 3:ring(x+j*8+8,y-j*11-9,4,3,L)
+			rings(313,46)
+			ring(322,114,12,6,R)
+			for i in 3:ring(312+i*9,102-5*(i%2),2,3,R,3.1)
+		"water":
+			line([25,126,71,112,86,91,95,90,92,107,79,118,26,131],I,3.)
+			for i in 4:arc(197,124,105-i*7,PI+.34,TAU-.15,[R,T,I,L][i],2.45)
+			for n in 5:
+				var x=241+n*25
+				var y=106+7*sin(float(n))
+				line([x-8,y-16,x-3,y-18,x+2,y-8,x+8,y-21,x+14,y-20,x+2,y,x,y+17],T,2.27)
+				line([x-8,y+17,x+11,y+16],L)
+			ring(61,32,13,14,R)
+			for j in 9:
+				var a=Vector2.from_angle(TAU*j/9.)
+				line([61+20*a.x,32+20*a.y,61+29*a.x,32+29*a.y],R,1.96)
+		"tape":
+			box(11,10,335,121,I,2.86)
+			for i in range(16):
+				box(17+i*20.4,17,10,6,L,1.43)
+				box(17+i*20.4,114,10,6,L,1.46)
+			for i in 3:
+				var x=17+i*110
+				box(x,30,103,75,I,1.62)
+				line([x,86,x+31,68,x+57,82,x+81,69,x+99,84],L,1.78)
+				for j in 3:line([x+16+j*19,97,x+26+j*19,96],L,1.43)
+				if i==0:fish(66,61)
+				elif i==1:house(148,49)
+				else:flap(287,57)
+				if int(t*.82)%3==i:box(x-1,28,106,80,R,3.1)
+		"ferry":
+			line([89,72,222,75,200,109,124,110,92,73,225,72,184,91,141,89,92,73])
+			line([150,71,179,17,181,72,149,72],T)
+			for i in 13:
+				var x=9+i*26
+				var y=112+5*sin(t*1.7+i)
+				line([x,y,x+11,y+5,x+23,y],L)
+			fish(278+lean*11,96+6*sin(t),R)
+			ring(304,36,19,19,P,2.99)
+			flap(40,43)
+		"plane":
+			for i in 18:
+				var x=i*13.
+				var y=87+17*sin(i*.57)
+				line([x+4,y,x+11,y+5*cos(i*.57)],L,1.8)
+			var x=230+lean*11
+			var y=63+6*sin(t*1.53)
+			line([x,y,x+100,y-48,x+52,y+42,x+23,y+13,x+17,y+18,x+17,y+3,x,y],I,2.54)
+			line([x+19,y+4,x+100,y-48,x+24,y+15,x+18,y+37,x+17,y+7],R)
+			line([x+18,y+38,x+37,y+27],R,2.1)
+			flap(123,29,L)
+			flap(69,41)
+		"tap":
+			box(88,6,184,119,L,2.66)
+			line([180,7,180,124,190,124,190,7,184,7],I,3.04)
+			for j in [109,114,125,211,217]:line([j,58,j+24,29],P,1.57)
+			for j in [0,1]:
+				var x=153+j*65
+				ring(x,82,4,3,R,3.8)
+				ring(x,82,13,12,R,2.34)
+				arc(x,82,15.+9*fposmod(t-j*.36,1.9),-2.8,2.53,L,1.85)
+			line([12,78,41,79,53,54,56,93,62,77,80,79],I)
+			line([282,76,303,78,308,50,314,91,320,79,356,81],I)
+		"shot","again":
+			box(58,30,215,88,I,2.9)
+			line([122,27,139,9,198,11,219,28,122,29],I,3.)
+			box(79,19,32,12,R,2.15)
+			box(222,42,38,21,T,2.63)
+			ring(160,77,54,49,I,3.)
+			ring(159,77,43,37,L,2.)
+			ring(162,77,31,27,R if id=="shot" else T,3.)
+			ring(149,68,9,7,L,1.48)
+			for i in 4:line([296+i*16,22,282+i*12,42],R)
+			if id=="again":clock(310,91,35.,lean*2.)
+		"scale":
+			ring(177,83,43,43,I,2.87)
+			ring(177,83,36,36,L,1.83)
+			line([174,86,184+lean*20,60],R,3.25)
+			line([104,32,254,30,237,46,120,45,104,32],I,2.51)
+			box(131,14,77,15,T)
+			box(165,4,52,10,L)
+			for i in 3:box(41+i*4,68+i*19,79-i*3,16,L)
+			pen(259,115)
+		"chalk":
+			box(33,13,290,110)
+			for i in 4:
+				var y=34+22*i
+				line([53,y,62,y-7,81,y+4,138,y-3,163,y+2,188,y-1,209,y+1,222,y-3,237,y],I if i==2 else P,2.42)
+				if i!=2:line([75,y,282,y+2],L,1.74)
+			line([55,84,108,83,166,86,244,82,216,86],R)
+			var x=259+lean*16
+			line([x,32,x+31,19,x+59,82,x+29,97,x,32,x+31,96,x+26,100,x-6,38,x,32],T,2.44)
+
+func draw(canvas,id,base,when):
+	u=canvas
+	t=when
+	lean=sin(t*1.61)
+	at=base*Transform2D(-.039,Vector2(79,180))
+	u.draw_set_transform_matrix(at)
+	sheet(id)
+	u.draw_set_transform_matrix(base)
+	u=null

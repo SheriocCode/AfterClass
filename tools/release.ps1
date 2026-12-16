@@ -89,6 +89,7 @@ if ($Captures -or $ReviewOnly) {
     $checks = [ordered]@{
         printshop='PRINTSHOP_OK'
         first_look='FIRST_LOOK_PASS 5'
+        invitations="INVITATIONS_PASS $($stats.invites) notes, $($stats.spots) spots"
         arrive='ARRIVAL_PASS 2'
         threads="THREADS_PASS $($stats.people)\b"
         county='COUNTY_PASS'
@@ -167,6 +168,7 @@ Invoke-GodotCheck 'watchmaker' ($head + @('5400','--script','res://tests/clock_s
 Invoke-GodotCheck 'computer-class' ($head + @('5000','--script','res://tests/computer_class.gd','--','--west')) @('COMPUTER_PASS') -Source
 Invoke-GodotCheck 'market' ($head + @('5100','--script','res://tests/noon.gd','--','--west')) @('NOON_PASS') -Source
 Invoke-GodotCheck 'copy' ($head + @('1250','--script','res://tests/walk_form.gd','--','--west')) @('CARBON_WAY_PASS') -Source
+Invoke-GodotCheck 'slips' ($head + @('4600','--script','res://tests/invitations.gd','--','--west')) @('SLIP_WALK_PASS',"INVITATIONS_PASS $($stats.invites) notes, $($stats.spots) spots") -Source
 Invoke-GodotCheck 'personal' ($head + @('1100','--script','res://tests/personal.gd','--','--west')) @('MAP_CLIP_PASS') -Source
 Invoke-GodotCheck 'map-ink' ($head + @('1250','--script','res://tests/map_ink.gd','--','--west')) @('MAP_INK_PASS') -Source
 Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @("THREADS_PASS $($stats.people)\b")

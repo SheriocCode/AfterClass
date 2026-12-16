@@ -10,6 +10,8 @@
 | [sound](sound/) | [music.py](sound/music.py) 生成六首调频音乐。[score_suite.py](sound/score_suite.py) 引用相同的合成函数生成场景配乐。两者都写入 assets/music |
 | [图标](fare_icon.gd) 与 [镜头拼版](contact_print.gd) | 前者输出应用程序图标，后者只供测试。拼版不进入游戏 |
 | [清单](manifest.gd) 和 [资源检查](asset_index.gd) | 校验实际安装的资源、外部依赖、重复和漏项。对 GLB 的检查直接读取头部和三角面，不改源文件 |
+| [课间纸条与玩家说明](activity_index.gd)、[通用说明底稿](../docs/编写/试玩说明底稿.txt) | 从游戏内纸条生成[玩法与回响](../docs/玩法与回响.md)和随包说明，关联所在章节、脚本和测试 |
+| [人物预览](actor_review.gd) | [启动器](../Preview-Xiaoman.cmd)和[取景测试](../tests/portraits.gd)共用，和游戏正式入口分开 |
 | [章节检查](story_index.gd)、[场次与分歧](plot_index.gd)、[构建](release.ps1) | 详见[开发与发布](../docs/开发与发布.md) |
 
 未审阅的试稿放 assets/incoming，私人素材留在原处。旧的 0.6 预览拼版、静态开场页、三张旧回忆图和三份已替代的模型导出可从 v0.6.0 标签恢复。不要再把它们放回运行目录。保留的备用模型、制作母版和参考输入都各有用途。文件名末尾的 06、07 表示该组模型的制作代际，游戏版本取自 project.godot。

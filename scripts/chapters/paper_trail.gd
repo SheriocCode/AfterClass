@@ -1,0 +1,343 @@
+extends RefCounted
+# A folded note leads to a scene, never straight to its consequences.
+# Narrative copy, gesture hints and the playtest index share this record.
+const PILES=[
+	{"name":"铃响以前","notes":[
+		{
+			"id":"race","entry":"stop","spot":"seatglass","where":"七路车",
+			"by":"周远","title":"车窗上跑的小人",
+			"voice":["小时候坐车，我总给他挑条好走的路。","到电线杆跟前就不敢眨眼。"],
+			"find":"下车前按 F，坐到空座上。",
+			"hands":["空格跑起来，再按一次跳。E 能帮跳。","遇到红书包，按住 S 等一等。C 起身。"],
+			"when":"rail_marks","echo":"车票翻过来，栏杆还在。",
+			"script":"play/rail_race","qa":"window_ride",
+			"later":"红书包被挂住时有没有等，决定车窗画上的间距。走过的栏杆保存在票背。"
+		},
+		{
+			"id":"swallow","entry":"blink","spot":"ray","where":"靠窗第三排",
+			"by":"赵小满","title":"闭眼找燕子",
+			"voice":["表借你，表带别拽啊。","你闭眼的时候，我会替你看李佳。"],
+			"find":"交表前，在自己桌上找绿手表。",
+			"hands":["按住空格闭眼，松开再看。F 可切换。","鼠标或方向键移光斑。E 请她来。"],
+			"when":"sunspot","echo":"练习册上有一小块白。",
+			"script":"play/glint","qa":"sunspot",
+			"later":"先找燕子才有机会碰到检查表上自己的名字。可擦淡，亦可原样交回。"
+		},
+		{
+			"id":"route","entry":"duty","spot":"walkform","where":"前讲台",
+			"by":"李佳","title":"一式两联",
+			"voice":["你俩回家到底顺不顺路？","画在这张上。下面那联我得交。"],
+			"find":"擦黑板之前，朝路线表按 R。",
+			"hands":["左右选地点，E 落笔。空格抽走底纸。","F 翻看，Z 退笔，X 搁下。到站再交。"],
+			"when":"pouch_way","echo":"钢笔蹭了我一手蓝。",
+			"script":"play/walk_form","qa":"walk_form",
+			"later":"抽掉复写纸的路只在自己手里。两联在错题本中可对照，年级组按底联念地名。"
+		},
+		{
+			"id":"cap","entry":"soda","spot":"soda","where":"小卖部",
+			"by":"赵小满","title":"压线也算",
+			"voice":["瓶子要还给阿姨，盖儿归我。","你先来，我把中间那条线画粗一点。"],
+			"find":"先买两瓶桔子汽水，再去长亭。",
+			"hands":["A、D 调方向。按住空格，松手弹出。","E 可以帮弹。蓝盖要停在粉笔线上。"],
+			"when":"caps","echo":"汽水瓶收走了，桌上留了两个圈。",
+			"script":"play/lids","qa":"pavilion",
+			"later":"压线、碰到另一枚、自己弹到和请人帮忙分开记。错题本会在相应位置回看瓶盖。"
+		},
+		{
+			"id":"keys","entry":"terminal","spot":"terminal","where":"微机室",
+			"by":"赵小满","title":"两把钥匙",
+			"voice":["先别管机子要你填什么。","方向键借我一半，咱俩试试能不能回家。"],
+			"find":"从黑板数第三排，找十七号机。",
+			"hands":["方向键一起走。Z 退，R 重来，F 问路。","E 敲门或接着上学。X 把键盘给她。"],
+			"when":"lab_keys","echo":"她存了一遍我俩走的路。",
+			"script":"play/home_keys","qa":"computer_class",
+			"later":"两个小人同向走，可以只到一家。走过哪段和上台演示的选择会改变投影与后来的取钟单。"
+		},
+		{
+			"id":"address","entry":"send_17","spot":"lab_names","where":"另一台电脑",
+			"by":"赵小满","title":"一行住不下",
+			"voice":["这个框是给谁留的啊？","我家门牌还没写完，光标就不动了。"],
+			"find":"上台前去另一台电脑找登记表。",
+			"hands":["↓ 换行，→ 拉宽，空格把限制擦掉。","E 留下，X 放下。演示之前可以改。"],
+			"when":"lab_space","echo":"上机簿上折了一角。",
+			"script":"play/blank_form","qa":"computer_class",
+			"later":"另起一行、拉宽或擦掉。选择改变投影表格里的字样，上台前可以改动。"
+		}
+	]},
+	{"name":"交到谁手里","notes":[
+		{
+			"id":"proof","entry":"proof","spot":"proof","where":"早读",
+			"by":"周远","title":"卷子背面",
+			"voice":["我记得英语最后一题是阅读。","刚才我低头那会儿，谁又发了一张？"],
+			"find":"找靠窗第三排，那摞卷子上压着蓝瓶盖。",
+			"hands":["空格抬头、低头。1、2、3 圈选。","A、D 挪瓶盖，H 看提示，E 请人帮写。"],
+			"when":"morning","echo":"一摞卷子。只写过一个名字。",
+			"script":"chapters/morning","qa":"morning",
+			"later":"同一道题能被发下来几遍，记在错题本里。看清纸面就能往下走，无须做出满分。"
+		},
+		{
+			"id":"tray","entry":"breakfast","spot":"griddle","where":"一食堂",
+			"by":"赵小满","title":"端碗热的",
+			"voice":["我拿发卡给你占了座。","你端的是汤吧？那我把书挪开点儿。"],
+			"find":"三个窗口挑一处。桌上有占座的东西。",
+			"hands":["WASD 走，按住 Shift 端稳点。","H 换个座儿看。走近桌边按 E 坐下。"],
+			"when":"meal_pick","echo":"袖口又该洗了。",
+			"script":"chapters/refectory","qa":"trays",
+			"later":"选窗口、找哪一桌、汤有没有洒都能改变早餐对话，也可以空手去看成绩。"
+		},
+		{
+			"id":"slip","entry":"rank","spot":"rank","where":"三班课桌",
+			"by":"田昊","title":"倒扣着传",
+			"voice":["收到我那张了？折角朝下。","我奶奶写的那俩字，我自己认得。"],
+			"find":"看完座次表，对着别人的名牌按住 E。",
+			"hands":["可以一直按，或按 F 让后排搭把手。","纸到手后 F 翻看，E 传出去。"],
+			"when":"covered","echo":"下一双手已经伸过来了。",
+			"script":"chapters/face_down","qa":"face_down",
+			"later":"三组回执分别记录是否传过、是否翻看。田昊的包裹、王杰的单人照、李佳的母亲各有后话。"
+		},
+		{
+			"id":"phone","entry":"slip","spot":"slip","where":"年级组",
+			"by":"周远","title":"分机三位数",
+			"voice":["那天我打了两遍腹稿。","厂里有人一喊我爸，全忘了。"],
+			"find":"先拿成绩条。右边桌上有绿电话。",
+			"hands":["照便签拨分机，可以点，也能按数字。","退格改号。接通后想想第一句说什么。"],
+			"when":"extension","echo":"他袖子上还套着蓝袖头。",
+			"script":"chapters/report","qa":"staff",
+			"later":"名次与分机号相同。先问父亲吃了没，后面会多出暖气上的包子。"
+		},
+		{
+			"id":"chair","entry":"roll","spot":"","where":"第七排",
+			"by":"周远","title":"少一只胶皮脚",
+			"voice":["我明明把椅子靠墙放了。","每回我一转身，它就挨着我一点。"],
+			"find":"先取铅笔。听见椅子响，回头看看。",
+			"hands":["走近按 E 搬椅子，找地上的粉笔印。","H 看空处，转开按 F 放回。也能绕开。"],
+			"when":"seat_for","echo":"地上原来有两道印子。",
+			"script":"chapters/visiting","qa":"visiting",
+			"later":"摆到第七排或门口，临时座号与听到的家长不同。绕过也能回去找原带。"
+		}
+	]},
+	{"name":"绕远那条路","notes":[
+		{
+			"id":"sketch","entry":"palace","spot":"palace","where":"后街画室",
+			"by":"赵小满","title":"你画我，还是车",
+			"voice":["老师多给了张纸。","你把我校徽那块儿空开，我自己补。"],
+			"find":"看招生栏，拿半张报纸，再去画架前。",
+			"hands":["按住左键画，右键退一笔。","空格借条线，E 收画。"],
+			"when":"charcoal","echo":"报纸上蹭下一点黑。",
+			"script":"play/charcoal","qa":"film",
+			"later":"画小满或自行车，按自己的笔迹保存。春天的署名和散场能重新翻到。"
+		},
+		{
+			"id":"bell","entry":"racks","spot":"racks","where":"画室车棚",
+			"by":"周远","title":"上坡前拐一下",
+			"voice":["我蹬车，她替我攥着那张报纸。","前头在放歌，要不要把车停一会儿？"],
+			"find":"找到绿车。进弯之前按 F 拐进后街。",
+			"hands":["W 蹬车，S 刹车，A、D 转把。E 自动骑。","空格响铃。再按 F 可换回原路。"],
+			"when":"bell_twice","echo":"铃响了两下。",
+			"script":"chapters/saturday","qa":"duet",
+			"later":"是否拐进音像店决定能否碰到琴和电视。两声铃另在回程和错题本被记起。"
+		},
+		{
+			"id":"duet","entry":"dub","spot":"dub","where":"后街音像",
+			"by":"赵小满","title":"一人半首",
+			"voice":["耳机右边坏了，咱俩听左边。","漏了几拍，你听出来没有？"],
+			"find":"在店里找电子琴，起身后还能再弹。",
+			"hands":["1 至 8 弹八拍，空格歇一拍，退格改。","R 重听，Tab 换她，E 合奏、留下，C 走。"],
+			"when":"duet","echo":"我后来能光听见左边。",
+			"script":"play/duet","qa":"duet",
+			"later":"可自己补八拍、交给她或起身。保留的版本能在错题本重听，人物页会记得谁接了下半段。"
+		},
+		{
+			"id":"screen","entry":"dub","spot":"dub_film","where":"电视柜",
+			"by":"周远","title":"试机画面",
+			"voice":["小满在电视里指着我身后。","我想看看，店门真的关严了没有。"],
+			"find":"推门离开之前，去看看电视。",
+			"hands":["空格回头看门，再按一次看屏幕。","E 随时离开，离开前听听动静。"],
+			"when":"trial_row","echo":"门外头比屏幕里亮一点。",
+			"script":"play/trial","qa":"duet",
+			"later":"回头和盯着试机带会看到不同的店门。见过那一排才会在错题本留下记录。"
+		},
+		{
+			"id":"window","entry":"girl","spot":"girl","where":"家长进校前",
+			"by":"赵小满","title":"给车安个后座",
+			"voice":["我替你留了个座儿。","车把那边你来画，趁窗户还没干。"],
+			"find":"帮她收好红本子，去暖气片上剥橘子。",
+			"hands":["左键在窗上画，右键擦。","按 E 离开。过一阵还能回来看。"],
+			"when":"orange","echo":"热橘子有点苦。",
+			"script":"play/mist","qa":"route",
+			"later":"玻璃上的笔迹保存在 marks 图层。家长会散场后回到教室，手画的线还在。"
+		}
+	]},
+	{"name":"窗底下的光","notes":[
+		{
+			"id":"flower","entry":"snowcut","spot":"snowcut","where":"除夕的堂屋",
+			"by":"周远","title":"一剪八瓣",
+			"voice":["奶奶拿糖纸给我比了一个样。","展开的时候先遮着灯看。"],
+			"find":"找方桌，上面放着红纸和剪子。",
+			"hands":["左键剪，右键补，Z 撤，空格展开。","方向键换刀口，F 试样，E 贴上，X 搁下。"],
+			"when":"eve_paper","echo":"我剪的，奶奶扶的。",
+			"script":"play/shears","qa":"eve",
+			"later":"刀口保存在窗上，夏天带小满进院还能辨认。可以贴整张红纸或搁下。"
+		},
+		{
+			"id":"seats","entry":"noontable","spot":"sit_four","where":"北窗小饭桌",
+			"by":"赵小满","title":"四个小的",
+			"voice":["大冬小冬得挨着坐，他俩就一本书。","你看，北窗底下多亮堂。"],
+			"find":"挂牌前，去屋里两张矮桌旁看看。",
+			"hands":["方向键选凳子，空格搬起或放下。","F 照名次排，Z 退一步，E 留下，X 先走。"],
+			"when":"noon_seats","echo":"水泥地上拖出两条白道。",
+			"script":"play/market_table","qa":"noon",
+			"later":"安排四人的阅读和座位。给窗边让位且答应搭班会教画，没让开就去搬桌子。"
+		},
+		{
+			"id":"sew","entry":"noontable","spot":"stitching","where":"缝纫机",
+			"by":"赵小满","title":"我扶布，你踩",
+			"voice":["小时候我只够得着底下这块踏板。","脚一快，我妈就敲我脑袋。"],
+			"find":"挂牌之前，找靠墙的脚踏缝纫机。",
+			"hands":["按住空格踩，左右扶布。F 让她搭手。","Z 拆线，E 留下，X 先歇会儿。"],
+			"when":"noon_stitch","echo":"有一截针脚跟旁边不太一样。",
+			"script":"play/treadle","qa":"noon",
+			"later":"针脚按原样缝进布兜，能否装下画纸和谁拿走粉笔一起决定去寄画或留下睡午觉。"
+		},
+		{
+			"id":"beads","entry":"noontable","spot":"counting","where":"旧菜站",
+			"by":"赵小满","title":"算盘拨给谁看",
+			"voice":["妈以前下了班，算盘都锁起来。","现在这档红的归我管了。"],
+			"find":"门口挂牌以前找算盘，试试红珠子。",
+			"hands":["方向键拨下珠，空格拨上珠。也能点。","上珠算五。F 归零，E 留数，X 搁下。"],
+			"when":"noon_count","echo":"手指头记住了珠子响几声。",
+			"script":"play/market_table","qa":"noon",
+			"later":"算盘上的人数影响要留几双筷子的说法，长大后回菜站再看一遍。"
+		},
+		{
+			"id":"tick","entry":"watchdesk","spot":"watchdesk","where":"对街修表铺",
+			"by":"赵小满","title":"一刻钟归谁",
+			"voice":["隔着马路，我妈拿筷子敲锅沿。","听听这两只钟，哪个跑得急？"],
+			"find":"工作台上，两只摆挨在一起。",
+			"hands":["↑ ↓ 调右边的摆，空格再听，F 她来。","E 定饭点，左右拨红针，再按 E。X 先走。"],
+			"when":"watch_time","echo":"取钟单上有一小截红线。",
+			"script":"play/alarm_hand","qa":"clock_street",
+			"later":"可留原样或早晚一刻。取钟单、吃饭那天和四年后再次拨动红针会提起时间归谁。"
+		}
+	]},
+	{"name":"一卷暑假","notes":[
+		{
+			"id":"shoal","entry":"village","spot":"shoal","where":"小铁桥",
+			"by":"赵小满","title":"漏勺捞鱼",
+			"voice":["你小时候抓鱼真用这个？","往右挪挪。你看，影子底下又一条。"],
+			"find":"从村口往桥右边走，找水里的竹筛。",
+			"hands":["鼠标或 WASD 移。按住空格，水静再提。","E 一起托，F 起身。空着手也行。"],
+			"when":"north_fish","echo":"筛子里的水先跑了。",
+			"script":"play/shoal","qa":"river",
+			"later":"见过鱼，纸影戏里会认出它尾巴上的缺口。拍回去的录像带也有相应内容。"
+		},
+		{
+			"id":"pods","entry":"apricot","spot":"shells","where":"十二号院",
+			"by":"周远","title":"黄黄，过来",
+			"voice":["脚底下咔吧响一声，奶奶就回头。","我们仨谁也别动，看她先冲谁笑。"],
+			"find":"进院低头看，墙边铺了一地镰豆。",
+			"hands":["WASD 走到豆荚上，空格踩一脚。","E 喊黄黄，F 歇一会儿。"],
+			"when":"north_paws","echo":"有人比我先踩响了一脚。",
+			"script":"play/shells","qa":"river",
+			"later":"脚踩与狗爪的响声可以接成一拍。村里的录像带保留镰豆声。"
+		},
+		{
+			"id":"water","entry":"apricot","spot":"sunshower","where":"院子里的菜地",
+			"by":"周远","title":"屋后有座桥",
+			"voice":["等我把管子捏扁，背朝太阳站。","你往高处瞧，我小时候天天架这个。"],
+			"find":"院里找伸到地头的水管。",
+			"hands":["按住空格或左键。鼠标或 WASD 换方向。","三垄地都试试，E 两人一起，F 关水。"],
+			"when":"north_water","echo":"泥里有一双新脚印。",
+			"script":"play/sunshower","qa":"river",
+			"later":"每一垄单独记住，回头能看到湿地。浇出虹后还可能再提到小满的袖口。"
+		},
+		{
+			"id":"tape","entry":"hill","spot":"hill","where":"社庙石阶",
+			"by":"赵小满","title":"留三秒给我",
+			"voice":["我喊一二三的时候，你别急着关。","我还没想好让不让他们听见。"],
+			"find":"在村里按 F 举起机子，去坡顶长凳选片。",
+			"hands":["空格录三秒。挑片时左右换，上下切原声。","E 交给班里，F 留给咱俩。"],
+			"when":"north_cut","echo":"这一段我俩都看过了。",
+			"script":"play/three_seconds","qa":"river",
+			"later":"保留第一段和最近补拍的一段，可另选村里的镜头。留下或上交、静音与否改变谁能听到画外音。"
+		},
+		{
+			"id":"ferry","entry":"dorm","spot":"theatre","where":"三〇六",
+			"by":"田昊","title":"宿舍今晚有场电影",
+			"voice":["不用票。你把那条鱼演好就行。","听见走廊里有人，你看着办。"],
+			"find":"熄灯前，走到当银幕的白床单旁。",
+			"hands":["WASD 或鼠标游，空格摆尾。E 搭手。","灯照过来时，按住 F 能遮住。C 起身。"],
+			"when":"ferry_port","echo":"票根是拿演算纸撕的。",
+			"script":"play/ferry","qa":"dorm",
+			"later":"送纸船回家或过桥，还有一次遮不遮灯的机会。散场的留念和宿管的反应不同。"
+		}
+	]},
+	{"name":"散场以前","notes":[
+		{
+			"id":"plane","entry":"stand","spot":"folding","where":"西看台",
+			"by":"赵小满","title":"第一志愿填哪儿",
+			"voice":["背面是空的。你先折一道。","别这么使劲儿，飞出去还得找得着。"],
+			"find":"还拍子之前，去桌边抽张填错的表。",
+			"hands":["A、D 压翼或转弯。空格放飞、抬高，S 压。","E 跟她飞或自己来，F 先收起来。"],
+			"when":"flight","echo":"这条折痕一直压到最后一栏。",
+			"script":"play/paper_flight","qa":"updraft",
+			"later":"起飞前能单独问她的打算。落点、是否并肩以及飞过的航线分别留在错题本和散场的话里。"
+		},
+		{
+			"id":"tap","entry":"walkout","spot":"tapglass","where":"三班后窗",
+			"by":"赵小满","title":"你等一下",
+			"voice":["你收拾粉笔盒怎么这么快啊。","下回我敲两下，你再走行吗？"],
+			"find":"去东楼梯前，在黄号码布旁找玻璃。",
+			"hands":["空格或左键，照她的节奏敲两下。","E 跟她来，C 松手。也能直接下楼。"],
+			"when":"returned_signal","echo":"隔着玻璃，话得说慢点。",
+			"script":"chapters/night_study","qa":"evening",
+			"later":"应声后两人多留一会儿。错过回应也能下楼，散场后对那两声有不同的记法。"
+		},
+		{
+			"id":"shot","entry":"camera","spot":"camera","where":"合影台",
+			"by":"王杰","title":"再给空台子来一张",
+			"voice":["这张校刊要。","等会儿，最左边那个还没走呢。"],
+			"find":"去校门口找三脚架上的相机。",
+			"hands":["鼠标或 WASD 取景，滚轮推拉。","也能按上下键调远近。空格拍下。"],
+			"when":"class_print","echo":"底片边上有个黑点。",
+			"script":"chapters/graduation","qa":"route",
+			"later":"校门口的真实取景存入同学录。四年后重新经过最后一张桌子时还可看见。"
+		},
+		{
+			"id":"scale","entry":"goodbye","spot":"books","where":"校门口旧书摊",
+			"by":"周远","title":"论斤卖",
+			"voice":["二百道选择题，卖六毛钱。","我还得看看最后那个圈是谁画的。"],
+			"find":"告别之前，先去看看收书的秤。",
+			"hands":["左右换本，空格翻开，E 上秤或拿回。","按住 F 可撕姓名。回车结账，C 放下。"],
+			"when":"paper_bill","echo":"那几本有多重，后来才知道。",
+			"script":"play/scale","qa":"resale",
+			"later":"不同书本可分别留或卖。听力题的圈、撕掉的姓名栏、成年时抽屉里的名单会跟着变。"
+		},
+		{
+			"id":"chalk","entry":"blackrag","spot":"blackrag","where":"最后一次值日",
+			"by":"李佳","title":"留一行",
+			"voice":["主任叫我把墙上跟考试有关的全擦了。","你看这几句，能给我剩一句吗？"],
+			"find":"找湿抹布，再去黑板前看那四行。",
+			"hands":["左键拖着擦三行。退格撤，R 重来。","E 请小满搭手，剩一行再按 E。"],
+			"when":"slate_keep","echo":"身后有粉笔灰落下来。",
+			"script":"play/duster","qa":"slate",
+			"later":"四行的正反面和窗边回话各不相同。做过北窗的事会多出碗的回忆。"
+		},
+		{
+			"id":"again","entry":"lastdesk","spot":"","where":"四年后的教室",
+			"by":"王杰","title":"同一个地方",
+			"voice":["同学录里空了一页，你再照一张。","洗出来留一张给我看啊。"],
+			"find":"先别去碰那张桌子。F 举起相机。",
+			"hands":["WASD 走，右键或 R 换年份，E 拍。","左右选给谁，E 确认。F 放下机子。"],
+			"when":"recent_frame","echo":"快门响了，教室里还是那么静。",
+			"script":"chapters/afterimage","qa":"afterimage",
+			"later":"过去与今天可以在同一机位比较。前景和照片归谁会改变后话，成片在散场能翻看或洗出来。"
+		}
+	]}
+]
+
+static func find(id):
+	for pile in PILES:
+		for note in pile.notes:
+			if note.id==id:return note
+	return {}

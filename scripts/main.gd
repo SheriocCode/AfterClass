@@ -195,13 +195,13 @@ func go_west(target):
 
 # Selected chapters play in their own scene. Keep the real scene in memory
 # so even an unsaved spot, drawing and dialogue history can be restored.
-func revisit_chapter(ch,where="",snapshot={},from_backup=false):
+func revisit_chapter(ch,where="",snapshot={},from_backup=false,invite=""):
 	if locked:return
 	locked=true
 	ui.hint_time=0.
-	open_preview.call_deferred(ch,where,snapshot,from_backup)
+	open_preview.call_deferred(ch,where,snapshot,from_backup,invite)
 
-func open_preview(ch,where="",snapshot={},from_backup=false):
+func open_preview(ch,where="",snapshot={},from_backup=false,invite=""):
 	var tree=get_tree()
 	var swapped=get_script().new()
 	swapped.preview_save=true
@@ -224,6 +224,7 @@ func open_preview(ch,where="",snapshot={},from_backup=false):
 		swapped.saves.restore_data(swapped,snapshot,true)
 		var head="借用备份" if from_backup else "当时的书签"
 		swapped.ui.tip(head+"    ·    选读不改档    ·    退格返回",6.)
+	if invite!="":swapped.ui.atlas.invites.lead(swapped,invite,from_backup)
 
 func resume_preview():
 	if not origin:return
@@ -508,7 +509,7 @@ func _physics_process(dt):
 	visitor.step(self,dt,motion)
 	if snow.rolling: snow.walk(self,dt)
 	idle+=dt
-	if idle>=32 and idle-dt<32 and active=="": ui.tip("H    想想接下来去哪儿",3.)
+	if idle>=32 and idle-dt<32 and active=="": ui.tip("H    想想接下来去哪儿        M 后按 V    看同学的纸条",3.)
 	update_target()
 	ui.pocket.tick(self,dt)
 	ambience(dt)
