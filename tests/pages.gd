@@ -53,6 +53,12 @@ func run():
 	check(page.history[0][0]=="远然" and page.history[2]==["陈爷爷","远万平，进来坐。"],"cast in older transcript")
 	check(page.read.underline==["陈小满","远然，周三来。"],"copied line preserves weekday")
 	check(FileAccess.get_sha256(old)==digest and Record.read(old,"blink").history==old_page.history,"mutated older file")
+	var revision=preload("res://scripts/chapters/old_names.gd")
+	var earlier={"cast":1,"history":[["远然",revision.TOWEL]],"read":{"underline":["远然",revision.TOWEL]}}
+	revision.page(earlier)
+	var towel=preload("res://scripts/chapters/first_coach.gd").AFTER_RIDE[0].split("|")[1]
+	check(earlier.history[0]==["远然",towel] and earlier.read.underline==earlier.history[0],"towel stitch in first cast")
+	check(revision.translate(revision.TOWEL)==towel and towel.contains("走之"),"towel stitch before rename")
 	var marks=PackedByteArray()
 	marks.resize(560*315*3)
 	for i in 3200:

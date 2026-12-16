@@ -1,8 +1,10 @@
 extends RefCounted
 # Old names may exist on either side of the dialogue, and on a saved
 # quotation. Never rewrite a file, a photograph, a place key or an actor id.
-const EDITION=1
+const EDITION=2
+const TOWEL="她给我寄过一条洗过的蓝毛巾。上面绣着吴秋兰三个字，一个走字给我缝成了张小板凳。"
 const BEFORE={
+	TOWEL:"她给我寄过一条洗过的蓝毛巾。绣着吴秋兰。翻个面，背后是我的「远」，那个走之拖得老长，够坐两个人。",
 	"周 建 平":"远 万 平",
 	"周建平":"远万平",
 	"周 赵 远 满":"远 陈 然 满",
@@ -42,17 +44,19 @@ const BEFORE={
 	"周    远":"远    然",
 	"周　远":"远　然"}
 
-static func translate(s:String)->String:
+static func translate(s:String,edition=0)->String:
+	if edition==1:return s.replace(TOWEL,BEFORE[TOWEL])
 	for before in BEFORE:
 		if s.contains(before):s=s.replace(before,BEFORE[before])
 	return s
 
 static func page(data):
-	if data.get("cast",0)==EDITION:return
+	var edition=data.get("cast",0)
+	if edition==EDITION:return
 	for row in data.history:
-		for side in 2:row[side]=translate(row[side])
+		for side in 2:row[side]=translate(row[side],edition)
 	var quote=data.read.get("underline")
 	if quote is Array and quote.size()==2:
 		for side in 2:
-			if quote[side] is String:quote[side]=translate(quote[side])
+			if quote[side] is String:quote[side]=translate(quote[side],edition)
 	data.cast=EDITION
