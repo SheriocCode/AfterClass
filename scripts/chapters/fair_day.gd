@@ -97,8 +97,11 @@ func event(g,id):
 		"hangup","catch":
 			game.begin(g,id)
 			return true
-		"gift":g.read["fair_keep"]="sis"
-		"nap":g.read["fair_keep"]="nap"
+		"gift","nap":
+			g.read["fair_light"]=true
+			g.read["fair_spots"]=game.caught.size()
+			g.read["fair_keep"]="sis" if id=="gift" else "nap"
+			land.reset(g.read)
 		"later":
 			if g.read.has("fair_rope"):g.timeline.push_front("远然|妹妹从布帘底下递出来半截绳。过了一会儿，绳头也叫我拿进去了。")
 			g.snd.fx("valleybell",-16.,1.119)

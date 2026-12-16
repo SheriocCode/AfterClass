@@ -69,7 +69,10 @@ func begin(g,id):
 		speed=.0
 		shake=.0
 	else:
-		g.hold_view(Bank.P+SHADE+Vector3(.0,.547,.517),Bank.P+SHADE+Vector3(.0,.0,.152),46.8)
+		# Keep the outer glints visible in a square or narrow window.
+		var aspect=g.ui.size.x/maxf(1.,g.ui.size.y)
+		var fov=rad_to_deg(2.*atan(.433*clampf(1.325/aspect,1.,2.33)))
+		g.hold_view(Bank.P+SHADE+Vector3(.0,.547,.517),Bank.P+SHADE+Vector3(.0,.0,.152),fov)
 		help=false
 		chosen=-1
 		centre=Vector2(0.,.251)
@@ -266,7 +269,9 @@ func finish(g,result):
 		g.read["fair_right"]=grooves[1]
 		reply=g.story["fair_twice" if result=="two" else "fair_balanced"].duplicate(true)
 	elif result=="sun":
-		g.read["fair_spots"]=caught.size()
+		# A bookmark between the last glint and the reply must still
+		# offer the lid. Commit both halves after the reply.
+		g.read.erase("fair_light")
 		reply=g.story.fair_choose.duplicate(true)
 	else:g.read.erase("fair_pole" if mode=="hangup" else "fair_light")
 	land.reset(g.read)
