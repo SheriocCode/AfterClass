@@ -12,12 +12,10 @@ const OUT="res://build/AfterClass-v%s-Readthrough.html"
 const PAGES=["first","first-back","second","second-back"]
 const BEGIN="READ_ROWS "
 const END="READ_END "
-var lookup={}
+var origin=preload("res://tools/line_index.gd").new()
 var tags={}
 var failed=false
-var refs={}
 var total=0
-var found=0
 var scene=Scenario.new()
 
 func require(test,why):
@@ -57,18 +55,6 @@ func sections():
 		result.append(section)
 	return result
 
-func find_captions():
-	var literal=RegEx.new()
-	literal.compile('"([^"\\n|]{1,28})\\|([^"\\n|]+)"')
-	for path in Catalog.files():
-		if not path.begins_with("scripts/") or not path.ends_with(".gd"):continue
-		var raw=FileAccess.get_file_as_string("res://"+path).split("\n")
-		for i in raw.size():
-			for word in literal.search_all(raw[i]):
-				var key=word.get_string(1)+"|"+word.get_string(2)
-				if not lookup.has(key):lookup[key]=[]
-				lookup[key].append(path+":"+str(i+1))
-
 func unpack_log(file):
 	var page=[]
 	var meta={}
@@ -95,17 +81,14 @@ func unpack_log(file):
 		var id=row[0]
 		if not by_id.has(id):by_id[id]=[]
 		if order.is_empty() or order.back()!=id:order.append(id)
-		var key=row[2]+"|"+row[3]
 		people[row[2]]=people.get(row[2],0)+1
 		total+=1
-		if lookup.has(key):
-			refs[key]=lookup[key]
-			found+=1
 		var line=[row[2],row[3],i+1,row[1]]
 		if row.size()==5:
 			if not require(row[4] is Array and row[4].size()==2 and row[3] in row[4],"choice lost on line "+str(i+1)):return {}
 			choices+=1
 			line.append(row[4])
+		origin.index(row)
 		by_id[id].append(line)
 	require(meta.get("choices")==choices,"choice count in "+file)
 	require(meta.get("title")==Ending.ending(meta.heard,meta.truth),"wrong title in "+file)
@@ -123,7 +106,7 @@ func _initialize():
 		return
 	scene.load_chapters()
 	var blocks=sections()
-	find_captions()
+	origin.setup(scene,Catalog.files())
 	var reads=[]
 	var titles={}
 	var all_pages={}
@@ -139,13 +122,16 @@ func _initialize():
 	if failed:
 		quit(2)
 		return
+	for reason in origin.invalid:require(false,reason)
+	var found=origin.count.dialogue+origin.count.pair+origin.count.words+origin.count.choice
+	require(found+origin.count.template==total,"Untraced spoken lines")
 	for id in Book.PAGES:require(all_pages.has(id),"no fresh save at "+id)
 	var text=FileAccess.get_file_as_string("res://tools/reading.html")
 	require(text.count("@@MANUSCRIPT@@")==1,"reading template")
 	if failed:
 		quit(2)
 		return
-	var data={"version":Catalog.VERSION,"book":blocks,"scans":reads,"source":refs,"count":total,"exact":found}
+	var data={"version":Catalog.VERSION,"book":blocks,"scans":reads,"source":origin.used,"kind":origin.detail,"forms":origin.count,"count":total,"exact":found}
 	var clean=JSON.stringify(data).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
 	var out=OUT%Catalog.VERSION
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build"))
@@ -157,5 +143,5 @@ func _initialize():
 	target.store_string(html)
 	target.close()
 	require(FileAccess.get_file_as_string(out)==html,"short write")
-	if not failed:print("READ_THROUGH_OK ",reads.size()," routes, ",total," lines, ",found," literal matches, ",appeared.size()," speaking stages, ",all_pages.size()," saves")
+	if not failed:print("READ_THROUGH_OK ",reads.size()," routes, ",total," lines, ",found," literal matches, ",origin.count.template," template matches, ",appeared.size()," speaking stages, ",all_pages.size()," saves")
 	quit(2 if failed else 0)

@@ -22,6 +22,7 @@ const TARGETS={
 	"twocents":[CENTER+Vector3(-9.13,1.884,-5.541),"看小黑板","",2.282]}
 const LESS=Vector3(-.098,.126,-.023)
 const COST=["0.60","1.00","0.50"]
+const LINE_VARIANTS={"price":["刷卡机|本次消费，%s 元。",COST]}
 var root
 var nodes={}
 var board=[]
@@ -487,7 +488,7 @@ func use(g,id):
 			["一号窗口|烙饼还有半张脆的，给你还是给刚才那个女生？","周远|给她吧，我想往拌汤里泡。","一号窗口|她也是这么说的。","周远|那掰开吧。", "一号窗口|就等你这句话。"],
 			["二号窗口|豆腐脑要啥？","周远|丸子，多搁点儿醋。","二号窗口|小满前脚刚给你捎走一碟。","周远|她说给我的？","二号窗口|一勺一勺往里倒。她吃得了？"],
 			["三号窗口|稀的稠的？","周远|稠的。等会儿，还能往里加点儿稀的吗？","三号窗口|你们三班的真是，熬粥还得按你们的比例。","周远|我妈说太稠顶一上午，太稀顶一节操。"]][chosen].duplicate()
-		g.timeline+=["!punch_meal","刷卡机|本次消费，"+COST[chosen]+" 元。","!lift_meal"]
+		g.timeline+=["!punch_meal",LINE_VARIANTS.price[0]%COST[chosen],"!lift_meal"]
 	elif id in PLACES:
 		var i=PLACES.find(id)
 		var p=SEATS[i]

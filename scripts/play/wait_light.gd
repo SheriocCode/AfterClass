@@ -5,14 +5,15 @@ const Ink=Projector.Ink
 const WARM=Color("ffda92")
 const PAPER=Color("f4efda")
 const HAZE=Color("b3d0c4")
+const LINE_VARIANTS={"lamp":["周远|我把灯停在%s。",Rule.SIGN[2]]}
 const ASK=[
-	"赵小满    有个缸子搁在厨房窗台上。让它亮一下。",
-	"赵小满    王姨家在二楼。看见那件花衬衫了吗？",
-	"赵小满    我吃过饭回来了。先去哪儿呢？"]
+	"赵小满|有个缸子搁在厨房窗台上。让它亮一下。",
+	"赵小满|王姨家在二楼。看见那件花衬衫了吗？",
+	"赵小满|我吃过饭回来了。先去哪儿呢？"]
 const TOUCH=[
-	"赵小满    里面扣着一个煮鸡蛋。王姨煮的。",
-	"赵小满    她家窗户正好朝我妈上班的院子开。",
-	"赵小满    那我就在这儿等。"]
+	"赵小满|里面扣着一个煮鸡蛋。王姨煮的。",
+	"赵小满|她家窗户正好朝我妈上班的院子开。",
+	"赵小满|那我就在这儿等。"]
 var rig
 var page=0
 var bits=0
@@ -76,7 +77,7 @@ func new_page(g,j):
 	look()
 	rig.light_up(self)
 	g.snd.fx("slide",-18.,.914+.061*j)
-	g.ui.remember("赵小满",ASK[j].get_slice("    ",1))
+	g.ui.remember("赵小满",ASK[j].get_slice("|",1))
 
 func cancel_press():
 	dragging=false
@@ -150,7 +151,7 @@ func accept(g):
 		focus=maxi(0,path.last)
 		return
 	kept.append(bits)
-	if page<Rule.LAST:g.ui.remember("赵小满",TOUCH[page].get_slice("    ",1))
+	if page<Rule.LAST:g.ui.remember("赵小满",TOUCH[page].get_slice("|",1))
 	match page:
 		0:new_page(g,1)
 		1:
@@ -162,7 +163,7 @@ func accept(g):
 		2:
 			finish=path.end
 			countdown=1.06
-			g.ui.remember("周远","我把灯停在"+Rule.SIGN[2][finish]+"。")
+			g.ui.remember("周远",(LINE_VARIANTS.lamp[0]%Rule.SIGN[2][finish]).get_slice("|",1))
 			g.snd.fx("key",-14.,.572)
 	dirty=true
 
@@ -242,15 +243,15 @@ func input(g,ev,key,click):
 func draw(u):
 	var x=u.size.x*.5
 	var y=u.size.y
-	var line=ASK[page]
+	var line=ASK[page].replace("|","    ")
 	var keys="数字或点镜片转动    ← → 选片    空格 转    H 帮一手    Z 退    X 收起"
 	if left>0.:line=message
 	elif settled and path.end>=0:
-		line=TOUCH[page] if page<2 else "赵小满    照在"+Rule.SIGN[2][path.end]+"？你还可以换。"
+		line=TOUCH[page].replace("|","    ") if page<2 else "赵小满    照在"+Rule.SIGN[2][path.end]+"？你还可以换。"
 	if page==2:keys="数字或点镜片转动    F 掀放缺角    H 帮一手    Z 退    X 收起"
 	if settled and path.end>=0:keys+="    E "+("停在这里" if page==Rule.LAST else "下一张")
 	if finish>=0:
-		line="周远    我把灯停在"+Rule.SIGN[2][finish]+"。"
+		line=(LINE_VARIANTS.lamp[0]%Rule.SIGN[2][finish]).replace("|","    ")
 		keys=""
 	elif accuse>=.0:
 		line="赵小满    ……谁把这张夹进来的？"

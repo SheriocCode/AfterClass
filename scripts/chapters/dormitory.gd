@@ -1,6 +1,8 @@
 extends RefCounted
 # A self-contained detour on a Friday night. The door works even if the player
 # never touches the lamp. Everything can be left exactly as it was found.
+const PORT=["桥洞底下","他家门口"]
+const LINE_VARIANTS={"ticket":["周远|袋里还夹了张电影票。终点，%s。",PORT]}
 const HERE=Vector3(712.,0.,0.)
 const TARGETS={
 	"dorm":[HERE+Vector3(-.074,1.329,3.628),"下楼等爸爸","去三〇六门口。也可以再待一会儿，窗前有人搭了个小戏台。",2.27],
@@ -270,8 +272,8 @@ func recall(g,id):
 	if id=="theatre" and g.read.has("film_paused"):
 		g.timeline=["田昊|再给他们来一遍？","!film306"]
 	if id=="bags" and g.read.has("ferry_port"):
-		var end="桥洞底下" if g.read.ferry_port=="bridge" else "他家门口"
-		g.timeline.insert(2,"周远|袋里还夹了张电影票。终点，"+end+"。")
+		var end=PORT[0] if g.read.ferry_port=="bridge" else PORT[1]
+		g.timeline.insert(2,LINE_VARIANTS.ticket[0]%end)
 	if id=="kettle" and g.read.has("bedfoot"):
 		g.timeline=["田昊|这壶还记得你。","周远|上回顶你脚心那个？","田昊|嗯。我妈给它换了个塞子。还是跳。"]
 	if id=="goodbye" and g.read.has("ferry_port"):

@@ -32,6 +32,13 @@ function exercise(){
  }
  try{
   ok(seq.length>0&&runs.length===4,'no content')
+  ok(data.count===data.exact+data.forms.template&&Object.values(data.forms).reduce((a,b)=>a+b,0)===data.count,'index counters')
+  for(const r of runs)for(const rows of Object.values(r.content))for(const row of rows){
+   const key=sourceKey(row),kind=data.kind[key];
+   ok(kind&&data.source[key]?.every(path=>/^scripts\/.+\.gd:\d+$/.test(path))&&data.source[key]?.length>0,'source '+row[1])
+   if(kind.kind==='template')ok(kind.pattern.replace('%s',kind.value)===key,'format '+row[1])
+   if(row[4])ok(kind.kind==='choice'&&kind.decisions.every(x=>x.to.length===2&&x.at.length),'choice '+row[1])
+  }
   const desktop=document.documentElement
   const fits=()=>desktop.scrollWidth<=innerWidth+1&&$('scroll').scrollWidth<=$('scroll').clientWidth+1
   ok(fits(),'first layout')
@@ -59,7 +66,9 @@ function exercise(){
   ok(document.querySelectorAll('#grid .pick').length===2&&$('grid').textContent.includes('寄给你'),'choices')
   document.querySelector('button.cell').click()
   ok($('detail').open&&$('text').textContent.includes('车站'),'receipt')
-  click('close')
+  ok(document.querySelectorAll('.reply').length===2&&document.querySelectorAll('.reply .via').length===2&&$('text').textContent.includes('rain_mail')&&$('text').textContent.includes('!coach_morning'),'two destinations')
+  document.querySelector('.reply:not(.used) .via').click()
+  ok(!$('detail').open&&document.querySelector('.cell.focus')&&mode==='full','live continuation')
   click('switch')
   ok(a===3&&b===1,'switch')
   click('full')
@@ -71,6 +80,13 @@ function exercise(){
   ok(document.querySelector('.cell.focus')?.textContent.includes('空相框'),'context')
   document.querySelector('.focus').click()
   ok($('text').textContent.includes('rain_walk.gd:'),'source match')
+  click('close')
+  type('q','cat_essay.gd')
+  ok($('grid').textContent.includes('星期天'),'file lookup')
+  type('q','我把灯停在门房')
+  document.querySelector('.hit').click()
+  document.querySelector('.cell.focus').click()
+  ok($('detail').open&&$('text').textContent.includes('wait_light.gd:')&&$('text').textContent.includes('填入「门房」'),'variable text')
   click('close')
   type('q','<script language=demo>')
   ok(!document.querySelector('#subject script')&&!document.querySelector('.hit'),'untrusted query')

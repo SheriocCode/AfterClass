@@ -5,6 +5,11 @@ const Ink=preload("res://scripts/play/ink_game.gd")
 const Receipt=preload("res://scripts/play/paw_game.gd")
 const Rule=Ink.Rule
 const Cat=Receipt.Cat
+const LINE_VARIANTS={
+	"sign":["周远|我在存根上照着抄了一遍。%s。",Rule.NAMES],
+	"call":["周远|「%s」。我一叫它，它真扭头了。",Rule.NAMES],
+	"share":["赵小满|给%s一条。还有一条呢？",Rule.NAMES],
+	"recognize":["周远|%s。",Rule.NAMES]}
 const TARGETS={
 	"calico":[Cat.SCHOOL+Vector3(.042,.186,-.112),"把稿费递给猫","",2.348],
 	"porchcat":[Cat.HOME+Vector3(.038,.211,-.123),"在空箱子上敲两下","",2.305]}
@@ -102,7 +107,7 @@ func reply(g,index):
 	var signed=RECEIVED[index].duplicate()
 	if g.read.has("fish_by"):
 		var title=Rule.title(g.read)
-		if title!="":signed.append("周远|我在存根上照着抄了一遍。"+title+"。")
+		if title!="":signed.append(LINE_VARIANTS.sign[0]%title)
 		else:signed.append("周远|署名栏里，我给它描了四个小圆。")
 	return signed
 
@@ -114,7 +119,7 @@ func recall(g,id):
 		"calico":
 			if g.meal.carrying:g.meal.tray.hide()
 			g.ui.bike_talk=.0
-			if title!="":g.timeline.push_front("周远|「"+title+"」。我一叫它，它真扭头了。")
+			if title!="":g.timeline.push_front(LINE_VARIANTS.call[0]%title)
 		"findname":
 			if j>=0:
 				var n=g.scenario.anchor(g.timeline,"dont_remember")+1
@@ -122,7 +127,7 @@ func recall(g,id):
 		"fish":
 			if title!="":
 				var p=g.scenario.anchor(g.timeline,"cat_wish")+1
-				g.timeline.insert(p,"赵小满|给"+title+"一条。还有一条呢？")
+				g.timeline.insert(p,LINE_VARIANTS.share[0]%title)
 				g.timeline.insert(p+1,"周远|给它画画的那个人。")
 		"snack":
 			if mark>=0:
@@ -134,4 +139,4 @@ func recall(g,id):
 			if mark<0:return
 			var p=g.scenario.anchor(g.timeline,"cat_hit")
 			g.timeline=g.timeline.slice(0,p)+YEARS[mark]+g.timeline.slice(p)
-			if title!="":g.timeline.insert(p,"周远|"+title+"。")
+			if title!="":g.timeline.insert(p,LINE_VARIANTS.recognize[0]%title)
