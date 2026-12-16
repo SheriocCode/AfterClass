@@ -104,6 +104,14 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px 7px;t
 @media(max-width:1020px){body{grid-template-columns:192px minmax(0,1fr)}#brand b{font-size:28px}#brand svg,.badge>span,.tools #count,#navfoot span,.cell .idx,#foot .keys{display:none}#brand{padding:20px 14px 9px}.jump{padding-left:20px}.jump.on:before{left:3px}.ch{padding-left:22px}.ch strong{font-size:16px}.ch b{width:26px}.ch.on:before{left:6px}.cell{grid-template-columns:minmax(38px,20%) 1fr;padding:10px 6px}.cell+.cell{padding-left:6px}.tools{margin-right:auto}#find{width:222px}#foot{flex-wrap:wrap;gap:3px}#foot code{display:none}.pager{gap:8px}.pager span{display:none}.filters{gap:9px}#controls{gap:8px}.badge{flex-wrap:wrap}.badge p{width:100%}}
 @media(max-width:760px){body{display:flex;flex-direction:column}nav{flex:none;max-height:32vh}#brand{display:flex;align-items:center;gap:12px;padding:8px 16px 2px}#brand b{font-size:22px}#brand span,#brand small{display:inline;margin:0;font-size:12px}#book{display:flex;overflow-x:auto;flex:0 0 auto;padding:0 9px 7px}.ch{width:auto;white-space:nowrap;padding:6px 9px}.ch strong{font-size:14px}.ch b,.ch em,.ch.on:before,.sub,#navfoot,nav hr{display:none}main{flex:1}#desk{padding:9px 12px 0}#scroll{padding:0 12px 12px}.tools button,#find input,#controls *{font-size:13px}#find{width:56%;gap:8px}#where,.eyebrow{font-size:13px;margin:0}#heading h2{font-size:21px}#heading{margin-top:10px}#foot{padding:7px 12px}#controls{min-height:35px;gap:2px}.filters{gap:12px}#actor{max-width:98px}.pager{gap:8px}.pager button{font-size:13px}#sheet .cell{display:block;padding:7px 8px;font-size:16px;line-height:1.68}.cell .who{display:block;font-size:13px;line-height:1.5}.badge{padding:7px;gap:2px}.badge+.badge{padding-left:18px}.badge select{font-size:16px}.badge p{font-size:11px}dialog{padding:20px}#foot .keys{display:none}}
 @media print{nav,.tools,#controls,#find,#foot,.pager,#switch,#meta button{display:none}body,main,#scroll{display:block;height:auto;overflow:visible;background:white}#desk,#scroll{padding:0}.pair{break-inside:avoid}.cell{font-size:13px;line-height:1.72}.cell .who{font-size:13px;line-height:1.72}.badge p{color:black}}
+.choices-tools{position:sticky;top:-1px;display:flex;align-items:center;gap:18px;background:#f9f6e8;border-bottom:1px solid var(--teal);padding:12px 0}
+.choices-tools input{flex:1;min-width:0;background:none;color:var(--ink);border:0;font-size:16px}
+.choices-tools select{max-width:54%;font-size:14px}
+.fork .asked{font:20px/1.68 var(--hand);color:var(--ink);margin:8px 0}
+.fork .unseen{color:var(--red);font:14px var(--sans)}.fork .complete{color:var(--teal)}
+.fork .reply:not(.used){border-left-style:dashed}
+#detail .mark{margin-top:12px}
+@media(max-width:760px){.tools{gap:13px;white-space:nowrap}#find{min-width:0;max-width:48%}.badge select{width:auto;max-width:99%}}
 </style>
 </head>
 <body>
@@ -123,7 +131,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px 7px;t
 <main>
 <div id="desk">
 <div id="tray">
-<div class="tools"><span id="count"></span><button id="routes">四条路线 ↗</button></div>
+<div class="tools"><span id="count"></span><button id="routes">六次试玩 ↗</button><button id="branches">分歧表 ↗</button></div>
 <label id="find"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75"><circle cx="10" cy="10" r="7.2"/><path d="m15 15 7 7"/></svg><input type="search" id="q" aria-label="搜索全篇" placeholder="搜台词、人物或场次"><kbd>/</kbd></label>
 </div>
 <div id="heading">
@@ -156,7 +164,7 @@ const button=(host,cls,txt,act)=>{const b=put(host,'button',cls,txt);b.onclick=a
 const val=(k,v)=>$(k).textContent=v;
 const get=(path,stage)=>runs[path].content[stage]||[];
 const title=(i)=>chapters[i].label+'　'+chapters[i].title;
-const route=r=>(r.heard?'听过原带':'没听原带')+' · '+(r.truth?'说了实话':'没说出口');
+const route=r=>r.family?'回北巷 · '+(r.flags.north_shift?'周日回村':'当天回村'):(r.heard?'听过原带':'没听原带')+' · '+(r.truth?'说了实话':'没说出口');
 const locate=id=>seq.findIndex(p=>p.id===id);
 const same=(a,b)=>a[1]===b[1]&&a[0]===b[0]&&JSON.stringify(a[4])===JSON.stringify(b[4]);
 const actors=[...new Set(runs.flatMap(r=>Object.keys(r.people)))];
@@ -305,10 +313,10 @@ function render(){
 }
 function results(query){
  const term=query.toLocaleLowerCase('zh-CN'),hits=[];
- val('kicker','四次试玩　·　全篇检索');val('subject','「'+(query.length>28?query.slice(0,27)+'…':query)+'」');
+ val('kicker','六次试玩　·　全篇检索');val('subject','「'+(query.length>28?query.slice(0,27)+'…':query)+'」');
  val('where','相同场次、人物和台词合在一行。点开回到前后文。');
  let found=0;
- const routes=[...new Set([a,b,0,1,2,3])];
+ const routes=[...new Set([a,b,...runs.keys()])];
  seq.forEach((p,i)=>{
   const page=new Map();
   const place=[p.id,p.name,p.place,p.date,chapters[p.ch].title].join(' ').toLowerCase().includes(term);
@@ -363,7 +371,7 @@ function forks(pane,entry,p,words,choice){
  const paths=entry.decisions;
  for(const path of paths){
   const s=put(pane,'section','decisions','');
-  put(s,'p','k','从 '+path.from+' 出发　·　点片尾名看当时发生的下一句');
+  put(s,'p','k','从 '+path.from+' 出发　·　点记录名看当时发生的下一句');
   path.to.forEach((dest,j)=>{
    const txt=choice[j];
    const group=put(s,'div',txt===words?'reply used':'reply','');
@@ -405,16 +413,90 @@ function inspect(item,side){
  put(pane,'p','k','本场出现于　'+variants.map(r=>r.title).join('、'));
  button(pane,'mark','在全篇找这句话',()=>{$('detail').close();$('q').value=words;render()})
 }
+// A pair of equal button labels need not identify one code path. Keep
+// all authored origins together, and count input receipts only once.
+const decisionList=Object.entries(data.replies).map(([key,origins])=>{
+ const options=key.split('|'), both=[[],[]];
+ let earliest=seq.length;
+ for(const [route,run] of runs.entries()){
+  for(const [place,rows] of Object.entries(run.content)){
+   for(const row of rows){
+    if(!row[4]||row[4].join('|')!==key)continue;
+    const which=options.indexOf(row[1]);
+    both[which].push({route,n:row[2],id:place});
+    earliest=Math.min(earliest,locate(place))
+   }
+  }
+ }
+ const seen=both.filter(v=>v.length).length;
+ const context=origins.map(o=>[o.from,o.prompt,...o.at,...o.to.flatMap(d=>[d.id,d.file,d.lead,...d.actions])].join(' '));
+ const places=[...new Set(both.flat().map(h=>h.id))];
+ const find=[key,...context,...places.flatMap(id=>[id,seq[locate(id)].place,seq[locate(id)].name])].join(' ').toLowerCase();
+ return {key,options,both,seen,origins,places,find,earliest}
+}).sort((l,r)=>l.earliest-r.earliest||l.origins[0].at[0].localeCompare(r.origins[0].at[0],'zh',{numeric:true}));
+function decisions(){
+ const pane=modal('分歧表');
+ const count=seen=>decisionList.filter(d=>d.seen===seen).length;
+ put(pane,'p','k','按两句选项归在一起。数字只统计这六次试玩亲手选过的回答。按键小游戏、悄悄绕开的路和没开口的决定另看《玩法与回响》。');
+ const line=put(pane,'div','choices-tools','');
+ const find=put(line,'input','','');find.type='search';find.id='origin-find';find.placeholder='搜提问、回答、脚本或去向';find.setAttribute('aria-label','查找分歧');
+ const filter=put(line,'select','','');filter.id='degree';filter.setAttribute('aria-label','按试玩情况筛选');
+ options(filter,[['全部 · '+decisionList.length,-1],['都没选过 · '+count(0),0],['只见一边 · '+count(1),1],['两边都见过 · '+count(2),2]]);
+ const report=put(pane,'p','k','');report.setAttribute('aria-live','polite');
+ const list=put(pane,'div','decisions','');
+ function draw(){
+  list.replaceChildren();
+  const term=find.value.trim().toLowerCase();
+  const degree=Number(filter.value);
+  const parts=decisionList.filter(p=>(degree===-1||p.seen===degree)&&p.find.includes(term));
+  report.textContent=parts.length?'这里有 '+parts.length+' 处分歧。点路线名回到那一次作答。':'没找着。试试人名、地方或选项里的几个字。';
+  for(const d of parts){
+   const entry=put(list,'section','fork','');
+   entry.dataset.seen=d.seen;
+   const places=d.places.map(id=>seq[locate(id)].name);
+   const meta=put(entry,'p','k',(places.join('、')||d.origins[0].from)+'　·　');
+   put(meta,'span',d.seen===2?'complete':'unseen',['这六次都没选过','还有一边没选过','两种回答都有记录'][d.seen]);
+   const asks=[...new Set(d.origins.map(o=>o.prompt).filter(Boolean))];
+   if(asks.length)put(entry,'h4','asked',asks.map(p=>p.replace('|','　')).join(' ／ '));
+   for(const j of [0,1]){
+    const sightings=d.both[j];
+    const row=put(entry,'div','reply'+(sightings.length?' used':''),'');
+    put(row,'h4','',(j+1)+'　'+d.options[j]);
+    const leads=[...new Set(d.origins.map(o=>o.to[j].lead).filter(Boolean))];
+    if(leads.length)put(row,'p','lead','台本　'+leads.map(p=>p.replace('|','　')).join(' ／ '));
+    const trail=put(row,'div','trail','');
+    for(const h of sightings){
+     const v=button(trail,'via',runs[h.route].title+' · '+h.n+' ↗',()=>jumpToRow(h.route,h.n));
+     v.title='到第 '+h.n+' 句查看这个选择'
+    }
+    if(!sightings.length)put(trail,'span','unseen','这次没走到这边');
+   }
+   const src=put(entry,'details','branch','');
+   put(src,'summary','',(d.origins.length>1?'多处同文，请对照上下句　':'')+'脚本及去向　'+d.origins.map(o=>o.from).join('、'));
+   for(const path of d.origins){
+    put(src,'code','',path.from+'　'+path.at.join('　'));
+    path.to.forEach((dest,j)=>put(src,'code','',(j+1)+' ↳ '+dest.id+'　'+dest.file+(dest.actions.length?'　'+dest.actions.join('　'):'')))
+   }
+  }
+ }
+ find.oninput=filter.onchange=draw;
+ draw();find.focus()
+}
 function info(){
- const host=modal('四次试玩');
- put(host,'p','k','以下是同一版游戏的自动试玩记录。每趟从末班车走到片尾，除两次关键选择，还分别完成了不同的支线。');
+ const host=modal('六次试玩');
+ put(host,'p','k','四趟正篇从末班车走到片尾。另两趟从「回北巷」出发，接起除夕的电话，暑假一起上车。各趟走过的地方和可选活动也有不同。');
  const t=put(host,'table','',''),tr=put(t,'tr','','');
- for(const h of ['片尾','原带','校门口','雨路','选择','句数'])put(tr,'th','',h);
+ for(const h of ['记录','原带','校门口','雨路 / 回村','选择','句数'])put(tr,'th','',h);
  for(const r of runs){
   const row=put(t,'tr','','');
-  for(const value of [r.title,r.heard?'听完':'走过',r.truth?'说明白':'没说完',({meet:'送站',mail:'寄信'})[r.flags.rain_reply]||'各自走',r.choices,r.length])put(row,'td','',value)
+  for(const value of r.family?[r.title,'—','—',r.flags.north_shift?'周日':'当天',r.choices,r.length]:[r.title,r.heard?'听完':'走过',r.truth?'说明白':'没说完',({meet:'送站',mail:'寄信'})[r.flags.rain_reply]||'各自走',r.choices,r.length])put(row,'td','',value)
  }
- put(host,'p','k','点击路线名查看本次留下的几条记录。');
+ button(host,'mark','对读两趟回北巷',()=>{
+  $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
+  scoped='';mode='full';openPage(locate('nightline'))
+ }).id='join-river';
+ button(host,'mark','查看分歧表',()=>{$('detail').close();decisions()});
+ put(host,'p','k','展开记录名，能看到游戏留下的部分记号。');
  runs.forEach(r=>{
   const d=put(host,'details','','');
   put(d,'summary','',r.title+'　·　'+r.pages.length+' 处书签');
@@ -425,13 +507,13 @@ function info(){
 }
 function about(){
  const h=modal('读这份校样');
- put(h,'p','', '甲乙两栏各选一个片尾。两边都有的句子对齐在同一行，淡黄与浅青的行是有出入的地方。点一句，查原话、选项和脚本行号。');
+ put(h,'p','', '甲乙两栏各选一趟记录。两边都有的句子对齐在同一行，淡黄与浅青的行是有出入的地方。点一句，查原话、选项和脚本行号。按 D 打开分歧表，也能查还没在试玩里出现过的回答。');
  put(h,'p','', '场次沿时刻表排列。每句左边的数字是该趟实际出现的顺序，去过又折返的地方会收在同一场。选择「只看不同」能跳过相同的对白。章内的小点表示两栏在这里不同。');
  put(h,'p','', '用 / 搜索所有路线，Esc 收起，方向键左右翻场，N 跳到下一处有变化的场次。复制地址栏能保留所选场次和两趟路线。同一份文件里就能用。');
- put(h,'p','k','这里收录四次试玩中进入回看记录的对白。手上操作时的浮字、场景标牌、没去过的地方和没触发的分支无法从这里查全。浅色区域是按原句顺序配对，未必有因果关系。行号随脚本修改会变化。');
- put(h,'p','', '选中一条回答，能看到另一个选项的台本开头和游戏指令。点片尾名，在那条试玩路线查看实际接上的一句。也能搜索脚本名、互动标识或选项去向。');
+ put(h,'p','k','这里收录六次试玩中进入回看记录的对白。手上操作时的浮字、场景标牌、没去过的地方和没触发的分支无法从这里查全。浅色区域是按原句顺序配对，未必有因果关系。行号随脚本修改会变化。');
+ put(h,'p','', '选中一条回答，能看到另一个选项的台本开头和游戏指令。点记录名，在那条试玩路线查看实际接上的一句。也能搜索脚本名、互动标识或选项去向。');
  const c=data.forms;
- put(h,'p','k','共 '+data.count+' 次发言，含四条路线重复的段落。人物和原句连写 '+c.dialogue+' 次，分写 '+c.pair+' 次，只有字面相同 '+c.words+' 次，选项 '+c.choice+' 次，按当时状态填词 '+c.template+' 次。行号仅指向字面匹配的地方。');
+ put(h,'p','k','共 '+data.count+' 次发言，含六条路线重复的段落。人物和原句连写 '+c.dialogue+' 次，分写 '+c.pair+' 次，只有字面相同 '+c.words+' 次，选项 '+c.choice+' 次，按当时状态填词 '+c.template+' 次。行号仅指向字面匹配的地方。');
  put(h,'p','k','只读本地校样。没有玩家存档和联网依赖。');
  put(h,'code','','tools/release.ps1 -ReadThroughOnly')
 }
@@ -457,7 +539,7 @@ $('switch').onclick=()=>{[a,b]=[b,a];render()};
 $('a').onchange=()=>change('a');$('b').onchange=()=>change('b');
 $('actor').onchange=()=>{scoped=$('actor').value;render()};
 $('q').oninput=render;$('q').onsearch=render;
-$('about').onclick=about;$('routes').onclick=info;
+$('about').onclick=about;$('routes').onclick=info;$('branches').onclick=decisions;
 $('close').onclick=()=>$('detail').close();
 $('forward').onclick=forward;
 $('next').onclick=()=>openPage(idx+1);$('before').onclick=()=>openPage(idx-1);
@@ -468,6 +550,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,select'))return;
  if(e.key==='/'){e.preventDefault();$('q').focus();$('q').select();return}
  if(e.key==='?'){about();return}
+ if(e.key.toLowerCase()==='d'){decisions();return}
  if(e.key==='ArrowRight')openPage(idx+1);
  if(e.key==='ArrowLeft')openPage(idx-1);
  if(e.key.toLowerCase()==='n')forward()

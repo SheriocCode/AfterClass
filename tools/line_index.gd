@@ -69,7 +69,9 @@ func setup(scene,files):
 	# Choices need both authored options. A replay of the same words in a
 	# notebook is not the script that leads to the next scene.
 	for id in scene.lines:
+		var cue=""
 		for row in scene.lines[id]:
+			if row is String and not row.begins_with("!"):cue=row
 			if not row is Array or row.size()!=4:continue
 			var k=row[0]+"|"+row[1]
 			var at=[]
@@ -94,7 +96,7 @@ func setup(scene,files):
 					elif start=="":start=line
 				links.append({"id":target,"file":scene.origins[target],"lead":start,"actions":commands})
 			if not replies.has(k):replies[k]=[]
-			replies[k].append({"from":id,"at":at,"to":links})
+			replies[k].append({"from":id,"at":at,"to":links,"prompt":cue})
 			if at.is_empty():invalid.append("Missing decision "+id)
 
 func index(row):

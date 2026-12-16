@@ -84,12 +84,15 @@ Invoke-GodotCheck 'paths' ($head + @('70','--script','res://tools/check_links.gd
 if ($UpdateDocs -or $CheckDocs) { return }
 function Invoke-StoryRoutes {
     param([switch] $FromSource)
-    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','ROUTE_PASS choices=\d+')
+    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','FAIR_WALK_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','ROUTE_PASS choices=\d+')
     $story = $head + @('40000','--','--route','--read-through')
     Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay')) -Source:$FromSource
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
     Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','COACH_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0')) -Source:$FromSource
     Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','COACH_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
+    $family = $head + @('21000','--script','res://tests/river_story.gd','--','--west','--read-through')
+    Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
+    Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     $job = Split-Path -Path $run -Leaf
     Invoke-GodotCheck 'read-through' ($head + @('200','--script','res://tools/readthrough.gd','--', $job)) @('READ_THROUGH_OK') -Source
 }

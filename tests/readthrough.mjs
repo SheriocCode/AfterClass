@@ -31,7 +31,7 @@ function exercise(){
    node.dispatchEvent(new Event(node.tagName==='INPUT'?'input':'change'))
  }
  try{
-  ok(seq.length>0&&runs.length===4,'no content')
+  ok(seq.length>0&&runs.length===6,'no content')
   ok(data.count===data.exact+data.forms.template&&Object.values(data.forms).reduce((a,b)=>a+b,0)===data.count,'index counters')
   for(const r of runs)for(const rows of Object.values(r.content))for(const row of rows){
    const key=sourceKey(row),kind=data.kind[key];
@@ -45,10 +45,10 @@ function exercise(){
   ok(document.querySelectorAll('button.ch').length===chapters.length,'chapters')
   const group=runs.map(r=>r.title)
   ok(group.every((x,n)=>group.indexOf(x)===n),'ends')
-  for(let i=0;i<4;i++){
+  for(let i=0;i<runs.length;i++){
    const unused=seq.flatMap(s=>get(i,s.id)).map(v=>v[2]).sort((x,y)=>x-y)
    ok(unused.length===runs[i].length&&unused.every((n,j)=>j+1===n),'lost utterance')
-   for(let j=i+1;j<4;j++){
+   for(let j=i+1;j<runs.length;j++){
     for(const s of seq){
      const l=get(i,s.id),r=get(j,s.id), pairs=compare(l,r)
      ok(pairs.filter(t=>t[0]).every((p,k)=>p[0]===l[k])&&pairs.filter(t=>t[0]).length===l.length,'left diff order')
@@ -92,7 +92,33 @@ function exercise(){
   ok(!document.querySelector('#subject script')&&!document.querySelector('.hit'),'untrusted query')
   type('q','')
   click('routes')
-  ok($('detail').open&&document.querySelectorAll('details').length===4,'route data')
+  ok($('detail').open&&document.querySelectorAll('details').length===runs.length,'route data')
+  click('join-river')
+  ok(runs[a].family&&runs[b].family&&seq[idx].id==='nightline'&&$('grid').textContent.includes('姑姑'),'family compare')
+  type('q','lane_knock')
+  document.querySelector('.hit').click()
+  ok(runs[a].family||runs[b].family,'find family answers')
+  click('branches')
+  const count=decisionList.length
+  ok(count>0&&count===Object.keys(data.replies).length&&count===document.querySelectorAll('.fork').length,'decision count')
+  ok(document.querySelectorAll('.fork .via').length===data.forms.choice,'all choice receipts')
+  for(let n=0;n<=2;n++){
+    type('degree',n)
+    const entries=[...document.querySelectorAll('.fork')]
+    ok(entries.length===decisionList.filter(d=>d.seen===n).length&&entries.every(row=>Number(row.dataset.seen)===n),'degree filter')
+  }
+  type('degree',-1)
+  type('origin-find','lane_knock')
+  ok(document.querySelectorAll('.fork').length===1&&document.querySelectorAll('.fork .reply').length===2,'route pair')
+  ok(document.querySelectorAll('.fork .via').length===2&&$('text').textContent.includes('lane_ladle'),'two family receipts')
+  document.querySelector('.fork .via').click()
+  ok(!$('detail').open&&seq[idx].id==='nightline'&&document.querySelector('.cell.focus .pick'),'return to answer')
+  click('branches')
+  type('origin-find','<script>')
+  ok(!$('text').querySelector('script')&&document.querySelectorAll('.fork').length===0,'search injection')
+  type('origin-find','fair_keep')
+  type('origin-find','fair_gift')
+  ok(document.querySelectorAll('.fork').length===1&&document.querySelectorAll('.fork .via').length===4,'fair sources')
   click('close')
   for(let i=0;i<seq.length;i++){
     openPage(i)
@@ -106,7 +132,7 @@ function exercise(){
   click('next')
   click('forward')
   ok(differences[idx],'jump')
-  result.textContent='DESK_PASS '+seq.length+' scenes, 6 comparisons, '+data.count+' lines, viewport '+innerWidth
+  result.textContent='DESK_PASS '+seq.length+' scenes, 15 comparisons, '+decisionList.length+' decisions, '+data.count+' lines, viewport '+innerWidth
  }catch(e){result.textContent='DESK_FAIL '+String(e)}
  document.body.replaceChildren(result)
 }

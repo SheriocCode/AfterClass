@@ -37,11 +37,12 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
-	print("READ_END ",JSON.stringify({"title":g.ui.epilogue,"heard":g.heard,"truth":g.truth,"flags":flags,"length":rows.size(),"choices":choices,"pages":g.saves.written}))
+	var title=("敲糖盘" if second else "举听筒") if g.ui.home.active else g.ui.epilogue
+	print("READ_END ",JSON.stringify({"title":title,"family":g.ui.home.active,"heard":g.heard,"truth":g.truth,"flags":flags,"length":rows.size(),"choices":choices,"pages":g.saves.written}))
 
 func key(code,on=true):
 	var e=InputEventKey.new()
@@ -164,6 +165,10 @@ func summer():
 		assert(g.read.has("north_duet"))
 		await walk(base-7.226,-5.417)
 		await interact("sunshower")
+		if g.ui.home.active:
+			await walk(base-7.158,-7.077)
+			await interact("video_call")
+			await walk(base-7.179,-5.421)
 		assert(g.read.north_bow and g.read.north_water==7)
 		await garden_walk()
 		await walk(base-3.71,-5.447)
@@ -286,7 +291,7 @@ func eat_in_yard(quick):
 		await walk(x+2.185,-3.811)
 	else:await interact("yard_bright")
 	await interact("yardmeal")
-	assert(not g.eve.running and not g.yard.land.outdoors and g.phase=="exhibit")
+	assert(not g.eve.running and not g.yard.land.outdoors and g.phase==("village" if g.ui.home.active else "exhibit"))
 	print("YARD_ROUTE_PASS ",quick," ",g.read.get("yard_hat","no hat"))
 
 func autumn_field(short):
@@ -322,14 +327,27 @@ func autumn_field(short):
 		await walk(x-4.632,-7.179)
 		await interact("husk_seeds")
 		assert(g.read.husk_to==("home" if second else "her"))
+		if g.ui.home.active and not second:
+			await walk(x-4.421,-8.183)
+			await interact("husk_grate")
 		await walk(x-4.669,-5.354)
+		if g.ui.home.active and second:
+			await walk(x-7.795,-5.363)
+			await walk(x-7.771,-7.143)
+			await interact("husk_dial")
+			await walk(x-7.79,-5.367)
+		if g.ui.home.active:
+			await walk(x-.772,-5.336)
+			await interact("husk_step")
 		await walk(x-.438,-5.353)
 	await walk(x-.846,8.861)
 	await walk(x-.273,12.536)
 	await walk(x-1.013,14.806)
 	await interact("homebus")
-	assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered)
-	assert(not g.supper.window.in_seat and g.read.husk_wave==("shut" if second else "both" if short else "me"))
+	if g.ui.home.active:
+		assert(g.ui.home.tail and not g.dorm.running and g.phase=="homebus")
+	else:assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered)
+	assert(g.supper.window.in_seat==g.ui.home.active and g.read.husk_wave==("shut" if second else "both" if short else "me"))
 	if not short:assert(g.ui.history.any(func(row):return row[1].begins_with("你兜漏了。")))
 	print("FIELD_WALK_PASS short=",short," shared=",g.read.get("field_half","-"))
 
@@ -874,6 +892,16 @@ func small_game():
 				tap(KEY_E)
 		assert(not g.ui.game)
 		return
+	if v==g.ui.home.story.spoon:
+		for i in 154:await tree.physics_frame
+		for pause in [22,19,64,0]:
+			tap(KEY_SPACE)
+			for i in pause:await tree.physics_frame
+		for i in 298:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.lane_beats.size()==4)
+		return
 	if v==g.eve.scissors:
 		if second:tap(KEY_F)
 		else:
@@ -1255,7 +1283,7 @@ func interact(id):
 				assert(first_marks!=original)
 			tap(KEY_E)
 			continue
-		if g.ui.final or g.ui.caption=="": return
+		if g.ui.home.tail or g.ui.final or g.ui.caption=="": return
 		if g.ui.options.size()>0:
 			assert(g.ui.options.size()==2)
 			if proof:picked[g.ui.history.size()]=g.ui.options.duplicate()

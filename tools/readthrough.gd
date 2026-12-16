@@ -1,5 +1,5 @@
 extends SceneTree
-# Build a self-contained reading copy from the four fresh QA histories.
+# Build a self-contained reading copy from fresh school and family QA histories.
 # The package carries no manuscript, editor or HTML. Only the test driver
 # prints marked rows and only with the explicit read-through option.
 const Book=preload("res://scripts/chapters/timetable.gd")
@@ -9,7 +9,8 @@ const Note=preload("res://scripts/chapters/paper_trail.gd")
 const Catalog=preload("res://tools/manifest.gd")
 const Ending=preload("res://scripts/play/memory.gd")
 const OUT="res://build/AfterClass-v%s-Readthrough.html"
-const PAGES=["first","first-back","second","second-back"]
+const PAGES=["first","first-back","second","second-back","river-give","river-wait"]
+const FAMILY=preload("res://scripts/chapters/byway.gd")
 const BEGIN="READ_ROWS "
 const END="READ_END "
 var origin=preload("res://tools/line_index.gd").new()
@@ -55,7 +56,7 @@ func sections():
 		result.append(section)
 	return result
 
-func unpack_log(file):
+func unpack_log(file,name):
 	var page=[]
 	var meta={}
 	var doc=FileAccess.open(file,FileAccess.READ)
@@ -91,7 +92,14 @@ func unpack_log(file):
 		origin.index(row)
 		by_id[id].append(line)
 	require(meta.get("choices")==choices,"choice count in "+file)
-	require(meta.get("title")==Ending.ending(meta.heard,meta.truth),"wrong title in "+file)
+	if name.begins_with("river-"):
+		var answer=name.trim_prefix("river-")
+		require(meta.get("family")==true and meta.flags.get("lane_reply")==answer and meta.flags.get("lane_round")==true,"wrong trip "+file)
+		require(meta.get("title")==("敲糖盘" if answer=="wait" else "举听筒"),"wrong family title "+file)
+		require(meta.pages==FAMILY.ENTRIES,"lost a family stop in "+file)
+		require(not people.has("校内广播"),"school announcement escaped into family route "+file)
+	else:
+		require(meta.get("family",false)==false and meta.get("title")==Ending.ending(meta.heard,meta.truth),"wrong title in "+file)
 	meta.content=by_id
 	meta.order=order
 	meta.people=people
@@ -112,12 +120,13 @@ func _initialize():
 	var all_pages={}
 	var appeared={}
 	for name in PAGES:
-		var trace=unpack_log("res://.test/"+args[0]+"/"+name+".log")
+		var trace=unpack_log("res://.test/"+args[0]+"/"+name+".log",name)
 		if failed:break
 		require(not titles.has(trace.title),"duplicate ending")
 		titles[trace.title]=true
 		reads.append(trace)
-		for id in trace.pages:all_pages[id]=true
+		if not name.begins_with("river-"):
+			for id in trace.pages:all_pages[id]=true
 		for id in trace.order:appeared[id]=true
 	if failed:
 		quit(2)
@@ -131,7 +140,7 @@ func _initialize():
 	if failed:
 		quit(2)
 		return
-	var data={"version":Catalog.VERSION,"book":blocks,"scans":reads,"source":origin.used,"kind":origin.detail,"forms":origin.count,"count":total,"exact":found}
+	var data={"version":Catalog.VERSION,"book":blocks,"scans":reads,"replies":origin.replies,"source":origin.used,"kind":origin.detail,"forms":origin.count,"count":total,"exact":found}
 	var clean=JSON.stringify(data).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
 	var out=OUT%Catalog.VERSION
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build"))
