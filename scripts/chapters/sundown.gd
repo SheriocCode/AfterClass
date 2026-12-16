@@ -4,7 +4,7 @@ extends RefCounted
 const Table=preload("res://scripts/world/after_sun.gd")
 const P=preload("res://scripts/world/bean_walk.gd").P
 const TARGETS={
-	"homebus":[P+Vector3(-2.713,2.14,14.586),"坐上回县城的班车","过桥，找车前的黄字。上车前还能回院子，也能去河边。",3.218],
+	"homebus":[P+Vector3(-2.713,2.14,14.586),"坐上回县城的班车","过桥，找车前的黄字。长凳上有行李，翻翻还能回镇上、过会或去后山。",3.218],
 	"husk_seeds":[P+Table.CENTRE,"和小满抠葵花籽","",1.879],
 	"husk_pipe":[P+Vector3(-3.373,.408,-7.951),"听听卸下来的烟囱","",2.108],
 	"husk_grate":[P+Table.HEARTH,"挨着炉子闻一闻","",1.844],

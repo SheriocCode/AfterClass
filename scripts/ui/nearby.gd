@@ -37,7 +37,7 @@ const TITLES={
 	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
 	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
 	"shade_deck":"躺椅上的半副牌","shade_cards":"抽对儿","shade_switch":"电灯拉绳","shade_radio":"收音机","shade_husk":"一把瓜子","shade_bean":"炒大豆","shade_tile":"挂历","shade_grain":"纸箱子","shade_water":"水桶里的夜空","shade_wind":"蒲扇","shade_doze":"折起来的报纸","shade_cot":"凉床上看天","shade_mat":"苇席上的线","shade_exit":"推门回到下午",
-	"homebus":"回县城的班车","husk_seeds":"葵花盘","husk_pipe":"黑烟囱","husk_grate":"八宝粥","husk_sheet":"旧报纸","husk_dial":"拨盘电话","husk_heads":"向日葵","husk_step":"门口","husk_crate":"一筐杏","husk_ledge":"桥下的石头",
+	"homebus":"回县城的班车","husk_bench":"长凳上的三样东西","husk_seeds":"葵花盘","husk_pipe":"黑烟囱","husk_grate":"八宝粥","husk_sheet":"旧报纸","husk_dial":"拨盘电话","husk_heads":"向日葵","husk_step":"门口","husk_crate":"一筐杏","husk_ledge":"桥下的石头",
 	"oldfair":"红提篮","fair_rope":"半截绳","fair_hang":"桥沿儿","fair_sugar":"罐头","fair_buns":"馍馍","fair_red":"黄布条","fair_shoes":"布鞋","fair_cane":"拐棍","fair_kite":"风筝","fair_pole":"扁担","fair_gate":"灯笼","fair_sand":"沙鼎","fair_tree":"树杈","fair_light":"盒盖","fair_millet":"小米","fair_seat":"垫子",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
 	"field_gap":"墙上的豁口","field_wind":"风过山坡","field_roofs":"看一眼山下","field_moss":"绿苔","field_glass":"玻璃杯","field_fruit":"爸爸的橘子","field_bough":"老树",
@@ -615,6 +615,9 @@ func village(g):
 	if g.phase=="homebus":
 		box(-3.244,-7.889,1.032,2.601,Wall,.123)
 		box(-5.779,14.573,5.991,2.388,Wall,.158)
+		box(-2.31,10.714,.526,1.844,Wall,.188)
+		stroke(-2.58,10.728,-6.381,9.858,Fog)
+		text("长 凳",-8.59,9.213)
 		for j in 4:box(-4.339-j*1.065,15.283,.75,.5,Graphite,.251)
 		text("班 车",-5.767,14.45)
 	if g.phase not in ["hill","homebus"]:return
@@ -669,7 +672,8 @@ func enter(g):
 				if g.north.running and not g.west.active and g.north.land.Blue.inside(g.player.position) and not id.begins_with("tile_") and id not in ["screen_door","shade_tile","shade_grain"]:continue
 				var obj=g.spots[id]
 				if obj[1]=="":continue
-				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",obj[1])
+				var note=g.parcels.ACTION[id] if id==g.read.get("husk_again","") else obj[1]
+				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",note)
 	if g.phase=="longstreet" and not g.west.active and fixed.y>6.219:
 		var back=[]
 		var front=[]

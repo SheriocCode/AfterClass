@@ -118,6 +118,11 @@ static func make(r):
 	if r.has("husk_word"):lines.append("她说明年去她姥姥家，跟我借两节电池。" if r.husk_word=="next" else "明天，睛。后来她给我在手背上又写了一遍。")
 	spread(out,"cool","借来的一夜","门里",lines,"daybreak" if r.has("husk_watch") else "cards","门一推，还是五点十七。" if r.has("husk_evening") else "门没开，客车就还没来。")
 	lines=[]
+	for stop in r.get("husk_stories",[]):
+		lines.append({"oldfair":"手里的红提篮一沉，低头一看，胳膊已经伸进来了。","longstreet":"小满叫我伸根手指，给那包月饼重新捆一道线。","backhill":"衬里缝的扣子。那行针脚是我爸的。"}[stop])
+	if r.get("husk_stories",[]).size()==3:lines.append("只给她留下根小拇指。")
+	spread(out,"seat","过了桥先坐坐","行李",lines,"parcel","我讲到哪儿，她就把哪一样往腿上挪。")
+	lines=[]
 	if r.has("husk_grate"):lines.append("炉圈上那半个馍，还替姑姑留着。")
 	if r.has("husk_ledge"):lines.append("从这块石头到那块，小时候得用两步。")
 	if r.has("husk_pipe"):lines.append("透过拐弯的炉筒子，瞅见一只眼睛。")

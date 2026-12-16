@@ -582,6 +582,16 @@ const FAMILY=[
 			"when":"town_breeze","echo":"黄黄等在了桥那头。",
 			"script":"play/slipstream","qa":"tailboard",
 			"later":"自己举着，递一只给小满，或只坐车。回到村里看桥，返校后她还会借那两个圈。"
+		},
+		{
+			"id":"parcel","entry":"homebus","spot":"husk_bench","where":"班车前的长凳",
+			"by":"陈小满","title":"还落下什么了",
+			"voice":["你慢慢讲。","车门一响，我就跑过去占两个座。"],
+			"find":"从河这边过桥，往右看，站牌下头有张凳子。",
+			"hands":["左右挑行李，空格转，E 再去一趟，X 放回。","摸红提篮、找三轮或取外套，都回到桥头。"],
+			"when":"husk_stories","echo":"她还在等我讲下一件。",
+			"script":"play/pick_luggage","qa":"parcels",
+			"later":"可以回过会、镇上、后山。原路折回来，已完成的事和一半的游戏仍在这趟里。三件行李都拿起来过，她会问远然再借根小拇指。"
 		}
 	]},
 	{"name":"桥下与坡上","notes":[

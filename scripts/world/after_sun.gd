@@ -12,6 +12,7 @@ var root
 var parts={}
 var block=[]
 var shells=[]
+var bench=preload("res://scripts/play/pick_luggage.gd").new()
 var raised=[]
 var loose=[]
 var coals
@@ -35,6 +36,7 @@ func build(g,v):
 	root=w.load_set("Husk08")
 	v.root.add_child(root)
 	for obj in root.find_children("*","MeshInstance3D",true,false):parts[obj.name]=obj
+	bench.load_bench(w,self,v)
 	for name in ["HuskBrown0","HuskBrown1","HuskBrown2"]:
 		var model=parts[name]
 		model.hide()
@@ -126,6 +128,7 @@ func coach_visible(on):
 
 func enter(g,v):
 	build(g,v)
+	bench.reset()
 	coach_visible(false)
 	root.show()
 	for obj in block:obj.set_deferred("disabled",false)

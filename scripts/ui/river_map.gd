@@ -253,6 +253,7 @@ func travel(g,id):
 	next.ui.sleeve.attach(next.saves)
 	var july=id=="village" and "village" not in memory.get("lane_visits",[])
 	var data=resume.duplicate(true) if resume else next.saves.snapshot(next)
+	if data.id!=id:data.read.erase("husk_again")
 	data.id=id
 	if july:
 		next.saves.restore_data(next,data,false,false)

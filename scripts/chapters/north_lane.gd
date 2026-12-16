@@ -168,7 +168,7 @@ func enter(g,id):
 	for j in 3:games.hose.patch[j].visible=(g.read.get("north_water",0)&(1<<j))!=0
 	sounds.enter(g)
 	skip_tips=2.434
-	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段","homebus":"院里有个葵花盘。躺椅上摊着半副牌。车在桥对面。"}[id],5.871)
+	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段","homebus":"院里有葵花盘和半副牌。过桥看长凳上的行李，还能折回三处。"}[id],5.871)
 	if id=="homebus":g.late_summer.land.lay_out(g)
 
 func leave(g):

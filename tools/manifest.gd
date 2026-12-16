@@ -27,6 +27,7 @@ const ROOMS={
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
 	"Bleachers06":["sports","西看台、跑道、铁路线和两架纸飞机","world/sports_day"],
 	"CoolNight08":["cool_night","夏夜小桌、竹凉床、灯绳、扑克牌与收音机","world/july_lamp"],
+	"ParcelSeat08":["waiting_stool","桥头长凳、红提篮、油纸包、父亲的外套与袖扣","play/pick_luggage"],
 	"Husk08":["sunflower_supper","赶车前的院子、葵花盘、黑炉灶、搪瓷盆与一筐杏","world/after_sun"],
 	"BlueRoom08":["blue_kitchen","北屋和西间、炕、蒸碗、缸底钢镚儿、门帘和风扇","world/blue_room"],
 	"Garden08":["riverside_beds","河岸菜畦、三行蔬菜、牵牛花、果篮和狗窝","world/bean_walk"],
