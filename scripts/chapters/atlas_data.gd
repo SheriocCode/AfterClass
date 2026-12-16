@@ -69,9 +69,38 @@ const THREAD=[
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
-	["李佳","没署名","duty terminal rank monday exhibit camera blackrag"],
+	["李佳","没署名","duty terminal breakfast rank monday exhibit camera blackrag",{"breakfast":"paw","duty":"byline"}],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
-	["小时候","过了桥","stop blink terminal player roll snowcut watchdesk village apricot lastdesk"]]
+	["小时候","过了桥","stop blink terminal player roll snowcut watchdesk village apricot lastdesk"],
+	["小满妈妈","领她下班","snack podium window return noontable watchdesk goodbye reopen",{"noontable":"beads"}],
+	["食堂的猫","我的理想","duty breakfast rank snack lastdesk",{"duty":"byline","breakfast":"paw"}]]
+
+# In a long thread only, write a short label on the line. The full words
+# can still be read at the top, next to the exact time and chapter.
+const SHORT={
+	"dub":"音像店","noontable":"第五只碗","village":"一起回村","dorm":"纸影戏",
+	"stand":"纸飞机","goodbye":"旧书摊","snowcut":"剪窗花","terminal":"十七号机",
+	"palace":"画室","reopen":"北窗","breakfast":"食堂","lastdesk":"空教室",
+	"player":"旧磁带","apricot":"北巷","raincheck":"等雨停","bags":"熄灯前"}
+
+# A character may remember the same place for another reason.
+const ANGLE={
+	"小满妈妈":{
+		"snack":"谁的报名表上有个小手印？",
+		"podium":"停电那天，是谁给楼梯照的亮？",
+		"window":"家长走到窗前，先往哪儿看？",
+		"return":"袖口少的那颗扣子，丢在哪里？",
+		"noontable":"她给四个孩子盛饭。多出来的那只碗呢？",
+		"watchdesk":"下了工，能不能正赶上开饭？",
+		"goodbye":"搬画夹这件事，她要自己去。",
+		"reopen":"吴秋兰的账底下，谁还欠着一顿饭？"},
+	"食堂的猫":{
+		"duty":"上面要写作者。它连个名字都没有。",
+		"breakfast":"三号窗口，今天有人给它发稿费。",
+		"rank":"叫到三十七名的时候，你还记得我的名字吗？",
+		"snack":"这儿还多一条鱼，留给谁呢？",
+		"lastdesk":"旧教室的后墙根。那只箱子里还有声音吗？"}}
+
 
 # Defaults only hint at the loose end, and never assert a choice that wasn't made.
 const QUESTION={

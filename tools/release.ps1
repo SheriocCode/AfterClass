@@ -189,7 +189,7 @@ Invoke-GodotCheck 'copy' ($head + @('1250','--script','res://tests/walk_form.gd'
 Invoke-GodotCheck 'slips' ($head + @('4600','--script','res://tests/invitations.gd','--','--west')) @('SLIP_WALK_PASS',"INVITATIONS_PASS $($stats.invites) notes, $($stats.spots) spots") -Source
 Invoke-GodotCheck 'personal' ($head + @('1100','--script','res://tests/personal.gd','--','--west')) @('MAP_CLIP_PASS') -Source
 Invoke-GodotCheck 'map-ink' ($head + @('1250','--script','res://tests/map_ink.gd','--','--west')) @('MAP_INK_PASS') -Source
-Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @("THREADS_PASS $($stats.people)\b")
+Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @("ATLAS_CROSS_LINKS $($stats.invites)\b","THREADS_PASS $($stats.people)\b")
 Invoke-GodotCheck 'west' ($head + @('6500','--script','res://tests/west_walk.gd','--','--west')) @('WEST_ALL_OK')
 Invoke-GodotCheck 'title' @('--quit-after','95','--','--photos') @('LINE7_OK','EAST_GATE_OK','OpenGL')
 Write-Host "BUILD_CHECKED $folder"

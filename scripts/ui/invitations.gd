@@ -60,7 +60,7 @@ func reachable(g,p,offered):
 	if p.spot in ["sunshower","shells"]:return g.north.running and g.north.land.unlocked
 	return p.spot in offered
 
-func open(g,a):
+func open(g,a,wanted=""):
 	active=true
 	changed_at=a.time
 	available.clear()
@@ -92,6 +92,13 @@ func open(g,a):
 					group=i
 					leaf=j
 		source=scope
+	if wanted!="":
+		for i in Trail.PILES.size():
+			var batch=Trail.PILES[i].notes
+			for j in batch.size():
+				if batch[j].id==wanted:
+					group=i
+					leaf=j
 	g.ui.journal.rustle()
 
 func lead(g,id,from_backup=false):

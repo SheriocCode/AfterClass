@@ -20,6 +20,7 @@ var county=preload("res://scripts/ui/county.gd").new()
 var ink=preload("res://scripts/ui/map_ink.gd").new()
 const PERSON=Rect2(539,22,213,67)
 const CHAPTER=Rect2(333,22,184,67)
+var slips=preload("res://scripts/ui/route_paper.gd").new()
 var invites=preload("res://scripts/ui/invitations.gd").new()
 const CLOSE=Rect2(1211,680,245,80)
 const ENTER=Rect2(1120,568,287,106)
@@ -61,6 +62,7 @@ var mode=0
 var time=0.
 
 func sync(g):
+	slips.clear()
 	ink.reset()
 	invites.reset()
 	near.active=false
@@ -123,12 +125,10 @@ func open(g,plan=false):
 # A checkpoint may sit between two named stops. Keep the exact page for
 # the town drawing and fold it back onto the preceding chapter stop.
 func nearest_stop(u,id):
+	var target=ThreadBook.stop_for(id)
 	var list=stops(u)
-	var chapter=ThreadBook.root_of(id)
-	if list.is_empty() or chapter!=u.leaf or chapter<0:return 0
-	var order=Book.CHAPTERS[chapter].split(" ")
-	for j in range(list.size()-1,-1,-1):
-		if order.find(list[j][0])<=order.find(id):return j
+	for i in list.size():
+		if list[i][0]==target:return i
 	return 0
 
 func close(g):
@@ -155,21 +155,25 @@ func stops(u):
 	if u.leaf>=STOPS.size():return []
 	return STOPS[u.leaf]
 
+func span_size(total):
+	return total if total<=4 else ceili(total*.5)
+
 func knot(i,total):
-	var count=total if total<=4 else ceili(total*.5)
+	var count=span_size(total)
 	var later=i>=count
 	var places=count if not later else total-count
 	var j=i if not later else total-1-i
-	var span=minf(840.,(places-1)*378.)
+	var span=minf(863.,(places-1)*377.)
 	var dx=0. if places<=1 else span*j/(places-1)-span*.5
-	var y=336.
-	if total>=5:y=423. if later else 251.
-	var noise=[0.,-43.,24.,-19.,-18.,22.,-16.,21.,-22.,26.]
-	return Vector2(571.+dx,y+noise[i%noise.size()])
+	var y=317.
+	if total>=5:y=394. if later else 246.
+	var noise=[11.,-12.,18.,-2.,-13.,16.,-7.,6.,-13.,12.,-19.,4.,-4.,13.]
+	return Vector2(548.+dx,y+noise[i%noise.size()]*(1.38 if total<=4 else 1.))
 
 func row(i,total=4):
-	var w=clampf(845./maxi(1,ceili(total*.5)-1 if total>=5 else total-1)-7.,139.,239.)
-	return Rect2(knot(i,total)-Vector2(w*.5,56),Vector2(w,103))
+	var slots=span_size(total)
+	var w=clampf(863./maxi(1,slots-1)-6.,101.,242.)
+	return Rect2(knot(i,total)-Vector2(w*.5,55),Vector2(w,102))
 
 func act(g):
 	var u=g.ui
@@ -208,6 +212,7 @@ func page(g,n):
 			point=county.current
 	var from_town=county.active
 	var from_here=near.active
+	var from_people=thread
 	campus=n==2
 	thread=n==1
 	county.active=n==3
@@ -217,7 +222,17 @@ func page(g,n):
 	elif county.active:
 		ink.prepare(g,now)
 		county.enter(self,point)
-	elif n==0 and point!="west" and (from_town or from_here):
+	elif thread and point!="west" and point!="" and (not g.ui.title or point!="stop"):
+		# Keep the moment under the pencil when turning the page.
+		var people=ThreadBook.THREAD
+		for j in people.size():
+			var i=posmod(who+j,people.size())
+			var place=people[i][2].split(" ").find(point)
+			if place>=0:
+				who=i
+				branch=place
+				break
+	elif n==0 and point!="west" and (from_town or from_here or from_people):
 		g.ui.leaf=maxi(0,ThreadBook.root_of(point))
 		branch=nearest_stop(g.ui,point)
 	g.ui.journal.rustle()
@@ -271,7 +286,7 @@ func input(g,ev,k,click):
 		ink.input(g,self,ev,k,click)
 		return
 	if k==KEY_V or click and invites.OPEN.has_point(takeoff(u).affine_inverse()*ev.position):
-		invites.open(g,self)
+		invites.open(g,self,slips.select(u,self))
 		return
 	if county.active and not u.title and (k==KEY_Z or click and ink.OPEN.has_point(takeoff(u).affine_inverse()*ev.position)):
 		ink.enter(g,self)
@@ -309,6 +324,7 @@ func input(g,ev,k,click):
 	if k in [KEY_F,KEY_Q,KEY_TAB]:
 		page(g,(0 if thread else 1) if k==KEY_TAB else (0 if campus else 2))
 		return
+	if slips.input(g,self,ev,k,click):return
 	var local=k in [KEY_W,KEY_S,KEY_UP,KEY_DOWN]
 	var choices=stops(u)
 	var total=ThreadBook.THREAD.size() if thread else PATH.size()
@@ -490,14 +506,14 @@ func detail(u,id,n):
 		if now.has("ferry_port"):parts=["船停在桥底下。" if now.ferry_port=="bridge" else "船到了他家门口。"]
 	var forks=ThreadBook.forks(id,now)
 	if not forks.is_empty():
-		var foot=Vector2(128,626)
+		var foot=Vector2(72,619)
 		mark(u,"那天",foot,21,FAR)
 		var pitch=Vector2(121,0)
 		for j in 2:
 			var point=foot+pitch+Vector2(0,j*38-29)
 			strand(u,foot+Vector2(62,-6),point,Color(LIT,.74) if j==0 else Color(FAR,.53))
 			mark(u,("我记得    " if j==0 else "要是        ")+forks[j],point+Vector2(14,9),23,LIT if j==0 else FAR,0,379)
-	elif parts.size()>0:mark(u,parts[0],Vector2(129,625),24,Color("bfcebe"),0,613)
+	elif parts.size()>0:mark(u,parts[0],Vector2(73,617),24,Color("bfcebe"),0,613)
 
 func route(u):
 	path_index(u)
@@ -515,15 +531,20 @@ func route(u):
 	var chapter=Book.CONTENTS[n][2]
 	var title=ThreadBook.THREAD[who][1] if thread else chapter
 	u.draw_set_transform_matrix(stub(u))
-	mark(u,title,Vector2(120,143),39,MILK)
-	mark(u,chapter+"    "+year if thread else year,Vector2(990,138),23,FAR,2,478,d.narrow)
-	var last=knot(0,total)-Vector2(107,33)
+	var point=Vector2(73,144)
+	mark(u,title,point,39,MILK,0,312)
+	var name_now=choices[branch][1]
+	if name_now.contains(" · ") and name_now.get_slice(" · ",0)==year.get_slice(" · ",0):
+		name_now=name_now.get_slice(" · ",1)
+	var context=(chapter+"   /   " if thread else "")+year+"     "+name_now
+	mark(u,context,Vector2(1042,141),23,FAR,2,651)
+	var last=knot(0,total)-Vector2(76,23)
 	var pivot=ceili(total*.5)
 	for j in total+1:
-		var pos=knot(j,total) if j<total else (last+Vector2(-86,31) if total>=5 else last+Vector2(106,-24))
-		var tint=Color(LIT,.67) if j>0 and j<=branch else Color(FAR,.41)
-		if j in [0,total]:tint=Color(FAR,.242)
-		strand(u,last,pos,tint,18. if j%2==0 else -15.,j==pivot and total>=5)
+		var pos=knot(j,total) if j<total else (last+Vector2(-62,18) if total>=5 else last+Vector2(73,-12))
+		var tint=Color(LIT,.657) if j>0 and j<=branch else Color(FAR,.447)
+		if j in [0,total]:tint=Color(FAR,.252)
+		strand(u,last,pos,tint,9. if j%2==0 else -8.,j==pivot and total>=5)
 		last=pos
 	for j in total:
 		var pos=knot(j,total)
@@ -531,24 +552,29 @@ func route(u):
 		var active=j==branch
 		var seen=now.has(at) or at in saved
 		var name=choices[j][1]
+		if total>8:name=ThreadBook.Atlas.SHORT.get(at,name)
 		var width=row(j,total).size.x
 		var fork=not ThreadBook.forks(at,now).is_empty()
 		if fork:
-			var off=Vector2(54,32)
-			strand(u,pos,pos+off,Color("d3bf9285"),13.)
-			u.draw_circle(pos+off,2.7,LIT,true,-1,true)
+			var off=Vector2(46,34)
+			strand(u,pos,pos+off,Color("d3bf928c"),9.)
+			u.draw_circle(pos+off,2.55,LIT,true,-1,true)
 		station(u,pos,active,seen)
-		bookmark(u,pos+Vector2(23,6),at)
-		mark(u,name,pos-Vector2(0,29),29 if active else 24,LIT if active else MILK,1,width)
-		if at==here:mark(u,"此刻",pos+Vector2(-6,36),19,LIT,1)
+		bookmark(u,pos+Vector2(17,10),at)
+		mark(u,name,pos-Vector2(0,27),29 if active else 24,LIT if active else MILK,1,width-4)
+		if at==here:mark(u,"此刻",pos+Vector2(-9,41),19,LIT,1)
 		var obj=county.KEEPS.get(at,"")
-		if obj!="" and (active or seen):
-			var point=pos+Vector2(-46 if at==here else -21,25 if at==here else 31)
-			county.Hatch.mark(u,obj,point,LIT if active else Color(FAR,.736),.644 if active else .539,-.186+.091*(j%3))
+		if obj!="" and (active or seen or total<=4):
+			var offset=Vector2(-49 if at==here else -17,27 if at==here else 35)
+			county.Hatch.mark(u,obj,pos+offset,LIT if active else (Color(FAR,.778) if seen else Color(FAR,.395)),.678 if active else .553,-.181+.091*(j%3))
 	var words=ThreadBook.QUESTION.get(id,Book.INSERT[n][1])
-	mark(u,words,Vector2(127,554),28,MILK,0,850)
+	if thread:
+		var character=ThreadBook.THREAD[who][0]
+		words=ThreadBook.Atlas.ANGLE.get(character,{}).get(id,words)
+	mark(u,words,Vector2(72,535),28,MILK,0,539 if slips.select(u,self)!="" else 920)
 	detail(u,id,n)
 	u.draw_set_transform_matrix(takeoff(u))
+	slips.draw(u,self)
 
 func floor_plan(u):
 	var d=u.press

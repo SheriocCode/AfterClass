@@ -10,6 +10,16 @@ static func root_of(key):
 		if key in Book.CHAPTERS[j].split(" "):return j
 	return -1
 
+static func stop_for(key):
+	var n=root_of(key)
+	if n<0:return ""
+	var order=Book.CHAPTERS[n].split(" ")
+	var i=order.find(key)
+	for j in range(Book.STOPS[n].size()-1,-1,-1):
+		var id=Book.STOPS[n][j][0]
+		if order.find(id)<=i:return id
+	return ""
+
 static func title(key):
 	for link in Book.STOPS[root_of(key)]:
 		if link[0]==key:return link[1]
@@ -23,6 +33,17 @@ static func entries(who):
 # A player's own words, not a progress grade. The second line is the untravelled fork.
 static func forks(key,r):
 	match key:
+		"breakfast":
+			if r.has("paw_mark"):
+				return [["爪子按在我这栏。","旁边还有两个空。"],["小满替它拿了稿费。","给它自己签呢？"],["它亲自领走了。","签个同桌的名？"]][r.paw_mark]
+			if r.has("breakfast"):return ["铃响前回了班。","去柱子底下看看。"]
+		"podium":
+			var light=preload("res://scripts/play/mirror_path.gd")
+			var n=light.picked(r)
+			if n>=0:return ["灯光停在"+light.SIGN[light.LAST][n]+"。","再借她一扇窗。"]
+		"eaves":
+			if r.has("rain_reply"):
+				return ["我去门口等她。","把照片寄过去。"] if r.rain_reply=="meet" else ["投进了邮筒。","亲手交给她。"]
 		"terminal","send_17":
 			match preload("res://scripts/play/two_doors.gd").screen(r):
 				"private":return ["她把软盘塞进我袖口。","要是陪她站上去呢？"]
@@ -41,6 +62,9 @@ static func forks(key,r):
 			var marks=work.marks(r)
 			if marks.size():return [marks[0]+"。","想改还有时间。"]
 		"duty":
+			if r.has("fish_by"):
+				var name=preload("res://scripts/play/grid_fish.gd").title(r)
+				return ["我俩留了个空。","陪她下一盘。"] if name=="" else ["猫叫"+name+"。","留给它自己签？"]
 			if r.has("pouch_way"):
 				var hidden=preload("res://scripts/play/waybill.gd").hidden(r.pouch_way)
 				return ["有一段路没印上。","留在底联上。"] if hidden!=-1 else ["学校收走了底联。","抽开那张蓝纸。"]

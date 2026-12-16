@@ -1,11 +1,11 @@
 extends RefCounted
 # Each little flipbook is drawn in blue pen on a 370 × 144 margin.
 # No bitmap sheets. The red stroke marks the part the player can move.
-const I=Color("334f6b")
-const L=Color("47637aba")
-const R=Color("984e40")
-const P=Color("7e745a95")
-const T=Color("4c6a64")
+var I=Color("334f6b")
+var L=Color("47637aba")
+var R=Color("984e40")
+var P=Color("7e745a95")
+var T=Color("4c6a64")
 var u
 var at
 var t=.0
@@ -504,6 +504,16 @@ func sheet(id):
 			line([55,84,108,83,166,86,244,82,216,86],R)
 			var x=259+lean*16
 			line([x,32,x+31,19,x+59,82,x+29,97,x,32,x+31,96,x+26,100,x-6,38,x,32],T,2.44)
+
+func chalk(canvas,id,base,when,offset,amount):
+	u=canvas
+	t=when
+	lean=sin(t*1.61)
+	at=base*Transform2D(-.067,Vector2.ONE*amount,.0,offset)
+	u.draw_set_transform_matrix(at)
+	sheet(id)
+	u.draw_set_transform_matrix(base)
+	u=null
 
 func draw(canvas,id,base,when):
 	u=canvas

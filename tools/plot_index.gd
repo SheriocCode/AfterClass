@@ -158,11 +158,24 @@ func check_data(s):
 		require(gear.has(id),"Missing pocket list "+id)
 	for id in Atlas.QUESTION:require(Book.PAGES.has(id) or id=="stop","Unreachable map question "+id)
 	for id in Book.PAGES:require(Atlas.QUESTION.has(id),"Missing map question "+id)
+	var cast={}
+	var slips=preload("res://scripts/chapters/paper_trail.gd")
+	var guide=preload("res://scripts/ui/threads.gd")
+	for id in Atlas.SHORT:require(Atlas.QUESTION.has(id) and Atlas.SHORT[id]!="","Unused short label "+id)
 	for person in Atlas.THREAD:
+		require(not cast.has(person[0]),"Repeated map name "+person[0])
+		cast[person[0]]=true
 		var links={}
 		for key in person[2].split(" ",false):
 			require(not links.has(key) and Atlas.QUESTION.has(key),"Unknown or duplicate scene on "+person[0]+" / "+key)
 			links[key]=true
+		if person.size()>3:
+			for id in person[3]:
+				var note=slips.find(person[3][id])
+				require(links.has(id) and not note.is_empty() and (note.entry==id or guide.stop_for(note.entry)==id),"Misplaced invitation on "+person[0]+" / "+id)
+		for id in Atlas.ANGLE.get(person[0],{}):
+			require(links.has(id),"Unused question on "+person[0]+" / "+id)
+	for name in Atlas.ANGLE:require(cast.has(name),"Unlisted reader "+name)
 	for id in s.points:
 		var p=s.points[id]
 		require(p.size()==4 and p[0] is Vector3 and p[0].is_finite() and p[1] is String and p[2] is String and (p[3]>0 or (id in Book.RIDING and p[3]==0 and not p[2].is_empty())),"Invalid spot "+id)
