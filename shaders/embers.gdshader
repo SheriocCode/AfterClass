@@ -5,6 +5,8 @@ uniform float seconds;
 varying float warmth;
 varying float life;
 void vertex(){
+	// A flake occupies the same solid angle from either side of the fire.
+	MODELVIEW_MATRIX=VIEW_MATRIX*mat4(INV_VIEW_MATRIX[0],INV_VIEW_MATRIX[1],INV_VIEW_MATRIX[2],MODEL_MATRIX[3]);
 	vec3 p=VERTEX;
 	vec3 seed=INSTANCE_CUSTOM.rgb;
 	float t=fract(seed.r+seconds*(.413+.574*seed.g));
@@ -23,7 +25,9 @@ void vertex(){
 		p.y+=1.47*t;
 		p.x+=.413*t*t*(seed.b-.5);
 	}else{
-		p.x+=.065*sin(8.*seconds+seed.g*19.)*(1.-UV.y);
+		p.x*=.642+seed.g*.827;
+		p.y*=.617+.664*sin(t*3.14159)+.353*seed.r;
+		p.x+=.057*sin(6.*seconds+seed.g*19.)*(1.-UV.y);
 		p.y+=.236+sin(6.*t)*.043+.127*seed.b;
 	}
 	VERTEX=p;
@@ -39,10 +43,11 @@ void fragment(){
 		ALPHA=.657*(1.-smoothstep(.07,.923,dot(r,r)))*opacity;
 	}else if(kind==2){
 		ALBEDO=mix(vec3(1.,.34,.056),vec3(.981,.728,.367),warmth);
-		ALPHA=.925*opacity;
+		ALPHA=.839*opacity*(1.-smoothstep(.11,1.,dot(r,r)));
 	}else{
-		r.x*=2.34-.94*r.y;
+		r.x+=sin(7.94*r.y-5.*seconds+warmth*22.)*.176*(1.-r.y);
+		r.x*=1.773-.573*r.y;
 		ALBEDO=mix(vec3(.851,.073,.016),vec3(1.,.521,.077),smoothstep(-.7,.61,r.y));
-		ALPHA=.933*(1.-smoothstep(.23,1.,dot(r,r)))*(.61+.39*opacity);
+		ALPHA=.721*(1.-smoothstep(.082,.997,dot(r,r)))*(.117+.883*opacity);
 	}
 }

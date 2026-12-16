@@ -64,6 +64,9 @@ func open(g):
 		stamp="二〇〇六年   六月"
 		note="等一会儿" if not u.title and u.caption=="" else note
 		if not u.title:admission="下回来的时候，站牌得往西挪一挪。" if g.read.has("notice") else ""
+	elif g.phase in ["northyard","yardmeal"]:
+		admission="院里的旺火亮到初一早上。" if g.phase=="yardmeal" else "春联卷在一起，有记号的朝外。"
+		if u.caption=="":note="北巷十二号    ·    院子里"
 	elif g.phase in ["snowcut","nightline","firelight"]:
 		admission="三十八号，电话能打通吗？" if g.read.has("eve_paper") else "最后一点糨糊，给我留着。"
 		if u.caption=="":note="看看剪出了几瓣" if u.game==g.eve.scissors else "除夕，北巷十二号"

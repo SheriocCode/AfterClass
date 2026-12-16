@@ -27,6 +27,9 @@ const TITLES={
 	"study":"小满对面的画架","extension":"绿电话","slip":"桌上的便签","tin":"铁盒","father":"等在车棚的人",
 	"invite":"栏杆边的小满","theatre":"床单后面的电影","griddle":"左边窗口","millet":"右边窗口","tofu":"中间窗口",
 	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
+	"northyard":"进堂屋","yardmeal":"回屋守岁","yard_again":"回院里","yard_gate":"门上的对联","yard_pot":"糨糊锅","yard_mittens":"冻手套",
+	"yard_man":"堆雪人","yard_play":"打雪仗","yard_coal":"搭旺火","yard_shovel":"铁锹","yard_roof":"冰溜子","yard_tree":"杏树","yard_grandpa":"量个头",
+	"yard_cob":"黄棋子","yard_stew":"大烩菜","yard_juice":"沙棘汁","yard_bright":"烘手","yard_shadow":"爷爷背上","yard_number":"门牌","yard_supper":"屋里说话声",
 	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
 	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
@@ -330,6 +333,18 @@ func room_plan(g):
 			stroke(2.26,-3.143,3.291,-3.143,Back,5.)
 			text("早 市",-1.03,-3.573)
 			text("厨房",.0,3.558)
+		"northyard","yardmeal":
+			anchor=Vector2(g.eve.HERE.x,.0)
+			paper(-8.801,-10.373,17.596,8.919)
+			box(0.,-6.035,15.571,6.939,Wall)
+			box(-4.125,-9.042,2.36,.521,Graphite,.21)
+			box(2.207,-2.606,1.734,.54,Wall,.14)
+			for i in 11:box(-.445+i*.032,-2.983-i*.56,.681,.516,Graphite,.126)
+			for v in [[-2.178,-4.53,.538,.526],[4.391,-7.826,.473,.516],[-5.038,-6.18,.241,.267],[-6.16,-8.501,1.372,.649],[-5.221,-3.472,2.323,.9],[1.136,-5.269,1.032,1.004],[6.049,-7.601,2.743,.854]]:
+				box(v[0],v[1],v[2],v[3],Sage,.237)
+			text("堂 屋",2.079,-1.869)
+			text("北 巷",-4.49,-9.773)
+			text("积 雪",5.786,-6.439)
 		"snowcut","nightline","firelight":
 			anchor=Vector2(g.eve.HERE.x,.0)
 			paper(-3.73,-3.047,7.46,6.094)

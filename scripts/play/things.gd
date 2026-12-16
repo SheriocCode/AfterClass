@@ -39,7 +39,7 @@ const DAYS=[
 	["return tin peel exit","Sugar Daily Tape"],
 	["father saddle gate","Sugar Daily"],
 	["monday","Rubber Pen Daily"],
-	["snowcut nightline firelight","Sugar Note Stub"],
+	["northyard snowcut nightline firelight yardmeal","Sugar Note Stub"],
 	["exhibit stapler","Stub Rubber Pen"],
 	["noontable","Rubber Pen Sugar"],
 	["watchdesk","Rubber Pen Sugar"],

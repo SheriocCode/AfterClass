@@ -193,6 +193,56 @@ func town_walk(short):
 	assert(not g.town.lane.entered)
 	print("TOWN_WALK_PASS short=",short," flower=",g.read.get("town_reply","-"))
 
+func snow_visit(quick):
+	assert(g.eve.running and g.yard.land.outdoors and g.phase=="northyard")
+	var x=g.yard.P.x
+	if not quick:
+		await walk(x-3.833,-7.521)
+		await interact("yard_gate")
+		await walk(x-3.087,-6.413)
+		await walk(x-1.447,-6.404)
+		await interact("yard_man")
+	else:
+		await walk(x-3.297,-6.177)
+		await walk(x-1.762,-6.063)
+	await walk(x-.193,-5.692)
+	if not quick:await interact("yard_coal")
+	await walk(x-.205,-3.794)
+	await walk(x+2.223,-3.74)
+	if not quick:
+		await walk(x+5.971,-4.539)
+		await interact("yard_play")
+		await walk(x+2.203,-3.786)
+		assert(g.read.yard_rows==3 and g.read.has("yard_word") and g.read.has("yard_hat") and g.read.has("yard_hits"))
+	await interact("northyard")
+	assert(g.eve.running and not g.yard.land.outdoors and g.phase=="snowcut")
+	if not quick:
+		await walk(x-.449,1.171)
+		await interact("eve_tv")
+		assert(g.read.yard_hush)
+
+func eat_in_yard(quick):
+	assert(g.eve.running and g.eve.lit and g.yard.land.outdoors and g.phase=="yardmeal")
+	var x=g.yard.P.x
+	if not quick:
+		await walk(x-.021,-3.702)
+		await walk(x-.076,-5.981)
+		await walk(x-2.737,-6.087)
+		await walk(x-3.349,-7.621)
+		await interact("yard_shadow")
+		await walk(x-3.51,-6.087)
+		await walk(x-4.696,-4.732)
+		await interact("yard_stew")
+		assert(g.read.yard_bowls.size()==3)
+		await walk(x-3.391,-5.635)
+		await walk(x-.077,-5.725)
+		await walk(x-.104,-3.772)
+		await walk(x+2.185,-3.811)
+	else:await interact("yard_bright")
+	await interact("yardmeal")
+	assert(not g.eve.running and not g.yard.land.outdoors and g.phase=="exhibit")
+	print("YARD_ROUTE_PASS ",quick," ",g.read.get("yard_hat","no hat"))
+
 func autumn_field(short):
 	assert(g.phase=="backhill" and g.field.land.running)
 	var x=g.field.P.x
@@ -682,6 +732,31 @@ func small_game():
 				await tree.physics_frame
 			assert(v.cloth.finished())
 		tap(KEY_E)
+		return
+	if v==g.yard.game:
+		match v.mode:
+			"man","paste":
+				tap(KEY_F)
+				if second:tap(KEY_RIGHT)
+				tap(KEY_E)
+			"toss":
+				tap(KEY_SPACE)
+				for i in 27:await tree.physics_frame
+				tap(KEY_LEFT)
+				for i in 95:await tree.physics_frame
+				tap(KEY_F)
+			"build":
+				tap(KEY_F)
+				tap(KEY_E)
+			"serve":
+				for i in 3:
+					if second:
+						tap(KEY_E)
+						tap(KEY_E)
+					else:tap(KEY_F)
+					for j in 51:await tree.physics_frame
+				tap(KEY_E)
+		assert(not g.ui.game)
 		return
 	if v==g.eve.scissors:
 		if second:tap(KEY_F)
@@ -1360,7 +1435,7 @@ func run(game):
 	assert(not g.dad.visible and not g.girl.visible and not g.room.flakes.visible)
 	await walk(-1.23,-.42)
 	await interact("monday")
-	assert(g.eve.running and g.phase=="snowcut")
+	await snow_visit("--reverse-tape" in OS.get_cmdline_user_args())
 	await walk(2299.516,1.079)
 	await interact("snowcut")
 	assert(g.read.eve_petals==(8 if second else 2) and g.eve.ringing)
@@ -1370,7 +1445,7 @@ func run(game):
 	assert(g.read.eve_message==("call" if second else "note") and g.eve.lit)
 	await walk(2302.18,-1.1)
 	await interact("firelight")
-	assert(not g.eve.running and g.phase=="exhibit")
+	await eat_in_yard("--reverse-tape" in OS.get_cmdline_user_args())
 	print("SNOW_ROUTE_OK ",g.read.eve_message)
 	assert(g.spring.exhibit.is_visible_in_tree())
 	assert(g.spring.paper.albedo_texture.get_image().save_png_to_buffer()==g.read.charcoal)

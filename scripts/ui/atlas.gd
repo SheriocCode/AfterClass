@@ -498,6 +498,14 @@ func detail(u,id,n):
 		parts=[]
 		if now.has("north_shift"):parts=["那天，我替爸爸送了趟货。"]
 		if now.has("north_cut"):parts=[preload("res://scripts/play/three_seconds.gd").SUBJECTS[now.north_cut]]
+	if id=="northyard":
+		parts=[]
+		if now.has("yard_word"):parts=["出入平安，里外各念了一遍。" if now.yard_word=="peace" else "头一个字我小时候认成开。"]
+		if now.has("yard_hat"):parts.append("妹妹的红帽子。" if now.yard_hat=="knit" else "一个漏水的桶。")
+	if id=="yardmeal":
+		parts=[]
+		if now.has("yard_shadow"):parts=["爷爷挡住半盏灯。"]
+		if now.get("yard_bowls",[]).size()==3:parts.append("勺子下到底。")
 	if id=="backhill":
 		parts=["去年埋的玻璃球，长成了两个。"] if now.get("field_loam",0)&4 else []
 	if id=="longstreet":

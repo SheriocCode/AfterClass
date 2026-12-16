@@ -6,7 +6,7 @@ const PANE=Vector3(.10375,1.458,-2.314)
 const TARGETS={
 	"snowcut":[HERE+Vector3(-.511,.806,.122),"拿起剪子","方桌上有一沓红纸。",2.036],
 	"nightline":[HERE+Vector3(.699,.929,-1.954),"接电话","铃响了。窗台下有一部红电话。",1.966],
-	"firelight":[HERE+Vector3(2.339,1.241,-2.241),"开门，给奶奶搭把手","对联都贴好了。拉开贴福字的那扇木门。",1.926],
+	"firelight":[HERE+Vector3(2.339,1.241,-2.241),"开门，给奶奶搭把手","院里亮了。拉开贴福字的那扇木门。",1.926],
 	"eve_glue":[HERE+Vector3(-2.352,1.113,-1.477),"捞一捞锅刷子","",2.027],
 	"eve_envelope":[HERE+Vector3(-2.378,.778,.577),"摸摸枕头下面","",2.138],
 	"eve_sweet":[HERE+Vector3(-1.776,.862,.965),"剥块糖","",1.617],
@@ -26,8 +26,7 @@ const LINES={
 		["初四返校。退了六名，叫他爸也来。","初四返校。再给我回个电话。","eve_write","eve_call"]],
 	"eve_write":["!eve_written","小卖部|你等会儿，我这圆珠笔冻住了。","小卖部|六名……六名用不用拿红的写？","远然|不用。给他对折一下吧。","!eve_fire"],
 	"eve_call":["!eve_private","小卖部|怎么回话，还打到你家？","远然|嗯。就说找远然，响两声我就接。","小卖部|行，你在跟前等着啊。","!eve_fire"],
-	"firelight":["!eve_coals","奶奶|给我扶着点儿门。手上都是面。","远然|堂屋里的电视，挨家挨户念着名字。","奶奶|给咱们也拜了没？","远然|拜了。咱家排第三十七。","!eve_later",
-		"!spring_day","李佳|远然，后黑板上还有张画。你去把它取下来吧。"],
+	"firelight":["!eve_coals","奶奶|给我扶着点儿门。手上都是面。","远然|堂屋里的电视，挨家挨户念着名字。","奶奶|给咱们也拜了没？","远然|拜了。咱家排第三十七。","!yard_dark"],
 	"eve_glue":["奶奶|还烫着呢。你搅两下。","远然|竹篾上头，两道铁丝。底下秃得一边高一边低。","奶奶|你把那头短的朝里。炕上坐着刷，年年往这边使劲。","远然|我试了试，短的那边正好贴住锅底。"],
 	"eve_envelope":["远然|压岁钱。上面写着，小然收。","奶奶|别摸了，你姑捎的。","远然|今年也不回来？","奶奶|人家给三天假。坐车得四天。","远然|我把信封翻了个面。姑把单位新宿舍的电话号码也写来了。"],
 	"eve_sweet":["远然|咬开一块薄饼，里头粘着块软糖。","奶奶|你姑说你爱吃，给你寄了一箱。","远然|我几岁的时候说的呀。","奶奶|你姑还在这院里住的时候。"],
@@ -123,8 +122,8 @@ func build(g):
 		bulbs.append(w.lamp(p.x,p.y,p.z,.0,"ff602e",1.963,root))
 	motes(Vector3(-2.358,1.044,-1.477),0,42,Vector2(.197,.291))
 	motes(Vector3(-.55,.031,-5.916),1,468,Vector2(.015,.021))
-	motes(Vector3(1.136,.102,-5.269),2,137,Vector2(.013,.041))
-	motes(Vector3(1.136,.102,-5.269),3,32,Vector2(.113,.346))
+	motes(Vector3(1.136,.102,-5.269),2,119,Vector2(.011,.026))
+	motes(Vector3(1.136,.102,-5.269),3,56,Vector2(.181,.385))
 	root.hide()
 
 func make_screen(w,d):
@@ -168,7 +167,7 @@ func motes(at,kind,count,size):
 		var place=Vector3.ZERO
 		if kind==1:place=Vector3((x-.5)*9.,.0,(z-.5)*6.497)
 		elif kind>1:
-			var radius=.5-y*.357
+			var radius=.532-y*.421+rand.randf_range(-.047,.044)
 			place=Vector3(cos(x*TAU)*radius,y*1.319,sin(x*TAU)*radius)
 		else:place=Vector3((x-.5)*.335,.0,(z-.5)*.307)
 		group.set_instance_transform(i,Transform3D(Basis.IDENTITY,place))
@@ -198,7 +197,8 @@ func enter(g,id):
 	g.place(HERE+Vector3(.336,0.,1.282),HERE+Vector3(-.375,1.026,-1.531))
 	for cue in ["paste","snip","coals"]:
 		if not g.snd.bank.has(cue):g.snd.bank[cue]=g.snd.synth(cue)
-	crackling=g.snd.loop("coals",-72.)
+	if not is_instance_valid(crackling) or crackling.is_queued_for_deletion():crackling=g.snd.loop("coals",-72.)
+	crackling.volume_db=-72.
 	g.snd.hum.volume_db=-41.
 	g.snd.air.volume_db=-29.
 	g.ui.date_time=4.12
@@ -216,14 +216,17 @@ func enter(g,id):
 	interval=.179
 	opening=false
 	opened=.0
-	lit=id=="firelight"
+	lit=id in ["firelight","yardmeal"]
 	dusk=1. if lit else .0
-	pieces.FoldBlank.visible=id=="snowcut"
-	if id!="snowcut":
+	broadcast(["县 有 线 台","恭 贺 新 春","二〇〇一年"])
+	pieces.FoldBlank.visible=id in ["northyard","snowcut"]
+	if not pieces.FoldBlank.visible:
 		mount(g,g.read.get("eve_paper",Paper.GRANDMA))
 		if lit:g.place(HERE+Vector3(.732,.0,-.938),HERE+Vector3(1.224,1.533,-2.318))
 		else:g.place(HERE+Vector3(.618,.0,.377),HERE+Vector3(.46,1.249,-2.236))
+	g.yard.land.dress(g,id)
 	tick(g,.0)
+	g.yard.tick(g,.0)
 
 func mount(g,code):
 	if is_instance_valid(paper):paper.queue_free()
@@ -233,6 +236,7 @@ func mount(g,code):
 func leave(g):
 	if not running:return
 	running=false
+	g.yard.land.outdoors=false
 	if is_instance_valid(crackling):crackling.queue_free()
 	root.hide()
 	g.ui.lens.set_shader_parameter("cold",.0)

@@ -110,11 +110,18 @@ static func forks(key,r):
 			if r.has("walkout"):return ["两声。我听见了。","一个人下楼。"] if r.has("returned_signal") else ["我一个人下了楼。","叫住她。"]
 		"goodbye":
 			if r.has("paper_bill"):return ["名字做了书签。","往回翻一页。"] if r.get("paper_torn") else ["没撕掉名字。","先留一条书签。"]
+		"northyard":
+			if r.has("yard_hat"):return ["用妹妹的帽子能听见屋里。" if r.yard_hat=="knit" else "雪人头顶的桶漏着水。","去年，我给它戴了什么？"]
+			if r.has("yard_word"):return ["第一张是爷爷攥着的上联。","院子里还有一块干净的雪。"]
+		"yardmeal":
+			if r.has("yard_shadow"):return ["我记得半盏灯。","爷爷说灯是整的。"]
+			if r.has("yard_stew"):return ["绿色的那只碗给奶奶。","从锅底捞起的是什么？"]
 		"snowcut":
 			if r.has("eve_paper"):return ["红纸上还留着我动过的剪子印。","把边留厚一点儿。"]
 		"nightline":
 			if r.has("eve_message"):return ["请人把条子对折。","让王杰打个电话回来。"] if r.eve_message=="note" else ["在电话旁边等他。","把通知都写在条上。"]
 		"firelight":
+			if r.get("yard_rows",0)==3:return ["煤缝里是爸爸的工资条。","我小时候用的是什么？"]
 			if r.has("eve_glass"):return ["煤缝里是我的卷子。","问问枕头底下的钱。"]
 		"blackrag":
 			if r.has("slate_keep"):return ["留下了"+preload("res://scripts/play/slate_face.gd").NAMES[r.slate_keep]+"的字。","把纸按在另一行上。"]

@@ -23,6 +23,7 @@ var route_form=preload("res://scripts/play/walk_form.gd").new()
 var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var clocks=preload("res://scripts/chapters/clock_street.gd").new()
 var market=preload("res://scripts/chapters/market_day.gd").new()
+var yard=preload("res://scripts/chapters/snow_day.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
 var folio=preload("res://scripts/chapters/students_ticket.gd").new()
 var station=preload("res://scripts/chapters/first_coach.gd").new()
@@ -431,7 +432,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==field.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==field.game or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -455,7 +456,9 @@ func _physics_process(dt):
 	if june.running and not west.active:june.tick(self,dt)
 	if (drizzle.running or drizzle.returning) and not west.active:drizzle.tick(self,dt)
 	if station.running and not west.active:station.tick(self,dt)
-	if eve.running and not west.active:eve.tick(self,dt)
+	if eve.running and not west.active:
+		eve.tick(self,dt)
+		yard.tick(self,dt)
 	if market.running and not west.active:market.tick(self,dt)
 	if clocks.running and not west.active:clocks.tick(self,dt)
 	if lab.running and not west.active:lab.tick(self,dt)
@@ -496,7 +499,7 @@ func _physics_process(dt):
 	foot+=motion
 	if foot>.78:
 		foot=0
-		snd.fx("snowstep" if room.gate_group.visible and not west.active else "step",-13,randf_range(.88,1.13))
+		snd.fx("snowstep" if (room.gate_group.visible or (eve.running and yard.land.outdoors)) and not west.active else "step",-13,randf_range(.88,1.13))
 	var viewpoint=field.land.HEIGHT if field.land.running and not west.active else 1.58
 	eye.position.y=lerpf(eye.position.y,viewpoint+(sin(step*8)*minf(.012,motion*.5) if bob else 0.),.25)
 	if west.active:
@@ -574,7 +577,9 @@ func offered():
 	if june.running:june.offer(self,candidates)
 	if june.running or drizzle.running:drizzle.offer(self,candidates)
 	if station.running:station.offer(self,candidates)
-	if eve.running:eve.offer(self,candidates)
+	if eve.running:
+		if not yard.land.outdoors:eve.offer(self,candidates)
+		yard.offer(self,candidates)
 	if market.running:market.offer(self,candidates)
 	if market.running or clocks.running:clocks.offer(self,candidates)
 	if lab.running:lab.offer(self,candidates)
@@ -656,6 +661,7 @@ func play_lines(id):
 	station.recall(self,id)
 	drizzle.recall(self,id)
 	eve.recall(self,id)
+	yard.recall(self,id)
 	market.recall(self,id)
 	clocks.recall(self,id)
 	lab.recall(self,id)
@@ -784,6 +790,8 @@ func cue(cmd):
 	if cmd=="route_form":
 		route_form.begin(self)
 		return true
+	if cmd in ["yard_day","yard_back","yard_dark"]:transition(cmd);return true
+	if cmd.begins_with("yard_"):return yard.event(self,cmd.trim_prefix("yard_"))
 	if cmd.begins_with("eve_") and cmd!="eve_day":return eve.event(self,cmd)
 	if cmd in ["pass_rag","grow_forms","come_back","stand_again","chalk_echo"]:return june.event(self,cmd)
 	if cmd in ["dub_keys","dub_trial","dub_echo","dub_listen"]:return booth.event(self,cmd)
@@ -1149,6 +1157,8 @@ func stage_scene(id):
 		"rain_day":drizzle.enter(self)
 		"coach_morning":station.enter(self,"sendoff")
 		"coach_post":station.enter(self,"mailbox")
+		"yard_day","yard_back":eve.enter(self,"northyard")
+		"yard_dark":eve.enter(self,"yardmeal")
 		"eve_day":eve.enter(self,"snowcut")
 		"dorm_day":
 			field.leave(self)

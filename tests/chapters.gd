@@ -71,6 +71,7 @@ func run(g):
 			"return": ok=ok and fresh.dad.visible and not fresh.room.yard.visible
 			"father": ok=ok and fresh.room.flakes.visible and fresh.dad.visible
 			"monday": ok=ok and fresh.room.stub.is_visible_in_tree() and not fresh.dad.visible
+			"northyard","yardmeal":ok=ok and fresh.eve.running and fresh.yard.land.outdoors and fresh.eve.lit==(page.id=="yardmeal") and fresh.yard.land.root.is_visible_in_tree()
 			"snowcut","nightline","firelight":ok=ok and fresh.eve.running and fresh.eve.root.is_visible_in_tree() and (fresh.eve.pieces.FoldBlank.visible==(page.id=="snowcut")) and (page.id=="snowcut" or fresh.read.has("eve_paper") and fresh.eve.paper.is_visible_in_tree()) and (page.id!="firelight" or fresh.read.has("eve_message") and fresh.eve.lit)
 			"watchdesk":ok=ok and fresh.clocks.running and fresh.clocks.room.node.is_visible_in_tree() and not fresh.market.running
 			"noontable","reopen":ok=ok and fresh.market.running and fresh.market.shop.node.is_visible_in_tree() and fresh.market.adult==(page.id=="reopen") and fresh.market.shop.seats==page.read.get("noon_seats",fresh.market.Work.START)
