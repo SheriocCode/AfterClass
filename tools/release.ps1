@@ -124,6 +124,7 @@ if ($Captures -or $ReviewOnly) {
         town='LONGSTREET_PASS 14 points'
         hilltop='HILLTOP_PASS 12 places'
         garden='GARDEN_PASS 10 places'
+        sundown='SUNDOWN_PASS 10 places'
         snowcheck='SNOW_PASS 20 places'
         ticket_book='TICKET_BOOK_PASS'
         noon='NOON_PASS'

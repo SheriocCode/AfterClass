@@ -405,6 +405,182 @@ const PILES=[
 			"script":"chapters/afterimage","qa":"afterimage",
 			"later":"过去与今天可以在同一机位比较。前景和照片归谁会改变后话，成片在散场能翻看或洗出来。"
 		}
+	]},
+	{"name":"除夕回家","notes":[
+		{
+			"id":"couplet","entry":"northyard","spot":"yard_gate","where":"院门",
+			"by":"爷爷","title":"歪没歪",
+			"voice":["你往后站站，帮我瞅瞅。","嗨，问你纸呢，谁问你门框了。"],
+			"find":"找门边的锅和一把磨秃了的竹刷。",
+			"hands":["空格蘸糨糊，再按住刷。左右挑横批。","E 按实。够不着就按 F，请奶奶来。"],
+			"when":"yard_word","echo":"夏天门楣上还剩下几个字。",
+			"script":"play/winter_hands","qa":"snowcheck",
+			"later":"挑出的横批留在院门上，一直带到第二年暑假。"
+		},
+		{
+			"id":"snowcap","entry":"northyard","spot":"yard_man","where":"石板边",
+			"by":"妹妹","title":"帽子借一宿",
+			"voice":["你把底下那个滚大一点。","得比我高，我要抬头跟它说话。"],
+			"find":"出堂屋看看院子里的两团雪。",
+			"hands":["按住空格滚，也能按 F 喊妹妹帮忙。","左右挑帽子，E 给它戴好。"],
+			"when":"yard_hat","echo":"它要戴着过个年。",
+			"script":"play/winter_hands","qa":"snowcheck",
+			"later":"选水桶或妹妹的针织帽，守岁和重看窗花时有人惦记。"
+		},
+		{
+			"id":"throw","entry":"northyard","spot":"yard_play","where":"东墙根",
+			"by":"妹妹","title":"看这边",
+			"voice":["刚才的不算，你在低头系鞋。","等你系上了，我就扔。"],
+			"find":"跟着妹妹的声音，找东边的雪堆。",
+			"hands":["点帽子，或左右瞄准、空格扔。","她扔回来时点两侧躲，F 喊停。"],
+			"when":"yard_hits","echo":"她说我那颗里头有草。",
+			"script":"play/snow_fight","qa":"snowcheck",
+			"later":"扔、等、换边躲。两人各沾了多少雪都能记下来，提早喊停也能回院里。"
+		},
+		{
+			"id":"tower","entry":"northyard","spot":"yard_coal","where":"靠院墙",
+			"by":"父亲","title":"搭旺火",
+			"voice":["给我挑块带尖儿的。","你看还少哪儿，往我手心里比划。"],
+			"find":"蹲到旺火底下，伸手够一块。",
+			"hands":["移到正中时点一下，或敲空格。","F 搭把手，E 轻轻松手。"],
+			"when":"yard_rows","echo":"最上头那一块有个尖儿。",
+			"script":"play/winter_hands","qa":"snowcheck",
+			"later":"每层煤都能接着摆。中途回屋时会听到爸爸替你收尾。"
+		},
+		{
+			"id":"scoop","entry":"yardmeal","spot":"yard_stew","where":"西窗",
+			"by":"奶奶","title":"往锅底下舀",
+			"voice":["你姑要白菜。他爹要土豆。","你舀你的，我等锅底那一勺。"],
+			"find":"天黑再出来，看西窗下的锅。",
+			"hands":["点一下选菜，或左右挑、E 下勺。","再按 E 盛进碗里。F 请奶奶来。"],
+			"when":"yard_bowls","echo":"土豆比豆腐更往下沉。",
+			"script":"play/winter_hands","qa":"snowcheck",
+			"later":"三只碗分别留着你从锅里舀的东西，中途离开还能接着盛。"
+		},
+		{
+			"id":"halfmoon","entry":"yardmeal","spot":"yard_shadow","where":"门洞下",
+			"by":"爷爷","title":"半个灯笼",
+			"voice":["你把两条胳膊都搭上来。","我背你走到亮的地方就放下。"],
+			"find":"夜里走到门口，抬头看挂灯的地方。",
+			"hands":["对着灯笼按 E。","稍等一等，让爷爷挪一下帽子。"],
+			"when":"yard_shadow","echo":"这回看全了。",
+			"script":"chapters/snow_day","qa":"snowcheck",
+			"later":"还原从爷爷背上看年夜的视线。上后山时，父亲也会记起那盏灯。"
+		}
+	]},
+	{"name":"菜地那头","notes":[
+		{
+			"id":"cuke","entry":"apricot","spot":"patch_vine","where":"黄瓜架",
+			"by":"远然","title":"想挑一根带刺的",
+			"voice":["蹲下来看，贴着墙还有一根。","弯成这样，带回去准挂车把上。"],
+			"find":"院里沿着牵牛花往河边走。进小门向左。",
+			"hands":["左右挑一根。轻点摸摸刺。","来回搓着摘，也能按住 E。"],
+			"when":"patch_curl","echo":"有一根长得特别像车把。",
+			"script":"play/pick","qa":"garden",
+			"later":"三根里挑一根放进柳条篮。摘下的那根会从架上消失。"
+		},
+		{
+			"id":"tomato","entry":"apricot","spot":"patch_tomatoes","where":"西红柿架",
+			"by":"陈小满","title":"手心里熟的",
+			"voice":["你在这儿帮我把叶子拨开。","哎，红的底下还压着个绿的。"],
+			"find":"牵牛花底下过小门，找中间那垄。",
+			"hands":["轻点拨开叶子，往下拉。","也能左右换果子，按住 E 摘。"],
+			"when":"patch_red","echo":"小满说我得先去洗手。",
+			"script":"play/pick","qa":"garden",
+			"later":"摘哪一个，篮里的颜色也跟着变。再翻篮底，小满会想起拿什么包它。"
+		},
+		{
+			"id":"cabbage","entry":"apricot","spot":"patch_cabbage","where":"菜畦",
+			"by":"奶奶","title":"听谁的肚子响",
+			"voice":["挑个实心的。别净挑大的。","拿手背试试，你就知道了。"],
+			"find":"到小菜园，转身找挨着篱笆的卷心菜。",
+			"hands":["点一下听声，再往上提。","方向键换一棵。E 轻敲，按住摘。"],
+			"when":"patch_leaf","echo":"我俩合起来拿了一路。",
+			"script":"play/pick","qa":"garden",
+			"later":"能听见三种敲击声。逐个试过，小满会拿另一件东西试那几声。"
+		},
+		{
+			"id":"cans","entry":"apricot","spot":"patch_tins","where":"地头",
+			"by":"陈小满","title":"罐头盒里听见的",
+			"voice":["你要喊我，使劲儿敲两下。","我在河这边等着。"],
+			"find":"从院里穿过小门，看篱笆上的两个罐头。",
+			"hands":["往右拖或按住 → 抻紧线。E 敲几声。","回车听回话。选好记号还可以回小桥。"],
+			"when":"patch_note","echo":"那两股线原来是一块手绢。",
+			"script":"play/peach_line","qa":"receivers",
+			"later":"敲的次数、交地址或约着系线都会留下来。选了线，还可以去桥上把结打好。"
+		},
+		{
+			"id":"seedface","entry":"homebus","spot":"husk_seeds","where":"奶奶家",
+			"by":"陈小满","title":"这里留给我画",
+			"voice":["你按着点边，别让纸动。","铅笔横着蹭两下，看看像谁。"],
+			"find":"赶车前回一趟院子，向炉子边的小桌低头。",
+			"hands":["拖动，或按住 E 再按方向键。Z 撤一笔。","F 看拓印。E 给她，X 改一改。"],
+			"when":"husk_to","echo":"手上粘了一圈铅笔灰。",
+			"script":"play/seed_face","qa":"sundown",
+			"later":"每一粒瓜子的位置都会留下来。选了画夹或相框，窗台、尾声和相片背面的字会跟着变。"
+		},
+		{
+			"id":"latch","entry":"homebus","spot":"homebus","where":"第二排",
+			"by":"陈小满","title":"你坐里头",
+			"voice":["刚才站在院门口，望见这儿了没？","现在你从这头往那头看看。"],
+			"find":"想动身再过桥。黄字的中巴回县城。",
+			"hands":["向左拖或按住 E 推窗，F 两个人推。","X 隔窗挥手。多看一会儿也行。"],
+			"when":"husk_wave","echo":"她一直站在那儿。",
+			"script":"play/second_row","qa":"sundown",
+			"later":"车走以后，视线从站牌和树叶后转出来。到了毕业送车那天，还能记起这扇窗。"
+		}
+	]},
+	{"name":"逛完再走","notes":[
+		{
+			"id":"bowl","entry":"longstreet","spot":"town_bowl","where":"豆腐坊",
+			"by":"陈小满","title":"一滴，两滴",
+			"voice":["我敲，你端着。","别洒到袖子上，一会儿粘住了。"],
+			"find":"镇上找冒白气的铺面，门里摆着青花碗。",
+			"hands":["挪鼠标或按 A、D，让碗接住。","F 和她一起端，X 先走开。"],
+			"when":"town_music","echo":"最后一声从对门回过来。",
+			"script":"play/shops","qa":"town",
+			"later":"接住、洒在袖口、交给两个人端会分别记下。先去过诊所还能听出是谁在回话。"
+		},
+		{
+			"id":"woodcut","entry":"longstreet","spot":"town_mould","where":"月饼铺",
+			"by":"婶子","title":"拿倒了",
+			"voice":["正着敲，反着看。","哟，你那一个还没烤就叫人咬了？"],
+			"find":"长街中间找案板上带把的木模。",
+			"hands":["左右挑花，F 转一下，E 压下去。","空格敲，E 轮到小满。Z 可以换花。"],
+			"when":"town_cake","echo":"包上红纸就不知道是谁的了。",
+			"script":"play/shops","qa":"town",
+			"later":"选花样、调朝向，两人轮着磕模。赶车和多年以后，自己做的月饼还有下文。"
+		},
+		{
+			"id":"pin","entry":"longstreet","spot":"town_cactus","where":"小诊所",
+			"by":"陈小满","title":"第三朵有别针",
+			"voice":["我妈来的那天，我在写大字。","一竖写到底，写到桌子上了。"],
+			"find":"先进小院。别急着进屋，先数数仙人掌。",
+			"hands":["E 弯腰看那朵花。","你可以隔院喊她，也可以替她别好。"],
+			"when":"town_reply","echo":"我记得那朵花的颜色。",
+			"script":"chapters/town_day","qa":"town",
+			"later":"老大夫、豆腐坊和陈小满小时候等妈妈的这间院子连在一起。你怎么叫她会带到毕业。"
+		},
+		{
+			"id":"marble","entry":"backhill","spot":"field_furrow","where":"后山",
+			"by":"妹妹","title":"这垄归我",
+			"voice":["你往远了刨，别刨着我。","这儿我记着，去年埋了个东西。"],
+			"find":"在三轮旁边顺着土豆秧往下看。",
+			"hands":["左键划过土堆。也能用方向键挑、E 翻。","F 歇会儿，待会儿还能接着刨。"],
+			"when":"field_loam","echo":"手在裤缝两边蹭都蹭不干净。",
+			"script":"play/field_play","qa":"hilltop",
+			"later":"十二处能动手翻。找到玻璃球后回到桥边，还有人替你捡了一回。"
+		},
+		{
+			"id":"split","entry":"backhill","spot":"field_coals","where":"灰堆",
+			"by":"父亲","title":"大的给谁",
+			"voice":["烫了换只手呀，倒两下。","拿这半张纸给你妹包一个。"],
+			"find":"地头有烟，顺着烟走到火堆边。",
+			"hands":["看热气翻面，F 能让爸爸接手。","按住空格掰开，或连按 E。"],
+			"when":"field_half","echo":"指头尖上还是黑的。",
+			"script":"play/field_play","qa":"hilltop",
+			"later":"给爸爸尝第一口，或给妹妹包起来。后面有人记得那口土豆。"
+		}
 	]}
 ]
 

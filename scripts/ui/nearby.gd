@@ -34,6 +34,7 @@ const TITLES={
 	"yard_cob":"黄棋子","yard_stew":"大烩菜","yard_juice":"沙棘汁","yard_bright":"烘手","yard_shadow":"爷爷背上","yard_number":"门牌","yard_supper":"屋里说话声",
 	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
 	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
+	"homebus":"回县城的班车","husk_seeds":"葵花盘","husk_pipe":"黑烟囱","husk_grate":"八宝粥","husk_sheet":"旧报纸","husk_dial":"拨盘电话","husk_heads":"向日葵","husk_step":"门口","husk_crate":"一筐杏","husk_ledge":"桥下的石头",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
 	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
@@ -384,7 +385,7 @@ func room_plan(g):
 		"longstreet":
 			anchor=Vector2(g.town.P.x,g.town.P.z)
 			longstreet()
-		"village","hill","apricot":
+		"village","hill","apricot","homebus":
 			anchor=Vector2(g.north.P.x,g.north.P.z)
 			village(g)
 		"roll","receipt","rewind":
@@ -425,7 +426,7 @@ func longstreet():
 	text("三 轮",11.613,6.588)
 
 func village(g):
-	paper(-14.,-49.1 if g.phase=="hill" else -17.74,27.,66.5 if g.phase=="hill" else 35.2,PI*.5)
+	paper(-14.,-49.1 if g.phase in ["hill","homebus"] else -17.74,27.,66.5 if g.phase in ["hill","homebus"] else 35.2,PI*.5)
 	box(-7.296,-5.32,10.01,9.58,Wall,.065)
 	stroke(-7.037,-.535,-5.529,-.535,Back,4.172)
 	stroke(-11.866,-.427,-11.866,1.429,Wall)
@@ -459,7 +460,12 @@ func village(g):
 		stroke(x-.039,z-.416,x+.166,z+.524)
 	text("河",8.152,5.27)
 	text("小 卖 部",9.04,13.017)
-	if g.phase!="hill":return
+	if g.phase=="homebus":
+		box(-3.244,-7.889,1.032,2.601,Wall,.123)
+		box(-5.779,14.573,5.991,2.388,Wall,.158)
+		for j in 4:box(-4.339-j*1.065,15.283,.75,.5,Graphite,.251)
+		text("班 车",-5.767,14.45)
+	if g.phase not in ["hill","homebus"]:return
 	for side in [-1.,1.]:
 		stroke(.27+side*1.214,-15.78,-.531+side*1.844,-29.693)
 		stroke(-.531+side*1.844,-29.693,.061+side*1.142,-38.74)

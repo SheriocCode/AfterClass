@@ -100,6 +100,8 @@ static func forks(key,r):
 		"exhibit":
 			if r.has("north_shift"):return ["礼拜天再去。" if r.has("north_fare") else "留下来帮爸爸。","当天就动身。"]
 			if r.has("north_fare"):return ["当天就动身。","送完货，礼拜天去。"]
+		"homebus":
+			if r.has("husk_to"):return ["小满的画夹。","奶奶的相框。"] if r.husk_to=="her" else ["奶奶的相框。","小满的画夹。"]
 		"backhill":
 			if r.has("field_half"):return ["爸爸先尝。","给妹妹包着。"] if r.field_half=="him" else ["给妹妹包着。","递到爸爸嘴边。"]
 		"longstreet":

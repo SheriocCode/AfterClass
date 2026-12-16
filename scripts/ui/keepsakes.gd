@@ -119,6 +119,11 @@ func collect(g,reset=true):
 			for raw in strip:
 				var negative=summer.develop(raw)
 				if negative:loop.append(negative)
+	if r.has("husk_to"):
+		var printout=preload("res://scripts/world/after_sun.gd").rubbing(r.husk_trace)
+		var label=preload("res://scripts/chapters/atlas_data.gd").summer(r)
+		var note=["小满把两把籽分开来种。","搬家的时候，两只桃罐头坐一辆车。"] if r.husk_to=="her" else ["我爸拓的是个笊篱。","那张纸背后写的什么，奶奶不让我翻。"]
+		add("rubbing","小满画夹里的一张" if r.husk_to=="her" else "奶奶相框里的一张","2001."+label,note,printout)
 	if Ledger.real(r):
 		state.noon=Ledger.keep(r)
 		var label=Ledger.TITLE[Ledger.Work.result(r)]
@@ -370,6 +375,12 @@ func front_side(u,page):
 		d.rule(u,Vector2(-278,165),Vector2(284,161),Color(Print,.66),1.)
 		d.rule(u,Vector2(-279,170),Vector2(283,166),Color(Print,.56),1.)
 		Ledger.draw(u,state.noon)
+	elif page.key=="rubbing":
+		u.draw_texture_rect(page.texture,Rect2(-211,-231,418,418),false)
+		d.print_ink(u,"陈",Vector2(233,89),27,Blue,d.hand)
+		d.print_ink(u,"小",Vector2(235,125),28,Blue,d.hand)
+		d.print_ink(u,"满",Vector2(232,161),28,Blue,d.hand)
+		d.rule(u,Vector2(216,75),Vector2(215,162),Color(Blue,.235),1.27)
 	elif page.key=="county":foldout(u)
 	elif page.key=="quote":
 		u.replay.ticket(u,page.texture,597.)

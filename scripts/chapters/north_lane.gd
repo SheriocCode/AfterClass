@@ -8,7 +8,7 @@ const TARGETS={
 	"village":[P+Vector3(-2.197,1.214,-5.39),"试试奶奶家的锁","过小铁桥，找左手那扇木门。钥匙挂在门檐下。",2.687],
 	"apricot":[P+Vector3(-1.609,1.57,-15.833),"问小满要不要上坡","巷子最里头有块木牌。去坡上之前，也可以到院里和黄黄玩。",2.767],
 	"hill":[P+Street.VIEW+Vector3(.112,.646,.063),"挨着她坐一会儿","上完石阶朝右拐。长凳上放着两瓶沙棘汁。",2.45],
-	"noon_bus":[P+Vector3(-2.87,2.381,9.535),"看看几点往回走","",3.44],
+	"noon_bus":[P+Vector3(-2.87,2.898,9.535),"看看几点往回走","",3.44],
 	"parcel_shop":[P+Vector3(6.708,1.279,15.272),"替奶奶捎个包袱","",2.902],
 	"ice_box":[P+Vector3(6.637,.84,9.577),"拉开冰柜门","",2.34],
 	"screen_pay":[P+Vector3(7.44,1.6,11.064),"翻翻门上的赊账本","",2.183],
@@ -168,10 +168,11 @@ func enter(g,id):
 	for j in 3:games.hose.patch[j].visible=(g.read.get("north_water",0)&(1<<j))!=0
 	sounds.enter(g)
 	skip_tips=2.434
-	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段"}[id],5.871)
+	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段","homebus":"奶奶在院里留了个葵花盘。班车停在桥对面。"}[id],5.871)
 
 func leave(g):
 	if not running:return
+	if g.supper.window.in_seat:g.supper.window.leave(g)
 	land.leave(g)
 	sounds.leave()
 	film.cancel()
@@ -187,7 +188,7 @@ func offer(g,ids):
 		if key=="red_loop" and land.unlocked:continue
 		if key in AT_HOME and (not land.unlocked or p.x> -2.81):continue
 		if key=="shoal" and (p.z<6.88 or p.x<1.89):continue
-		if key in ["turnout","birds_eye","incense","carved"] and g.phase!="hill":continue
+		if key in ["turnout","birds_eye","incense","carved"] and g.phase not in ["hill","homebus"]:continue
 		ids.append(key)
 
 func frame(g):
@@ -345,6 +346,7 @@ func tick(g,dt):
 	var here=g.player.position-P
 	var late=smoothstep(16.1,39.,-here.z)
 	var sun=.045+.223*float(land.unlocked)+late*.673
+	if land.supper.root and land.supper.root.visible:sun=.835+late*.117
 	if absf(land.dusk-sun)>.003:land.daylight(g,move_toward(land.dusk,sun,dt*.189))
 	if g.ui.game or g.ui.caption!="" or g.focusing:return
 	skip_tips=maxf(.0,skip_tips-dt)

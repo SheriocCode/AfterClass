@@ -71,6 +71,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/winter_hands.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pick.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
@@ -158,7 +159,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("patch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("yard_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("husk_") or key.begins_with("patch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("yard_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
@@ -235,7 +236,7 @@ func restore(g,id):
 	elif id=="longstreet":g.town.enter(g)
 	elif id=="dorm":g.dorm.enter(g)
 	elif id=="stand":g.pe.enter(g)
-	elif id in ["village","apricot","hill"]:g.north.enter(g,id)
+	elif id in ["village","apricot","hill","homebus"]:g.north.enter(g,id)
 	elif id=="blink":g.sunny.enter(g)
 	elif id=="player":
 		restore_winter(g,"window")

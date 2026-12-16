@@ -57,7 +57,7 @@ func choose(i,j,by_mouse):
 		press(v.tab(i).get_center())
 		press(v.row(j).get_center())
 	else:
-		key(KEY_1+i)
+		key(KEY_0 if i==9 else KEY_1+i)
 		for n in j:key(KEY_DOWN)
 	assert(v.group==i and v.leaf==j)
 	assert(a.selected_id(u)==Trail.PILES[i].notes[j].entry)

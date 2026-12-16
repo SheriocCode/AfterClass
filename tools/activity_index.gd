@@ -44,7 +44,7 @@ func scan(s,phases):
 		if file!="scripts/chapters/paper_trail.gd":checks.append(file_text(file))
 	var corpus="\n".join(checks)
 	var figures=file_text("scripts/ui/paper_figures.gd").split("func sheet(id):")[-1]
-	require(Trail.PILES.size() in range(1,8),"The map can display one to seven piles")
+	require(Trail.PILES.size() in range(1,11),"The map can display one to ten piles")
 	for i in Trail.PILES.size():
 		var pile=Trail.PILES[i]
 		require(pile.notes.size() in range(1,7),"No room on the paper for "+pile.name)

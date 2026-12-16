@@ -90,6 +90,10 @@ func open(g):
 		stamp="那年十月"
 		admission="够得着那辆车了么？"
 		if u.caption=="":note="爸爸在烤山药蛋"
+	elif g.phase=="homebus":
+		stamp="回县城   17:40"
+		admission="奶奶还在门口站着。"
+		if u.caption=="":note="等咱俩上车"
 	elif g.phase in ["village","apricot","hill","longstreet"]:
 		stamp="二〇〇一年   暑假"
 		if u.caption=="":note="乘会儿凉"

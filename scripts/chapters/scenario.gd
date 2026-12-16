@@ -28,6 +28,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/garden.gd"),
 	preload("res://scripts/chapters/town_day.gd"),
 	preload("res://scripts/chapters/field_day.gd"),
+	preload("res://scripts/chapters/sundown.gd"),
 	preload("res://scripts/chapters/dormitory.gd"),
 	preload("res://scripts/chapters/last_pe.gd"),
 	preload("res://scripts/chapters/resale.gd"),

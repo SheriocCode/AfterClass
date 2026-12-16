@@ -27,6 +27,8 @@ var dog
 var paws=[]
 var dog_speed=.0
 var dog_steps=.0
+var destination_labels=[]
+var supper=preload("res://scripts/world/after_sun.gd").new()
 var beds=preload("res://scripts/world/bean_walk.gd").new()
 var blessing
 var companion=preload("res://scripts/world/footpath.gd").new()
@@ -178,9 +180,9 @@ func plant(w):
 			scatter(w,"Grain",2.934+.461*i+.085*sin(i),-.08,1.297-.553*j,.834,1.128)
 	w.repeat_module("Porcelain",Vector3(5.484,-.134,-8.986),-PI*.5)
 	w.repeat_module("Shed",Vector3(4.56,-.119,-18.882),-PI*.5)
-	w.repeat_module("TileHouse",Vector3(-5.176,-.228,12.066),PI*.5)
+	w.repeat_module("TileHouse",Vector3(-11.342,-.228,12.066),PI*.5)
 	w.repeat_module("Shed",Vector3(-7.33,-.217,-16.513),.031)
-	w.repeat_module("BridgeAsh",Vector3(-2.982,-.151,1.028),.8,.914)
+	w.repeat_module("BridgeAsh",Vector3(-2.982,-.151,1.028),.8,1.029)
 	w.repeat_module("RiverPoplar",Vector3(8.107,-.098,7.464),.583,1.032)
 	w.repeat_module("RiverPoplar",Vector3(-4.923,-.083,7.317),.27,.841)
 	for j in range(92):
@@ -224,9 +226,12 @@ func plant(w):
 
 func lettering(w):
 	for line in [
-		["河  湾  村",-3.011,2.847,9.58,.251,"ffedce",.0],
-		["县 乡 班 车\n县 汽 车 站     17:40",-3.011,2.277,9.578,.142,"173648",.0],
-		["中巴     县汽车站    河湾",-2.725,2.334,14.53,.138,"e4b768",PI/2],
+		["河  湾  村",-3.011,3.364,9.58,.251,"ffedce",.0],
+		["县 乡 班 车\n县汽车站   17:40",-3.011,2.794,9.578,.136,"173648",.0],
+		["河  湾  村",-3.011,3.364,9.368,.251,"ffedce",PI],
+		["回 县 城\n末班   17:40",-3.011,2.794,9.359,.141,"3f463f",PI],
+		["县汽车站  —  河湾",-2.664,2.341,14.51,.177,"edcc96",PI/2],
+		["客 运   6 3 1",-2.68,.486,14.481,.071,"423925",PI/2],
 		["桥 头 小 卖 部        公 用 电 话",7.502,3.243,12.453,.463,"f1dcaf",-PI/2],
 		["代 捎 包 裹",6.801,2.249,15.436,.226,"eee7d2",-PI/2],
 		["冰    棍",6.478,.532,9.367,.285,"fbe9b9",-PI/2],
@@ -243,6 +248,7 @@ func lettering(w):
 		["前方台阶     车辆绕行",2.304,1.512,-13.253,.29,"7b412f",-PI/2],
 		["当心有电",1.534,1.182,-4.62,.093,"3e402d",-PI/2]]:
 		var text=w.ink(line[0],line[1],line[2],line[3],line[4],line[5],line[6],.0,root)
+		if line[0].begins_with("县汽车站") or line[0].begins_with("客 运"):destination_labels.append(text)
 		if line[0].begins_with("出    入"):blessing=text
 	for s in [-1,1]:
 		var wing=pieces.SouthWing if s<0 else pieces.NorthWing
@@ -305,7 +311,7 @@ func enter(g,id):
 	g.ui.lens.set_shader_parameter("fright",.0)
 	unlocked=id!="village"
 	hinge(1. if unlocked else 0.)
-	stair.set_deferred("disabled",id=="hill")
+	stair.set_deferred("disabled",id in ["hill","homebus"])
 	match id:
 		"village":
 			g.place(P+Vector3(.738,0,14.871),P+Vector3(-1.46,1.227,7.243))
@@ -319,11 +325,18 @@ func enter(g,id):
 			g.place(P+Vector3(.035,9.9,-40.437),P+Vector3(5.731,10.26,-39.776))
 			companion.start(g,P,Vector3(3.198,9.9,-39.893))
 			daylight(g,.932)
+		"homebus":
+			supper.enter(g,self)
+			g.ui.date_card="回县城    ·    7 月 %d 日    17:17"%(29 if g.read.has("north_shift") else 26)
+			g.place(P+Vector3(-.531,.0,-5.359),P+Vector3(-5.32,1.24,-6.496))
+			companion.start(g,P,Vector3(.708,.0,-4.613))
+			daylight(g,.835)
 	g.girl.update_contact()
 	tick(g,.001)
 	schooling(0.)
 
 func leave(g):
+	supper.leave()
 	root.hide()
 	g.girl.hide()
 	companion.stop(g)
@@ -379,6 +392,7 @@ func tick(g,dt,play=""):
 	if unlocked and opened<1.:hinge(minf(1.,opened+dt*.812))
 	if play!="fish":schooling(time)
 	turn_flowers(g,dt)
+	if supper.root and supper.root.visible:supper.tick(dt,time)
 	var foot=g.player.position-P
 	if play=="" and not g.focusing:
 		g.player.position.y=height(foot.z)

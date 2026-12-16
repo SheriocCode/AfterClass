@@ -45,7 +45,7 @@ const DAYS=[
 	["watchdesk","Rubber Pen Sugar"],
 	["reopen","Ride Film Note"],
 	["village","Ride Sugar Change"],
-	["apricot hill","Key Sugar Ride"],
+	["apricot hill homebus","Key Sugar Ride"],
 	["longstreet","Ride Pen Sugar"],
 	["backhill","Sugar Rubber"],
 	["dorm","Sugar Pen Daily"],
@@ -126,7 +126,7 @@ const USES={
 		"远然|一支，两支，三支，差一小截。","陈小满|哪有拿这么短的笔量的。","远然|我还差半个月的笔。","陈小满|我有笔管。"]],
 	"returnfare":["village apricot","Ride","noon_bus","河边车站","在票角记下回去的时间","pencil",[
 		"远然|五点四十。","陈小满|你再写个三十。","远然|也没这班车啊。","陈小满|我到车站一掏兜，咱俩还有十分钟。"]],
-	"bells":["apricot hill","Key","screen_door","奶奶家纱门","用钥匙碰一下门环","key",[
+	"bells":["apricot hill homebus","Key","screen_door","奶奶家纱门","用钥匙碰一下门环","key",[
 		"远然|小时候奶奶午睡，我只敢碰这么一下。","陈小满|轻成这样，听不见吧？",
 		"奶奶|进来呀！","远然|陈小满在院里愣了一会儿，冲着纱门喊了一声奶奶。","奶奶|哎！"]],
 	"fieldprint":["backhill","Rubber","field_bag","写名字的白布条","拿橡皮擦掉一个点","pencil",[

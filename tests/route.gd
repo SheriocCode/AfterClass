@@ -292,7 +292,21 @@ func autumn_field(short):
 		await walk(x+1.789,-1.708)
 	await walk(x+.825,-6.557)
 	await interact("backhill")
+	assert(g.phase=="homebus" and g.north.running and g.north.land.supper.root.visible)
+	x=g.north.land.P.x
+	if not short:
+		await walk(x-4.637,-5.351)
+		await walk(x-4.632,-7.179)
+		await interact("husk_seeds")
+		assert(g.read.husk_to==("home" if second else "her"))
+		await walk(x-4.669,-5.354)
+		await walk(x-.438,-5.353)
+	await walk(x-.846,8.861)
+	await walk(x-.273,12.536)
+	await walk(x-1.013,14.806)
+	await interact("homebus")
 	assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered)
+	assert(not g.supper.window.in_seat and g.read.husk_wave==("shut" if second else "both" if short else "me"))
 	if not short:assert(g.ui.history.any(func(row):return row[1].begins_with("你兜漏了。")))
 	print("FIELD_WALK_PASS short=",short," shared=",g.read.get("field_half","-"))
 
@@ -585,6 +599,23 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.supper.window:
+		if not v.sailing:
+			if second:tap(KEY_X)
+			elif "--reverse-tape" in OS.get_cmdline_user_args():tap(KEY_F)
+			else:key(KEY_E)
+		for j in 241:
+			if not g.ui.game:break
+			await tree.physics_frame
+		key(KEY_E,false)
+		assert(not g.ui.game and g.read.has("husk_wave"))
+		return
+	if v==g.supper.game:
+		tap(KEY_E)
+		tap(KEY_F)
+		tap(KEY_E)
+		assert(not g.ui.game and g.read.husk_trace.count(1)>0)
+		return
 	if v==g.garden.phone:
 		key(KEY_RIGHT)
 		for j in 151:await tree.physics_frame
@@ -1378,7 +1409,7 @@ func run(game):
 	tap(KEY_HOME)
 	assert(rewind.target==0 and rewind.first==0)
 	tap(KEY_SPACE)
-	for j in 190:await tree.physics_frame
+	for j in 161:await tree.physics_frame
 	assert(rewind.play and rewind.target==1)
 	tap(KEY_SPACE)
 	tap(KEY_F)
@@ -1630,7 +1661,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# Both dates end at the shrine. The question on the bench is common.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+3*int(not held)
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

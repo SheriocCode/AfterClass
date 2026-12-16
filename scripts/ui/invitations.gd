@@ -17,7 +17,7 @@ const DAWN=Color("ecb194")
 const INK=Color("274760")
 const BLUE=Color("355064")
 const RED=Color("9c5146")
-const PAGE=[Color("dad9c6"),Color("ddd6bf"),Color("d3d8cb"),Color("e2d6ba"),Color("d5d9c5"),Color("dad4c9"),Color("d7d7c5")]
+const PAGE=[Color("dad9c6"),Color("ddd6bf"),Color("d3d8cb"),Color("e2d6ba"),Color("d5d9c5"),Color("dad4c9"),Color("d7d7c5"),Color("ded6c5"),Color("d5dbc5"),Color("e1d9c6")]
 var active=false
 var group=0
 var leaf=0
@@ -30,7 +30,7 @@ func row(i):
 	return Rect2(300.,138.+i*83.,420.,81.)
 
 func tab(i):
-	return Rect2(25.,138.+i*71.,248.,65.)
+	return Rect2(25.,128.+i*52.,248.,51.)
 
 func note():
 	return Trail.PILES[group].notes[leaf]
@@ -57,6 +57,8 @@ func reachable(g,p,offered):
 	if not g.spots.has(p.spot):return false
 	if p.spot=="walkform":return "route" in g.ui.pocket.actions.values()
 	if p.spot=="shoal":return g.north.running
+	if p.spot.begins_with("patch_"):return g.north.running and g.north.land.unlocked and not g.read.has(p.spot)
+	if p.spot=="husk_seeds":return g.phase=="homebus" and not g.read.has(p.spot)
 	if p.spot in ["sunshower","shells"]:return g.north.running and g.north.land.unlocked
 	return p.spot in offered
 
@@ -149,8 +151,8 @@ func input(g,a,ev,k,click):
 			a.close(g)
 			lead(g,id)
 		return
-	if k>=KEY_1 and k<KEY_1+Trail.PILES.size():
-		select(g,a,k-KEY_1,0)
+	if k>=KEY_0 and k<=KEY_9 and posmod(k-KEY_1,10)<Trail.PILES.size():
+		select(g,a,posmod(k-KEY_1,10),0)
 		return
 	if k in [KEY_RIGHT,KEY_D,KEY_LEFT,KEY_A,KEY_TAB]:
 		select(g,a,group+(-1 if k in [KEY_LEFT,KEY_A] else 1),0)
@@ -185,7 +187,7 @@ func fold(u,p,which,has,base,age,turn):
 	var d=u.press
 	var time=clampf(age*4.7,0.,1.)
 	var slide=pow(1.-time,3.)
-	var tr=base*Transform2D([-.053,-.018,-.032,.019,-.045,-.014,-.03][group]-.022*slide,Vector2(754 if group!=3 else 772,55 if group!=3 else 26)+Vector2(14,-8)*slide)
+	var tr=base*Transform2D([-.053,-.018,-.032,.019,-.045,-.014,-.03,-.025,-.041,-.017][group]-.022*slide,Vector2(754 if group!=3 else 772,55 if group!=3 else 26)+Vector2(14,-8)*slide)
 	u.draw_set_transform_matrix(tr)
 	var paper=PAGE[group]
 	var shape=PackedVector2Array([Vector2(6,0),Vector2(578,0),Vector2(618,38),Vector2(615,546),Vector2(609,553),Vector2(6,556)])
@@ -212,8 +214,10 @@ func fold(u,p,which,has,base,age,turn):
 	u.draw_line(Vector2(8,340),Vector2(610,332),Color("fff3d946"),2.,true)
 	u.draw_colored_polygon(PackedVector2Array([Vector2(577,0),Vector2(569,48),Vector2(618,38)]),paper.darkened(.133))
 	u.draw_colored_polygon(PackedVector2Array([Vector2(578,0),Vector2(575,41),Vector2(618,38)]),paper.lightened(.32))
-	d.print_ink(u,"远然，" if p.by!="远然" else "记在手上，",Vector2(75,50),28,INK,d.hand)
-	d.print_ink(u,"三 班     ·     "+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
+	var family=group>=7
+	var hello={"妹妹":"哥，","爷爷":"小然，","父亲":"小然，","奶奶":"小然，","婶子":"来，"}.get(p.by,"远然，" if p.by!="远然" else "记在手上，")
+	d.print_ink(u,hello,Vector2(75,50),28,INK,d.hand)
+	d.print_ink(u,("河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
 	for i in 2:
 		d.print_ink(u,p.voice[i],Vector2(98-19*i,98+42*i),29,INK,d.hand,0,0,488)
 	sketch.draw(u,p.id,tr,turn)
@@ -235,8 +239,8 @@ func draw(u,a,mouse):
 	var pile=Trail.PILES[group]
 	var p=note()
 	var age=maxf(0.,a.time-changed_at)
-	a.mark(u,"课间纸条",Vector2(55,89),54)
-	a.mark(u,"下课玩什么？",Vector2(312,84),31,GOLD)
+	a.mark(u,"回家路上" if group>=7 else "课间纸条",Vector2(55,89),54)
+	a.mark(u,"再待一会儿？" if group>=7 else "下课玩什么？",Vector2(312,84),31,GOLD)
 	var stroke=PackedVector2Array([Vector2(304,95),Vector2(384,92),Vector2(477,93),Vector2(422,97)])
 	u.draw_polyline(stroke,Color(GOLD,.55),1.5,true)
 	for i in Trail.PILES.size():
@@ -245,7 +249,7 @@ func draw(u,a,mouse):
 		var on=i==group
 		var hue=GOLD if on else (CHALK if hit.has_point(mouse) else GRAY)
 		if on:d.corner(u,at+Vector2(-25,-8),GOLD)
-		a.mark(u,str(i+1),at,20,hue,0,0,d.narrow)
+		a.mark(u,str((i+1)%10),at,20,hue,0,0,d.narrow)
 		a.mark(u,Trail.PILES[i].name,at+Vector2(34,3),30 if on else 27,hue)
 	for j in pile.notes.size():
 		var hit=row(j)

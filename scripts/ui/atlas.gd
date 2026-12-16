@@ -510,6 +510,10 @@ func detail(u,id,n):
 		parts=[]
 		if now.has("yard_shadow"):parts=["爷爷挡住半盏灯。"]
 		if now.get("yard_bowls",[]).size()==3:parts.append("勺子下到底。")
+	if id=="homebus":
+		parts=[]
+		if now.has("husk_step"):parts.append("得蹲下来才看得见。")
+		if now.has("husk_trace"):parts.append("她把铅笔横着蹭了几下。")
 	if id=="backhill":
 		parts=["去年埋的玻璃球，长成了两个。"] if now.get("field_loam",0)&4 else []
 	if id=="longstreet":

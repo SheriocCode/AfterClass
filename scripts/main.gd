@@ -46,6 +46,7 @@ var dorm=preload("res://scripts/chapters/dormitory.gd").new()
 var pe=preload("res://scripts/chapters/last_pe.gd").new()
 var field=preload("res://scripts/chapters/field_day.gd").new()
 var town=preload("res://scripts/chapters/town_day.gd").new()
+var supper=preload("res://scripts/chapters/sundown.gd").new()
 var garden=preload("res://scripts/chapters/garden.gd").new()
 var north=preload("res://scripts/chapters/north_lane.gd").new()
 var visitor=preload("res://scripts/chapters/visiting.gd").new()
@@ -433,7 +434,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==field.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -574,6 +575,7 @@ func offered():
 	if north.running:
 		north.offer(self,candidates)
 		garden.offer(self,candidates)
+		supper.offer(self,candidates)
 	if town.lane.entered:town.offer(self,candidates)
 	if field.land.running:field.offer(self,candidates)
 	if booth.running:booth.offer(self,candidates)
@@ -658,6 +660,7 @@ func play_lines(id):
 	pe.recall(self,id)
 	north.recall(self,id)
 	garden.recall(self,id)
+	supper.recall(self,id)
 	town.recall(self,id)
 	field.recall(self,id)
 	booth.recall(self,id)
@@ -802,6 +805,7 @@ func cue(cmd):
 	if cmd in ["town_day","field_day","after_field"]:transition(cmd);return true
 	if cmd.begins_with("field_"):return field.event(self,cmd.trim_prefix("field_"))
 	if cmd.begins_with("town_"):return town.event(self,cmd.trim_prefix("town_"))
+	if cmd.begins_with("husk_"):return supper.event(self,cmd.trim_prefix("husk_"))
 	if cmd.begins_with("patch_"):return garden.event(self,cmd.trim_prefix("patch_"))
 	if cmd.begins_with("north_"):return north.event(self,cmd.trim_prefix("north_"))
 	match cmd:
@@ -1150,10 +1154,7 @@ func stage_scene(id):
 			field.enter(self)
 		"after_field":
 			field.leave(self)
-			town.enter(self)
-			place(town.P+Vector3(10.023,.0,4.373),town.P+Vector3(11.689,1.41,4.685))
-			town.lane.companion.start(self,town.P,Vector3(11.693,.0,4.716))
-			ui.hint_time=.0
+			north.enter(self,"homebus")
 		"town_day":
 			north.leave(self)
 			town.enter(self)
