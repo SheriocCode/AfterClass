@@ -34,6 +34,7 @@ const TITLES={
 	"tapglass":"有人敲了两下","swipe":"铁皮打卡钟","walkout":"下楼的门","monday":"以前的座位","blink":"做操的音乐",
 	"exit":"前门","window":"第三间的窗户","jug":"水壶","bedfoot":"床脚","stand":"还拍子的地方","folding":"志愿表",
 	"erase":"黑板擦","soda":"小卖部的窗口","books":"旧书摊","duty":"后黑板上的征文","newmate":"新来的同桌","rank":"座次表",
+	"sendoff":"车门","pack_bag":"行李箱","weigh":"邮秤","mailbox":"绿邮筒","teastall":"茶叶蛋摊","coach_seat":"椅背留言","coach_notice":"价目表",
 	"rain_join":"第四把伞","eaves":"红伞","rain_sign":"借伞本","rain_shelf":"失物","rain_desk":"值班室","rain_home":"回楼上",
 	"lastdesk":"剩下的那张桌子","lastglass":"老窗户","camera":"王杰的相机","raincheck":"放伞的地方","blackrag":"最后一块值日布"}
 var slots=[]
@@ -272,6 +273,21 @@ func room_plan(g):
 			stroke(-4.996,-5.031,-4.996,5.113,Fog,3.)
 			stroke(-4.096,-2.143,-1.037,-2.143,Wall,1.37)
 			text("17",2.27,1.98)
+		"sendoff","mailbox":
+			anchor=Vector2(g.station.P.x,.0)
+			paper(-10.26,-5.191,19.591,12.459)
+			box(-.635,1.806,17.665,8.422,Wall)
+			for x in [-7.824,-1.673,4.26,8.18]:
+				for z in [-.933,5.351]:box(x,z,.437,.437,Graphite,.362)
+			for x in [-5.479,1.988]:box(x,5.553,2.484,.568,Graphite,.19)
+			box(.683,.0,2.377,1.256,Graphite,.248)
+			box(-5.153,.324,3.784,3.492,Graphite,.234)
+			box(-2.739,1.444,.709,.693,Graphite,.212)
+			box(5.375,2.76,1.466,1.45,Graphite,.274)
+			if g.station.early:box(.963,-4.32,9.649,1.222,Graphite,.25)
+			text("二 号 站 台",-.259,-3.06)
+			text("候 车 室",-1.26,6.607)
+			text("邮 政",-5.15,-.657)
 		"eaves":
 			anchor=Vector2(g.drizzle.P.x,.0)
 			paper(-5.622,-.822,11.244,8.112)

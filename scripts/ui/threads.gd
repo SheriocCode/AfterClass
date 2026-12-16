@@ -41,9 +41,21 @@ static func forks(key,r):
 			var light=preload("res://scripts/play/mirror_path.gd")
 			var n=light.picked(r)
 			if n>=0:return ["灯光停在"+light.SIGN[light.LAST][n]+"。","再借她一扇窗。"]
+		"sendoff":
+			if r.has("coach_case"):
+				var rule=preload("res://scripts/play/bag_tiles.gd").new()
+				var i=rule.lap(r.coach_case)
+				if i>=2:return ["她抱着"+rule.NAMES[i]+"。","还装得下什么？"]
+			if r.has("sendoff"):return ["她俩拿绳儿捆上了。","早去几分钟。"]
+		"mailbox":
+			if r.has("coach_letter"):
+				var letter=preload("res://scripts/play/local_stamps.gd")
+				var face=letter.STAMPS[r.coach_letter[1][0]]
+				return ["第一张票是"+face+"。","信封里还装得下。"]
+			if r.has("mailbox"):return ["信滑到底了。","看看代办员的抽屉。"]
 		"eaves":
 			if r.has("rain_reply"):
-				return ["我去门口等她。","把照片寄过去。"] if r.rain_reply=="meet" else ["投进了邮筒。","亲手交给她。"]
+				return ["我去车站等她。","把照片寄过去。"] if r.rain_reply=="meet" else ["我答应寄过去。","亲手交给她。"]
 		"terminal","send_17":
 			match preload("res://scripts/play/two_doors.gd").screen(r):
 				"private":return ["她把软盘塞进我袖口。","要是陪她站上去呢？"]

@@ -57,6 +57,7 @@ const NOTES={
 static func note(kind,facts):
 	if kind in ["byline","receipt_cat"]:return preload("res://scripts/ui/paw_page.gd").back(facts,kind)
 	if kind=="lamp":return preload("res://scripts/ui/lamp_page.gd").back(facts)
+	if kind in ["journey","addressed"]:return preload("res://scripts/ui/july_copy.gd").back(facts)
 	if kind=="rain":return preload("res://scripts/ui/wet_note.gd").back(facts)
 	if kind=="clock":return preload("res://scripts/ui/clock_stub.gd").back(facts)
 	if kind=="keyboard":return preload("res://scripts/ui/soft_disk.gd").back(facts)

@@ -31,13 +31,15 @@ const LINES={
 	"rain_meet":["赵小满|车站？你给我拿多少照片啊，还用你跑一趟。",
 		"周远|拿不动我再叫个人。","赵小满|不许叫。","周远|哦。",
 		"赵小满|早班车。卖茶叶蛋的摊儿。你来早点，我妈买俩，老把蛋黄剥给我。",
-		"周远|那你给我。","赵小满|就等你说这个。","!rain_meet","!adult_day",
-		"周远|四年后。跟门卫借钥匙的时候，我正好把最后一口蛋黄咽下去。"],
+		"周远|那你给我。","赵小满|就等你说这个。","!rain_meet","!coach_morning",
+		"周远|考完第二天，我赶到县汽车站。她没在鸡蛋摊儿，在行李台。",
+		"赵小满|我刚想叫你来着。画夹怎么都放不进去了。"],
 	"rain_mail":["赵小满|那你等一下，我有个好写的。","周远|她拿我手做垫板，在一张练习纸上抄地址。",
 		"赵小满|县城，东门外，修表铺，赵小满收。别漏了这个收。我爷爷爱拆信。",
 		"周远|你都走了怎么收？","赵小满|信比我先到。我一进门，就有东西等我。",
-		"赵小满|你也写一个你的。","!rain_mail","!adult_day",
-		"周远|四年后。门卫还没听完我报的地址，就从窗户里递出一封信。"]}
+		"赵小满|你也写一个你的。","!rain_mail","!coach_post",
+		"周远|七月一号。县汽车站的邮筒，最后一趟开箱还差一刻钟。",
+		"代办员|信封这么鼓，要不上秤称一下？"]}
 const LATER={
 	"meet":["周远|考完第二天，我买了三只茶叶蛋。小满也买了三只。",
 		"周远|她妈在车上问，这六个蛋，怎么只有五个黄。",
@@ -102,8 +104,12 @@ func event(g,cmd):
 		"rain_song":
 			if not game.notes.is_empty():
 				g.timeline=["周远|刚才那四声，什么意思？","赵小满|有、人、找、你。","周远|谁呀？","赵小满|那还用问。"]+g.timeline
-		"rain_meet":game.commit(g.read,"meet")
-		"rain_mail":game.commit(g.read,"mail")
+		"rain_meet":
+			game.commit(g.read,"meet")
+			g.pending=g.station.ARRIVE.meet[0]
+		"rain_mail":
+			game.commit(g.read,"mail")
+			g.pending=g.station.ARRIVE.mail[0]
 		"rain_knock":
 			returning=true
 			cursor=0

@@ -36,7 +36,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","noon_voice","lab_copy","rain_reply","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -380,6 +380,8 @@ func notes(after):
 		assert(j.entries.any(func(e):return e[5]=="receipt_cat")==g.read.has("paw_mark"))
 		assert(j.entries.any(func(e):return e[5]=="lamp")==g.read.has("glass_path"))
 		assert(j.entries.any(func(e):return e[5]=="rain")==g.read.has("rain_reply"))
+		assert(j.entries.any(func(e):return e[5]=="journey")==g.read.has("coach_case"))
+		assert(j.entries.any(func(e):return e[5]=="addressed")==g.read.has("coach_letter"))
 		if g.read.has("class_print"):assert(j.photo and j.photo.get_image().get_data()==g.read.class_print)
 	else:
 		assert(j.entries[last][5]=="keyboard" and j.entries.any(func(e):return e[5]=="caps") and j.photo==null and j.art==null)
@@ -436,6 +438,29 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.station:
+		for i in 140:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game)
+		return
+	if v in [g.station.bag,g.station.letter]:
+		if second:
+			tap(KEY_1)
+			tap(KEY_2)
+			tap(KEY_4)
+		else:
+			tap(KEY_2)
+			tap(KEY_R)
+			tap(KEY_SPACE)
+		tap(KEY_F)
+		if not second:tap(KEY_5)
+		tap(KEY_E)
+		for i in 92:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game)
+		return
 	if v==g.magazine.game:
 		var n=lamp_outcome()
 		for edge in [[1,15,2,4,14,3,8],[1,2,3],[1,15,2,4,3,8]][n]:
@@ -959,6 +984,44 @@ func pass_the_note():
 	assert(g.saves.read_page("rank").read.opened==g.read.opened)
 	print("NOTE_PASS ",g.read.covered," opened=",g.read.opened)
 
+func morning_go():
+	var day=g.station
+	assert(day.running and day.early!=second)
+	if not second:
+		await walk(3601.318,4.391)
+		var seat=g.spots.coach_seat[0]-g.eye.global_position
+		g.player.rotation.y=atan2(-seat.x,-seat.z)
+		g.eye.rotation.x=atan2(seat.y,Vector2(seat.x,seat.z).length())
+		for n in 3:await tree.physics_frame
+		assert(g.active=="coach_seat")
+		tap(KEY_R)
+		for n in 6:
+			if g.ui.caption=="":break
+			tap(KEY_E)
+		assert(g.read.pouch_sit)
+		await interact("coach_seat")
+		await walk(3603.162,3.784)
+		await walk(3604.323,3.441)
+		await interact("teastall")
+		await walk(3602.418,2.543)
+		await walk(3600.681,1.457)
+		await interact("pack_bag")
+		assert(day.bag.finished()==4 and "coach_case" in g.read)
+		await walk(3602.957,1.407)
+		await walk(3603.026,-1.741)
+		await interact("sendoff")
+	else:
+		await walk(3597.224,3.219)
+		await walk(3593.505,2.79)
+		await interact("coach_notice")
+		await walk(3594.986,2.757)
+		await interact("weigh")
+		assert(g.read.coach_letter[0]==3)
+		await walk(3597.183,3.015)
+		await interact("mailbox")
+	assert(g.phase=="lastdesk" and not g.station.running and day.valid(g.read))
+	print("COACH_ROUTE_PASS ",g.read.rain_reply)
+
 func run(game):
 	g=game
 	tree=g.get_tree()
@@ -1269,6 +1332,7 @@ func run(game):
 		assert(g.read.rain_reply==("mail" if second else "meet"))
 		assert(g.read.rain_beats==(g.drizzle.Yard.WALK.CALL if second else []))
 		print("UMBRELLA_ROUTE_PASS ",g.read.rain_reply)
+		await morning_go()
 	else:
 		await walk(2103.692,-3.733)
 		await interact("raincheck")
@@ -1317,7 +1381,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
-	var total=((15 if held else 14) if second else 16)+extra
+	var total=((15 if held else 14) if second else 16)+extra*(1 if second else 2)
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

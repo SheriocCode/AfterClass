@@ -29,6 +29,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/resale.gd"),
 	preload("res://scripts/chapters/june.gd"),
 	preload("res://scripts/chapters/rain_walk.gd"),
+	preload("res://scripts/chapters/first_coach.gd"),
 	preload("res://scripts/play/memory.gd"),
 	preload("res://scripts/play/backboard.gd"),
 	preload("res://scripts/play/walk_form.gd")]

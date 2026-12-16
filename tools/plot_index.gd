@@ -10,6 +10,8 @@ const Market=preload("res://scripts/chapters/market_day.gd")
 const Work=Market.Work
 const Lab=preload("res://scripts/chapters/computer_class.gd")
 const Way=Lab.Way
+const July=preload("res://scripts/ui/july_copy.gd")
+const Coach=preload("res://scripts/chapters/first_coach.gd")
 const Rain=preload("res://scripts/chapters/rain_walk.gd")
 const Drip=Rain.Yard.WALK
 const Essay=preload("res://scripts/chapters/cat_essay.gd")
@@ -73,6 +75,7 @@ func register_events():
 	cues_for("chapters/clock_street","event")
 	cues_for("chapters/cat_essay","event")
 	cues_for("chapters/rain_walk","event")
+	cues_for("chapters/first_coach","event")
 	cues_for("chapters/computer_class","event")
 
 func check_lines(s,id,rows,owner):
@@ -417,8 +420,8 @@ func check_eaves(s):
 		require(s.lines.has(id),"Missing umbrella scene "+id)
 	if not failures.is_empty():return
 	require(destinations.get("raincheck")==["lastdesk","eaves"] and s.next.get("rain_join")=="eaves","Umbrella entry")
-	for id in ["raincheck","rain_home","eaves"]:require(s.next.get(id)=="lastdesk","No way back from "+id)
-	for id in ["raincheck","rain_home","rain_meet","rain_mail"]:
+	for id in ["raincheck","rain_home","sendoff","mailbox"]:require(s.next.get(id)=="lastdesk","No way back from "+id)
+	for id in ["raincheck","rain_home","sendoff","mailbox"]:
 		require(s.lines[id].count("!adult_day")==1,"Unreturned from rain "+id)
 	var move=s.lines.eaves
 	require(s.lines.rain_join.count("!rain_day")==1 and move.count("!rain_start")==1 and move.count("!rain_song")==1 and move.find("!rain_song")>move.find("!rain_start"),"Broken shelter entry")
@@ -427,9 +430,70 @@ func check_eaves(s):
 	for key in ["meet","mail"]:
 		var answer=s.lines["rain_"+key]
 		var event="!rain_"+key
-		require(answer.count(event)==1 and answer.find(event)<answer.find("!adult_day"),"Unwritten promise "+key)
+		var trip=Coach.ARRIVE[key]
+		require(trip[0] in destinations.get("eaves",[]) and s.next.get(trip[0])=="lastdesk","Unreachable coach "+key)
+		require(answer.count(event)==1 and answer.count("!"+trip[1])==1 and answer.find(event)<answer.find("!"+trip[1]) and "!adult_day" not in answer,"Unwritten promise "+key)
 		check_lines(s,"rain.later."+key,Rain.LATER[key],file)
+	require(s.lines.sendoff.front()=="!coach_board" and s.lines.sendoff.count("!coach_board")==1,"Missing coach at the platform")
+	require(July.NOTE.size()==Coach.Case.HOLD.size() and July.LETTER.size()==(1<<Coach.Mail.WEIGHT.size()),"Incomplete coach notes")
+	for page in July.NOTE+July.LETTER:require(page.size()==4 and not "" in page,"Incomplete note on the back")
+	for row in Coach.ON_KNEES:require(row.size()>=3,"Missing coach dialogue")
+	for i in Coach.ON_KNEES.size():check_lines(s,"coach.lap."+str(i),Coach.ON_KNEES[i],s.origins.sendoff)
+	check_lines(s,"coach.later",Coach.AFTER_RIDE,s.origins.sendoff)
+	check_lines(s,"coach.paper",Coach.ENCLOSED,s.origins.mailbox)
+	check_lines(s,"coach.mail",Coach.POSTAGE,s.origins.mailbox)
+	require(Coach.ON_KNEES.size()==Coach.Case.HOLD.size() and Coach.AFTER_RIDE.size()==Coach.ON_KNEES.size(),"Lost a passenger memory")
+	require(Coach.ENCLOSED.size()==Coach.Mail.WEIGHT.size() and Coach.POSTAGE.size()==Coach.Mail.VALUES.size(),"Missing mail content")
+	for id in ["pack_bag","weigh","coach_seat","teastall","coach_notice"]:
+		require(not s.next.has(id) and s.lines.has(id) and s.points.has(id),"Station activity replaced departure "+id)
+	for id in ["sendoff","mailbox"]:
+		var action="!coach_roll" if id=="sendoff" else "!coach_drop"
+		var rows=s.lines[id]
+		require(rows.count(action)==1 and rows.find(action)<rows.find("!adult_day"),"Lost departure "+id)
+	for id in ["pack_bag","weigh"]:
+		var action="!coach_pack" if id=="pack_bag" else "!coach_weigh"
+		require(s.lines.has(id) and s.lines[id].count(action)==1 and s.lines[id].back()==action,"Lost station game "+id)
 	for wet in Drip.LINE.size():check_lines(s,"rain.sleeves."+str(wet),Drip.LINE[wet],file)
+
+func coach_report(s):
+	outputs.append("")
+	outputs.append("## 七月的车站")
+	outputs.append("")
+	outputs.append("[行李台与邮政代办所](../scripts/chapters/first_coach.gd)共用[同一座车站](../scripts/world/coach_yard.gd)。两天都能到茶摊、看长椅上的留言、找价目表后面的信。有笔的话，在长椅边坐一会。只去车门或邮筒也能把照片交出去，不会补发没有经手的物件。台本的东门约定决定来的是哪一天。")
+	outputs.append("")
+	outputs.append("| 从东门出发 | 进入 | 可以先做 | 离开 | 回到 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	for j in 2:
+		var path=s.lines.eaves.back()
+		var exit=Coach.ARRIVE[path[j+2].trim_prefix("rain_")][0]
+		var game="pack_bag" if exit=="sendoff" else "weigh"
+		outputs.append("| %s | `%s` | %s | %s | `%s` |"%[path[j],exit,s.points[game][1],s.points[exit][1],s.next[exit]])
+	outputs.append("")
+	outputs.append("### 留在膝头的一件")
+	outputs.append("")
+	outputs.append("[装箱](../scripts/play/case_game.gd)必须放进画夹和外套，填满箱子再挑一件留下。按[摆放规则](../scripts/play/bag_tiles.gd)存六件东西各自的位置和方向。没有装进箱子的那件决定车上要抱什么。")
+	outputs.append("")
+	outputs.append("| 留在外面 | 合箱时 | 回到课桌 | 行李签背后 |")
+	outputs.append("| --- | --- | --- | --- |")
+	for i in Coach.Case.HOLD.size():
+		var words=Coach.ON_KNEES[i]
+		outputs.append("| %s | %s | %s | %s |"%[Coach.Case.NAMES[i+2],words[2].get_slice("|",1),Coach.AFTER_RIDE[i].get_slice("|",1),July.NOTE[i][0]])
+	outputs.append("")
+	outputs.append("### 贴在信角的第一张")
+	outputs.append("")
+	outputs.append("[过秤](../scripts/play/post_game.gd)时两张照片连信封重 %d 克。附页可以全放，也能全抽出来。[邮资](../scripts/play/local_stamps.gd)按整封信算。准许贴 %d 张以内。每种附件都能从回信里找到去向，贴在最先的那张票会让小满想起别的事。"%[Coach.Mail.INITIAL,Coach.Mail.LIMIT])
+	outputs.append("")
+	outputs.append("| 另夹带 | 克 | 邮资（角） | 信封背后 | 回话开头 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	for bits in 1<<Coach.Mail.WEIGHT.size():
+		var letter=July.LETTER[bits]
+		outputs.append("| %s | %d | %d | %s | %s |"%[Coach.Mail.explain(bits) if bits else "无",Coach.Mail.grams(bits),Coach.Mail.price(bits),letter[0],letter[1]])
+	outputs.append("")
+	outputs.append("| 第一张 | 票面（角） | 课桌前听到的回话 |")
+	outputs.append("| --- | --- | --- |")
+	for i in Coach.Mail.STAMPS.size():outputs.append("| %s | %d | %s |"%[Coach.Mail.STAMPS[i],Coach.Mail.VALUES[i],Coach.POSTAGE[i].get_slice("|",1)])
+	outputs.append("")
+	outputs.append("在 [B 错题本](../scripts/ui/july_copy.gd)按 R 细看摆法或贴法，按 F 翻背面。车门和邮筒之前只见到当日的字，交出照片后再翻，才见到上表的回话。")
 
 func rain_report(s):
 	outputs.append("")
@@ -524,6 +588,7 @@ func build(s):
 	fish_report()
 	lamp_report()
 	rain_report(s)
+	coach_report(s)
 	flow_report(s)
 	outputs.append("")
 	outputs.append("## 走到哪里")

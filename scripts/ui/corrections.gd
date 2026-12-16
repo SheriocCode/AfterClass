@@ -52,6 +52,7 @@ func load_chime(g):
 
 var fish_page=preload("res://scripts/ui/paw_page.gd").new()
 var lamp_page=preload("res://scripts/ui/lamp_page.gd").new()
+var traveller=preload("res://scripts/ui/july_copy.gd").new()
 var wet_note=preload("res://scripts/ui/wet_note.gd").new()
 var clock_stub=preload("res://scripts/ui/clock_stub.gd").new()
 var trace=preload("res://scripts/ui/soft_disk.gd").new()
@@ -60,12 +61,18 @@ func stop():
 	trace.stop()
 	clock_stub.stop()
 	wet_note.stop()
+	traveller.stop()
 	lamp_page.stop()
 	fish_page.stop()
 	beat=-1
 	for voice in voices:voice.stop()
 
 func play(g):
+	if entries[cursor][5] in ["journey","addressed"]:
+		folded_back=false
+		traveller.unfold()
+		rustle()
+		return
 	if entries[cursor][5]=="byline" and day_read.has("fish_grid"):
 		folded_back=false
 		fish_page.play()
@@ -112,6 +119,7 @@ func play_step(dt):
 	beat+=1
 
 func turn_over():
+	traveller.stop()
 	folded_back=not folded_back
 	flip=.241
 	rustle()
@@ -309,6 +317,13 @@ func collect(g):
 	if r.has("rain_reply"):
 		var wet=wet_note.note(r)
 		add("借伞簿","六月廿八","两个人的伞",wet[0],wet[1],"rain")
+	if r.has("coach_case"):
+		var item=traveller.Bag.NAMES[r.coach_case.find(-1)]
+		add("行李签","七月初十","第一班车","帆布箱合上了。","她自己抱着"+item+"。","journey")
+	if r.has("coach_letter"):
+		var bits=r.coach_letter[0]
+		var stamp=traveller.Mail.STAMPS[r.coach_letter[1][0]]
+		add("平信","七月初一","寄到修表铺","头一张贴的是"+stamp+"。",str(traveller.Mail.grams(bits))+" 克     "+str(traveller.Mail.price(bits))+" 角    本埠","addressed")
 	empty_room=LastPic.photo(r)
 	if empty_room:
 		add("相机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "同学录好久没这么热闹了。","照片左上角，二〇〇六年六月。" if r.get("recent_era")==2006 else "拍摄日期，二〇〇〇年十月十三日。","recent")
@@ -397,7 +412,7 @@ func input(g,ev,key,click):
 		if click:
 			if over>=0:select(over)
 			elif REMINDER.has_point(pos):reveal=not reveal
-			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain","lamp","byline"]:play(g)
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain","lamp","byline","journey","addressed"]:play(g)
 			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
 			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
 			elif ribbon:turn_over()
@@ -414,6 +429,7 @@ func advance(dt):
 	trace.tick(dt)
 	clock_stub.step(dt)
 	wet_note.tick(dt)
+	traveller.advance(dt)
 	lamp_page.tick(dt)
 	fish_page.tick(dt)
 
@@ -466,6 +482,9 @@ func keepsake(ui,kind):
 		return
 	if kind=="lamp":
 		lamp_page.draw(ui,day_read)
+		return
+	if kind in ["journey","addressed"]:
+		traveller.draw(ui,day_read,kind)
 		return
 	if kind=="rain":
 		wet_note.draw(ui,day_read)
@@ -988,6 +1007,9 @@ func draw(ui):
 	d.print_ink(ui,"往前翻",Vector2(2,661),23,gray if start==0 else milky,d.hand,0,1)
 	d.print_ink(ui,"往后翻",Vector2(450,661),23,gray if start+PAGES>=entries.size() else milky,d.hand,2,1)
 	d.print_ink(ui,"%d   /   %d"%[cursor+1,entries.size()],Vector2(222,660),21,gray,d.narrow,1,1)
+	if note[5] in ["journey","addressed"]:
+		var check="看随身件" if note[5]=="journey" else "看信里夹的"
+		d.print_ink(ui,"R    放回去" if traveller.hold and not folded_back else "R    "+check,Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="byline" and day_read.has("fish_grid"):
 		d.print_ink(ui,"R    看到最后" if fish_page.t>=0 else "R    从头下",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="lamp":

@@ -227,7 +227,7 @@ const KEEPS={
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","player":"Tape","roll":"Tape",
 	"return":"Tape","father":"Sugar","monday":"Rubber","snowcut":"Note","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","terminal":"Pen","send_17":"Daily","noontable":"Rubber","watchdesk":"Pen","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key",
 	"dorm":"Sugar","stand":"Plane","bags":"Daily","swipe":"Daily","walkout":"Note","camera":"Film","goodbye":"Film",
-	"blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
+	"sendoff":"Film","mailbox":"Pen","eaves":"Umbrella","blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
 func keepsake(id):
 	if belonging!="" and id==stuck_to:return belonging
 	return KEEPS.get(id,"")
@@ -272,6 +272,18 @@ func details(u,a):
 		pencil(u,[pt+Vector2(-10,-11),pt+Vector2(9,-12),pt+Vector2(10,3),pt+Vector2(-9,4),pt+Vector2(-10,-11)],ink)
 		pencil(u,[pt+Vector2(0,4),pt+Vector2(0,9),pt+Vector2(7,9),pt+Vector2(-7,10)],ink)
 		if col>0 and a.now.has("lab_keys"):u.draw_rect(Rect2(pt+Vector2(-6,-9),Vector2(12,9)),Color(hi,.45))
+	# Last bend in the road, the clock under the lintel and the post-box.
+	ink=hi if place==13 else shade
+	var terminal=Vector2(894,586)
+	pencil(u,[terminal+Vector2(-26,10),terminal+Vector2(-27,-17),terminal+Vector2(23,-18),terminal+Vector2(23,9)],ink)
+	pencil(u,[terminal+Vector2(-32,-16),terminal+Vector2(2,-26),terminal+Vector2(30,-17)],ink)
+	for j in 3:
+		var pier=terminal+Vector2(-14+j*13.,-6)
+		pencil(u,[pier+Vector2(.0,13.),pier,pier+Vector2(8.,.0),pier+Vector2(8.,12.)],ink)
+	u.draw_arc(terminal+Vector2(-2,-13),3.,.12,TAU,18,ink,1.17,true)
+	var box=terminal+Vector2(34,-6)
+	pencil(u,[box+Vector2(0,17),box,box+Vector2(9,-2),box+Vector2(10,17),box+Vector2(0,17)],ink)
+	u.draw_line(box+Vector2(2,3),box+Vector2(8,2),hi if a.now.has("coach_letter") else ink,1.56,true)
 	# Bunk beds, the first canteen window and the drooping line over the yard.
 	for i in [6,7]:
 		ink=hi if place==i else shade

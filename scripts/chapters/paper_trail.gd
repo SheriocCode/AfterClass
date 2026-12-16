@@ -176,16 +176,6 @@ const PILES=[
 			"when":"orange","echo":"热橘子有点苦。",
 			"script":"play/mist","qa":"route",
 			"later":"玻璃上的笔迹保存在 marks 图层。家长会散场后回到教室，手画的线还在。"
-		},
-		{
-			"id":"rain","entry":"eaves","spot":"eaves","where":"东门口",
-			"by":"赵小满","title":"共一把伞",
-			"voice":["到收发室，咱俩换手。","他们把仨盆摆出来接水了。听听？"],
-			"find":"楼门口，长凳边上靠着把红伞。",
-			"hands":["按住 W 走，A D 偏伞。E 让她带路。","雨棚下按 S 停。点盆或按 1 2 3 回四声。"],
-			"when":"rain_reply","echo":"她听清了。",
-			"script":"play/under_one_roof","qa":"umbrella",
-			"later":"让谁躲雨、有没有停下和回了哪四声会留在错题本。校门口选送站或寄信，四年后收到的东西不同。"
 		}
 	]},
 	{"name":"窗底下的光","notes":[
@@ -362,6 +352,38 @@ const PILES=[
 			"when":"slate_keep","echo":"身后有粉笔灰落下来。",
 			"script":"play/duster","qa":"slate",
 			"later":"四行的正反面和窗边回话各不相同。做过北窗的事会多出碗的回忆。"
+		}
+	]},
+	{"name":"一封平信","notes":[
+		{
+			"id":"rain","entry":"eaves","spot":"eaves","where":"东门口",
+			"by":"赵小满","title":"共一把伞",
+			"voice":["到收发室，咱俩换手。","他们把仨盆摆出来接水了。听听？"],
+			"find":"楼门口，长凳边上靠着把红伞。",
+			"hands":["按住 W 走，A D 偏伞。E 让她带路。","雨棚下按 S 停。点盆或按 1 2 3 回四声。"],
+			"when":"rain_reply","echo":"她听清了。",
+			"script":"play/under_one_roof","qa":"umbrella",
+			"later":"路上的偏伞、是否在雨棚停留和回声收进借伞本。在东门答应送站或寄信，七月会走进不同的一天，两个约定都能从下面的纸条试读。"
+		},
+		{
+			"id":"case","entry":"sendoff","spot":"pack_bag","where":"县汽车站",
+			"by":"赵小满","title":"第一班车",
+			"voice":["你别转身，听我数完。","看看我在车上，还能看你多远。"],
+			"find":"行李台上，敞着一只旧帆布箱。",
+			"hands":["拖进箱里，右键转。1 至 6 拿，方向键挪。","H 帮一步，F 合装。装满后左右换，E 合箱。"],
+			"when":"coach_case","echo":"总算扣上了两边的铜搭扣。",
+			"script":"play/case_game","qa":"first_coach",
+			"later":"留给小满抱着的物件决定两人聊起哪件家事，四年后也会在信里或县城里再遇到。X 放回原样，直接到车门也能送别。"
+		},
+		{
+			"id":"post","entry":"mailbox","spot":"weigh","where":"邮政代办所",
+			"by":"周远","title":"六角邮票",
+			"voice":["寄两张相片得花六毛。","要是还想给你看点儿别的呢？"],
+			"find":"四点半开箱。代办所的绿秤还空着。",
+			"hands":["点纸或按 1 至 3 夹进信，4 至 7 贴票。","点已贴的票可揭下，F 补齐。E 收好。"],
+			"when":"coach_letter","echo":"红印蹭到手上了。",
+			"script":"play/post_game","qa":"first_coach",
+			"later":"夹寄物改变重量和回信的内容，贴上的首枚邮票换来不同的批注。X 放回原样，直接去柜台右手的邮筒可只寄照片。"
 		},
 		{
 			"id":"again","entry":"lastdesk","spot":"","where":"四年后的教室",

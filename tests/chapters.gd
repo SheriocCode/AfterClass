@@ -42,6 +42,12 @@ func run(g):
 		ok=ok and hash(fresh.mist.marks.get_data())==hash(page.marks)
 		match page.id:
 			"bus": ok=ok and fresh.term.blocks.Closure.is_visible_in_tree() and not fresh.girl.visible
+			"sendoff","mailbox":
+				var early=page.id=="sendoff"
+				var stop=fresh.station
+				ok=ok and stop.running and stop.early==early and stop.yard.root.is_visible_in_tree() and stop.yard.bus.visible==early and fresh.girl.visible==early
+				if early:ok=ok and stop.bag.root.is_visible_in_tree() and (not page.read.has("coach_case") or stop.bag.rules.state==page.read.coach_case)
+				else:ok=ok and stop.letter.root.is_visible_in_tree() and (not page.read.has("coach_letter") or stop.letter.rules.state()==page.read.coach_letter)
 			"eaves":ok=ok and fresh.drizzle.running and fresh.drizzle.yard.root.is_visible_in_tree() and fresh.girl.visible
 			"blackrag","raincheck":ok=ok and fresh.june.running and fresh.june.root.is_visible_in_tree() and fresh.girl.visible and (page.id=="blackrag" or fresh.read.has("slate_keep"))
 			"camera","goodbye": ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible and fresh.resale.stand.root.is_visible_in_tree()

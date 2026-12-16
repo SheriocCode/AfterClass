@@ -45,6 +45,12 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [north_window.py](north_window.py) 载入 [treadle.py](treadle.py) 做菜站。双手轮、针杆、脚踏板、四把凳子、五颗算珠和两根钟针各有本地旋转中心。开场摆四个碗，后来那次只留下靠门这排的餐具，第一排放签到簿和周日的东西。[market.gd](../../scripts/world/market.gd) 设置两个年份的光、门店与陈设。
 - [blue_bowl.py](blue_bowl.py) 使用菜站的碗沿和花纹函数，可独立运行。碗底圈是支点，沿口有缺，胶布和粉笔头只在教室出现。[borrowed_bowl.gd](../../scripts/world/borrowed_bowl.gd) 翻碗时把底字一起带过来。
 
+## 汽车站
+
+- [候车厅](coach_station.py)的车体、四个轮子、代办所、行李台和茶摊由[车站脚本](../../scripts/world/coach_yard.gd)装配。清晨有车和小满，下午留空站台。信筒、灯、纸牌和茶摊蒸气用同一个场景原点。
+- [帆布箱](canvas_case.py)的画夹、外套和四件小东西各自带着原点。格宽 0.151 米。[装箱](../../scripts/play/case_game.gd)按实际投影取得落点，旋转方向与格子编号见[拼放规则](../../scripts/play/bag_tiles.gd)。箱盖的原点留在铰链处。
+- [柜台秤](letter_scale.py)和[寄信](../../scripts/play/post_game.gd)共用秤盘、邮票和红针。贴票时印章和票一起走，投递时使用同样的顺序。改尺寸后请试拖画夹和揭第一枚邮票，窄屏和宽屏各试一遍。
+
 ## 新增一套场景
 
 把登记项写进 [manifest.gd](../manifest.gd)，检查 [asset_index.gd](../asset_index.gd) 能找到载入位置和源工程。新的制作辅助目录不要放进运行清单。图像、声音和字体有外部来源时一并记录出处与许可。游戏以外的角色预览、待选稿和早期模型留在发行包之外。

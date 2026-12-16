@@ -24,6 +24,7 @@ var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var clocks=preload("res://scripts/chapters/clock_street.gd").new()
 var market=preload("res://scripts/chapters/market_day.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
+var station=preload("res://scripts/chapters/first_coach.gd").new()
 var drizzle=preload("res://scripts/chapters/rain_walk.gd").new()
 var june=preload("res://scripts/chapters/june.gd").new()
 var booth=preload("res://scripts/chapters/booth.gd").new()
@@ -427,7 +428,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -450,6 +451,7 @@ func _physics_process(dt):
 	if not west.active:booth.tick(self,dt)
 	if june.running and not west.active:june.tick(self,dt)
 	if (drizzle.running or drizzle.returning) and not west.active:drizzle.tick(self,dt)
+	if station.running and not west.active:station.tick(self,dt)
 	if eve.running and not west.active:eve.tick(self,dt)
 	if market.running and not west.active:market.tick(self,dt)
 	if clocks.running and not west.active:clocks.tick(self,dt)
@@ -537,6 +539,8 @@ func guide():
 
 func current_clue():
 	if phase in ["lastdesk","lastglass"] and not read.has("recent_to"):return spots[phase][2]+"   ·   F 举起相机"
+	if phase=="sendoff" and read.has("coach_case"):return "箱子扣好了。把照片送到二号站台的车门边。"
+	if phase=="mailbox" and read.has("coach_letter"):return "信贴好了。绿邮筒在柜台右手边。"
 	if phase=="blink" and read.has("sunspot"):return "有人动了讲台上的检查表。"
 	if phase=="findname":return results.tip()
 	if night.running:return night.clue(self)
@@ -560,6 +564,7 @@ func offered():
 	if booth.running:booth.offer(self,candidates)
 	if june.running:june.offer(self,candidates)
 	if june.running or drizzle.running:drizzle.offer(self,candidates)
+	if station.running:station.offer(self,candidates)
 	if eve.running:eve.offer(self,candidates)
 	if market.running:market.offer(self,candidates)
 	if market.running or clocks.running:clocks.offer(self,candidates)
@@ -636,6 +641,7 @@ func play_lines(id):
 	north.recall(self,id)
 	booth.recall(self,id)
 	june.recall(self,id)
+	station.recall(self,id)
 	drizzle.recall(self,id)
 	eve.recall(self,id)
 	market.recall(self,id)
@@ -749,10 +755,11 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
-	if cmd in ["shop_day","shop_later","clock_day","clock_back","rain_day"]:
+	if cmd in ["shop_day","shop_later","clock_day","clock_back","rain_day","coach_morning","coach_post"]:
 		transition(cmd)
 		return true
 	if cmd.begins_with("lab_") and cmd!="lab_day":return lab.event(self,cmd)
+	if cmd.begins_with("coach_"):return station.event(self,cmd)
 	if cmd.begins_with("rain_"):return drizzle.event(self,cmd)
 	if cmd.begins_with("clock_"):return clocks.event(self,cmd)
 	if cmd.begins_with("shop_"):return market.event(self,cmd)
@@ -1108,6 +1115,8 @@ func stage_scene(id):
 		"dub_day":booth.enter(self)
 		"june_day":june.enter(self,"blackrag")
 		"rain_day":drizzle.enter(self)
+		"coach_morning":station.enter(self,"sendoff")
+		"coach_post":station.enter(self,"mailbox")
 		"eve_day":eve.enter(self,"snowcut")
 		"dorm_day":
 			north.leave(self)
@@ -1125,6 +1134,7 @@ func stage_scene(id):
 			if id=="adult_day":
 				june.leave(self)
 				drizzle.leave(self)
+				station.leave(self)
 			if id=="duty_day":sunny.leave(self)
 			var chapter={"newmate_day":"newmate","duty_day":"duty","exam_day":"rank","saturday_day":"ride","winter_day":"girl","photo_day":"camera","adult_day":"lastdesk"}[id]
 			spring.mark.hide()

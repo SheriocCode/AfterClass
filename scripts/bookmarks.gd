@@ -60,6 +60,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/audio/tin_keys.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/noon_work.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pendulum.gd").valid(data.read):return {}
+	if not preload("res://scripts/chapters/first_coach.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/raindrops.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/two_doors.gd").valid(data.read):return {}
 	if data.read.has("fish_by") or data.read.has("fish_grid") or data.read.has("paw_mark"):
@@ -211,6 +212,7 @@ func restore(g,id):
 		g.term.scene(g,id)
 	elif id=="watchdesk":g.clocks.enter(g)
 	elif id=="eaves":g.drizzle.enter(g)
+	elif id in ["sendoff","mailbox"]:g.station.enter(g,id)
 	elif id in ["noontable","reopen"]:g.market.enter(g,id=="reopen")
 	elif id in ["snowcut","nightline","firelight"]:g.eve.enter(g,id)
 	elif id in ["blackrag","raincheck"]:g.june.enter(g,id)

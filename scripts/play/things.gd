@@ -52,6 +52,7 @@ const DAYS=[
 	["camera goodbye","Film Pen Daily"],
 	["blackrag raincheck","Chalk Pen Stub Film"],
 	["eaves","Pen Film Daily"],
+	["sendoff mailbox","Pen Change Film"],
 	["lastdesk lastglass","Ride Pen Film"]]
 
 # Scope, item, anchor, landmark, gesture, nearby sound and incident.
@@ -60,6 +61,9 @@ const USES={
 	"cover":["terminal send_17","Pen","lab_print","针式打印机","在纸条上点两颗点","pencil",[
 		"周远|我从纸边上撕下来一截，照她的窗户点了两个点。","赵小满|你把它扣起来，圆成一个圈。",
 		"周远|两颗点刚好挨在一起。","赵小满|给我，放软盘套里。"]],
+	"sit":["sendoff mailbox","Pen","coach_seat","长椅留字","回一句，到了打给我","pencil",[
+		"周远|第三块板的区号后头有道缝。我在缝里写，到了打给我，响两声我给你拨回来。",
+		"周远|笔尖拐到木节上，一使劲，最末一个字又洇出两个点。"]],
 	"names":["eaves","Pen","rain_sign","签两个名字","在同一行签两个名字","pencil",[
 		"周远|我写完周远，后面就剩半格了。","赵小满|两个人借，得写两个人的。笔给我一下。",
 		"周远|她把远字的走之底拖过那条红竖线，在上头端端正正坐了个赵小满。","赵小满|这回咱俩都能还。"]],

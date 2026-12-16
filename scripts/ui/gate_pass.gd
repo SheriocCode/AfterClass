@@ -51,7 +51,7 @@ func open(g):
 	if u.can_return: actions.append(3)
 	if not u.title:actions.append(4)
 	actions.append(5)
-	stamp="高二（三）班" if not g.phase in ["dorm","stand","bags","swipe","walkout","camera","goodbye","blackrag","raincheck","lastdesk","lastglass"] else "高三（三）班"
+	stamp="高二（三）班" if not g.phase in ["dorm","stand","bags","swipe","walkout","camera","goodbye","blackrag","raincheck","eaves","sendoff","mailbox","lastdesk","lastglass"] else "高三（三）班"
 	secret=g.phase in ["player","answer","satchel","roll","receipt","rewind"] or g.read.get("west_mix","")=="empty" and u.west or (g.phase=="walkout" and not g.read.has("returned_signal"))
 	echo=""
 	admission=""
@@ -67,6 +67,13 @@ func open(g):
 	elif g.phase in ["snowcut","nightline","firelight"]:
 		admission="三十八号，电话能打通吗？" if g.read.has("eve_paper") else "最后一点糨糊，给我留着。"
 		if u.caption=="":note="看看剪出了几瓣" if u.game==g.eve.scissors else "除夕，北巷十二号"
+	elif g.phase in ["sendoff","mailbox"]:
+		if g.phase=="sendoff":
+			admission="头班车，六点十分。"
+			if u.caption=="":note="帮她装行李" if u.game==g.station.bag else "等车"
+		else:
+			admission="最后开箱，下午四点半。"
+			if u.caption=="":note="挑邮票" if u.game==g.station.letter else "寄照片"
 	elif g.phase in ["blackrag","raincheck"]:
 		admission="第四把伞，在我这儿。" if g.read.has("june_drip") else "等考完了，我想……"
 		if u.caption=="":note="擦一半的黑板" if u.game==g.june.duster else "在等雨停"

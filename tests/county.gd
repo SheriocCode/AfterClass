@@ -66,6 +66,7 @@ func run():
 			if map.current_id()=="noontable":await snap("county_market")
 			if map.current_id()=="terminal":await snap("county_pair")
 			if map.current_id()=="raincheck":await snap("county_slate")
+			if map.current_id()=="mailbox":await snap("county_station")
 			key(KEY_DOWN)
 		key(KEY_RIGHT)
 	press(map.zone(map.WEST).get_center())

@@ -17,7 +17,7 @@ const DAWN=Color("ecb194")
 const INK=Color("274760")
 const BLUE=Color("355064")
 const RED=Color("9c5146")
-const PAGE=[Color("dad9c6"),Color("ddd6bf"),Color("d3d8cb"),Color("e2d6ba"),Color("d5d9c5"),Color("dad4c9")]
+const PAGE=[Color("dad9c6"),Color("ddd6bf"),Color("d3d8cb"),Color("e2d6ba"),Color("d5d9c5"),Color("dad4c9"),Color("d7d7c5")]
 var active=false
 var group=0
 var leaf=0
@@ -30,7 +30,7 @@ func row(i):
 	return Rect2(300.,138.+i*83.,420.,81.)
 
 func tab(i):
-	return Rect2(25.,146.+i*81.,248.,71.)
+	return Rect2(25.,138.+i*71.,248.,65.)
 
 func note():
 	return Trail.PILES[group].notes[leaf]
@@ -185,7 +185,7 @@ func fold(u,p,which,has,base,age,turn):
 	var d=u.press
 	var time=clampf(age*4.7,0.,1.)
 	var slide=pow(1.-time,3.)
-	var tr=base*Transform2D([-.053,-.018,-.032,.019,-.045,-.014][group]-.022*slide,Vector2(754 if group!=3 else 772,55 if group!=3 else 26)+Vector2(14,-8)*slide)
+	var tr=base*Transform2D([-.053,-.018,-.032,.019,-.045,-.014,-.03][group]-.022*slide,Vector2(754 if group!=3 else 772,55 if group!=3 else 26)+Vector2(14,-8)*slide)
 	u.draw_set_transform_matrix(tr)
 	var paper=PAGE[group]
 	var shape=PackedVector2Array([Vector2(6,0),Vector2(578,0),Vector2(618,38),Vector2(615,546),Vector2(609,553),Vector2(6,556)])

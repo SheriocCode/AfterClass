@@ -110,7 +110,22 @@ func reach_gate(second):
 	await snap("choice")
 	tap(KEY_2 if second else KEY_1)
 	await talk()
-	assert(not day.running and not day.yard.root.visible and g.phase=="lastdesk")
+	assert(not day.running and not day.yard.root.visible and g.station.running)
+	var arrival="mailbox" if second else "sendoff"
+	assert(g.phase==arrival)
+	assert(g.read.rain_reply==("mail" if second else "meet"))
+	g.place(g.station.P+(Vector3(-2.732,.0,2.891) if second else Vector3(3.051,.0,-1.738)),g.spots[arrival][0])
+	g.update_target()
+	assert(g.active==arrival)
+	tap(KEY_E)
+	await talk()
+	assert(u.game==g.station)
+	for i in 120:
+		if not u.game:break
+		await physics_frame
+	await talk()
+	assert(not g.station.running and g.phase=="lastdesk")
+	assert(not g.read.has("coach_case") and not g.read.has("coach_letter"))
 	assert(g.read.rain_reply==("mail" if second else "meet"))
 	assert(Drops.valid(g.read))
 	assert(g.read.rain_beats==([1,0,1,2] if second else []))

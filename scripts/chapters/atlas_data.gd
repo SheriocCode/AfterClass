@@ -32,6 +32,8 @@ const PLACE=[
 	["camera goodbye","2002.06","毕业照   东门"],
 	["blackrag raincheck","2002.06.28","最后一次值日   三班"],
 	["eaves","2002.06.28","共一把伞   东门雨棚"],
+	["sendoff","2002.07.10    05:40","县汽车站   寄存处"],
+	["mailbox","2002.07.01    16:15","县汽车站   邮政代办所"],
 	["lastdesk lastglass","2006.06","放学以后   三班"]]
 
 # Keep the existing place order. Older route slips store the index.
@@ -62,17 +64,19 @@ const PLACES=[
 	["旧菜站","noontable watchdesk reopen",Vector2(634,578),Vector2(-9,56),"有人从里面推开了北窗。",
 		{"margin":["wedge","那块橡皮卡在窗框里。","挂钟快走到十二点了。"],"me":Vector2(29,-26),"paste":Vector2(-59,-35),"lane":[Vector2(625,538),Vector2(651,516),Vector2(684,447)]}],
 	["微机室","terminal send_17",Vector2(293,303),Vector2(-7,-39),"两张凳子，一副方向键。",
-		{"margin":["cover","圆起来，两个点就挨上了。","十七号的鼠标底下压着张纸。"],"me":Vector2(-22,25),"paste":Vector2(49,29),"lane":[Vector2(308,315),Vector2(344,317),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}]]
+		{"margin":["cover","圆起来，两个点就挨上了。","十七号的鼠标底下压着张纸。"],"me":Vector2(-22,25),"paste":Vector2(49,29),"lane":[Vector2(308,315),Vector2(344,317),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
+	["汽车站","sendoff mailbox",Vector2(900,609),Vector2(11,43),"谁先到，谁在二号站台等。",
+		{"margin":["sit","我留了两个点。","长椅上有人等一通电话。"],"me":Vector2(-28,0),"paste":Vector2(-63,-155),"lane":[Vector2(888,568),Vector2(779,526),Vector2(736,499),Vector2(699,475)]}]]
 
 const THREAD=[
-	["赵小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot goodbye raincheck eaves reopen"],
+	["赵小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot goodbye raincheck eaves sendoff mailbox reopen"],
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
 	["李佳","没署名","duty terminal breakfast rank monday exhibit camera blackrag",{"breakfast":"paw","duty":"byline"}],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
 	["小时候","过了桥","stop blink terminal player roll snowcut watchdesk village apricot lastdesk"],
-	["小满妈妈","领她下班","snack podium window return noontable watchdesk goodbye reopen",{"noontable":"beads"}],
+	["小满妈妈","领她下班","snack podium window return noontable watchdesk goodbye sendoff reopen",{"noontable":"beads"}],
 	["食堂的猫","我的理想","duty breakfast rank snack lastdesk",{"duty":"byline","breakfast":"paw"}]]
 
 # In a long thread only, write a short label on the line. The full words
@@ -81,7 +85,7 @@ const SHORT={
 	"dub":"音像店","noontable":"第五只碗","village":"一起回村","dorm":"纸影戏",
 	"stand":"纸飞机","goodbye":"旧书摊","snowcut":"剪窗花","terminal":"十七号机",
 	"palace":"画室","reopen":"北窗","breakfast":"食堂","lastdesk":"空教室",
-	"player":"旧磁带","apricot":"北巷","raincheck":"等雨停","bags":"熄灯前"}
+	"mailbox":"六角邮票","sendoff":"第一班车","player":"旧磁带","apricot":"北巷","raincheck":"等雨停","bags":"熄灯前"}
 
 # A character may remember the same place for another reason.
 const ANGLE={
@@ -93,6 +97,7 @@ const ANGLE={
 		"noontable":"她给四个孩子盛饭。多出来的那只碗呢？",
 		"watchdesk":"下了工，能不能正赶上开饭？",
 		"goodbye":"搬画夹这件事，她要自己去。",
+		"sendoff":"铝饭盒里装的是谁的证书？",
 		"reopen":"吴秋兰的账底下，谁还欠着一顿饭？"},
 	"食堂的猫":{
 		"duty":"上面要写作者。它连个名字都没有。",
@@ -145,6 +150,8 @@ const QUESTION={
 	"blackrag":"等考完了，最想做什么？",
 	"raincheck":"第四把伞应该在我的书包里。",
 	"eaves":"照片交到她手上，还是寄给她？",
+	"sendoff":"行李箱差一点儿合不上。留哪件在车上抱着？",
+	"mailbox":"要不要再夹一样东西进去？",
 	"watchdesk":"两只钟，要不要在同一刻响？",
 	"noontable":"四个孩子，架子上怎么多出一只碗？",
 	"reopen":"有个人，给我签了好几年的到。",
