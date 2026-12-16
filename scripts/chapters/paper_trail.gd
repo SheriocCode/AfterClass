@@ -166,6 +166,16 @@ const PILES=[
 			"when":"orange","echo":"热橘子有点苦。",
 			"script":"play/mist","qa":"route",
 			"later":"玻璃上的笔迹保存在 marks 图层。家长会散场后回到教室，手画的线还在。"
+		},
+		{
+			"id":"rain","entry":"eaves","spot":"eaves","where":"东门口",
+			"by":"赵小满","title":"共一把伞",
+			"voice":["到收发室，咱俩换手。","他们把仨盆摆出来接水了。听听？"],
+			"find":"楼门口，长凳边上靠着把红伞。",
+			"hands":["按住 W 走，A D 偏伞。E 让她带路。","雨棚下按 S 停。点盆或按 1 2 3 回四声。"],
+			"when":"rain_reply","echo":"她听清了。",
+			"script":"play/under_one_roof","qa":"umbrella",
+			"later":"让谁躲雨、有没有停下和回了哪四声会留在错题本。校门口选送站或寄信，四年后收到的东西不同。"
 		}
 	]},
 	{"name":"窗底下的光","notes":[

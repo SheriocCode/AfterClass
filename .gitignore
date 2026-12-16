@@ -3,6 +3,8 @@
 /.codex/
 /zj_user_test/
 /assets/incoming/
+/assets/_meta/
+/assets/actors/AfterClass_*.glb
 .env
 .env.*
 *.pem

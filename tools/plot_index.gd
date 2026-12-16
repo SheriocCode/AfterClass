@@ -10,6 +10,9 @@ const Market=preload("res://scripts/chapters/market_day.gd")
 const Work=Market.Work
 const Lab=preload("res://scripts/chapters/computer_class.gd")
 const Way=Lab.Way
+const Rain=preload("res://scripts/chapters/rain_walk.gd")
+const Drip=Rain.Yard.WALK
+const WetNote=preload("res://scripts/ui/wet_note.gd")
 const Ringer=preload("res://scripts/chapters/clock_street.gd")
 const Beat=Ringer.Beat
 const Slip=preload("res://scripts/ui/clock_stub.gd")
@@ -65,6 +68,7 @@ func register_events():
 	cues_for("chapters/eve","event")
 	cues_for("chapters/market_day","event")
 	cues_for("chapters/clock_street","event")
+	cues_for("chapters/rain_walk","event")
 	cues_for("chapters/computer_class","event")
 
 func check_lines(s,id,rows,owner):
@@ -318,6 +322,45 @@ func clock_report():
 	outputs.append("")
 	outputs.append("县中绿钟的修理单可单独读。十月踮过脚的玩家能认出躲在分针后面的红针。全墙对表后，离开这一段必须恢复指针、光线、视角和报时声。")
 
+func check_eaves(s):
+	var file=s.origins.get("eaves","scripts/chapters/rain_walk.gd")
+	for id in ["rain_join","rain_home","rain_sign","eaves","raincheck","rain_meet","rain_mail"]:
+		require(s.lines.has(id),"Missing umbrella scene "+id)
+	if not failures.is_empty():return
+	require(destinations.get("raincheck")==["lastdesk","eaves"] and s.next.get("rain_join")=="eaves","Umbrella entry")
+	for id in ["raincheck","rain_home","eaves"]:require(s.next.get(id)=="lastdesk","No way back from "+id)
+	for id in ["raincheck","rain_home","rain_meet","rain_mail"]:
+		require(s.lines[id].count("!adult_day")==1,"Unreturned from rain "+id)
+	var move=s.lines.eaves
+	require(s.lines.rain_join.count("!rain_day")==1 and move.count("!rain_start")==1 and move.count("!rain_song")==1 and move.find("!rain_song")>move.find("!rain_start"),"Broken shelter entry")
+	var promise=move.back() if not move.is_empty() else null
+	require(promise is Array and promise.slice(2)==["rain_meet","rain_mail"],"Two promises required")
+	for key in ["meet","mail"]:
+		var answer=s.lines["rain_"+key]
+		var event="!rain_"+key
+		require(answer.count(event)==1 and answer.find(event)<answer.find("!adult_day"),"Unwritten promise "+key)
+		check_lines(s,"rain.later."+key,Rain.LATER[key],file)
+	for wet in Drip.LINE.size():check_lines(s,"rain.sleeves."+str(wet),Drip.LINE[wet],file)
+
+func rain_report(s):
+	outputs.append("")
+	outputs.append("## 第四把伞")
+	outputs.append("")
+	outputs.append("最后一次值日，拎水桶会直接去尾声。拿红伞后还可以回楼上，走到东门才问照片的去处。重走时查看[楼门口台本](../scripts/chapters/rain_walk.gd)、[撑伞与敲盆](../scripts/play/under_one_roof.gd)、[湿袖口](../scripts/play/raindrops.gd)和[借伞簿](../scripts/ui/wet_note.gd)。")
+	outputs.append("")
+	outputs.append("| 在校门口说 | 留下的约定 | 四年后 | 借伞簿背后 |")
+	outputs.append("| --- | --- | --- | --- |")
+	var row=s.lines.eaves.back()
+	for j in 2:
+		var id=row[j+2].trim_prefix("rain_")
+		outputs.append("| %s | `rain_reply = %s` | %s | %s |"%[row[j],id,Rain.LATER[id][0].get_slice("|",1),WetNote.back({"rain_reply":id})[0]])
+	outputs.append("")
+	outputs.append("伞沿在路上留下 %d 处记录，停下不重复计数。能不进雨棚，也能敲出 %d 段不同的回声。选好约定后，`rain_path` 和 `rain_beats` 一起写入。回到旧教室，敲过的四声从窗台响起来。"%[Drip.POSTS.size(),int(pow(3.,Drip.CALL.size()))])
+	outputs.append("")
+	outputs.append("| 湿了的地方 | 到东门时 |")
+	outputs.append("| --- | --- |")
+	for i in Drip.LINE.size():outputs.append("| %s | %s |"%[Drip.LABELS[i],Drip.LINE[i][0].get_slice("|",1)])
+
 func check(s):
 	register_events()
 	check_graph(s)
@@ -325,6 +368,7 @@ func check(s):
 	check_anchors(s)
 	check_lab(s)
 	check_clock(s)
+	check_eaves(s)
 	check_data(s)
 	return failures.is_empty()
 
@@ -386,6 +430,7 @@ func build(s):
 		outputs.append("| %s | %s | %s | %s | %s | %s |"%[link(pick[3],pick[0]),pick[1],row[0],link(s.origins[row[2]],row[2]),row[1],link(s.origins[row[3]],row[3])])
 	lab_report(s)
 	clock_report()
+	rain_report(s)
 	flow_report(s)
 	outputs.append("")
 	outputs.append("## 走到哪里")

@@ -97,6 +97,7 @@ if ($Captures -or $ReviewOnly) {
         lab_survey='LAB_PICS_PASS'
         computer_class='COMPUTER_PASS'
         clock_street='CLOCK_PASS'
+        umbrella='UMBRELLA_PASS'
         noon='NOON_PASS'
         market='MARKET_SURVEY_OK'
         personal='MAP_CLIP_PASS'
@@ -158,12 +159,13 @@ $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COM
 $story = $head + @('40000','--','--route')
 Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay'))
 Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send'))
-Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
-Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
+Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
+Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
 Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) $restoreCheck
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @("ROUTE_BOOK_PASS $($stats.stops)\b",'STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
+Invoke-GodotCheck 'rain-path' ($head + @('6300','--script','res://tests/umbrella.gd','--','--west')) @('UMBRELLA_PASS') -Source
 Invoke-GodotCheck 'watchmaker' ($head + @('5400','--script','res://tests/clock_street.gd','--','--west')) @('CLOCK_PASS') -Source
 Invoke-GodotCheck 'computer-class' ($head + @('5000','--script','res://tests/computer_class.gd','--','--west')) @('COMPUTER_PASS') -Source
 Invoke-GodotCheck 'market' ($head + @('5100','--script','res://tests/noon.gd','--','--west')) @('NOON_PASS') -Source

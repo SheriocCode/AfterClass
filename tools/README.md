@@ -14,4 +14,12 @@
 | [人物预览](actor_review.gd) | [启动器](../Preview-Xiaoman.cmd)和[取景测试](../tests/portraits.gd)共用，和游戏正式入口分开 |
 | [章节检查](story_index.gd)、[场次与分歧](plot_index.gd)、[构建](release.ps1) | 详见[开发与发布](../docs/开发与发布.md) |
 
-未审阅的试稿放 assets/incoming，私人素材留在原处。旧的 0.6 预览拼版、静态开场页、三张旧回忆图和三份已替代的模型导出可从 v0.6.0 标签恢复。不要再把它们放回运行目录。保留的备用模型、制作母版和参考输入都各有用途。文件名末尾的 06、07 表示该组模型的制作代际，游戏版本取自 project.godot。
+## 人物原件与游戏拷贝
+
+外部交接的原始 GLB 放在本地 `assets/incoming/`，或沿用 `assets/actors/AfterClass_角色名.glb`。造型参考放在 `assets/_meta/`。这些文件不进入 Git、资源索引或游戏，换设备时原件需单独保管。正式清单不接受交接名。actors 下的其他模型仍要逐一登记，游戏脚本直接引用交接件也会构建失败。
+
+在项目根目录执行 `Godot_v4.6.1-stable_win64_console.exe --headless --script res://tools/model_intake.gd`。这份[本机盘点脚本](model_intake.gd)只读头部和 JSON，输出 `.test/actor-intake.json`。检查三角面、贴图数量、外部依赖、骨骼和动画。它不会修改或加载角色。重新绑定后以独立的运行名导出，在 [清单](manifest.gd)、[资源索引](asset_index.gd) 和演出脚本中一起接入，再核对站姿、坐姿、走动、眼神和手边道具。
+
+## 已归档的制作件
+
+私人素材留在原处。旧的 0.6 预览拼版、静态开场页、三张旧回忆图和三份已替代的模型导出可从 v0.6.0 标签恢复。不要再把它们放回运行目录。保留的备用模型、制作母版和参考输入都各有用途。文件名末尾的 06、07 表示该组模型的制作代际，游戏版本取自 project.godot。

@@ -31,6 +31,7 @@ const PLACE=[
 	["bags swipe walkout","2002.05.31    21:47","晚自习   东楼梯"],
 	["camera goodbye","2002.06","毕业照   东门"],
 	["blackrag raincheck","2002.06.28","最后一次值日   三班"],
+	["eaves","2002.06.28","共一把伞   东门雨棚"],
 	["lastdesk lastglass","2006.06","放学以后   三班"]]
 
 # Keep the existing place order. Older route slips store the index.
@@ -40,7 +41,7 @@ const PLACES=[
 		{"margin":["moon","有人要司机停下捡月亮。","下车铃在黄杆上。"],"me":Vector2(14,-29),"paste":Vector2(66,-2),"lane":[Vector2(736,499),Vector2(699,475)]}],
 	["后街","ride palace racks dub snack",Vector2(446,605),Vector2(-12,51),"下坡。两家理发店挨着。",
 		{"margin":["lyrics","小满憋了整整一首歌。","小满说她记得前半段。"],"me":Vector2(21,-23),"paste":Vector2(50,-70),"lane":[Vector2(563,563),Vector2(598,509),Vector2(626,471)]}],
-	["东门","father camera goodbye",Vector2(692,419),Vector2(59,9),"从这儿出去才算放学。",
+	["东门","father camera goodbye eaves",Vector2(692,419),Vector2(59,9),"从这儿出去才算放学。",
 		{"margin":["take","王杰也挤进来了。","有人没往镜头这边看。"],"me":Vector2(-45,-6),"paste":Vector2(54,-58),"lane":[]}],
 	["三班","newmate blink duty proof rank monday",Vector2(440,310),Vector2(-19,-29),"靠窗第三排。",
 		{"margin":["borrow","窗边那张桌子是借的。","窗台上多搁了一把椅子。"],"me":Vector2(28,30),"paste":Vector2(66,-18),"lane":[Vector2(490,327),Vector2(582,332),Vector2(620,408)]}],
@@ -64,7 +65,7 @@ const PLACES=[
 		{"margin":["cover","圆起来，两个点就挨上了。","十七号的鼠标底下压着张纸。"],"me":Vector2(-22,25),"paste":Vector2(49,29),"lane":[Vector2(308,315),Vector2(344,317),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}]]
 
 const THREAD=[
-	["赵小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot goodbye raincheck reopen"],
+	["赵小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot goodbye raincheck eaves reopen"],
 	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
@@ -114,6 +115,7 @@ const QUESTION={
 	"goodbye":"那些书卖完以后，还能剩下几个字？",
 	"blackrag":"等考完了，最想做什么？",
 	"raincheck":"第四把伞应该在我的书包里。",
+	"eaves":"照片交到她手上，还是寄给她？",
 	"watchdesk":"两只钟，要不要在同一刻响？",
 	"noontable":"四个孩子，架子上怎么多出一只碗？",
 	"reopen":"有个人，给我签了好几年的到。",

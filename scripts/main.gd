@@ -22,6 +22,7 @@ var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var clocks=preload("res://scripts/chapters/clock_street.gd").new()
 var market=preload("res://scripts/chapters/market_day.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
+var drizzle=preload("res://scripts/chapters/rain_walk.gd").new()
 var june=preload("res://scripts/chapters/june.gd").new()
 var booth=preload("res://scripts/chapters/booth.gd").new()
 var saturday=preload("res://scripts/chapters/saturday.gd").new()
@@ -424,7 +425,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -445,6 +446,7 @@ func _physics_process(dt):
 	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
 	if not west.active:booth.tick(self,dt)
 	if june.running and not west.active:june.tick(self,dt)
+	if (drizzle.running or drizzle.returning) and not west.active:drizzle.tick(self,dt)
 	if eve.running and not west.active:eve.tick(self,dt)
 	if market.running and not west.active:market.tick(self,dt)
 	if clocks.running and not west.active:clocks.tick(self,dt)
@@ -552,6 +554,7 @@ func offered():
 	if north.running:north.offer(self,candidates)
 	if booth.running:booth.offer(self,candidates)
 	if june.running:june.offer(self,candidates)
+	if june.running or drizzle.running:drizzle.offer(self,candidates)
 	if eve.running:eve.offer(self,candidates)
 	if market.running:market.offer(self,candidates)
 	if market.running or clocks.running:clocks.offer(self,candidates)
@@ -628,6 +631,7 @@ func play_lines(id):
 	north.recall(self,id)
 	booth.recall(self,id)
 	june.recall(self,id)
+	drizzle.recall(self,id)
 	eve.recall(self,id)
 	market.recall(self,id)
 	clocks.recall(self,id)
@@ -717,6 +721,9 @@ func set_phase(id,write=true):
 		"exhibit","stapler","goodbye":girl.feeling=.046
 	if id in ["door","window","return","father"]:dad.feeling=-.416 if id!="father" else -.091
 	if id=="home" and not read.has("doorstep"):ui.tip(room.landing.HINT,6.9)
+	if id=="raincheck" and june.running:
+		drizzle.yard.pin(self,june.root)
+		ui.tip("门旁的红伞还靠着墙。",5.2)
 	if id=="lastdesk" and not read.has("recent_to"):ui.tip("王杰还等着照片。   F   举起相机",7.5)
 	if id=="receipt" and not heard: ui.tape_choice=true
 	if id=="receipt" and heard: snd.fx("knock",-6,.82,spots["receipt"][0])
@@ -733,10 +740,11 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
-	if cmd in ["shop_day","shop_later","clock_day","clock_back"]:
+	if cmd in ["shop_day","shop_later","clock_day","clock_back","rain_day"]:
 		transition(cmd)
 		return true
 	if cmd.begins_with("lab_") and cmd!="lab_day":return lab.event(self,cmd)
+	if cmd.begins_with("rain_"):return drizzle.event(self,cmd)
 	if cmd.begins_with("clock_"):return clocks.event(self,cmd)
 	if cmd.begins_with("shop_"):return market.event(self,cmd)
 	if cmd=="route_form":
@@ -1086,6 +1094,7 @@ func stage_scene(id):
 		"village_day":north.enter(self,"village")
 		"dub_day":booth.enter(self)
 		"june_day":june.enter(self,"blackrag")
+		"rain_day":drizzle.enter(self)
 		"eve_day":eve.enter(self,"snowcut")
 		"dorm_day":
 			north.leave(self)
@@ -1100,7 +1109,9 @@ func stage_scene(id):
 				meal.leave(self)
 				morning.dispose(self)
 			if id=="photo_day":night.leave(self)
-			if id=="adult_day":june.leave(self)
+			if id=="adult_day":
+				june.leave(self)
+				drizzle.leave(self)
 			if id=="duty_day":sunny.leave(self)
 			var chapter={"newmate_day":"newmate","duty_day":"duty","exam_day":"rank","saturday_day":"ride","winter_day":"girl","photo_day":"camera","adult_day":"lastdesk"}[id]
 			spring.mark.hide()

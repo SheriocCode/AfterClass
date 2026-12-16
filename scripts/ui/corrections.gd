@@ -50,16 +50,23 @@ func load_chime(g):
 			voices.append(key)
 	for j in 4:voices[j].stream=g.snd.bank.rerecord if j<2 else g.snd.bank.tine
 
+var wet_note=preload("res://scripts/ui/wet_note.gd").new()
 var clock_stub=preload("res://scripts/ui/clock_stub.gd").new()
 var trace=preload("res://scripts/ui/soft_disk.gd").new()
 
 func stop():
 	trace.stop()
 	clock_stub.stop()
+	wet_note.stop()
 	beat=-1
 	for voice in voices:voice.stop()
 
 func play(g):
+	if entries[cursor][5]=="rain":
+		if not day_read.rain_beats.is_empty():
+			folded_back=false
+			wet_note.ring(g,day_read)
+		return
 	if entries[cursor][5]=="clock":
 		folded_back=false
 		clock_stub.ring(g,day_read)
@@ -269,7 +276,7 @@ func collect(g):
 	var data=r.get("class_print")
 	if data is PackedByteArray and data.size()==540*360*3:
 		photo=ImageTexture.create_from_image(Image.create_from_data(540,360,false,Image.FORMAT_RGB8,data))
-		add("底片","六月","编号  037","相机里最后一张。我留下来了。","寄到哪儿那一栏，一直没填。","photo")
+		add("底片","六月","编号  037","相机里最后一张。我留下来了。",("那天，谁也没说寄到哪儿。" if r.has("rain_reply") else "寄到哪儿那一栏，一直没填。"),"photo")
 	if r.get("paper_bill",false):
 		pulled=r.get("paper_torn",false)
 		kg=Scale.Stand.weighed(r.get("paper_sold",[]),pulled)
@@ -278,6 +285,9 @@ func collect(g):
 		var reminder=["她说要是破音，我就在下面跟着唱。","六点的闹钟，纸刚好能遮住。","他爸那天也得往镜头里站一回。","这两扇窗，一扇高一扇低。"][slate_chosen]
 		add("描图纸","六月廿八","等考完了，我想",reminder,"揭下来，手上也全是字。","tracing")
 	if r.has("june_cards"):add("同学录","六月廿八","二十年后","我先写的学校。","她越过中间那条线，在我这边写了时间。","address")
+	if r.has("rain_reply"):
+		var wet=wet_note.note(r)
+		add("借伞簿","六月廿八","两个人的伞",wet[0],wet[1],"rain")
 	empty_room=LastPic.photo(r)
 	if empty_room:
 		add("相机","六月","还在不在","留给自己一张。" if r.get("recent_to")=="me" else "同学录好久没这么热闹了。","照片左上角，二〇〇六年六月。" if r.get("recent_era")==2006 else "拍摄日期，二〇〇〇年十月十三日。","recent")
@@ -366,7 +376,7 @@ func input(g,ev,key,click):
 		if click:
 			if over>=0:select(over)
 			elif REMINDER.has_point(pos):reveal=not reveal
-			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock"]:play(g)
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain"]:play(g)
 			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
 			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
 			elif ribbon:turn_over()
@@ -382,6 +392,7 @@ func advance(dt):
 	play_step(dt)
 	trace.tick(dt)
 	clock_stub.step(dt)
+	wet_note.tick(dt)
 
 func label(ui,words,x,y,px=25,col=BLUE,centre=true):
 	Print.ink(ui,words,Vector2(x,y),px,col,centre)
@@ -427,6 +438,9 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="rain":
+		wet_note.draw(ui,day_read)
+		return
 	if kind=="clock":
 		clock_stub.draw(ui,day_read)
 		return
@@ -945,6 +959,8 @@ func draw(ui):
 	d.print_ink(ui,"往前翻",Vector2(2,661),23,gray if start==0 else milky,d.hand,0,1)
 	d.print_ink(ui,"往后翻",Vector2(450,661),23,gray if start+PAGES>=entries.size() else milky,d.hand,2,1)
 	d.print_ink(ui,"%d   /   %d"%[cursor+1,entries.size()],Vector2(222,660),21,gray,d.narrow,1,1)
+	if note[5]=="rain" and not day_read.rain_beats.is_empty():
+		d.print_ink(ui,"R    停在这儿" if wet_note.when>=0 else "R    再敲四声",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="clock":
 		d.print_ink(ui,"R    停在这儿" if clock_stub.at>=.0 else "R    听听饭铃",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="keyboard" and not day_read.lab_keys.is_empty():

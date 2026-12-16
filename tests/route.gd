@@ -328,6 +328,7 @@ func notes(after):
 		assert(j.art and j.art.get_image().save_png_to_buffer()==g.read.charcoal)
 		assert(j.entries.any(func(a):return a[5]=="tape"))
 		assert(j.entries.any(func(a):return a[0]=="原带")==g.heard)
+		assert(j.entries.any(func(e):return e[5]=="rain")==g.read.has("rain_reply"))
 		if g.read.has("class_print"):assert(j.photo and j.photo.get_image().get_data()==g.read.class_print)
 	else:
 		assert(j.entries[last][5]=="keyboard" and j.entries.any(func(e):return e[5]=="caps") and j.photo==null and j.art==null)
@@ -357,6 +358,32 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.drizzle.game:
+		if second:
+			key(KEY_W)
+			for tick in 529:
+				if v.point>9.7:break
+				await tree.physics_frame
+			key(KEY_W,false)
+			for tick in 366:
+				if v.mode==v.PLAY:break
+				await tree.physics_frame
+			assert(v.mode==v.PLAY)
+			for n in v.Drops.CALL:tap(KEY_1+n)
+			for tick in 196:
+				if v.mode==v.AGAIN:break
+				await tree.physics_frame
+			assert(v.mode==v.AGAIN)
+			tap(KEY_W)
+			for tick in 85:
+				if v.mode==v.ROAD:break
+				await tree.physics_frame
+		tap(KEY_E)
+		for tick in 1402:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game)
+		return
 	if v==g.clocks.game:
 		if second:tap(KEY_F)
 		else:
@@ -1105,8 +1132,21 @@ func run(game):
 		await interact("june_window")
 		assert(not g.june.family)
 		await walk(2097.99,-3.542)
-	await walk(2103.692,-3.733)
-	await interact("raincheck")
+	if "--reverse-tape" in OS.get_cmdline_user_args():
+		await walk(2101.854,-3.579)
+		await interact("rain_join")
+		assert(g.phase=="eaves" and g.drizzle.running)
+		await walk(3299.149,2.051)
+		await interact("rain_sign")
+		await walk(3300.181,2.227)
+		await interact("eaves")
+		assert(g.read.rain_reply==("mail" if second else "meet"))
+		assert(g.read.rain_beats==(g.drizzle.Yard.WALK.CALL if second else []))
+		print("UMBRELLA_ROUTE_PASS ",g.read.rain_reply)
+	else:
+		await walk(2103.692,-3.733)
+		await interact("raincheck")
+		assert(not g.read.has("rain_reply"))
 	assert(not g.june.running and g.phase=="lastdesk")
 	print("RAIN_ROUTE_OK ",g.read.has("june_window"))
 	var take_photo="--reverse-tape" not in OS.get_cmdline_user_args()
@@ -1141,8 +1181,14 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
-	if not g.ui.final or g.truth==second or choices!=((14 if held else 13) if second else 15) or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
-		fail("ending mismatch")
+	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
+	var total=((14 if held else 13) if second else 15)+extra
+	if extra:
+		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
+		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))
+		assert(g.ui.history.any(func(r):return r[1].contains("第四下"))==second)
+	if not g.ui.final or g.truth==second or choices!=total or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
+		fail(["ending mismatch",g.ui.final,g.truth,choices,total])
 		return
 	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))
 	var ending_slots={"正好":"笔管","上坡":"坡底","挂历纸":"挂历","后座":"没骑出去"}

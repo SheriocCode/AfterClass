@@ -82,6 +82,7 @@ func gather():
 	var pack=Catalog.files()
 	var graph={}
 	for path in pack:
+		expect(not Catalog.inbox(path) and not path.begins_with("assets/incoming/") and not path.begins_with("assets/_meta/"),"unreviewed source in PCK "+path)
 		expect(not runtime.has(path),"duplicate "+path)
 		runtime[path]=true
 		if exists(path):
@@ -104,6 +105,9 @@ func gather():
 	for folder in ["scenes","actors","props","music","fonts"]:
 		var folder_res="assets/"+folder
 		for each in DirAccess.get_files_at("res://"+folder_res):
+			if Catalog.inbox(folder_res+"/"+each):
+				print("SOURCE_ONLY ",folder_res+"/"+each)
+				continue
 			if each.get_extension() in ["wav","glb","ttf","otf","webp","png"]:expect(runtime.has(folder_res+"/"+each),"unlisted resource "+each)
 	for file in DirAccess.get_files_at("res://tools/blender/"):
 		if file.get_extension()!="blend":continue
@@ -149,6 +153,8 @@ func _initialize():
 	lines.append("# 放学以后 · 资源目录")
 	lines.append("")
 	lines.append("版本 %s，用 [清单](../tools/manifest.gd) 和 [检查脚本](../tools/asset_index.gd) 生成。只统计实际导出的网格原型。场景里的重复摆放、镜头剔除、灯光和阴影会影响提交给显卡的数量。"%Catalog.VERSION)
+	lines.append("")
+	lines.append("原始交接件按 [制作库约定](../tools/README.md) 单独检查。参考图、待绑定人物和本机的盘点结果不进入表内和发布包。")
 	lines.append("")
 	lines.append("## 场景、人物和物件")
 	lines.append("")

@@ -34,6 +34,7 @@ const TITLES={
 	"tapglass":"有人敲了两下","swipe":"铁皮打卡钟","walkout":"下楼的门","monday":"以前的座位","blink":"做操的音乐",
 	"exit":"前门","window":"第三间的窗户","jug":"水壶","bedfoot":"床脚","stand":"还拍子的地方","folding":"志愿表",
 	"erase":"黑板擦","soda":"小卖部的窗口","books":"旧书摊","duty":"后黑板上的征文","newmate":"新来的同桌","rank":"座次表",
+	"rain_join":"第四把伞","eaves":"红伞","rain_sign":"借伞本","rain_shelf":"失物","rain_desk":"值班室","rain_home":"回楼上",
 	"lastdesk":"剩下的那张桌子","lastglass":"老窗户","camera":"王杰的相机","raincheck":"放伞的地方","blackrag":"最后一块值日布"}
 var slots=[]
 var selected=0
@@ -271,6 +272,19 @@ func room_plan(g):
 			stroke(-4.996,-5.031,-4.996,5.113,Fog,3.)
 			stroke(-4.096,-2.143,-1.037,-2.143,Wall,1.37)
 			text("17",2.27,1.98)
+		"eaves":
+			anchor=Vector2(g.drizzle.P.x,.0)
+			paper(-5.622,-.822,11.244,8.112)
+			box(.0,3.33,9.89,6.181,Wall)
+			for s in [-1.,1.]:
+				box(s*3.661,2.99,2.244,1.392,Graphite,.158)
+				box(s*2.688,.454,.57,.66,Graphite,.326)
+				stroke(s*2.098,.407,s*2.098,-.27,Fog,2.)
+			box(-1.24,.898,.873,.539,Graphite,.252)
+			box(1.48,1.18,1.593,.466,Graphite,.179)
+			text("收 发 室",1.99,-.328)
+			text("东 门",-1.67,-.328)
+			text("楼 梯",1.986,5.685)
 		"watchdesk":
 			anchor=Vector2(g.clocks.HERE.x,.0)
 			paper(-3.566,-3.335,7.132,6.648)

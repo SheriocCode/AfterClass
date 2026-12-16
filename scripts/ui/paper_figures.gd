@@ -133,8 +133,43 @@ func catwalk():
 	line([224,55,226,50,235,50,237,54,241,63,218,66],R,2.36)
 	flap(301,36,T)
 
+func umbrella(x,y,s):
+	var width=102.*s
+	var p=Vector2(x,y)
+	var pts=PackedVector2Array()
+	for j in 44:
+		var a=-1.+j/21.5
+		pts.append(p+Vector2(a*width,-62.*s*sqrt(maxf(.0,1.-a*a))))
+	for side in [-1.,1.]:
+		var dx=side*width
+		line([x,y-61*s,x+.23*dx,y-54*s,x+.45*dx,y-36*s,x+.52*dx,y-16*s,x+.54*dx,y],R,2.14)
+		for i in 6:
+			var left=x+(i+1.74)*.086*dx
+			line([left,y-12*s,left+4.,y-13*s],R,1.13)
+	u.draw_polyline(pts,R,3.04,true)
+	for j in 4:
+		var k=x+width*(j*.5-.75)
+		line([k-width*.25,y,k-width*.14,y-6*s,k,y-7*s,k+width*.16,y-5*s,k+width*.25,y],R,2.11)
+	line([x,y-60*s,x,y-68*s],I)
+	line([x,y-5*s,x,y+54*s,x-3*s,y+61*s,x-14*s,y+62*s,x-18*s,y+58*s,x-18*s,y+52*s],I)
+	for j in 7:
+		var i=j-3.
+		var dx=i*s*26.
+		var dy=s*(7.+fmod(71.*(j+1)+t*41.,43.))
+		if j!=3:line([x+dx,y+dy,x+dx-2.8,y+dy+8.5*s],L,1.77)
+
 func sheet(id):
 	match id:
+		"rain":
+			umbrella(137.,76.,.931)
+			for i in 3:
+				var c=R if not i else I
+				var x=255.+46.*i
+				var y=88.-i*13.
+				ring(x,y,18.,6.,c)
+				line([x-18.,y,x-15.,y+20.,x-6.,y+24.,x+10.,y+23.,x+16.,y+21.,x+18.,y],c)
+				var top=11.+fmod(t*57.+i*51.,y-18.)
+				line([x+1.,top,x,top+7.],T)
 		"race":catwalk()
 		"swallow":
 			line([60,37,14,27,9,82,52,88,61,37,163,25,157,73,116,79],I,2.5)

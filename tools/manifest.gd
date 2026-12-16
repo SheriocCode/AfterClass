@@ -7,6 +7,7 @@ const Score=preload("res://scripts/audio/score.gd")
 const ROOMS={
 	"TerminalRoom07":["terminal_room","微机室、十七号机、演示台、软盘和后排鞋架","world/terminal_room"],
 	"BlueBowl07":["blue_bowl","小满的搪瓷碗，豁口、胶布和半截粉笔","world/borrowed_bowl"],
+	"RainPath07":["rain_path","县中东门雨廊、搪瓷盆、第四把伞和收发室","world/rain_path"],
 	"Watchmaker07":["watchmaker","修表铺，双摆校时架、十九只旧钟、修理单和报饭针","world/watch_shop"],
 	"NorthWindow07":["north_window","旧菜站，北窗小饭桌、四把凳子、示教算盘和脚踏缝纫机","world/market"],
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
@@ -54,6 +55,11 @@ static func scan(path,kind,items):
 		if stem.get_extension()==kind:items.append(path+"/"+stem)
 	for folder in DirAccess.get_directories_at("res://"+path):
 		if not folder.begins_with("."):scan(path+"/"+folder,kind,items)
+
+# Tripo handoff names are reserved for source models. A reviewed game
+# copy gets its own name, rig, build recipe and ACTORS entry.
+static func inbox(path):
+	return path.get_base_dir()=="assets/actors" and path.get_file().begins_with("AfterClass_") and path.ends_with(".glb") and path.get_file().length()>"AfterClass_.glb".length()
 
 static func files():
 	var result=["project.godot","scenes/main.tscn","assets/props/Recorder.glb","assets/props/Fare.png"]

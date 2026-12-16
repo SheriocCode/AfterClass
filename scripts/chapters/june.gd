@@ -5,7 +5,7 @@ var china=preload("res://scripts/world/borrowed_bowl.gd").new()
 const Face=preload("res://scripts/play/slate_face.gd")
 const TARGETS={
 	"blackrag":[Here+Vector3(.084,1.591,-4.7),"接过湿抹布","前黑板底下搭着块带红边的抹布。",2.27],
-	"raincheck":[Here+Vector3(4.832,.417,-3.683),"拎起水桶，去倒水","黑板右边的门开着。可以在窗边再坐一会儿，也可以拎桶下楼。",2.24],
+	"raincheck":[Here+Vector3(4.832,.417,-3.683),"拎起水桶，去倒水","黑板右边。拿红伞跟小满走，或拎桶倒水，直接回去。",2.24],
 	"june_window":[Here+Vector3(-2.713,1.192,.487),"和她再坐一会儿","",1.738],
 	"june_cards":[Here+Vector3(-2.579,.819,.013),"写个通信地址","",1.608],
 	"june_books":[Here+Vector3(-3.166,1.121,3.881),"看看谁还没来拿书","",1.831],
