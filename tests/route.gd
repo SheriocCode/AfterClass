@@ -585,6 +585,16 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.garden.phone:
+		key(KEY_RIGHT)
+		for j in 151:await tree.physics_frame
+		key(KEY_RIGHT,false)
+		assert(v.phase=="say")
+		for k in (3 if second else 1):tap(KEY_E)
+		tap(KEY_ENTER)
+		for j in 190:await tree.physics_frame
+		assert(not g.ui.game and g.read.patch_taps==(3 if second else 1))
+		return
 	if v==g.garden.game:
 		tap(KEY_RIGHT if second else KEY_LEFT)
 		tap(KEY_E)
@@ -1368,7 +1378,7 @@ func run(game):
 	tap(KEY_HOME)
 	assert(rewind.target==0 and rewind.first==0)
 	tap(KEY_SPACE)
-	for j in 161:await tree.physics_frame
+	for j in 190:await tree.physics_frame
 	assert(rewind.play and rewind.target==1)
 	tap(KEY_SPACE)
 	tap(KEY_F)

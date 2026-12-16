@@ -46,6 +46,8 @@ static func valid(r):
 	for key in Bed.KEYS:
 		if r.has(key) and (not r[key] is int or r[key]<0 or r[key]>2):return false
 	if r.has("patch_note") and r.patch_note not in ["post","keep"]:return false
+	if r.has("patch_taps") and (not r.patch_taps is int or r.patch_taps<0 or r.patch_taps>3):return false
+	if r.has("patch_knot") and (not r.patch_knot is bool or not r.patch_knot or r.get("patch_note","")!="keep"):return false
 	return r.get("patch_sound",false) is bool
 
 func begin(g,which):
@@ -236,7 +238,7 @@ func draw(u):
 				for j in 2:u.draw_arc(pnts[chosen],(.314-blink)*146.+36.+j*11.,-.167,1.196,23,Color(PAPER,blink*2.),1.333,true)
 			line=["陈小满    你挑一根，我替你扶着架。","陈小满    撩开叶子，看看背阴这一面。","陈小满    挨个敲一下。听，实的响得短。"][crop]
 			if note!="":line=note
-			keys=["点一下摸刺，左右搓着摘","点一下拨叶，往下拖摘下","点一下听声，往上提摘下"][crop]+"    ← → 换    E 轻试 / 按住摘    X 放回"
+			keys=["轻点摸刺，左右搓着摘","轻点拨叶，向下拉果子","轻点听声，向上提起"][crop]+"    ← → 换    E 轻试 / 按住摘    X 放回"
 		"take":line=["远然    完了，衣服又让它挂住了。","远然    手轻点。","远然    这棵抵我两个脑袋。"][crop]
 		"here":
 			line="篮子里多了"+["一根黄瓜。","一个西红柿。","一棵卷心菜。"][crop]

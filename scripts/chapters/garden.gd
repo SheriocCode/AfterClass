@@ -23,12 +23,13 @@ const LINES={
 	"patch_tomatoes":["陈小满|我想要个回到家才刚好红透的。","远然|你打算几点回去？","陈小满|先摘。","!patch_red"],
 	"patch_cabbage":["远然|奶奶在集上挑这个，都是拿指关节敲。","陈小满|敲敲我听。","!patch_leaf"],
 	"patch_basket":["!patch_look","陈小满|你看底下那张纸。","远然|……还真不该拿这张。","陈小满|怎么了？","远然|小学野炊要带的东西。每家报一样，班长给抄的。","陈小满|远然，碗筷。","远然|那年要下雨，改成在教室吃。结果我只带了我自己的。","!patch_back"],
-	"patch_tins":["!patch_hush","远然|拿稳，别抢着说。线得抻开。","陈小满|你屋里有电话，怎么还用这个？","远然|那是后来。我跟我妹一人站个墙角，打一下知道了，打两下出来玩。","!patch_double","陈小满|出来玩。","远然|我就在这儿。","陈小满|我在想开学以后。等我妈调班，我姥姥就不住那间屋了。","陈小满|你要还往那头去，就别敲原来那扇门了。","远然|那我上哪儿找你？","陈小满|我还不知道。","!patch_back",
+	"patch_tins":["!patch_hush","远然|拿稳，别抢着说。线得抻开。","陈小满|你屋里有电话，怎么还用这个？","远然|那是后来。我跟我妹一人站个墙角，打一下知道了，打两下出来玩。","!patch_double","!patch_back","陈小满|线给我吧。我绕快一点。","陈小满|我在想开学以后。等我妈调班，我姥姥就不住那间屋了。","陈小满|你要还往那头去，就别敲原来那扇门了。","远然|那我上哪儿找你？","陈小满|我还不知道。",
 		["先把我家的地址给你。","谁先回来，谁就在桥上系根线。","patch_address","patch_watch"]],
 	"patch_address":["!patch_post","远然|往这儿写。门牌十二，写个远字就收得到。","陈小满|等会儿，你用的什么笔？","远然|铅笔。","陈小满|那我回去描一遍。","远然|她在「然」字底下又点了四个点。","陈小满|后头那行写你妹妹的吧。我怕你一个人不回信。"],
 	"patch_watch":["!patch_keep","陈小满|那谁知道是谁系的？","远然|我打个死扣。","陈小满|那我带剪子来？","远然|她从手绢的毛边上抽出两根线。一根蓝的，一根白的。","陈小满|你来一次，白的打个结。我来一次，蓝的打个结。","远然|今天算谁的？","陈小满|你把两根都带上。回桥上咱俩试试。"],
 	"patch_knot":["!patch_tie","远然|绳子一搭上去，小满的那截就叫风吹跑了。","陈小满|哎，别下去。","远然|她把我那根对折起来。","陈小满|一人一头，拽。","远然|这么短，再来一回就不够系了。","陈小满|我还有一整块手绢呢。","!patch_back"]}
 var game=preload("res://scripts/play/pick.gd").new()
+var phone=preload("res://scripts/play/peach_line.gd").new()
 var pose=[]
 
 func offer(g,ids):
@@ -55,16 +56,14 @@ func event(g,id):
 		"tie":
 			g.north.land.beds.put_back(g.read)
 			g.snd.fx("tin",-18.,.92)
-			stop(g,Vector3(1.131,1.243,4.811),Bed.RAIL,39.)
+			stop(g,Vector3(1.009,1.281,4.823),Bed.RAIL-Vector3.UP*.034,44.)
 		"close":stop(g,Vector3(-7.747,1.525,-1.826),Bed.BELL,43.)
 		"look":stop(g,Vector3(-8.882,1.119,.506),Bed.BASKET,48.)
 		"egg":stop(g,Vector3(-3.758,.716,-3.286),Bed.BOX,44.)
-		"hush":stop(g,Vector3(-10.935,1.014,.406),Bed.TINS,51.)
+		"hush":stop(g,Vector3(-11.171,1.085,.841),Bed.TINS,46.)
 		"double":
-			g.snd.fx("tin",-17.,1.116)
-			if not g.testing:
-				var again=g.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-				again.tween_callback(g.snd.fx.bind("tin",-17.,1.172)).set_delay(.226)
+			phone.begin(g)
+			return true
 		"back":
 			g.player.transform=pose[0]
 			g.eye.transform=pose[1]
@@ -93,6 +92,12 @@ func recall(g,id):
 			if r.get("patch_curl",-1)==1:g.timeline.insert(g.timeline.size()-1,"陈小满|这回你可带够了。车把手就我一个。")
 		"patch_address":
 			if r.has("patch_basket"):g.timeline.insert(1,"陈小满|借你那张野炊的单子，撕下头这条空白的。")
+		"swipe":
+			match r.get("patch_taps",-1):
+				0:g.timeline.append("远然|那天我没出声，听她在空罐子那头敲的。")
+				1:g.timeline.append("远然|我在掌心里轻轻敲了一下。知道了。")
+				2:g.timeline.append("远然|还有半句话。出来玩。咱俩往中间走。")
+				3:g.timeline.append("远然|两下是我的名字。我把指头搁到玻璃上，想好了她的那三下。")
 		"theatre":
 			if r.has("patch_sound"):g.timeline.push_front("陈小满|开头响那三下，我拿宿舍的搪瓷缸子试了一个礼拜，也没那棵菜好听。")
 		"sendoff":

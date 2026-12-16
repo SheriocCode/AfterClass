@@ -1,5 +1,6 @@
 extends "res://scripts/actors/actor_rig.gd"
 var tin: Node3D
+var receiver: Node3D
 var eye_material := ShaderMaterial.new()
 var walking=false
 
@@ -72,7 +73,11 @@ func update(actor,dt: float):
 				orient(side+"Leg",Basis(Vector3.RIGHT,(-.314*swing+.368*flex)*stride))
 				orient(side+"Foot",Basis(Vector3.RIGHT,(.248*flex-.063*swing)*stride))
 			actor.model.position.y=(-.016-.022*pow(cos(actor.steps),2))*stride
-		if actor.portfolio and actor.portfolio.visible:
+		if is_instance_valid(receiver):
+			var can=actor.to_local(receiver.to_global(Vector3.UP*.089))-actor.model.position
+			reach("Left",1.,can+Vector3(.101,-.101,-.051),Vector3(-.25,.873,.454),Vector3.LEFT)
+			reach("Right",-1.,can+Vector3(-.109,-.078,-.073),Vector3(.144,.552,.821),Vector3.RIGHT)
+		elif actor.portfolio and actor.portfolio.visible:
 			actor.portfolio.position.y=1.119+.004*breath
 			actor.portfolio.position.z=.166+lean*.21
 			reach("Left",1.,actor.portfolio.transform*Vector3(.152,-.048,.042),Vector3(-.92,.33,-.07),Vector3.FORWARD)

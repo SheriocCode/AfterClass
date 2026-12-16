@@ -190,6 +190,7 @@ Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','-
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
 Invoke-GodotCheck 'coach-rules' ($head + @('50','--script','res://tests/station_rules.gd')) @('STATION_RULES_PASS') -Source
 Invoke-GodotCheck 'ticket-book' ($head + @('2100','--script','res://tests/ticket_book.gd','--','--west')) @('TICKET_BOOK_PASS') -Source
+Invoke-GodotCheck 'receiver' ($head + @('3100','--script','res://tests/receivers.gd','--','--west')) @('PEACH_PASS') -Source
 Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd','--','--west')) @('GARDEN_PASS 10 places') -Source
 Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 20 places') -Source
 Invoke-GodotCheck 'hilltop' ($head + @('3300','--script','res://tests/hilltop.gd','--','--west')) @('HILLTOP_PASS 12 places') -Source

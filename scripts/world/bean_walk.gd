@@ -34,16 +34,18 @@ func build(g,v):
 		fruit.append(samples)
 	for k in 3:shade.append(parts["Shade"+str(k)])
 	knot=w.pivot(RAIL,root)
-	var line=[Vector3(-.09,-.213,-.084),Vector3(-.083,-.157,-.057),Vector3(-.036,-.072,-.038),Vector3(-.036,.024,-.017),Vector3(.001,.045,.004),Vector3(.036,.021,.005),Vector3(.035,-.038,.006),Vector3(-.053,-.043,.007),Vector3(-.036,.027,.022),Vector3(.006,.042,.028),Vector3(.037,.019,.013),Vector3(.031,-.034,.012),Vector3(-.066,-.084,.012),Vector3(-.134,-.136,.044)]
+	var line=[Vector3(-.09,-.213,-.084),Vector3(-.083,-.157,-.057),Vector3(-.058,-.072,-.038),Vector3(-.057,.013,-.017),Vector3(-.039,.043,-.008),Vector3(.003,.055,.004),Vector3(.041,.042,.005),Vector3(.055,.003,.003),Vector3(.046,-.045,.005),Vector3(.0,-.055,.005),Vector3(-.053,-.047,.007),Vector3(-.066,.004,.021),Vector3(-.044,.044,.022),Vector3(.006,.056,.028),Vector3(.047,.041,.013),Vector3(.055,.003,.012),Vector3(.047,-.041,.013),Vector3(.0,-.054,.015),Vector3(-.066,-.084,.012),Vector3(-.134,-.136,.044)]
 	for j in line.size()-1:w.tube(line[j],line[j+1],.012,"f5e5c2",knot)
 	for j in [-1.,1.]:
 		w.tube(Vector3(-.132,-.136,.044),Vector3(-.165,-.158,.044+j*.014),.006,"f0d7a5",knot)
 	parts.Handkerchief.hide()
 	parts.BrownPacket.hide()
-	var tumbler=w.ink("黄  桃",.0,.0,.0,.047,"eee0bd",0,0,root)
-	tumbler.position=TINS+Vector3(.113,-.063,-.104)
-	tumbler.rotation.y=PI
-	tumbler.font=g.ui.press.hand
+	for j in 2:
+		var jar=parts["PeachTin"+str(j)]
+		for k in 2:
+			var turn=-.23+k*.474
+			var tumbler=w.ink("黄桃"[k],sin(turn)*.091,.082,cos(turn)*.091,.033,"f4dfa2",turn,0,jar)
+			tumbler.font=g.ui.press.hand
 	for row in [[-11.729,.501,.369,2.377],[-3.589,.523,.224,2.331],[-7.641,1.302,8.129,.446],
 		[-8.681,1.26,.758,.728],[-3.383,-2.023,.937,.84]]:
 		v.wall(w,row[0],row[1],row[2],row[3])
@@ -57,6 +59,7 @@ func dest(crop):
 func put_back(r):
 	for k in original:
 		parts[k].transform=original[k]
+	parts.TelephoneLine.show()
 	knot.visible=r.has("patch_knot")
 	parts.Handkerchief.visible=r.get("patch_note","")=="keep"
 	parts.BrownPacket.visible=r.get("patch_note","")=="post"
