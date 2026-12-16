@@ -12,6 +12,8 @@ const Lab=preload("res://scripts/chapters/computer_class.gd")
 const Way=Lab.Way
 const Rain=preload("res://scripts/chapters/rain_walk.gd")
 const Drip=Rain.Yard.WALK
+const Glow=preload("res://scripts/chapters/small_light.gd")
+const Beam=Glow.Rule
 const WetNote=preload("res://scripts/ui/wet_note.gd")
 const Ringer=preload("res://scripts/chapters/clock_street.gd")
 const Beat=Ringer.Beat
@@ -322,6 +324,39 @@ func clock_report():
 	outputs.append("")
 	outputs.append("县中绿钟的修理单可单独读。十月踮过脚的玩家能认出躲在分针后面的红针。全墙对表后，离开这一段必须恢复指针、光线、视角和报时声。")
 
+func check_lamp(s):
+	if not require(s.lines.has("lantern") and s.points.has("lantern") and not s.lines.lantern.is_empty() and s.lines.lantern.back()=="!glass_show","Missing lantern entry"):return
+	require(not s.next.has("lantern"),"The projector must return to the lectern")
+	var file=s.origins.lantern
+	var letters={"first":Glow.FIND,"before":Glow.THANKS,"mother":Glow.MEETING,"may":Glow.IN_MAY,"later":Glow.IN_JUNE}
+	for seq in letters:
+		var outcomes=letters[seq]
+		if not require(outcomes.size()==Beam.END[Beam.LAST].size(),"Lantern replies "+seq):continue
+		for i in outcomes.size():check_lines(s,"lamp."+seq+str(i),outcomes[i],file)
+	for page in Beam.OBJECTS.size():
+		var ends=Beam.END[page]
+		require(ends.size()==Beam.SIGN[page].size(),"Lantern targets "+str(page))
+		require(Beam.ray(page,Beam.OPEN[page]).end<0,"Projector starts solved")
+		var found=[]
+		for bits in Beam.count(page):
+			var hit=Beam.ray(page,bits).end
+			if hit>=0 and not hit in found:found.append(hit)
+		require(found.size()==ends.size(),"Unreachable window "+str(page))
+	require(Beam.WINDOWS.size()==Beam.END[Beam.LAST].size(),"Missing lantern tag")
+
+func lamp_report():
+	outputs.append("")
+	outputs.append("## 谁来接")
+	outputs.append("")
+	outputs.append("家长会前，第一排的[投影仪](../scripts/world/slide_lamp.gd)能用，直接上讲台会错过。三张[投影片](../scripts/ui/acetate.gd)的镜片朝向一起写入 `glass_path`。中途关灯仍可再来，选哪扇窗都能回到讲台。")
+	outputs.append("")
+	outputs.append("| 最后一束光 | 当时 | 散会时 | 五一抬桌子 | 四年后从北窗看 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	for j in Beam.SIGN[Beam.LAST].size():
+		outputs.append("| %s | %s | %s | %s | %s |"%[Beam.SIGN[Beam.LAST][j],Glow.FIND[j][0].get_slice("|",1),Glow.MEETING[j][0].get_slice("|",1),Glow.IN_MAY[j][0].get_slice("|",1),Glow.IN_JUNE[j][0].get_slice("|",1)])
+	outputs.append("")
+	outputs.append("修改时可对照[分支台词](../scripts/chapters/small_light.gd)、[镜面反射](../scripts/play/mirror_path.gd)、[抽取登记表](../scripts/play/wait_light.gd)和[逐窗回归](../tests/lamps.gd)。")
+
 func check_eaves(s):
 	var file=s.origins.get("eaves","scripts/chapters/rain_walk.gd")
 	for id in ["rain_join","rain_home","rain_sign","eaves","raincheck","rain_meet","rain_mail"]:
@@ -369,6 +404,7 @@ func check(s):
 	check_lab(s)
 	check_clock(s)
 	check_eaves(s)
+	check_lamp(s)
 	check_data(s)
 	return failures.is_empty()
 
@@ -430,6 +466,7 @@ func build(s):
 		outputs.append("| %s | %s | %s | %s | %s | %s |"%[link(pick[3],pick[0]),pick[1],row[0],link(s.origins[row[2]],row[2]),row[1],link(s.origins[row[3]],row[3])])
 	lab_report(s)
 	clock_report()
+	lamp_report()
 	rain_report(s)
 	flow_report(s)
 	outputs.append("")

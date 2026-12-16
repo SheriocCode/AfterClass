@@ -1,7 +1,10 @@
 extends SceneTree
 const Audit=preload("res://tools/plot_index.gd")
 
+var rejected_count=0
+
 func rejected(changed,expected):
+	rejected_count+=1
 	var s=Audit.Scenario.new()
 	s.load_chapters()
 	changed.call(s)
@@ -37,10 +40,12 @@ func _initialize():
 	rejected(func(b):b.lines.rain_mail.erase("!adult_day"),"Unreturned from rain")
 	rejected(func(b):b.lines.eaves.back()[3]="clock_door","Two promises")
 	rejected(func(b):b.lines.eaves.erase("!rain_start"),"Broken shelter")
+	rejected(func(b):b.lines.lantern.erase("!glass_show"),"Missing lantern entry")
+	rejected(func(b):b.next.lantern="door","must return to the lectern")
 	var clean=Audit.Scenario.new()
 	clean.load_chapters()
 	s.points["girl"][0]=Vector3.ZERO
 	s.lines["looseleaf"].clear()
 	assert(not clean.lines["looseleaf"].is_empty() and clean.points["girl"][0]!=Vector3.ZERO)
-	print("SCENARIO_PASS 19 mutations and guest isolation")
+	print("SCENARIO_PASS ",rejected_count," mutations and guest isolation")
 	quit()

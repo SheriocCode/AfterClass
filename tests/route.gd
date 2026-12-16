@@ -36,7 +36,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","noon_voice","lab_copy","rain_reply","slate_keep","rain_beats","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","noon_voice","lab_copy","rain_reply","slate_keep","rain_beats","glass_path","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -60,6 +60,11 @@ func fail(s):
 
 func market_day():
 	assert(g.market.running and g.phase=="noontable" and not g.market.adult)
+	var j=lamp_outcome()
+	assert(g.projector.Rule.picked(g.read)==j)
+	if j>=0:
+		assert(g.ui.history.any(func(line):return line[1]==g.projector.MEETING[j][0].get_slice("|",1)))
+		assert(g.ui.history.any(func(line):return line[1]==g.projector.IN_MAY[j][0].get_slice("|",1)))
 	var alternate="--reverse-tape" in OS.get_cmdline_user_args()
 	if alternate:
 		if second:
@@ -104,6 +109,13 @@ func return_to_market():
 		assert(g.phase=="reopen" and g.market.adult and g.market.running)
 		await walk(2598.334,1.865)
 		await walk(2598.248,-.961)
+		if lamp_outcome()>=0:
+			await walk(2598.61,-1.317)
+			await walk(2598.61,-2.162)
+			await interact("window_today")
+			assert(g.ui.history.any(func(row):return row[1]==g.projector.IN_JUNE[lamp_outcome()][0].get_slice("|",1)))
+			await walk(2598.61,-1.367)
+			await walk(2598.248,-.961)
 		await interact("reopen")
 		assert(g.read.noon_after==("pass" if second else "stay"))
 		assert(g.ui.history.any(func(row):return row[1].contains("六点半，来人换班")))
@@ -364,6 +376,7 @@ func notes(after):
 		assert(j.art and j.art.get_image().save_png_to_buffer()==g.read.charcoal)
 		assert(j.entries.any(func(a):return a[5]=="tape"))
 		assert(j.entries.any(func(a):return a[0]=="原带")==g.heard)
+		assert(j.entries.any(func(e):return e[5]=="lamp")==g.read.has("glass_path"))
 		assert(j.entries.any(func(e):return e[5]=="rain")==g.read.has("rain_reply"))
 		if g.read.has("class_print"):assert(j.photo and j.photo.get_image().get_data()==g.read.class_print)
 	else:
@@ -388,12 +401,42 @@ func notes(after):
 	assert(g.phase==old and g.player.position==at and count==g.ui.history.size())
 	print("NOTES_OK ",size)
 
+func lamp_outcome():
+	var other="--reverse-tape" in OS.get_cmdline_user_args()
+	return (2 if other else -1) if second else int(other)
+
+func project(v):
+	var tag=lamp_outcome()
+	for page in 3:
+		assert(v.page==page and v.path.end==-1)
+		for n in 9:
+			if v.path.end==(tag if page==2 else 0):break
+			tap(KEY_H)
+		for k in 157:
+			if v.settled:break
+			await tree.physics_frame
+		assert(v.path.end==(tag if page==2 else 0))
+		tap(KEY_E)
+		if page==1:
+			assert(v.accuse>=.0)
+			for ticks in 77:await tree.physics_frame
+			tap(KEY_F)
+			for ticks in 27:await tree.physics_frame
+	for k in 82:
+		if not g.ui.game:break
+		await tree.physics_frame
+	assert(not g.ui.game and v.Rule.picked(g.read)==tag)
+	print("PROJECTOR_OK ",tag)
+
 func small_game():
 	var v=g.ui.game
 	tap(KEY_ESCAPE)
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.projector.game:
+		await project(v)
+		return
 	if v==g.drizzle.game:
 		if second:
 			key(KEY_W)
@@ -1025,7 +1068,13 @@ func run(game):
 	await interact("orange")
 	await walk(-1.22,.97)
 	await walk(-1.22,-3.73)
+	if lamp_outcome()>=0:
+		await walk(-1.22,-3.19)
+		await walk(.587,-3.186)
+		await interact("lantern")
+		assert(g.phase=="podium" and "lantern" not in g.offered())
 	await interact("podium")
+	assert("lantern" not in g.offered())
 	await walk(1.19,-3.15)
 	await walk(1.22,-3.98)
 	await walk(3.21,-4.)

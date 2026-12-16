@@ -14,6 +14,7 @@ var snow
 var clock_hand
 var hour_hand
 var window_fill
+var chalk_greeting=[]
 var barrier
 var fans:=[]
 var fan_speed:=0.
@@ -247,8 +248,8 @@ func batch():
 func board():
 	module("BoardTrim",Vector3.ZERO,self)
 	box(0,1.82,-4.747,5.02,1.422,.033,"133832")
-	ink("欢 迎 各 位 家 长",0,1.93,-4.72,.37)
-	ink("高 二 （ 三 ） 班       ·       二〇〇〇年十二月",0,1.47,-4.72,.107,"fcdda8")
+	chalk_greeting.append(ink("欢 迎 各 位 家 长",0,1.93,-4.72,.37))
+	chalk_greeting.append(ink("高 二 （ 三 ） 班       ·       二〇〇〇年十二月",0,1.47,-4.72,.107,"fcdda8"))
 	ink("值日生\n────\n王  杰\n李  佳",2.12,1.88,-4.72,.122)
 	ink("静  能  生  慧              勤  能  补  拙",0,2.99,-4.88,.25,"932b1d")
 	shade(0,.001,-3.88,2.6,1.5)

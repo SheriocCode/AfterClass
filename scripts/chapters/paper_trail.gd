@@ -114,6 +114,16 @@ const PILES=[
 			"when":"seat_for","echo":"地上原来有两道印子。",
 			"script":"chapters/visiting","qa":"visiting",
 			"later":"摆到第七排或门口，临时座号与听到的家长不同。绕过也能回去找原带。"
+		},
+		{
+			"id":"light","entry":"podium","spot":"lantern","where":"家长会前",
+			"by":"赵小满","title":"谁来接",
+			"voice":["你把第一排那个开关推上去。","我上小学那会儿，回家得过三道门。"],
+			"find":"站到讲台前面，转身找第一排那台投影仪。",
+			"hands":["点镜片或按数字转。H 帮一手，Z 退。","F 抽掉表、掀放缺角，E 选定，X 收起。"],
+			"when":"glass_path","echo":"光还在那扇窗上。",
+			"script":"chapters/small_light","qa":"lamps",
+			"later":"三张透明片。最后一束光可以停在账房、门房或车棚。家长会、五一和毕业四年后各有回话。"
 		}
 	]},
 	{"name":"绕远那条路","notes":[

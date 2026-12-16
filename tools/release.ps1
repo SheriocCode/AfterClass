@@ -114,6 +114,7 @@ if ($Captures -or $ReviewOnly) {
         computer_class='COMPUTER_PASS'
         clock_street='CLOCK_PASS'
         umbrella='UMBRELLA_PASS'
+        lamps='GLASS_PASS'
         noon='NOON_PASS'
         market='MARKET_SURVEY_OK'
         personal='MAP_CLIP_PASS'
@@ -176,6 +177,7 @@ Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) $restoreCh
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @("ROUTE_BOOK_PASS $($stats.stops)\b",'STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
+Invoke-GodotCheck 'slide-lamp' ($head + @('3100','--script','res://tests/lamps.gd','--','--west')) @('GLASS_SOLVER','GLASS_PASS') -Source
 Invoke-GodotCheck 'rain-path' ($head + @('6300','--script','res://tests/umbrella.gd','--','--west')) @('UMBRELLA_PASS') -Source
 Invoke-GodotCheck 'watchmaker' ($head + @('5400','--script','res://tests/clock_street.gd','--','--west')) @('CLOCK_PASS') -Source
 Invoke-GodotCheck 'computer-class' ($head + @('5000','--script','res://tests/computer_class.gd','--','--west')) @('COMPUTER_PASS') -Source

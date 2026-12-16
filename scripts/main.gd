@@ -17,6 +17,7 @@ var report=preload("res://scripts/chapters/report.gd").new()
 var park=preload("res://scripts/chapters/pavilion.gd").new()
 var morning=preload("res://scripts/chapters/morning.gd").new()
 var results=preload("res://scripts/chapters/face_down.gd").new()
+var projector=preload("res://scripts/chapters/small_light.gd").new()
 var route_form=preload("res://scripts/play/walk_form.gd").new()
 var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var clocks=preload("res://scripts/chapters/clock_street.gd").new()
@@ -425,7 +426,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==clocks.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -546,6 +547,7 @@ func current_clue():
 
 func offered():
 	var candidates=[phase]
+	projector.offer(self,candidates)
 	if phase in ["duty","erase"] and not read.has("pouch_route"):candidates.append("walkform")
 	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
@@ -587,7 +589,7 @@ func update_target():
 		if diff.length()<=data[3] and alignment>safety and alignment>best and (k!="door" or player.position.x>2.1):
 			best=alignment
 			active=k
-			if k==phase: break
+			if k==phase and phase!="podium": break
 	if phase=="answer" and park.allowed(self): active=phase
 	ui.action=spots[active][1] if active!="" else ""
 	if meal.running and active!="":ui.action=meal.action(active)
@@ -636,6 +638,7 @@ func play_lines(id):
 	market.recall(self,id)
 	clocks.recall(self,id)
 	lab.recall(self,id)
+	projector.recall(self,id)
 	resale.recall(self,id)
 	last_bus.recall(self,id)
 	visitor.recall(self,id)
@@ -709,6 +712,7 @@ func advance():
 func set_phase(id,write=true):
 	phase=id
 	route_form.table(self)
+	projector.table(self)
 	if id=="erase" and not read.has("pouch_route"):ui.tip("讲台上还压着两张路线表。",4.4)
 	if id=="receipt":visitor.start(self)
 	held=0.
@@ -747,6 +751,9 @@ func cue(cmd):
 	if cmd.begins_with("rain_"):return drizzle.event(self,cmd)
 	if cmd.begins_with("clock_"):return clocks.event(self,cmd)
 	if cmd.begins_with("shop_"):return market.event(self,cmd)
+	if cmd=="glass_show":
+		projector.game.start(self,projector.rig)
+		return true
 	if cmd=="route_form":
 		route_form.begin(self)
 		return true
@@ -1144,7 +1151,7 @@ func stage_scene(id):
 			snd.fx("note",-16,1.19,mist.position)
 		"chair":
 			snd.fx("chair")
-			room.window_fill.queue_free()
+			if is_instance_valid(room.window_fill):room.window_fill.queue_free()
 			girl.position=Vector3(-2.78,0,.575)
 			girl.rotation.y=PI
 			girl.stand(false)

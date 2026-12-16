@@ -62,6 +62,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/pendulum.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/raindrops.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/two_doors.gd").valid(data.read):return {}
+	if data.read.has("glass_path") and (data.read.get("lantern")!=true or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
 		if data.read.get("pouch_route")!=true:return {}
@@ -252,6 +253,7 @@ func restore_winter(g,id):
 	g.girl.hold_item=""
 	g.girl.position=Vector3(-2.78,0,.575)
 	g.place(Vector3(-2.42,0,.96),Vector3(-2.78,1.18,.575))
+	if id=="podium":g.stage_scene("chair")
 	var n=["podium","window","roll","return","father","monday"].find(id)
 	if n>=1:
 		g.stage_scene("meeting")

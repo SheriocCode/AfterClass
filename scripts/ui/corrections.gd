@@ -50,6 +50,7 @@ func load_chime(g):
 			voices.append(key)
 	for j in 4:voices[j].stream=g.snd.bank.rerecord if j<2 else g.snd.bank.tine
 
+var lamp_page=preload("res://scripts/ui/lamp_page.gd").new()
 var wet_note=preload("res://scripts/ui/wet_note.gd").new()
 var clock_stub=preload("res://scripts/ui/clock_stub.gd").new()
 var trace=preload("res://scripts/ui/soft_disk.gd").new()
@@ -58,10 +59,15 @@ func stop():
 	trace.stop()
 	clock_stub.stop()
 	wet_note.stop()
+	lamp_page.stop()
 	beat=-1
 	for voice in voices:voice.stop()
 
 func play(g):
+	if entries[cursor][5]=="lamp":
+		folded_back=false
+		lamp_page.play()
+		return
 	if entries[cursor][5]=="rain":
 		if not day_read.rain_beats.is_empty():
 			folded_back=false
@@ -219,6 +225,9 @@ func collect(g):
 		add("学生票","十一月十一日","在背面写的","两条鱼挤一块儿，倒挺像个八。" if r.has("fish") else "字写歪了，想再写一张。","她把票夹进本子里了。","fish" if r.has("fish") else "promise")
 	if r.has("book"):
 		add("画本","十二月十五日","第三张画","她低头画我低头的样子。","难怪我们俩的脖子都酸。","third")
+	var window=lamp_page.Beam.picked(r)
+	if window>=0:
+		add("投影片","十二月十五日","谁来接","天黑了。去"+lamp_page.Beam.SIGN[2][window]+"。",lamp_page.MINE[window],"lamp")
 	if r.has("player"):
 		add("随身听","十二月十五日","两面的磁带","B 面的早晨，鞋印停在一条白线上。","站在原地按 F 翻回 A 面，再敲两下。","tape")
 	if r.has("called"):
@@ -376,7 +385,7 @@ func input(g,ev,key,click):
 		if click:
 			if over>=0:select(over)
 			elif REMINDER.has_point(pos):reveal=not reveal
-			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain"]:play(g)
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain","lamp"]:play(g)
 			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
 			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
 			elif ribbon:turn_over()
@@ -393,6 +402,7 @@ func advance(dt):
 	trace.tick(dt)
 	clock_stub.step(dt)
 	wet_note.tick(dt)
+	lamp_page.tick(dt)
 
 func label(ui,words,x,y,px=25,col=BLUE,centre=true):
 	Print.ink(ui,words,Vector2(x,y),px,col,centre)
@@ -438,6 +448,9 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind=="lamp":
+		lamp_page.draw(ui,day_read)
+		return
 	if kind=="rain":
 		wet_note.draw(ui,day_read)
 		return
@@ -959,6 +972,8 @@ func draw(ui):
 	d.print_ink(ui,"往前翻",Vector2(2,661),23,gray if start==0 else milky,d.hand,0,1)
 	d.print_ink(ui,"往后翻",Vector2(450,661),23,gray if start+PAGES>=entries.size() else milky,d.hand,2,1)
 	d.print_ink(ui,"%d   /   %d"%[cursor+1,entries.size()],Vector2(222,660),21,gray,d.narrow,1,1)
+	if note[5]=="lamp":
+		d.print_ink(ui,"R    停在这儿" if lamp_page.t>=0 else "R    再放一遍",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="rain" and not day_read.rain_beats.is_empty():
 		d.print_ink(ui,"R    停在这儿" if wet_note.when>=0 else "R    再敲四声",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="clock":
