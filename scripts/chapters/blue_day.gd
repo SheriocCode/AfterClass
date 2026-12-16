@@ -59,10 +59,28 @@ func event(g,id):
 			pose.clear()
 	return false
 
+# She is pressing noodles next door when the gate opens. Any of
+# three indoor exchanges or a request for melon seeds brings her
+# across the back yard. A late phone call has to acknowledge that.
+func come_in(g):
+	if g.phase=="homebus" or g.read.has("tile_flour"):return
+	g.read["tile_flour"]=true
+	var first="奶奶|没拿稳，手上这点面全给你抹头上了。"
+	var second="陈小满|奶奶，您快洗手。我给您接着。"
+	if g.read.has("video_call"):
+		first="奶奶|是小满吧。听筒那头听着还小呢，怎么比我还高？"
+		second="陈小满|刚才那会儿我蹲着接的。"
+	g.timeline=["远然|后门响了一下。奶奶端着一笸箩面条，两边胳膊全白了。",first,second]+g.timeline
+
 func recall(g,id):
 	var r=g.read
 	var first=r.get("tile_first","")
 	match id:
+		"video_call":
+			if r.has("tile_flour") or g.phase=="homebus":
+				g.timeline[1]="奶奶|是我。我又过来压了一回面。小满还在边上没？"
+				g.timeline[g.scenario.anchor(g.timeline,"know_name")]="远然|刚才都没顾上问，您咋知道她叫啥？"
+				g.timeline[4]="奶奶|小满啊，他没告诉你吧。我给你说个事。"
 		"tile_fan":
 			match r.get("tile_speed",-1):
 				0:g.timeline=["!tile_air","陈小满|调到一。你先唱，我等它摇过来。"]
@@ -83,7 +101,7 @@ func recall(g,id):
 		"husk_sheet":
 			if r.has("tile_seeds"):g.timeline.append("陈小满|还好，最后两位是三八。我差一点儿就替人家把这张带回县里了。")
 		"husk_pipe":
-			if r.has("tile_elbow"):g.timeline.insert(1,"远然|棚里也放着四截。那年拆下来，我爸就没安回去。")
+			if r.has("tile_elbow"):g.timeline.insert(1,"远然|旧的炉筒子拆成四截，放在棚里。屋里那根是后来换的。")
 		"husk_crate":
 			if r.get("tile_coin","")=="white":g.timeline.push_front("陈小满|零钱别往车窗缝里塞。我看见你干什么了。")
 		"sendoff":
@@ -92,3 +110,4 @@ func recall(g,id):
 		"lastglass":
 			var k=g.timeline.find("!answer_group")
 			if k>=0 and first=="sister":g.timeline.insert(k,"远然|妹妹还拿那只缺口的小勺。这回先给我舀了一勺。她说哥，我一直知道你也爱吃中间的。")
+	if id in ["tile_bowl","tile_jar","tile_clock"]:come_in(g)

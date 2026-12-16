@@ -152,6 +152,8 @@ func save(g):
 	if g.ui.side_trip or not g.phase in PAGES:return
 	write_data(g,snapshot(g))
 
+# Optional scenes may finish between two full story checkpoints.
+const MARGINS=["fair_","field_","husk_","lane_","noon_","north_","paper_","patch_","pouch_","tile_","town_","west_","yard_"]
 func remember_walk(g):
 	# Update only the margin notes of this run's last committed page. Never
 	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
@@ -166,7 +168,8 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("lane_") or key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("husk_") or key.begins_with("patch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("fair_") or key.begins_with("yard_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if MARGINS.any(func(beginning):return key.begins_with(beginning)) or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:
+			data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):

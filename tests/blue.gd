@@ -116,6 +116,7 @@ func test():
 	assert(g.read.tile_coin==("white" if hardware else "gold"))
 	for id in ["tile_jar","tile_noodles","tile_clock","tile_hat","tile_elbow","tile_seeds","tile_tv","tile_bed"]:await begin(id)
 	for id in LOC:assert(g.read.has(id))
+	assert(g.read.tile_flour and u.history.filter(func(entry):return entry[1].contains("一笸箩面条")).size()==1)
 	assert(not cook.valid({"tile_foam":3}) and not cook.valid({"tile_first":"bad"}) and not cook.valid({"tile_speed":9}))
 	var page=g.saves.read_page("apricot")
 	assert(page.read.tile_first==g.read.tile_first and page.read.tile_coin==g.read.tile_coin)

@@ -2,6 +2,14 @@ extends RefCounted
 # A single landscape. The paths, graphite outlines, steam and pencil labels
 # stay legible under the same transform used for the hit areas.
 const SIZE=Vector2(1440,810)
+const Notes=preload("res://scripts/chapters/riverside_notes.gd")
+const Film=preload("res://scripts/play/three_seconds.gd")
+const AlbumPrint=preload("res://scripts/ui/album_print.gd")
+const PREV=Rect2(493,719,169,79)
+const NEXT=Rect2(670,719,209,79)
+const KEEP=Rect2(893,719,256,79)
+const PLAY=Rect2(744,444,562,146)
+const CUT=Rect2(1111,590,194,77)
 const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587)]
 const PAPER=Color("d7dfcf")
 const CHALK=Color("f3eccf")
@@ -28,16 +36,129 @@ func fit(ui):
 func hit(i):
 	return Rect2(LOC[i]-Vector2(88,58),Vector2(176,84))
 
-func load_notes(data):
+var leaves=[]
+var page=0
+var clip_names=[]
+var frames=[]
+var film_slot=0
+var position=.0
+var playing=false
+var printing=false
+var cue=""
+var age=.0
+var last_print=""
+var flick=.0
+var north_date=""
+
+func current_leaf():
+	return leaves[page].key if not leaves.is_empty() else ""
+
+func load_notes(data,match_key="",after=false):
 	clear()
+	leaves=Notes.make(data)
+	page=leaves.size()-1 if after else 0
+	if match_key!="":
+		for i in leaves.size():
+			if leaves[i].key==match_key:
+				page=i
+				break
 	if data.has("husk_to"):print_card=preload("res://scripts/world/after_sun.gd").rubbing(data.husk_trace)
-	var strip=data.get("north_reel",{}).get(data.get("north_cut",""),[])
-	if not strip.is_empty():photo=preload("res://scripts/play/three_seconds.gd").develop(strip[floori(strip.size()*.5)])
+	for key in Film.SUBJECTS:
+		var strip=data.get("north_reel",{}).get(key,[])
+		if strip.size()>0:clip_names.append(key)
 	summer=preload("res://scripts/chapters/atlas_data.gd").summer(data)
+	north_date="七月廿九" if data.get("north_shift",false) else "七月廿六"
+	if not clip_names.is_empty():
+		var first=maxi(0,clip_names.find(data.get("north_cut","")))
+		expose(data,first)
 
 func clear():
 	print_card=null
 	photo=null
+	leaves.clear()
+	clip_names.clear()
+	frames.clear()
+	playing=false
+	flick=.0
+	position=.0
+	film_slot=0
+	age=.0
+	page=0
+	cue=""
+
+func expose(data,i):
+	if clip_names.is_empty():return
+	film_slot=posmod(i,clip_names.size())
+	frames.clear()
+	var strip=data.north_reel[clip_names[film_slot]]
+	for frame in strip:
+		var tex=Film.develop(frame)
+		if tex:frames.append(tex)
+	position=.0
+	photo=null if frames.is_empty() else frames[floori(frames.size()*.5)]
+	playing=false
+
+func idle(dt):
+	if printing:return
+	age=maxf(.0,age-dt)
+	flick=move_toward(flick,.0,dt*5.59)
+	if not playing or frames.is_empty():return
+	position=fposmod(position+dt,3.)
+	photo=frames[floori(frames.size()*position/3.)]
+
+func turn(g,by):
+	if leaves.size()<=1:return
+	page=posmod(page+by,leaves.size())
+	playing=false
+	flick=signf(by)
+	g.ui.journal.rustle()
+
+func keep_page(g,a):
+	if printing or DisplayServer.get_name()=="headless":return
+	printing=true
+	var out=g.get_viewport()
+	g.ui.queue_redraw()
+	await RenderingServer.frame_post_draw
+	var image=out.get_texture().get_image()
+	if image and not image.is_empty():
+		var ratio=minf(image.get_width()/SIZE.x,image.get_height()/SIZE.y)
+		var rect=Rect2i(Vector2i((Vector2(image.get_size())-SIZE*ratio)*.5),Vector2i(SIZE*ratio))
+		image=image.get_region(rect)
+	var base="回北巷_"+a.BINDINGS[a.cover]+"_"+leaves[page].title.replace(" ","")
+	last_print=AlbumPrint.print_page(image,base,g.testing or "--photos" in OS.get_cmdline_user_args())
+	cue="收进相册了" if last_print!="" else "没能保存，再试一次"
+	age=3.57
+	printing=false
+	g.snd.fx("note" if last_print!="" else "tick",-15.,.919,null,true)
+
+func taps(a):
+	return current_leaf()=="snow" and not a.memory.get("lane_beats",[]).is_empty()
+
+func handle_page(g,a,ev,k,click,p):
+	if printing:return true
+	var scroll=ev is InputEventMouseButton and ev.pressed
+	if k==KEY_P or click and KEEP.has_point(p):
+		keep_page(g,a)
+		return true
+	if k in [KEY_LEFT,KEY_UP,KEY_A,KEY_W,KEY_PAGEUP] or scroll and ev.button_index==MOUSE_BUTTON_WHEEL_UP or click and PREV.has_point(p):
+		turn(g,-1)
+		return true
+	if k in [KEY_RIGHT,KEY_DOWN,KEY_S,KEY_D,KEY_PAGEDOWN] or scroll and ev.button_index==MOUSE_BUTTON_WHEEL_DOWN or click and NEXT.has_point(p):
+		turn(g,1)
+		return true
+	if (k==KEY_TAB or click and CUT.has_point(p)) and not taps(a):
+		if clip_names.size()>1:
+			expose(a.memory,film_slot+1)
+			g.ui.journal.rustle()
+		return true
+	if k==KEY_Z or click and (PLAY.has_point(p) or taps(a) and CUT.has_point(p)):
+		if taps(a):
+			preload("res://scripts/audio/chopsticks.gd").repeat(g.snd,a.memory.lane_beats,true)
+		elif photo:
+			playing=not playing
+			g.snd.fx("key",-18.,1.04,null,true)
+		return true
+	return false
 
 func line(x,y,a,b,c=PAPER,w=1.5):
 	u.draw_line(Vector2(x,y),Vector2(a,b),c,w,true)
@@ -461,29 +582,6 @@ func badge(i,a,p):
 	ink(str((i+1)%10),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
 	d.print_ink(u,label,pos,gap,accent,d.hand,1,5)
 
-func memento(memory):
-	# The two sheets the player has actually made in the world.
-	var bits=[]
-	if memory.has("yard_word"):bits.append(("阖家欢乐" if memory.yard_word=="family" else "出入平安")+"。念到第四个字，刷子上的糨糊凉了。")
-	if memory.has("yard_hat"):bits.append("第二天一早，妹妹光着头去看雪人。" if memory.yard_hat=="knit" else "水桶扣在雪人头上，响了一宿。")
-	if memory.has("lane_reply"):
-		if memory.lane_reply=="give":bits.append("奶奶冲着听筒包了一回饺子。")
-		elif memory.get("lane_beats",[]).is_empty():bits.append("我没敲。姑姑隔着几百里把饭盒敲响了。")
-		else:bits.append("糖盘响了"+["","一","两","三","四"][memory.lane_beats.size()]+"下。姑姑拿饭盒，照着敲了一遍。")
-	if memory.has("yard_shadow"):bits.append("爷爷脑袋挡住了半盏灯。")
-	if memory.has("north_shift"):bits.append("爸爸在货单背面，画了一座窄桥。")
-	if memory.has("north_hand"):bits.append("爬坡歇了三次。有一回是我装的。")
-	if memory.has("patch_note"):bits.append("桥栏上，蓝白两股线打的是死扣。" if memory.has("patch_knot") else ("她在「然」字底下又点了四个点。" if memory.patch_note=="post" else "两股线都在手里。过桥的时候记着试一试。"))
-	if memory.has("fair_load"):bits.append("柱叔捏着两根手指头。我勾了一下。" if memory.fair_load=="even" else "柱叔回来了。我手里还有半个苹果。")
-	if memory.has("fair_keep"):bits.append("把手给妹妹。她分给我一小块太阳。" if memory.fair_keep=="sis" else "有人在树杈上睡着了。给他留着。")
-	if memory.has("town_reply"):bits.append("隔院喊小满。隔壁蒜铺也有人答应。" if memory.town_reply=="call" else "小满把那一瓣掀开，我看见了针脚。")
-	if memory.has("town_steps"):bits.append(preload("res://scripts/play/pennants.gd").KEEP[memory.town_steps])
-	if memory.has("town_breeze"):bits.append(preload("res://scripts/play/slipstream.gd").KEEP[memory.town_breeze])
-	if memory.has("field_half"):bits.append("烫的那一口，吹了吹给爸爸了。" if memory.field_half=="him" else "包给妹妹的半个土豆，捂在衣裳里。")
-	if memory.has("husk_to"):bits.append("铅笔蹭下的那张，进了小满的画夹。" if memory.husk_to=="her" else "相框里有一张比我年纪大的拓印。")
-	if memory.has("husk_wave"):bits.append({"me":"我在第二排，自己推开了一扇窗。","both":"这扇窗涩。两个人推就开了。","shut":"玻璃起了雾。她给奶奶擦了一个小圆圈。"}[memory.husk_wave])
-	return bits
-
 func letter_page(a,p):
 	u.draw_rect(Rect2(-104,-104,1648,1018),Color("102129b9"))
 	flat([75,106,736,86,1364,110,1344,719,709,697,90,722],Color("0f1a20b5"))
@@ -493,9 +591,6 @@ func letter_page(a,p):
 	for j in 10:
 		line(702+j,80,700+j,687,Color(INK,.005+.012*j),1.35)
 		line(713+j,80,710+j,687,Color(CHALK,.241-.021*j),1.65)
-	d.print_ink(u,"我还记得",Vector2(121,170),48,INK,d.hand)
-	var bits=memento(a.memory)
-	# The first sheet carries the instructions she left for the next visit.
 	for j in range(9):
 		var z=142.+j*62.
 		line(78,z,80,z+19.,Color("b7ab8f"),1.56)
@@ -508,33 +603,80 @@ func letter_page(a,p):
 	flat([1270,703,1328,643,1351,671,1337,708],Color("142326"))
 	flat([1270,703,1328,643,1279,650],Color("f0ddbd"))
 	line(1279,650,1322,645,Color("aba18a"),1.748)
-	if bits.is_empty():
-		bits.append("上车的时候跟我说一声。")
-		bits.append("你要空着手来，回来的时候得帮我拿东西。")
-		d.print_ink(u,"小满",Vector2(559,365),29,INK,d.hand)
-		pen.chalk(u,"snowcap",basis,t,Vector2(159,452),1.12)
-	var count=maxi(11,bits.size())
-	for j in count:
-		var y=218.+414.*j/float(count-1)
-		line(117,y+10,655,y+8,Color("7e8b783f"),1.61)
-		if j>=bits.size():continue
-		d.print_ink(u,bits[j],Vector2(120,y),25,INK,d.hand,0,0,531)
-	if print_card:
-		u.draw_texture_rect(print_card,Rect2(898,133,279,279),false)
-		d.print_ink(u,"她在画夹上写了我的姓。" if a.memory.husk_to=="her" else "奶奶说，这相框得挂正点。",Vector2(1025,452),25,INK,d.hand,1)
+	var section=leaves[page]
+	var dye=Color("316065") if a.cover==0 else Color("894630")
+	var offset=sin(flick*PI)*18.2
+	d.print_ink(u,section.title,Vector2(125+offset,164),46,INK,d.hand,0,0,383)
+	d.print_ink(u,section.sub,Vector2(654,161),24,dye,d.hand,2,0,151)
+	# A line of room around each note, and a little room for a new one.
+	for j in 7:
+		var y=235.+56.3*j
+		line(118,y+10.,657,y+9.,Color("7e8b7853"),1.44)
+		if j>=section.rows.size():continue
+		d.print_ink(u,section.rows[j],Vector2(121+offset*.47,y-1.),27 if not u.large else 31,INK,d.hand,0,0,529)
+	for j in leaves.size():
+		var x=581.+14.4*(j-leaves.size()*.5)
+		knot(x,665.-.27*j,3.8 if j==page else 2.29,dye if j==page else Color(dye,.39))
+	d.print_ink(u,"远然　·　"+a.BINDINGS[a.cover],Vector2(118,666),22,dye,d.hand)
+	var stamp="夹在第 %d 页"%(page+1)
+	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	var when=t if not printing else 1.884
+	if section.key=="bus" and print_card:
+		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
+		u.draw_texture_rect(print_card,Rect2(885,119,270,270),false)
+		flat([872,133,916,109,924,124,880,149],Color("dcc78dae"))
+		d.print_ink(u,"她在画夹上写了我的姓。" if a.memory.husk_to=="her" else "奶奶说，这相框得挂正点。",Vector2(1032,422),25,INK,d.hand,1)
 	else:
-		pen.chalk(u,"seedface",basis,t,Vector2(824,192),1.217)
-		d.print_ink(u,"院里留给我的，等我去抠瓜子。",Vector2(1026,414),24,INK,d.hand,1)
-	if photo:
-		u.draw_rect(Rect2(764,480,317,183),CHALK)
-		u.draw_texture_rect(photo,Rect2(771,487,303,169),false)
-		d.print_ink(u,"校庆带子",Vector2(1110,551),26,INK,d.hand)
-		d.print_ink(u,summer,Vector2(1111,595),22,INK,d.mono)
+		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
+		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
+	if taps(a):
+		var gaps=a.memory.lane_beats
+		var tip=782.
+		line(tip,545,1258,545,Color(INK,.29),1.63)
+		for i in gaps.size():
+			tip+=416.*gaps[i]/float(maxi(1,gaps.reduce(func(left,right):return left+right)))
+			knot(tip,545.,7.,dye)
+			line(tip+5.,540,tip+6.,491,Color(INK,.61),2.3)
+		d.print_ink(u,"筷子在这头，饭盒在那头。",Vector2(1016,596),27,INK,d.hand,1)
+		if not printing:d.print_ink(u,"Z　再听一遍",Vector2(1016,646),23,dye,d.hand,1)
+	elif photo:
+		var name=clip_names[film_slot]
+		var at=Vector2(768,455)
+		flat([766,458,1114,453,1112,658,765,666],Color("423b2d4e"))
+		u.draw_rect(Rect2(at,Vector2(341,197)),Color("efe8d5"))
+		u.draw_texture_rect(photo,Rect2(at+Vector2(7,7),Vector2(327,183)),false)
+		flat([744,483,794,439,810,457,758,500],Color("e1cd98a6"))
+		flat([1082,652,1122,609,1132,631,1097,664],Color("cfba8196"))
+		line(1126,517,1283,515,Color(INK,.242),1.52)
+		d.print_ink(u,Film.SUBJECTS[name],Vector2(1126,504),25,dye,d.hand,0,0,169)
+		if printing:
+			d.print_ink(u,summer,Vector2(1126,561),20,INK,d.mono,0,0,156)
+			d.print_ink(u,"录了三秒",Vector2(1126,604),24,INK,d.hand)
+		else:
+			d.print_ink(u,"Z　停一下" if playing else "Z　看三秒",Vector2(1128,564),24,dye if PLAY.has_point(p) else INK,d.hand)
+			if clip_names.size()>1:
+				d.print_ink(u,"Tab　换一段",Vector2(1128,613),23,dye if CUT.has_point(p) else INK,d.hand)
+				d.print_ink(u,"%02d / %02d"%[film_slot+1,clip_names.size()],Vector2(1132,645),18,INK,d.mono)
 	else:
-		line(841,507,1217,513,Color(INK,.33),1.88)
-		d.print_ink(u,"她说，三秒钟够了。",Vector2(1038,569),28,INK,d.hand,1)
-		d.print_ink(u,"河湾桥、老院、山坡上都能拍。",Vector2(1038,623),23,INK,d.hand,1)
+		line(841,504,1217,509,Color(INK,.34),1.671)
+		match section.key:
+			"empty":
+				d.print_ink(u,"我把手绢放在靠窗的座上了。",Vector2(1005,562),26,INK,d.hand,1)
+				d.print_ink(u,"小满",Vector2(1225,627),31,dye,d.hand,2)
+			"bus":
+				d.print_ink(u,"脚底下的东西，回家别忘了拿。",Vector2(1032,563),27,INK,d.hand,1)
+				d.print_ink(u,"售票员",Vector2(1215,629),25,dye,d.hand,2)
+			_:
+				d.print_ink(u,"小满说，三秒钟够了。",Vector2(1034,566),27,INK,d.hand,1)
+				d.print_ink(u,"河湾边按 F，举起摄像机。" if not printing else "河湾桥、老院、山坡。",Vector2(1037,622),23,INK,d.hand,1)
+	if printing:return
 	notebooks(a,p)
+	if leaves.size()>1:
+		ink("←",555,770,31,LIGHT if PREV.has_point(p) else PAPER,1)
+		ink("%02d / %02d"%[page+1,leaves.size()],680,769,23,CHALK,1,0,d.mono)
+		ink("→",803,770,31,LIGHT if NEXT.has_point(p) else PAPER,1)
+	ink(cue if age>.0 else "P   收进相册",1024,769,25,LIGHT if age>.0 or KEEP.has_point(p) else CHALK,1)
 	ink("F    叠起来",1338,768,28,LIGHT if a.OUT.has_point(p) else CHALK,2)
 
 func notebooks(a,p):
@@ -594,7 +736,8 @@ func draw(ui,a):
 	u.draw_texture_rect(u.grain,Rect2(Vector2.ZERO,u.size),true,Color("819c950f"))
 	var p=basis.affine_inverse()*u.get_local_mouse_position()
 	u.draw_set_transform_matrix(basis)
-	draw_map(a,p,u.can_return)
+	if not printing:draw_map(a,p,u.can_return)
+	else:u.draw_rect(Rect2(-2,-2,1444,814),Color("213738"))
 	if a.letters:letter_page(a,p)
 	u.draw_set_transform(Vector2.ZERO)
 	d=null

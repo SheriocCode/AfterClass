@@ -46,7 +46,7 @@ static func fill(snd):
 			wave.encode_s16(2*j,clampi(roundi(env*value*31122.),-32760,32760))
 		snd.bank[k]=voice(wave)
 
-static func repeat(snd,hits):
+static func repeat(snd,hits,in_book=false):
 	if hits.is_empty():return
 	fill(snd)
 	var sample=snd.bank[PHONE].data
@@ -60,4 +60,4 @@ static func repeat(snd,hits):
 			var value=sample.decode_s16(j*2)+track.decode_s16(i)
 			track.encode_s16(i,clampi(value,-31224,31224))
 	snd.bank[ECHO]=voice(track)
-	snd.fx(ECHO,-8.,1.)
+	snd.fx(ECHO,-8.,1.,null,in_book)

@@ -18,7 +18,7 @@ const PAIR={
 	"上坡":["我把车往路边挪了挪。","她下坡的时候，按了一下铃。"],
 	"挂历纸":["那年十二月过得特别快。","十二月的挂历，十五号就撕了。"],
 	"后座":["气打得太足了。","过了两天，爸给放掉一点。"]}
-const STOCK="user://相册"
+const AlbumPrint=preload("res://scripts/ui/album_print.gd")
 var still
 var pages=[]
 var slide=0.
@@ -283,17 +283,8 @@ func develop(g):
 	# Save the composition without its controls. Test runs write to the
 	# working directory and never touch the player's keepsakes.
 	var shot=g.get_viewport().get_texture().get_image()
-	var folder="res://.test" if test_path else STOCK
-	var clean=Time.get_datetime_string_from_system().replace(":","-")
-	var path=folder+"/放学以后_"+clean
-	var count=0
-	var suffix=".png"
-	while FileAccess.file_exists(path+suffix):
-		count+=1
-		suffix="_"+str(count)+".png"
-	last_path=path+suffix
-	var ok=DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(folder))==OK
-	if ok:ok=shot.save_png(last_path)==OK
+	last_path=AlbumPrint.print_page(shot,"放学以后",test_path)
+	var ok=last_path!=""
 	hint="洗好了，放进相册了。" if ok else "没能写入相册，可以再试一次。"
 	notice=4.
 	printing=false

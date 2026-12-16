@@ -135,6 +135,7 @@ if ($Captures -or $ReviewOnly) {
         sundown='SUNDOWN_PASS 10 places'
         byway='BYWAY_PASS true'
         two_covers='COVERS_PASS'
+        album='RIVER_ALBUM_PASS 8 leaves'
         snowcheck='SNOW_PASS 20 places'
         ticket_book='TICKET_BOOK_PASS'
         noon='NOON_PASS'
@@ -213,6 +214,7 @@ Invoke-GodotCheck 'hilltop' ($head + @('3300','--script','res://tests/hilltop.gd
 Invoke-GodotCheck 'ride-with-dog' ($head + @('2400','--script','res://tests/tailboard.gd','--','--west')) @('TAILBOARD_PASS wake') -Source
 Invoke-GodotCheck 'wait-for-mum' ($head + @('2300','--script','res://tests/flags.gd','--','--west','--second')) @('PENNANTS_PASS water mask 0') -Source
 Invoke-GodotCheck 'ride-alone' ($head + @('2400','--script','res://tests/tailboard.gd','--','--west','--still')) @('TAILBOARD_PASS quiet') -Source
+Invoke-GodotCheck 'album' ($head + @('2100','--script','res://tests/album.gd','--','--west')) @('RIVER_ALBUM_PASS 8 leaves') -Source
 Invoke-GodotCheck 'blue' ($head + @('2600','--script','res://tests/blue.gd','--','--west')) @('BLUE_ROOM_PASS 11 items, rim and gold') -Source
 Invoke-GodotCheck 'blue-evening' ($head + @('4800','--script','res://tests/blue_walk.gd','--','--west','--second')) @('THRESHOLD_PASS middle white') -Source
 Invoke-GodotCheck 'longstreet' ($head + @('4400','--script','res://tests/town.gd','--','--west')) @('LONGSTREET_PASS 15 points') -Source

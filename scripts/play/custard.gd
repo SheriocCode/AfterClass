@@ -43,7 +43,7 @@ static func valid(r):
 	if r.has("tile_speed") and (not r.tile_speed is int or r.tile_speed<0 or r.tile_speed>2):return false
 	if r.has("tile_first") and r.tile_first not in FIRST:return false
 	if r.has("tile_coin") and r.tile_coin not in ["gold","white"]:return false
-	return r.get("tile_foam",false) is bool
+	return r.get("tile_foam",false) is bool and r.get("tile_flour",false) is bool
 
 static func coin(k):
 	var a=TAU*(.216+k)/6.

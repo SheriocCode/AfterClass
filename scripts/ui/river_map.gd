@@ -80,7 +80,7 @@ func using_current():
 func change_cover(g):
 	cover=1-cover
 	collect(g)
-	sketch.load_notes(memory)
+	sketch.load_notes(memory,sketch.current_leaf() if letters else "",tail)
 	g.ui.journal.rustle()
 
 func collect(g):
@@ -127,7 +127,7 @@ func open(g,after=false):
 	collect(g)
 	swapped=false
 	t=.0
-	sketch.load_notes(memory)
+	sketch.load_notes(memory,"",after)
 	g.ui.hint_time=.0
 	g.ui.journal.rustle()
 	g.get_tree().paused=true
@@ -150,9 +150,10 @@ func select(g,which):
 
 func step(dt):
 	t+=dt
+	if letters:sketch.idle(dt)
 
 func input(g,ev,k,click):
-	if swapped:return
+	if swapped or sketch.printing:return
 	var p=Vector2(-100,-100)
 	if ev is InputEventMouse:p=sketch.fit(g.ui).affine_inverse()*ev.position
 	var back=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT
@@ -161,11 +162,13 @@ func input(g,ev,k,click):
 		return
 	if k==KEY_F or click and PAGE.has_point(p):
 		letters=not letters
+		sketch.playing=false
 		g.ui.journal.rustle()
 		return
 	if k in [KEY_ESCAPE,KEY_BACKSPACE,KEY_J] or back or click and OUT.has_point(p):
 		if letters:
 			letters=false
+			sketch.playing=false
 			g.ui.journal.rustle()
 		elif tail or k==KEY_BACKSPACE and active and g.origin:
 			swapped=true
@@ -175,8 +178,10 @@ func input(g,ev,k,click):
 		else:close(g)
 		return
 	if letters:
+		if sketch.handle_page(g,self,ev,k,click,p):return
 		if k in [KEY_E,KEY_ENTER,KEY_SPACE] or click:
 			letters=false
+			sketch.playing=false
 			g.ui.journal.rustle()
 		return
 	if (k==KEY_R or click and AGAIN.has_point(p)) and last!="":

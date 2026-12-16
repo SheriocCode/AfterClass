@@ -112,6 +112,7 @@ func finish(g,save):
 	if save:
 		r[Bed.KEYS[crop]]=chosen
 		g.timeline=MEAL[crop*3+chosen].duplicate()+g.timeline
+		if crop==0 and chosen==2:g.pantry.come_in(g)
 		if crop==2 and pressed==7:
 			r["patch_sound"]=true
 			g.timeline.push_front("陈小满|你敲三下都不一样，快录下来，回头放片头。")

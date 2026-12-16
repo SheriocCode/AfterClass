@@ -200,7 +200,7 @@ func single(key):
 		once[key]=one
 	return once[key]
 
-func fx(key,db=-10.0,pitch=1.0,at=null):
+func fx(key,db=-10.0,pitch=1.0,at=null,in_book=false):
 	if silent or AudioServer.get_driver_name()=="Dummy": return
 	var p
 	if at == null:
@@ -211,6 +211,7 @@ func fx(key,db=-10.0,pitch=1.0,at=null):
 		add_child(p)
 		p.global_position = at
 		p.unit_size = 3.
+	if in_book:p.process_mode=Node.PROCESS_MODE_ALWAYS
 	p.stream = single(key)
 	p.pitch_scale = pitch
 	p.volume_db = db

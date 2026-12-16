@@ -1,0 +1,92 @@
+extends RefCounted
+# The album is derived from one book only. There is no global gallery
+# state or extra save field. Each note describes a gesture already made.
+const Shops=preload("res://scripts/play/shops.gd")
+const Patch=preload("res://scripts/play/field_play.gd")
+const N=7
+
+static func spread(out,key,title,sub,bits,id,remark):
+	if bits.is_empty():return
+	for i in range(0,bits.size(),N):
+		out.append({"key":key,"title":title+("  续" if i else ""),"sub":sub,"rows":bits.slice(i,i+N),"sketch":id,"aside":remark})
+
+static func returned(r,id):
+	return id in r.get("lane_visits",[])
+
+static func make(r):
+	var out=[]
+	var lines=[]
+	if r.has("yard_word"):lines.append(("阖家欢乐" if r.yard_word=="family" else "出入平安")+"。念到第四个字，刷子上的糨糊凉了。")
+	if r.has("yard_hat"):lines.append("第二天一早，妹妹光着头去看雪人。" if r.yard_hat=="knit" else "水桶扣在雪人头上，响了一宿。")
+	if r.has("yard_hits"):lines.append("隔着一堵矮墙，她还在拍打身上的雪。")
+	if r.get("yard_rows",0)==3:lines.append("爸爸往煤块底下塞了张折过的纸。")
+	if r.has("lane_reply"):
+		if r.lane_reply=="give":lines.append("奶奶冲着听筒包了一回饺子。")
+		elif r.get("lane_beats",[]).is_empty():lines.append("我没敲。姑姑隔着几百里把饭盒敲响了。")
+		else:lines.append("糖盘响了"+["","一","两","三","四"][r.lane_beats.size()]+"下。姑姑拿饭盒照着敲了一遍。")
+	if r.get("yard_bowls",[]).size()==3:lines.append("大烩菜盛好了。三只碗，看着一样沉。")
+	if r.has("yard_shadow"):lines.append("爷爷脑袋挡住了半盏灯。")
+	spread(out,"snow","屋里屋外","除夕",lines,"halfmoon" if r.has("yard_shadow") else "snowcap","照着这道影子往上比，我那时候有这么高。")
+	lines=[]
+	if r.get("north_shift",false):lines.append("爸爸在送货单背面画了一座窄桥。")
+	elif returned(r,"village"):lines.append("她捏着车票，一上车先找两个人的座。")
+	if r.get("north_fish",0)>0:lines.append("竹筛子里有"+str(r.north_fish)+"条鱼。把手张开，又少了。")
+	if r.has("north_pods"):lines.append("镰豆铺了一地，黄黄听脚步就知道是我。")
+	if r.has("north_bow"):lines.append("水管朝天一捏，袖子上沾了一截彩虹。")
+	if r.has("north_hand"):lines.append("爬坡歇了三次。有一回是我装的。")
+	if r.get("north_cut","")!="":lines.append("这一段留给自己看。" if r.get("north_alone",false) else "送去学校的带子上有三秒咱们村。")
+	if r.get("north_muted",false):lines.append("那一声笑，我帮她擦了。")
+	spread(out,"bridge","过了桥","暑假",lines,"water" if r.has("north_bow") else "shoal","竹筛子晾在桥头，谁来都能拿。")
+	lines=[]
+	if r.has("tile_speed"):lines.append(["它慢下来，我俩都往跟前凑。","小满对着电扇，拖了个好长的音。","二挡。她姥姥家也是这个调。"][r.tile_speed])
+	if r.has("tile_clock"):lines.append("每一张挂历都在十七底下歪歪地圈了一笔。")
+	if r.has("tile_elbow"):lines.append("我在下头举着白纸，等爸爸往下磕灰。")
+	if r.has("tile_first"):
+		lines.append("鸡蛋打急了，蓝边碗里头密密麻麻全是孔。" if r.get("tile_foam",false) else "筷子轻一点儿，搅匀了，蒸出个小岛。")
+		lines.append({"middle":"我舀了岛尖儿给她。","rim":"拿醋把碗边儿浇了一圈，第一勺给小满。","sister":"第一勺给扒着门帘的妹妹。"}[r.tile_first])
+	if r.has("tile_coin"):lines.append("缸里有枚白的。原来想攒钱坐车找爸爸。" if r.tile_coin=="white" else "我妹说，再等等，明年准能多捞五毛。")
+	if r.has("tile_seeds"):lines.append("南瓜籽背面粘了人家的电话号码。三八。")
+	if r.has("tile_hat"):lines.append("帽檐底下写了个平字。一个村里俩万平。")
+	if r.has("tile_tv"):lines.append("换二十七回台，能把刚才那集再找回来。")
+	if r.has("tile_jar"):lines.append("奶奶在瓶子上给我妈留了两个字，拿走。")
+	if r.has("tile_bed"):lines.append("她趴着睡过。脸上能印下语文两个字。")
+	if r.has("tile_noodles"):lines.append("妹妹怕我晕车，一路上都舍不得咬响。")
+	var room="airholes" if r.has("tile_first") else ("change" if r.has("tile_coin") else "summerair")
+	spread(out,"kitchen","珠帘后头","北屋",lines,room,{"change":"只要不说话，两扇窗户一会儿就回来。","airholes":"我小时候用的也是这只碗。","summerair":"转过来，唱一句。转回去，我接着唱。"}[room])
+	lines=[]
+	if r.has("patch_glory"):lines.append("小满在楼道里，画过妈妈的四扇门。")
+	if r.has("patch_crate"):lines.append("黄黄的窝里，也藏了个鸡蛋。")
+	if r.has("patch_curl"):lines.append(["顶花带刺的那头，她说给她。","黄瓜挂在小满手指头上。她给我打了个铃。","奶奶叫她把整版报纸拿去种。"][r.patch_curl])
+	if r.has("patch_red"):lines.append(["报纸裹着青西红柿。日子留在外头。","衣裳沾了点红，她还给安了个把儿。","我们俩分了一个西红柿，一半粉一半黄。"][r.patch_red])
+	if r.has("patch_sound"):lines.append("开头的三声，是三棵菜。")
+	if r.has("patch_taps"):lines.append(["土电话接通了，我没出声。","桃罐头里响了一声。我知道了。","敲两下。出来玩。","她的名字比我的长一拍。"][r.patch_taps])
+	if r.has("patch_note"):lines.append("两股线绑在栏杆上。其实只有一根。" if r.has("patch_knot") else ("她在「然」字底下又点了四个点。" if r.patch_note=="post" else "两股线都在手里。过桥的时候记着试一试。"))
+	spread(out,"patch","隔着豆角架","菜园",lines,"cans" if r.has("patch_note") else "cuke","我站这一头，你往后，往后。")
+	lines=[]
+	if r.has("fair_load"):lines.append("柱叔捏着两根手指头。我勾了一下。" if r.fair_load=="even" else "柱叔回来了。我手里还有半个苹果。")
+	if r.has("fair_keep"):lines.append("把手给妹妹。她分给我一小块太阳。" if r.fair_keep=="sis" else "有人在树杈上睡着了。给他留着。")
+	if r.has("field_shoe"):lines.append("爸爸还问我，鹅穿不穿那么小的鞋。")
+	if r.get("field_loam",0)&Patch.MARBLE:lines.append("翻了一垄土，刨出一颗玻璃球。")
+	if r.has("field_sour"):lines.append("醋溜溜的汁，奶奶说沾白毛巾上洗不出来。")
+	if r.has("field_paper"):lines.append("妈妈没去地里。蘸土豆的面面，她炒的。")
+	if r.has("field_half"):lines.append("烫的那一口，吹了吹给爸爸了。" if r.field_half=="him" else "包给妹妹的半个土豆，捂在衣裳里。")
+	spread(out,"hill","小时候的路","过会　后山",lines,"glints" if r.has("fair_keep") else "split","桥下有人喊奶奶，好几个人回头。")
+	lines=[]
+	if r.has("town_vat"):lines.append("豆腐上头，印着秋衣一样的格子。")
+	if r.get("town_music","")!="":lines.append({"two":"最后几滴豆浆，她托着我的手接住了。","sleeve":"袖口有股豆浆味。","clear":"那只碗还在晃，手上倒是一点儿没洒。"}[r.town_music])
+	if r.has("town_cake"):lines.append("月饼上印着"+Shops.MOTIF[r.town_cake]+"，还有"+Shops.MOTIF[Shops.PAIR[r.town_cake]]+"。")
+	if r.get("town_reply","")!="":lines.append("隔院喊小满。隔壁蒜铺也有人答应。" if r.town_reply=="call" else "小满把那一瓣掀开，我看见了针脚。")
+	if r.has("town_steps"):lines.append(preload("res://scripts/play/pennants.gd").KEEP[r.town_steps])
+	if r.has("town_breeze"):lines.append(preload("res://scripts/play/slipstream.gd").KEEP[r.town_breeze])
+	spread(out,"street","一条街","镇上",lines,"tassel" if r.has("town_steps") else "soap","星期三休息。粉笔写的，一直没擦。")
+	lines=[]
+	if r.has("husk_grate"):lines.append("炉圈上那半个馍，还替姑姑留着。")
+	if r.has("husk_ledge"):lines.append("从这块石头到那块，小时候得用两步。")
+	if r.has("husk_pipe"):lines.append("透过拐弯的炉筒子，瞅见一只眼睛。")
+	if r.has("husk_dial"):lines.append("小满拨了十回零。她妈妈还没下楼。")
+	if r.has("husk_crate"):lines.append("一筐杏。两张挨着的车票。")
+	if r.has("husk_to"):lines.append("铅笔蹭下的那张，进了小满的画夹。" if r.husk_to=="her" else "相框里有一张比我年纪大的拓印。")
+	if r.has("husk_wave"):lines.append({"me":"我在第二排，自己推开了一扇窗。","both":"这扇窗涩。两个人推就开了。","shut":"玻璃起了雾。她给奶奶擦了一个小圆圈。"}[r.husk_wave])
+	spread(out,"bus","第二排靠窗","回程",lines,"latch","车开了才想起来，我忘了跟谁摆手？")
+	if out.is_empty():spread(out,"empty","我还记得","扉页",["上车的时候跟我说一声。","空着手来，回来的时候得帮我拿东西。"],"snowcap","有个帽子要带给你妹妹。")
+	return out
