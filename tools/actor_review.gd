@@ -1,5 +1,5 @@
 extends SceneTree
-# Isolated preview of the two actual game rigs. No save, checkpoint or story input.
+# Editor-side preview of the two actual game rigs. No player saves or story input.
 var stage=preload("res://scripts/world/winter.gd").new()
 var cam=Camera3D.new()
 var key=stage.sun

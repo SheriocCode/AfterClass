@@ -39,6 +39,14 @@ func _initialize():
 		var raw=FileAccess.get_file_as_string("res://"+file)
 		for hit in path.search_all(raw):verify_path(file.get_file(),hit.get_string(1))
 	var manual=FileAccess.get_file_as_string("res://docs/试玩说明.txt")
+	var release=FileAccess.get_file_as_string("res://tools/release.ps1")
+	# Hard-coded path in Invoke-GodotCheck, plus the dynamic capture list.
+	for hit in path.search_all(release):verify_path("release.ps1",hit.get_string(1))
+	var checks=release.get_slice("$checks = [ordered]@{",1).get_slice("}",0)
+	var id=RegEx.new()
+	id.compile("(?m)^\\s*([a-z_][a-z_0-9]*)\\s*=")
+	if id.search_all(checks).is_empty():invalid.append("Missing GPU checks in release.ps1")
+	for hit in id.search_all(checks):verify_path("release.ps1","tests/"+hit.get_string(1)+".gd")
 	if not manual.get_slice("\n",0).contains(Pack.VERSION):invalid.append("Update version in docs/试玩说明.txt")
 	for file in Pack.files():
 		if file.begins_with("tools/") or file.begins_with("assets/archive/") or file.begins_with("assets/incoming/") or file.get_extension() in ["blend","py","md"]:

@@ -56,12 +56,31 @@ func describe(asset,reason,source,builder,runner):
 	var mib="%.2f MiB"%(size_of(asset)/1048576.)
 	lines.append("| %s | %s | %s | %s | %s | %s | %d | %d |"%[reason,link(asset),link(source),link(builder),link(runner),mib,stats[0],stats[1]])
 
+# Never let a development preview or an unused shader into the game merely
+# because it lives under scripts/ or shaders/. Test-only paths may depend on
+# the game, but cannot make a gameplay file reachable.
+func reach(graph):
+	var first=str(ProjectSettings.get_setting("application/run/main_scene")).trim_prefix("res://")
+	var visited={}
+	var pending=[first]
+	while not pending.is_empty():
+		var path=pending.pop_back()
+		if visited.has(path) or path.begins_with("tests/"):continue
+		visited[path]=true
+		for dep in graph.get(path,[]):pending.append(dep)
+	expect(visited.has("scripts/main.gd"),"No route from "+first+" to the live game")
+	for path in runtime:
+		if path.begins_with("scripts/") or path.begins_with("shaders/") or path.begins_with("scenes/"):
+			expect(visited.has(path),"Unreachable runtime file "+path)
+	return visited
+
 func gather():
 	var scan=RegEx.new()
 	var rooms=RegEx.new()
 	scan.compile('res://(?:assets|shaders|scripts|tests|scenes)/[a-zA-Z0-9_/.-]+\\.(?:glb|ttf|png|webp|tscn|wav|gdshader|gd)\\b')
 	rooms.compile('(?:kit|load_set)\\("([A-Za-z0-9_]+)"')
 	var pack=Catalog.files()
+	var graph={}
 	for path in pack:
 		expect(not runtime.has(path),"duplicate "+path)
 		runtime[path]=true
@@ -71,14 +90,17 @@ func gather():
 			total+=length
 	for path in pack:
 		if path.get_extension() not in ["gd","tscn","gdshader","godot"]:continue
+		graph[path]=[]
 		var code=FileAccess.get_file_as_string("res://"+path)
 		for hit in scan.search_all(code):
 			var dep=hit.get_string().trim_prefix("res://")
+			graph[path].append(dep)
 			expect(runtime.has(dep),path+" references unpacked "+dep)
 		for hit in rooms.search_all(code):
 			var title=hit.get_string(1)
 			libraries[title]=true
 			expect(Catalog.ROOMS.has(title),path+" needs "+title)
+	reach(graph)
 	for folder in ["scenes","actors","props","music","fonts"]:
 		var folder_res="assets/"+folder
 		for each in DirAccess.get_files_at("res://"+folder_res):
