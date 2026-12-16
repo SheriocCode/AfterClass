@@ -29,6 +29,7 @@ var idle=.0
 var zoom=.0
 var close_up=false
 var loop=[]
+var dreamed=[]
 var frame_age=.0
 var runner=preload("res://scripts/ui/rail_print.gd").new()
 var prev=1
@@ -119,6 +120,14 @@ func collect(g,reset=true):
 			for raw in strip:
 				var negative=summer.develop(raw)
 				if negative:loop.append(negative)
+	dreamed.clear()
+	for raw in r.get("husk_shot",[]):
+		var still=summer.develop(raw)
+		if still:dreamed.append(still)
+	if dreamed:
+		var when=preload("res://scripts/play/keep_watch.gd").watch_time(r.husk_time)
+		var aside="欠她两节电池。" if r.get("husk_word")=="next" else "她给我在手背上写了个睛。"
+		add("imagined","借来的一夜",when,[aside,"推开院门，还是五点十七。"],dreamed[floori(dreamed.size()/2.)])
 	if r.has("husk_to"):
 		var printout=preload("res://scripts/world/after_sun.gd").rubbing(r.husk_trace)
 		var label=preload("res://scripts/chapters/atlas_data.gd").summer(r)
@@ -378,6 +387,8 @@ func front_side(u,page):
 	elif page.key in ["rail","ticket"]:draw_art(u,page)
 	else:
 		var img=page.texture
+		if page.key=="imagined" and close_up and not dreamed.is_empty():
+			img=dreamed[floori(frame_age*5.)%dreamed.size()]
 		if page.key=="river" and close_up and not loop.is_empty():
 			img=loop[floori(frame_age*5.)%loop.size()]
 		var w=597.

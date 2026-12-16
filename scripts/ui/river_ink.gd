@@ -66,11 +66,12 @@ func load_notes(data,match_key="",after=false):
 	for key in Film.SUBJECTS:
 		var strip=data.get("north_reel",{}).get(key,[])
 		if strip.size()>0:clip_names.append(key)
+	if data.has("husk_shot"):clip_names.append("imagined")
 	summer=preload("res://scripts/chapters/atlas_data.gd").summer(data)
 	north_date="七月廿九" if data.get("north_shift",false) else "七月廿六"
 	if not clip_names.is_empty():
 		var first=maxi(0,clip_names.find(data.get("north_cut","")))
-		expose(data,first)
+		expose(data,clip_names.find("imagined") if current_leaf()=="cool" and data.has("husk_shot") else first)
 
 func clear():
 	print_card=null
@@ -90,7 +91,8 @@ func expose(data,i):
 	if clip_names.is_empty():return
 	film_slot=posmod(i,clip_names.size())
 	frames.clear()
-	var strip=data.north_reel[clip_names[film_slot]]
+	var name=clip_names[film_slot]
+	var strip=data.husk_shot if name=="imagined" else data.north_reel[name]
 	for frame in strip:
 		var tex=Film.develop(frame)
 		if tex:frames.append(tex)
@@ -109,6 +111,7 @@ func idle(dt):
 func turn(g,by):
 	if leaves.size()<=1:return
 	page=posmod(page+by,leaves.size())
+	if current_leaf()=="cool" and "imagined" in clip_names:expose(g.ui.home.memory,clip_names.find("imagined"))
 	playing=false
 	flick=signf(by)
 	g.ui.journal.rustle()
@@ -649,7 +652,7 @@ func letter_page(a,p):
 		flat([744,483,794,439,810,457,758,500],Color("e1cd98a6"))
 		flat([1082,652,1122,609,1132,631,1097,664],Color("cfba8196"))
 		line(1126,517,1283,515,Color(INK,.242),1.52)
-		d.print_ink(u,Film.SUBJECTS[name],Vector2(1126,504),25,dye,d.hand,0,0,169)
+		d.print_ink(u,Film.SUBJECTS.get(name,"多出来的夜里"),Vector2(1126,504),25,dye,d.hand,0,0,169)
 		if printing:
 			d.print_ink(u,summer,Vector2(1126,561),20,INK,d.mono,0,0,156)
 			d.print_ink(u,"录了三秒",Vector2(1126,604),24,INK,d.hand)

@@ -667,6 +667,28 @@ const FAMILY=[
 			"script":"world/blue_room","qa":"blue",
 			"later":"两档风力和关机都有各自的声音、惯性和对话。让电扇开着，再去看桌上粘了籽的报纸。"
 		}
+	]},
+	{"name":"借来的夜里","notes":[
+		{
+			"id":"cards","entry":"homebus","via":"shade_deck","spot":"shade_cards","where":"东墙的躺椅",
+			"by":"陈小满","title":"大王点灯",
+			"voice":["你要是抽着了，就给我扇到一点。","我妈一点才回来。"],
+			"find":"赶车前，进院门左转找躺椅。天黑去桌边。",
+			"hands":["点牌，或左右选、E 抽。留灯笼的守夜。","X 压牌，回来续。F 两人一起守。"],
+			"when":"husk_guard","echo":"头一班岗算是有人了。",
+			"script":"play/card_pairs","qa":"july_watch",
+			"later":"灯笼可以来回跑两趟。牌压在碟子底下，推门回到下午也能续局。先打牌再往竹床那头走，她记得该谁先守夜。"
+		},
+		{
+			"id":"daybreak","entry":"homebus","via":"shade_deck","spot":"shade_cot","where":"靠墙的凉床",
+			"by":"远然","title":"向日葵几时转头",
+			"voice":["要是咱俩错过了这趟车呢？","她先把灯编出来了。"],
+			"find":"进院门左拐，先找躺椅。天黑，沿墙走到竹床。",
+			"hands":["左右换镜头，按住空格扇风，E 拍三秒。","R 重拍，F 打盹。推开院门就又是下午。"],
+			"when":"husk_watch","echo":"收表的时候才五点十七。",
+			"script":"play/keep_watch","qa":"july_watch",
+			"later":"花、月亮、灯下的小满，或是睡得什么都没看见。多出来的三秒留在自己本子里。送行时可能想起手背上的错字，也可能是两节电池。"
+		}
 	]}
 ]
 

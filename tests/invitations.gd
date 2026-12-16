@@ -88,7 +88,7 @@ func try_all():
 			assert(not v.active and not paused and g.phase==p.entry and u.side_trip and not u.title,p.id)
 			assert(not g.read.has(p.when) or p.id in ["pods","chair"],"awarded before playing "+p.id)
 			if p.spot!="":
-				assert(u.pocket.pin.get("tag","")==p.spot,"missing live spot "+p.id+" / "+str(g.offered()))
+				assert(u.pocket.pin.get("tag","")==p.get("via",p.spot),"missing live spot "+p.id+" / "+str(g.offered()))
 				assert(u.pocket.pin.at.is_finite() and u.pocket.pin.day==g.phase,p.id)
 				assert(u.pocket.pin.use==("route" if p.spot=="walkform" else ""))
 				pins+=1

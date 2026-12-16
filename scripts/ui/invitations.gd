@@ -63,11 +63,16 @@ func reset():
 
 # Return a real world binding, not just a matching chapter number.
 # Some river objects only enter the viewfinder list close to the water.
+func visible_spot(g,p):
+	if p.has("via") and not g.late_summer.land.active:return p.via
+	return p.spot
+
 func reachable(g,p,offered):
 	if g.west.active or g.ui.title or g.ui.final or g.focusing or g.phase in Things.FEVER:return false
 	if p.spot=="":
 		return p.id=="again" and g.phase in ["lastdesk","lastglass"]
 	if not g.spots.has(p.spot):return false
+	if g.late_summer.land.active or p.has("via"):return visible_spot(g,p) in offered
 	if p.spot=="walkform":return "route" in g.ui.pocket.actions.values()
 	if p.spot=="shoal":return g.north.running
 	if p.spot.begins_with("tile_"):return g.north.running and g.north.land.unlocked and (p.spot=="tile_fan" or not g.read.has(p.spot))
@@ -125,10 +130,11 @@ func lead(g,id,from_backup=false):
 	var same=reachable(g,p,g.offered())
 	if same and p.spot!="":
 		var use="route" if p.spot=="walkform" else ""
-		var at=pocket.at(g,p.spot) if use!="" else g.spots[p.spot][0]
-		pocket.flag(g,at,p.title,p.spot,use)
+		var spot=visible_spot(g,p)
+		var at=pocket.at(g,spot) if use!="" else g.spots[spot][0]
+		pocket.flag(g,at,p.title,spot,use)
 	g.idle=.0
-	var hint=p.find
+	var hint=g.spots[visible_spot(g,p)][1] if same and g.late_summer.land.active else p.find
 	if not same and g.read.has(p.when):hint=p.echo
 	if from_backup:hint="借用备份   ·   "+hint
 	g.ui.tip(hint,6.7)

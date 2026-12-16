@@ -168,11 +168,13 @@ func enter(g,id):
 	for j in 3:games.hose.patch[j].visible=(g.read.get("north_water",0)&(1<<j))!=0
 	sounds.enter(g)
 	skip_tips=2.434
-	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段","homebus":"奶奶在院里留了个葵花盘。班车停在桥对面。"}[id],5.871)
+	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段","homebus":"院里有个葵花盘。躺椅上摊着半副牌。车在桥对面。"}[id],5.871)
+	if id=="homebus":g.late_summer.land.lay_out(g)
 
 func leave(g):
 	if not running:return
 	if g.supper.window.in_seat:g.supper.window.leave(g)
+	g.late_summer.land.pack(g)
 	land.leave(g)
 	sounds.leave()
 	film.cancel()
@@ -348,6 +350,9 @@ func tick(g,dt):
 	land.tick(g,dt,games.mode)
 	film.expose(g,dt)
 	sounds.tick(g,land,dt)
+	if g.late_summer.land.active:
+		g.late_summer.tick(g,dt)
+		return
 	if echo>.0:
 		echo=move_toward(echo,.0,dt)
 		g.ui.lens.set_shader_parameter("fright",.39*smoothstep(.0,1.,echo))

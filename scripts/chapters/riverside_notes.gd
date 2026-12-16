@@ -92,6 +92,19 @@ static func make(r):
 	if r.has("town_breeze"):lines.append(preload("res://scripts/play/slipstream.gd").KEEP[r.town_breeze])
 	spread(out,"street","一条街","镇上",lines,"tassel" if r.has("town_steps") else "soap","星期三休息。粉笔写的，一直没擦。")
 	lines=[]
+	if r.has("husk_evening") or r.get("husk_dark",false):lines.append("她把院门一关。咱俩就这么错过了一趟车。")
+	if r.has("shade_bean"):lines.append("她妈妈用炒大豆教她算数。算不了一会儿就吃光了。")
+	if r.has("shade_tile"):lines.append("挂历翻到明年七月，有个一模一样的指甲印。")
+	if r.has("husk_guard"):
+		var first="第一对是"+"一二三四五"[r.husk_pip-1]+"。" if r.has("husk_pip") else ""
+		lines.append(first+{"she":"灯在小满手里。我一点来换她。","me":"灯在我手里。她说后半夜还有话跟我说。","both":"谁也不睡。把椅子往近挪了挪。"}[r.husk_guard])
+	elif r.has("husk_hands"):lines.append("她用一只碟子把牌压住了。回来接着打。")
+	if r.has("husk_watch"):
+		var clock=preload("res://scripts/play/keep_watch.gd").watch_time(r.husk_time)
+		lines.append(clock+"    "+{"flowers":"眨了下眼，墙边那几朵转过来了。","roof":"就这三秒，月亮挪过一根电线。","chair":"说好看花，镜头却对准了她。","sleep":"眼睛一闭一睁，脸上一道扇子印。"}[r.husk_watch])
+	if r.has("husk_word"):lines.append("她说明年去她姥姥家，跟我借两节电池。" if r.husk_word=="next" else "明天，睛。后来她给我在手背上又写了一遍。")
+	spread(out,"cool","借来的一夜","门里",lines,"daybreak" if r.has("husk_watch") else "cards","门一推，还是五点十七。" if r.has("husk_evening") else "门没开，客车就还没来。")
+	lines=[]
 	if r.has("husk_grate"):lines.append("炉圈上那半个馍，还替姑姑留着。")
 	if r.has("husk_ledge"):lines.append("从这块石头到那块，小时候得用两步。")
 	if r.has("husk_pipe"):lines.append("透过拐弯的炉筒子，瞅见一只眼睛。")

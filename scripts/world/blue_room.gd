@@ -41,7 +41,7 @@ static func rise(x,z):
 
 static func through(g,id):
 	var p=g.player.position-ORIGIN
-	if not id.begins_with("tile_"):return not inside(g.player.position) or id=="screen_door"
+	if not id.begins_with("tile_") and id not in ["shade_tile","shade_grain"]:return not inside(g.player.position) or id=="screen_door"
 	if not inside(g.player.position):return false
 	var to=g.spots[id][0]-ORIGIN
 	# The side room only looks through the one cut in the partition.

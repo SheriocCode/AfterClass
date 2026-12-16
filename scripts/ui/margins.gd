@@ -77,6 +77,9 @@ static func note(kind,facts):
 	if kind=="errand" and facts.get("eve_message")=="note":
 		return ["对折的纸条","豆油两斤，醋一瓶。","王杰，退六名。初四父子俩到校。","对折两道，夹在赊账那一页。"]
 	if kind=="source" and facts.has("bell_twice"):return ["磁带的尽头","两声铃，接着有个人喊了个姓。","我把耳朵压到海绵上。","喊的是远还是陈？"]
+	if kind=="clip_imagined":
+		if facts.get("husk_word")=="next":return ["两节电池","明年七月，她说要去找","她姥姥小时候的那个家。","我把电池搁书包里了。"]
+		return ["明天，睛","小满写在我手上的天气预报。","眼睛的睛。","一推开门，天光又回来了。"]
 	if kind.begins_with("clip_"):
 		if facts.get("north_alone",false) and facts.get("north_cut","")==kind.trim_prefix("clip_"):
 			return ["写在带子里面的字","「请勿翻录」旁边还有两个字。","我得把它举到有光的地方，","才看清是「给你」。"]

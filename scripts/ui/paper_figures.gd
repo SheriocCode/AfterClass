@@ -160,6 +160,51 @@ func umbrella(x,y,s):
 
 func sheet(id):
 	match id:
+		"cards":
+			line([24,78,40,34,324,31,349,76,335,127,36,128],L,1.82)
+			for row in 2:
+				for i in 5:
+					var x=61+i*52
+					var y=33+row*54
+					if row==0 and i==2:
+						y+=roundi((1.-lean)*15.)
+						box(x,y,33,42,R)
+						ring(x+16,y+20,11,8,R)
+						ring(x+16,y+20,6,8,R,1.5)
+						line([x+9,y+10,x+22,y+10],R)
+						line([x+9,y+30,x+22,y+30],R)
+						line([x+16,y+30,x+16,y+36],R)
+					else:
+						box(x,y,33,42)
+						if row:
+							for k in i+1:
+								var dx=16 if i==0 or k==4 else 9+14*(k%2)
+								var dy=21 if i==0 or k==4 else 11+18*(k/2)
+								ring(x+dx,y+dy,2.,2.,R)
+						else:
+							for k in 4:line([x+4,y+7+k*9,x+29,y+3+k*9],L,1.3)
+			line([255,13,247,19,222,21,193,24,173,27,178,32,217,32],P)
+		"daybreak":
+			line([40,129,124,126,183,131,343,127],L)
+			for i in 3:
+				var x=87+i*54
+				var y=43+int(16.*sin(i*2.713))
+				var head=x+lean*(6+i*3)
+				line([x,129,x-3,75,head,y],T)
+				line([x,102,x+14,91,x+29,90,x+19,100,x,102],T)
+				line([x,85,x-12,72,x-23,73,x-12,83,x,85],T)
+				ring(head,y,10.,13.,I)
+				for j in 10:
+					var a=TAU*j/10.+lean*.291
+					ring(head+15.*cos(a),y+17.*sin(a),4.,5.,T,1.82)
+			arc(304,36+lean*7.,17.,-1.192,3.961,R)
+			arc(311,30+lean*7.,16.,.895,3.23,R)
+			line([244,103,251,93,327,95,338,106,244,103,244,126,257,106,320,106,333,126,338,106],I)
+			line([267,88,274,79,280,82,291,86,320,88],P)
+			for j in 3:
+				var x=244+j*33
+				var y=31.+absf(lean-j*.521)*23.
+				line([x,y-2,x+2,y+2,x+4,y-2],L,1.68)
 		"couplet":
 			line([78,133,79,27,178,9,289,24,290,134],T)
 			box(105,35,162,96)

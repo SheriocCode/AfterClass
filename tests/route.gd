@@ -37,7 +37,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -377,6 +377,26 @@ func upper_walk():
 	assert(absf(g.player.position.y)<.014 and not g.field.land.up.over)
 	print("UPPER_WALK_PASS ",g.read.field_name)
 
+func yard_night(x):
+	await walk(x-4.611,-5.362)
+	await walk(x-4.285,-3.947)
+	await interact("shade_deck")
+	assert(g.late_summer.land.active and g.phase=="homebus")
+	await walk(x-5.048,-4.192)
+	await interact("shade_cards")
+	assert(g.read.husk_guard==("me" if second else "she"))
+	await walk(x-5.159,-3.446)
+	await walk(x-6.672,-3.566)
+	await interact("shade_bean")
+	await walk(x-7.687,-3.373)
+	await interact("shade_cot")
+	assert(g.read.husk_word==("ours" if second else "next"))
+	await walk(x-5.083,-3.464)
+	await walk(x-4.225,-5.298)
+	await interact("shade_exit")
+	assert(not g.late_summer.land.active and not g.read.husk_dark and g.phase=="homebus")
+	await walk(x-3.851,-5.37)
+
 func autumn_field(short):
 	assert(g.phase=="backhill" and g.field.land.running)
 	var x=g.field.P.x
@@ -420,6 +440,7 @@ func autumn_field(short):
 			await walk(x-7.771,-7.143)
 			await interact("husk_dial")
 			await walk(x-7.79,-5.367)
+		await yard_night(x)
 		if g.ui.home.active:
 			await walk(x-.772,-5.336)
 			await interact("husk_step")
@@ -749,6 +770,38 @@ func small_game():
 			key(KEY_D,false)
 		tap(KEY_X)
 		assert(not g.ui.game and g.read.town_breeze==(("quiet" if second else "wake") if short else ("pair" if second else "canopy")))
+		return
+	if v==g.late_summer.cards:
+		var count=0
+		for j in 733:
+			if v.stage=="pick":
+				# Deterministic hands in both proof runs even after a shuffle.
+				var value=0 if second and count==0 else count+1-int(second)
+				for k in 6:
+					if v.rank(v.available()[v.choose])==value:break
+					tap(KEY_RIGHT)
+				assert(v.rank(v.available()[v.choose])==value)
+				tap(KEY_E)
+				count+=1
+			elif v.stage=="done" and v.elapsed>.267:
+				tap(KEY_E)
+				break
+			elif v.stage=="open" and v.elapsed<1.5:tap(KEY_E)
+			await tree.physics_frame
+		assert(not g.ui.game and count==5+int(second))
+		return
+	if v==g.late_summer.watch:
+		if second:tap(KEY_LEFT)
+		elif g.ui.home.active:tap(KEY_RIGHT)
+		key(KEY_SPACE)
+		for i in (122 if second or g.ui.home.active else 322):await tree.physics_frame
+		key(KEY_SPACE,false)
+		tap(KEY_E)
+		for i in 236:
+			if v.phase=="review":break
+			await tree.physics_frame
+		tap(KEY_E)
+		assert(not g.ui.game and g.read.husk_watch==("chair" if second else "roof" if g.ui.home.active else "flowers"))
 		return
 	if v==g.supper.window:
 		if not v.sailing:
@@ -1876,8 +1929,8 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
-	# All routes visit the pennants. Longer walks examine the cloth flower and walk uphill with Dad.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+2*int(not extra)+1
+	# All routes visit the pennants. Longer walks examine the cloth flower, walk uphill with Dad and record a private night.
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

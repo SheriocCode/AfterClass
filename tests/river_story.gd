@@ -32,6 +32,20 @@ func test():
 	assert(u.history.any(func(h):return h[1].contains("留着呢" if other else "一排饺子")))
 	assert(not u.history.any(func(h):return h[0]=="校内广播"))
 	await snap("gather"+str(int(other)))
+	var book=family.sketch
+	assert(book.current_leaf()=="bus")
+	tap(KEY_LEFT)
+	await frames(17)
+	assert(book.current_leaf()=="cool" and book.leaves[book.page].rows.size()>=4)
+	if hardware:
+		assert(book.clip_names[book.film_slot]=="imagined" and book.frames.size()==15)
+		tap(KEY_Z)
+		await frames(22)
+		assert(book.playing)
+		await snap("imagined"+str(int(other)))
+		if book.clip_names.size()>1:
+			tap(KEY_TAB)
+			assert(book.clip_names[book.film_slot]!="imagined" and not book.playing)
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await frames(8)

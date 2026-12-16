@@ -36,6 +36,7 @@ const TITLES={
 	"yard_cob":"黄棋子","yard_stew":"大烩菜","yard_juice":"沙棘汁","yard_bright":"烘手","yard_shadow":"爷爷背上","yard_number":"门牌","yard_supper":"屋里说话声",
 	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
 	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
+	"shade_deck":"躺椅上的半副牌","shade_cards":"抽对儿","shade_switch":"电灯拉绳","shade_radio":"收音机","shade_husk":"一把瓜子","shade_bean":"炒大豆","shade_tile":"挂历","shade_grain":"纸箱子","shade_water":"水桶里的夜空","shade_wind":"蒲扇","shade_doze":"折起来的报纸","shade_cot":"凉床上看天","shade_mat":"苇席上的线","shade_exit":"推门回到下午",
 	"homebus":"回县城的班车","husk_seeds":"葵花盘","husk_pipe":"黑烟囱","husk_grate":"八宝粥","husk_sheet":"旧报纸","husk_dial":"拨盘电话","husk_heads":"向日葵","husk_step":"门口","husk_crate":"一筐杏","husk_ledge":"桥下的石头",
 	"oldfair":"红提篮","fair_rope":"半截绳","fair_hang":"桥沿儿","fair_sugar":"罐头","fair_buns":"馍馍","fair_red":"黄布条","fair_shoes":"布鞋","fair_cane":"拐棍","fair_kite":"风筝","fair_pole":"扁担","fair_gate":"灯笼","fair_sand":"沙鼎","fair_tree":"树杈","fair_light":"盒盖","fair_millet":"小米","fair_seat":"垫子",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
@@ -416,7 +417,9 @@ func room_plan(g):
 			longstreet()
 		"village","hill","apricot","homebus":
 			anchor=Vector2(g.north.P.x,g.north.P.z)
+			if g.late_summer.land.active:day="小满讲的那一夜"
 			if g.north.land.Blue.inside(g.player.position):indoors(g)
+			elif g.late_summer.land.active:evening(g)
 			else:village(g)
 		"roll","receipt","rewind":
 			anchor=Vector2(60,0)
@@ -509,6 +512,34 @@ func indoors(g):
 			stroke(v.x+p.x,v.z+p.y,v.x+q.x,v.z+q.y,Wall)
 	for x in [-3.162,2.401,4.775]:stroke(x-.862,-.031,x+.862,-.031,Sage,2.91)
 
+func evening(g):
+	room_name="院门里    ·    借来的夜里"
+	paper(-12.46,-10.821,12.337,11.268)
+	box(-6.627,-4.981,8.167,8.819,Wall,.042)
+	stroke(-9.381,-9.39,-8.023,-9.39,Back,4.65)
+	text("掀 帘",-8.718,-10.037)
+	stroke(-2.554,-6.396,-2.554,-4.387,Gold,3.271)
+	text("午 后",-1.412,-5.41)
+	stroke(-2.582,-6.347,-3.541,-5.939,Wall,1.562)
+	stroke(-2.582,-4.437,-3.537,-4.791,Wall,1.562)
+	for pos in [[-3.13,-3.59,.629,.691],[-6.471,-4.786,1.429,1.087],[-6.458,-5.675,.627,.533],[-4.436,-7.986,.415,.42],[-7.921,-1.966,1.953,.859]]:
+		box(pos[0],pos[1],pos[2],pos[3],Wall,.083)
+	for j in 11:stroke(-8.807+j*.174,-2.302,-8.807+j*.174,-1.641,Sage,.831)
+	for j in 6:
+		var x=-10.091+.097*cos(j*3.518)
+		var z=-7.191+j*.842
+		stroke(x,z,x-.164,z+.28,Sage)
+		for k in 5:
+			var d=TAU*k/5.
+			stroke(x+.09*cos(d),z+.09*sin(d),x+.178*cos(d),z+.178*sin(d),Sage)
+	if not g.read.get("husk_unlit",false):
+		for i in 11:
+			var d=TAU*i/11.
+			stroke(-6.476+.913*cos(d),-4.791+.889*sin(d),-6.476+1.22*cos(d),-4.791+1.21*sin(d),Color("ffd18b80"),1.66)
+	text("凉 床",-7.936,-.991)
+	text("苇 席",-5.784,-.037)
+	text("花",-10.015,-7.941)
+
 func village(g):
 	paper(-14.,-49.1 if g.phase in ["hill","homebus"] else -17.74,27.,66.5 if g.phase in ["hill","homebus"] else 35.2,PI*.5)
 	box(-7.296,-5.32,10.01,9.58,Wall,.065)
@@ -588,6 +619,7 @@ func enter(g):
 	direction=Vector2.UP.rotated(-g.player.rotation.y+angle)
 	if not quiet:
 		for id in pocket.actions.values():
+			if not g.west.active and g.late_summer.land.active:continue
 			var act=Things.USES[id]
 			add_mark(act[2],act[3],pocket.at(g,act[2]),id,act[1],act[4])
 		if g.west.active:
@@ -600,7 +632,7 @@ func enter(g):
 		else:
 			for id in g.offered():
 				if id=="walkform" or not g.spots.has(id):continue
-				if g.north.running and not g.west.active and g.north.land.Blue.inside(g.player.position) and not id.begins_with("tile_") and id!="screen_door":continue
+				if g.north.running and not g.west.active and g.north.land.Blue.inside(g.player.position) and not id.begins_with("tile_") and id not in ["screen_door","shade_tile","shade_grain"]:continue
 				var obj=g.spots[id]
 				if obj[1]=="":continue
 				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",obj[1])

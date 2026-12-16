@@ -50,13 +50,14 @@ func scan(s,phases):
 		require(pile.notes.size() in range(1,7),"No room on the paper for "+pile.name)
 		for p in pile.notes:
 			total+=1
-			if not require(p.has_all(FIELDS) and p.size()==FIELDS.size(),pile.name+" / changes to paper fields"):continue
+			if not require(p.has_all(FIELDS) and p.size()==FIELDS.size()+int(p.has("via")),pile.name+" / changes to paper fields"):continue
 			var tag=pile.name+" / "+str(p.id)+" "
 			require(p.id.is_valid_identifier() and not seen.has(p.id) and not labels.has(p.title),tag+"repeated slip")
 			seen[p.id]=true
 			labels[p.title]=true
 			require(phases.has(p.entry) and (p.entry=="stop" or Book.PAGES.has(p.entry)),tag+"not a save or guest entrance")
 			require(p.spot=="" or s.points.has(p.spot),tag+"unknown spot "+p.spot)
+			if p.has("via"):require(s.points.has(p.via) and p.via!=p.spot and p.spot!="",tag+"invalid intermediate stop")
 			if p.spot!="":pointed+=1
 			require(not keys.has([p.entry,p.spot]),tag+"same entry and gesture twice")
 			keys[[p.entry,p.spot]]=true
@@ -112,6 +113,7 @@ func chapter_files(ids,s):
 		collect(id,s,bundle)
 		for p in by_entry.get(id,[]):
 			bundle["scripts/"+p.script+".gd"]=true
+			if p.has("via"):collect(p.via,s,bundle)
 			collect(p.spot,s,bundle)
 	var path=RegEx.new()
 	path.compile('preload\\("res://(scripts/[A-Za-z_0-9/]+\\.gd)"\\)')
@@ -149,6 +151,7 @@ func write_index(s):
 		for p in Trail.PILES[i].notes:
 			j+=1
 			var start=label(s.landmarks[p.entry],p.entry)
+			if p.has("via"):start+=" → "+label(s.landmarks[p.via],p.via)
 			if p.spot=="":start+=" / 自己找"
 			elif p.spot!=p.entry:start+=" → "+label(s.landmarks[p.spot],p.spot)
 			index.append("| %d · %s | %s | %s | %s | `%s` | %s | %s |"%[j,p.title,p.by,start,p.find,p.when,label("scripts/"+p.script+".gd"),label("tests/"+p.qa+".gd")])

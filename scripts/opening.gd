@@ -39,5 +39,7 @@ func arrive(visible_boot):
 		var t=create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 		t.tween_property(lettering,"modulate:a",0.,.26)
 		t.tween_property(curtain,"modulate:a",0.,.82).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
-		await t.finished
-	queue_free()
+		# Waiting in this function would hold a reference to the tween if
+		# the player quit on the very first frame of the title.
+		t.finished.connect(queue_free,CONNECT_ONE_SHOT)
+	else:queue_free()

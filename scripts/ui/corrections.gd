@@ -290,7 +290,17 @@ func collect(g):
 		var public_cut=latest==id and not r.get("north_alone",true)
 		var caption="班会上放的那三秒。" if public_cut else "只在原带上听得见。"
 		if public_cut and r.north_muted:caption="班会短片，声音关了。"
-		add("河湾","七月廿六",Summer.SUBJECTS[id],caption,"有人喊我。镜头歪了一下。" if id!="shells" else "黄黄的前爪跟我的鞋，挨得好近。","clip_"+id)
+		add("河湾","七月廿九" if r.has("north_shift") else "七月廿六",Summer.SUBJECTS[id],caption,"有人喊我。镜头歪了一下。" if id!="shells" else "黄黄的前爪跟我的鞋，挨得好近。","clip_"+id)
+	if r.has("husk_shot"):
+		var film=[]
+		for frame in r.husk_shot:
+			var still=Summer.develop(frame)
+			if still:film.append(still)
+		if film:
+			clippings["imagined"]=film
+			var at=preload("res://scripts/play/keep_watch.gd").watch_time(r.husk_time)
+			var note={"flowers":"眨了一下眼，花转过来了。","roof":"月亮刚好从电线底下掉下来。","chair":"她说，花在那边儿。"}[r.husk_watch]
+			add("院里",at,"借来的一夜",note,"这一截，我没往班里交。","clip_imagined")
 	boat_port=r.get("ferry_port","")
 	if boat_port!="":
 		add("电影票","九月廿一","下雨的晚上","船从桥底下过。我们把桃儿洗干净。" if boat_port=="bridge" else "船开过了他家，他爸已经走到路口。","田昊说他看见了三条鱼。" if r.get("ferry_hidden") else "查寝的阿姨也给了一块糖。","lantern")

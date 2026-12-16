@@ -134,6 +134,8 @@ if ($Captures -or $ReviewOnly) {
         garden='GARDEN_PASS 10 places'
         blue='BLUE_ROOM_PASS 11 items, sister and white'
         sundown='SUNDOWN_PASS 10 places'
+        july_watch='JULY_WATCH_PASS 14 objects'
+        title_exit='TITLE_EXIT_PASS'
         byway='BYWAY_PASS true'
         two_covers='COVERS_PASS'
         album='RIVER_ALBUM_PASS 8 leaves'
@@ -211,6 +213,7 @@ Invoke-GodotCheck 'byway' ($head + @('4400','--script','res://tests/byway.gd','-
 Invoke-GodotCheck 'kitchen' ($head + @('5000','--script','res://tests/kitchen.gd','--','--west')) @('KITCHEN_PASS') -Source
 Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 20 places') -Source
 Invoke-GodotCheck 'fair' ($head + @('3200','--script','res://tests/fair.gd','--','--west','--second')) @('FAIR_PASS 16 places, two nap 1') -Source
+Invoke-GodotCheck 'night-in-july' ($head + @('4500','--script','res://tests/july_watch.gd','--','--west')) @('JULY_WATCH_PASS 14 objects') -Source
 Invoke-GodotCheck 'orange' ($head + @('3800','--script','res://tests/petals.gd','--','--west')) @('PETALS_PASS 7 places') -Source
 Invoke-GodotCheck 'hilltop' ($head + @('3300','--script','res://tests/hilltop.gd','--','--west')) @('HILLTOP_PASS 12 places') -Source
 Invoke-GodotCheck 'ride-with-dog' ($head + @('2400','--script','res://tests/tailboard.gd','--','--west')) @('TAILBOARD_PASS wake') -Source

@@ -22,6 +22,7 @@ var shoal=[]
 var time=0.
 var opened=.0
 var unlocked=false
+var in_story=false
 var dusk=0.
 var dog
 var paws=[]
@@ -394,12 +395,15 @@ func turn_flowers(g,dt):
 func tick(g,dt,play=""):
 	time+=dt
 	material.set_shader_parameter("companion",g.girl.position-P)
-	if unlocked and opened<1.:hinge(minf(1.,opened+dt*.812))
+	if unlocked and not in_story and opened<1.:hinge(minf(1.,opened+dt*.812))
 	if play!="fish":schooling(time)
-	turn_flowers(g,dt)
+	if not in_story:turn_flowers(g,dt)
 	if supper.root and supper.root.visible:supper.tick(dt,time)
 	var foot=g.player.position-P
 	blue.move(g,time,dt,dusk)
+	if in_story:
+		if play=="" and not g.focusing and not g.ui.game:g.player.position.y=height(foot.z,foot.x)
+		return
 	if play=="" and not g.focusing:
 		g.player.position.y=height(foot.z,foot.x)
 		companion.walk(g,P,dt)
