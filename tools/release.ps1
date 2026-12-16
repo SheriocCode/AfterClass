@@ -127,6 +127,7 @@ if ($Captures -or $ReviewOnly) {
         town='LONGSTREET_PASS 15 points'
         flour='FLOUR_PASS 14 places'
         parcels='PARCEL_PASS false'
+        noodles='MILL_PASS false two hold 11 spots'
         tailboard='TAILBOARD_PASS pair'
         flags='PENNANTS_PASS brick mask 7'
         petals='PETALS_PASS 7 places'
@@ -224,6 +225,8 @@ Invoke-GodotCheck 'ride-alone' ($head + @('2400','--script','res://tests/tailboa
 Invoke-GodotCheck 'album' ($head + @('2100','--script','res://tests/album.gd','--','--west')) @('RIVER_ALBUM_PASS 8 leaves') -Source
 Invoke-GodotCheck 'blue' ($head + @('2600','--script','res://tests/blue.gd','--','--west')) @('BLUE_ROOM_PASS 11 items, rim and gold') -Source
 Invoke-GodotCheck 'blue-evening' ($head + @('4800','--script','res://tests/blue_walk.gd','--','--west','--second')) @('THRESHOLD_PASS middle white') -Source
+Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source
+Invoke-GodotCheck 'shrimp' ($head + @('5100','--script','res://tests/noodles.gd','--','--west','--second')) @('MILL_PASS true kid run 11 spots') -Source
 Invoke-GodotCheck 'luggage' ($head + @('9100','--script','res://tests/parcels.gd','--','--west')) @('PARCEL_PASS false at dorm') -Source
 Invoke-GodotCheck 'luggage-books' ($head + @('3200','--script','res://tests/parcels.gd','--','--west','--second')) @('PARCEL_PASS true at longstreet') -Source
 Invoke-GodotCheck 'flour-yard' ($head + @('4900','--script','res://tests/flour.gd','--','--west')) @('FLOUR_PASS 14 places') -Source

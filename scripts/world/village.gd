@@ -33,6 +33,7 @@ var supper=preload("res://scripts/world/after_sun.gd").new()
 const Blue=preload("res://scripts/world/blue_room.gd")
 var blue=Blue.new()
 var beds=preload("res://scripts/world/bean_walk.gd").new()
+var mill=preload("res://scripts/world/mill_yard.gd").new()
 var blessing
 var companion=preload("res://scripts/world/footpath.gd").new()
 var rng=RandomNumberGenerator.new()
@@ -57,7 +58,8 @@ func roads(w):
 	for s in [-1,1]:
 		wall(w,1.745*s,4.475,.097,6.379)
 		wall(w,2.168*s,1.443,.928,.174)
-	wall(w,2.404,-7.783,.158,18.337)
+	wall(w,2.404,-2.483,.234,7.738)
+	wall(w,2.404,-12.642,.234,8.632)
 	wall(w,1.919,-4.612,.606,.941)
 	wall(w,-1.936,.845,.232,.223)
 	wall(w,-1.918,-9.814,.243,.231)
@@ -182,7 +184,7 @@ func plant(w):
 	for j in range(7):
 		for i in range(23):
 			scatter(w,"Grain",2.934+.461*i+.085*sin(i),-.08,1.297-.553*j,.834,1.128)
-	w.repeat_module("Porcelain",Vector3(5.484,-.134,-8.986),-PI*.5)
+	w.repeat_module("Porcelain",Vector3(11.51,-.134,-8.361),-PI*.5)
 	w.repeat_module("Shed",Vector3(4.56,-.119,-18.882),-PI*.5)
 	w.repeat_module("TileHouse",Vector3(-11.342,-.228,12.066),PI*.5)
 	w.repeat_module("Shed",Vector3(-7.33,-.217,-16.513),.031)
@@ -199,6 +201,7 @@ func plant(w):
 		for i in range(26):
 			var z=-16.134+.666*i
 			if s<0 and z> -6.66 and z< -4.1:continue
+			if s>0 and absf(z+7.341)<1.07:continue
 			scatter(w,"Stonecrop",s*rng.randf_range(2.06,2.391),.023,z,.668,1.327)
 		for i in range(47):
 			var z=-17.159-rng.randf_range(.0,21.947)
@@ -225,7 +228,7 @@ func plant(w):
 			w.repeat_module("TileHouse" if i%2 else "Porcelain",Vector3(x,-.237,z),.073 if i<3 else PI-.052,.974)
 			scatter(w,"BridgeAsh",x+3.,-.273,z+1.523,.928,1.419)
 		for j in range(6):
-			scatter(w,"RiverPoplar",s*rng.randf_range(11.031,19.749),-.347,rng.randf_range(-12.241,1.024),.91,1.434)
+			scatter(w,"RiverPoplar",s*rng.randf_range(13.779 if s>0 else 11.031,19.749),-.347,rng.randf_range(-12.241,1.024),.91,1.434)
 		group(w)
 
 func lettering(w):
@@ -288,6 +291,8 @@ func enter(g,id):
 	build(g)
 	beds.enter(g,self)
 	blue.enter(g,self)
+	mill.build(g,self)
+	mill.reset(g)
 	blessing.text="阖    家    欢    乐" if g.read.get("yard_word","peace")=="family" else "出    入    平    安"
 	g.last_bus.off()
 	g.term.street.hide()
@@ -401,6 +406,7 @@ func tick(g,dt,play=""):
 	if supper.root and supper.root.visible:supper.tick(dt,time)
 	var foot=g.player.position-P
 	blue.move(g,time,dt,dusk)
+	mill.tick(g,time,dt)
 	if in_story:
 		if play=="" and not g.focusing and not g.ui.game:g.player.position.y=height(foot.z,foot.x)
 		return

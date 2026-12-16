@@ -64,6 +64,8 @@ func reset():
 # Return a real world binding, not just a matching chapter number.
 # Some river objects only enter the viewfinder list close to the water.
 func visible_spot(g,p):
+	if p.get("via","")=="wrong_address":
+		return p.spot if g.read.has("wrong_address") else "wrong_address"
 	if p.has("via") and not g.late_summer.land.active:return p.via
 	return p.spot
 
@@ -133,6 +135,7 @@ func lead(g,id,from_backup=false):
 		var spot=visible_spot(g,p)
 		var at=pocket.at(g,spot) if use!="" else g.spots[spot][0]
 		pocket.flag(g,at,p.title,spot,use)
+		if spot=="wrong_address" and spot!=p.spot:pocket.pin["beyond"]=p.spot
 	g.idle=.0
 	var hint=g.spots[visible_spot(g,p)][1] if same and g.late_summer.land.active else p.find
 	if not same and g.read.has(p.when):hint=p.echo

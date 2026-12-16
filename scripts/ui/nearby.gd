@@ -17,6 +17,7 @@ const BIND=Rect2(898,580,533,92)
 const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
+	"mill_press":"摇压面机","mill_pool":"水里的逗号","mill_bar":"辘轳","mill_feed":"小米罐子","mill_straw":"草窝里的鸡蛋","mill_halter":"马嚼子","mill_squash":"南瓜底下","mill_tag":"谁家的面","mill_towel":"干毛巾","mill_cup":"凉白开","mill_flour":"比一比手指",
 	"terminal":"十七号机","send_17":"演示键","lab_retry":"再走那两条路","lab_shoes":"丢下的鞋套","lab_clock":"不走的挂钟","lab_leaf":"窗台的槐叶","lab_log":"上机簿","lab_print":"打印机","lab_names":"另一台电脑",
 	"take_watch":"慢下来的钟","watchdesk":"两只摆","clock_door":"珠帘","clock_cards":"交接班","clock_school":"县中绿钟","clock_other":"另一扇窗","clock_tag":"红头绳","clock_radio":"收音机","clock_rack":"手表","clock_then":"红针",
 	"noontable":"门边小黑板","sit_four":"两张矮桌","counting":"红算珠","stitching":"脚踏缝纫机","reopen":"签到本",
@@ -422,6 +423,7 @@ func room_plan(g):
 			if g.late_summer.land.active:day="小满讲的那一夜"
 			if g.north.land.Blue.inside(g.player.position):indoors(g)
 			elif g.late_summer.land.active:evening(g)
+			elif g.mill.Yard.inside(g.player.position):red_gate()
 			else:village(g)
 		"roll","receipt","rewind":
 			anchor=Vector2(60,0)
@@ -574,6 +576,41 @@ func evening(g):
 	text("苇 席",-5.784,-.037)
 	text("花",-10.015,-7.941)
 
+func red_gate():
+	room_name="隔壁    压面的小院"
+	paper(1.173,-13.417,11.683,10.866)
+	box(6.933,-8.117,8.786,9.246,Wall,.055)
+	stroke(2.548,-8.288,2.548,-6.374,Back,4.52)
+	for z in [-8.342,-6.337]:stroke(2.554,z,3.592,z,Gold,2.42)
+	for j in 6:
+		stroke(2.643+.151*j,-8.388,2.649+.151*j,-8.317,Fog,.736)
+		stroke(2.643+.151*j,-6.379,2.649+.151*j,-6.279,Fog,.736)
+	stroke(2.52,-7.34,1.453,-7.34,Fog)
+	stroke(1.453,-7.34,1.786,-7.083,Fog)
+	stroke(1.453,-7.34,1.777,-7.653,Fog)
+	text("回 巷 里",1.66,-6.476)
+	box(9.643,-7.47,1.133,2.926,Wall,.083)
+	box(9.432,-4.242,2.621,.361,Wall,.073)
+	box(5.012,-4.354,3.717,1.457,Wall,.122)
+	for j in 12:stroke(3.221+.284*j,-4.852,3.489+.284*j,-3.814,Graphite,.891)
+	text("马 圈",4.836,-3.074)
+	text("面 案",10.196,-9.819)
+	stroke(7.214,-11.762,11.029,-11.762,Wall,3.134)
+	for x in [7.401,10.842]:
+		stroke(x,-12.156,x,-11.185,Wall,2.276)
+	for j in 3:
+		for k in 6:stroke(7.877+j*.898+.104*k,-11.799,7.862+j*.898+.104*k,-11.135-.112*sin(k*4.32),Fog,1.022)
+	box(3.419,-11.195,1.341,2.487,Wall,.18)
+	for i in 6:
+		stroke(2.953,-10.29-i*.362,3.813,-10.346-i*.362,Fog)
+	for where in [Vector3(5.657,.674,-11.838),Vector3(5.657,.499,-11.838),Vector3(5.717,.321,-10.486),Vector3(5.717,.263,-10.486)]:
+		for j in 22:
+			var p=Vector2.from_angle(j*TAU/22.)*where.y
+			var q=Vector2.from_angle((j+1)*TAU/22.)*where.y
+			stroke(where.x+p.x,where.z+p.y,where.x+q.x,where.z+q.y,Wall,1.663)
+	stroke(4.523,-11.836,6.681,-11.836,Fog,2.327)
+	text("井 边",5.117,-9.46)
+
 func village(g):
 	paper(-14.,-49.1 if g.phase in ["hill","homebus"] else -17.74,27.,66.5 if g.phase in ["hill","homebus"] else 35.2,PI*.5)
 	box(-7.296,-5.32,10.01,9.58,Wall,.065)
@@ -598,7 +635,12 @@ func village(g):
 		stroke(.27+side*1.214,2.652,.27+side*1.214,-15.78)
 	for j in 9:stroke(-1.99,3.39+j*.548,.041,3.39+j*.548,Graphite)
 	box(8.61,12.501,3.138,7.17,Wall,.08)
-	for j in 4:box(4.41,-2.78-3.059*j,3.768,2.679,Wall,.048)
+	box(4.41,-1.941,3.768,2.167,Wall,.048)
+	box(6.967,-8.161,8.832,9.218,Wall,.061)
+	stroke(2.527,-8.341,2.527,-6.322,Gold if not g.read.has("wrong_address") else Back,3.49)
+	box(10.137,-7.736,1.022,3.863,Graphite,.133)
+	stroke(7.148,-11.543,10.874,-11.543,Fog,2.424)
+	text("隔 壁",6.781,-7.733)
 	text("北 巷",.19,-11.72)
 	for x in [-1,1]:
 		for j in [1.19,4.59,7.41]:
@@ -656,7 +698,7 @@ func enter(g):
 	direction=Vector2.UP.rotated(-g.player.rotation.y+angle)
 	if not quiet:
 		for id in pocket.actions.values():
-			if not g.west.active and g.late_summer.land.active:continue
+			if not g.west.active and (g.late_summer.land.active or (g.north.running and g.mill.Yard.inside(g.player.position))):continue
 			var act=Things.USES[id]
 			add_mark(act[2],act[3],pocket.at(g,act[2]),id,act[1],act[4])
 		if g.west.active:
@@ -669,6 +711,7 @@ func enter(g):
 		else:
 			for id in g.offered():
 				if id=="walkform" or not g.spots.has(id):continue
+				if g.north.running and g.mill.Yard.inside(g.player.position) and id not in g.mill.TARGETS:continue
 				if g.north.running and not g.west.active and g.north.land.Blue.inside(g.player.position) and not id.begins_with("tile_") and id not in ["screen_door","shade_tile","shade_grain"]:continue
 				var obj=g.spots[id]
 				if obj[1]=="":continue

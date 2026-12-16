@@ -47,6 +47,7 @@ var pe=preload("res://scripts/chapters/last_pe.gd").new()
 var fair=preload("res://scripts/chapters/fair_day.gd").new()
 var field=preload("res://scripts/chapters/field_day.gd").new()
 var town=preload("res://scripts/chapters/town_day.gd").new()
+var mill=preload("res://scripts/chapters/noodle_day.gd").new()
 var parcels=preload("res://scripts/chapters/before_boarding.gd").new()
 var supper=preload("res://scripts/chapters/sundown.gd").new()
 var late_summer=preload("res://scripts/chapters/late_summer.gd").new()
@@ -449,7 +450,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -569,6 +570,7 @@ func current_clue():
 	if town.lane.entered and player.position.z>10.08:return "穿过门洞或馍房回大街。背对门洞，往右手边走就有三轮。"
 	if late_summer.land.active:return "珠帘外是小桌，桌子旁边就是院门。开门能回到下午。" if north.land.Blue.inside(player.position) else late_summer.TARGETS.shade_exit[2]
 	if field.land.running and player.position.x<field.P.x-10.64:return "石头墙那头是土豆地。顺着两道弯下去，车还停在地头。"
+	if north.running and mill.Yard.inside(player.position):return "从原来的红铁门出去。巷子对面，木门是奶奶家。"
 	if north.running and north.land.Blue.inside(player.position):return "从珠帘回院里，顺着巷子往坡上走。" if phase=="apricot" else "珠帘外面是院子，沿原路回木桥。"
 	if read.get("husk_again","")==phase and phase in parcels.CLUE:return parcels.CLUE[phase]
 	if phase in ["lastdesk","lastglass"] and not read.has("recent_to"):return spots[phase][2]+"   ·   F 举起相机"
@@ -598,6 +600,7 @@ func offered():
 		north.offer(self,candidates)
 		garden.offer(self,candidates)
 		pantry.offer(self,candidates)
+		mill.offer(self,candidates)
 		supper.offer(self,candidates)
 		parcels.offer(self,candidates)
 	if town.lane.entered:town.offer(self,candidates)
@@ -637,6 +640,7 @@ func update_target():
 	for k in candidates:
 		if town.lane.entered and not town.visible_from(self,k):continue
 		if north.running and not north.land.blue.through(self,k):continue
+		if north.running and not mill.visible_from(self,k):continue
 		if k=="shade_deck" and player.position.x>north.P.x-2.76:continue
 		var data=spots[k]
 		var diff=data[0]-eye.global_position
@@ -661,6 +665,7 @@ func update_target():
 		var dest=park.START+Vector3.UP*.082 if phase=="answer" else spots[phase][0]
 		if late_summer.land.active:dest=spots.shade_exit[0]
 		if north.running and north.land.Blue.inside(player.position):dest=north.land.Blue.ORIGIN+Vector3(.0,1.442,.336)
+		if north.running and mill.Yard.inside(player.position):dest=north.P+mill.Yard.GATE
 		if field.land.running:dest=field.land.up.waypoint(player.position,dest)
 		if town.lane.entered:dest=town.south.waypoint(self,dest)
 		var local=eye.to_local(dest)
@@ -668,7 +673,7 @@ func update_target():
 
 func use():
 	if locked: return
-	if ui.caption=="" and not ui.pocket.pin.is_empty() and ui.pocket.pin.use=="" and ui.pocket.pin.tag==(west.station if west.active else active):ui.pocket.pin.clear()
+	if ui.caption=="" and not ui.pocket.pin.is_empty() and ui.pocket.pin.use=="" and ui.pocket.pin.tag==(west.station if west.active else active):ui.pocket.arrive(self)
 	if ui.options.size()>0:
 		choose(ui.picked)
 	elif ui.caption!="":
@@ -719,6 +724,7 @@ func play_lines(id):
 	sunny.recall(self,id)
 	results.recall(self,id)
 	ui.pocket.Notes.echo(self,id)
+	mill.recall(self,id)
 	parcels.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["陈小满|你那天都走到楼梯口了，又站那儿等我。","远然|有那么明显？","陈小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["陈小满|发考试袋那天，怎么没再回一下头？","远然|你也在？","陈小满|嗯。回来拿我那支蓝笔。"]
@@ -852,6 +858,7 @@ func cue(cmd):
 	if cmd.begins_with("shade_"):return late_summer.event(self,cmd.trim_prefix("shade_"))
 	if cmd.begins_with("parcel_"):return parcels.event(self,cmd.trim_prefix("parcel_"))
 	if cmd.begins_with("husk_"):return supper.event(self,cmd.trim_prefix("husk_"))
+	if cmd.begins_with("mill_"):return mill.event(self,cmd.trim_prefix("mill_"))
 	if cmd.begins_with("tile_"):return pantry.event(self,cmd.trim_prefix("tile_"))
 	if cmd.begins_with("patch_"):return garden.event(self,cmd.trim_prefix("patch_"))
 	if cmd.begins_with("north_"):return north.event(self,cmd.trim_prefix("north_"))

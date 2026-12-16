@@ -97,6 +97,13 @@ func flag(g,where,words,spot,use_id=""):
 	pin={"at":where,"tag":spot,"name":words,"use":use_id,"day":Notes.day(g)}
 	point(g)
 
+func arrive(g):
+	var next=pin.get("beyond","")
+	if next in g.mill.TARGETS:
+		flag(g,g.spots[next][0],pin.name,next)
+		return
+	pin.clear()
+
 func point(g):
 	if pin.is_empty():return
 	if pin.day!=Notes.day(g):
@@ -111,6 +118,16 @@ func point(g):
 		elif here.z>1.242 and absf(here.x)>.444:destination=entry+Vector3(.0,1.43,2.364)
 		elif here.z>-.56:destination=entry+Vector3(.0,1.43,-.879)
 		elif (here.x+1.079)*(pin.at.x-entry.x+1.079)<.0:destination=entry+Vector3(-1.079,1.43,-2.131)
+	if g.north.running and not g.west.active and not g.late_summer.land.active:
+		var p=g.player.position-g.north.P
+		if pin.tag in g.mill.TARGETS or pin.tag=="wrong_address":
+			if g.north.land.Blue.inside(g.player.position):destination=g.north.land.Blue.ORIGIN+Vector3(0,1.27,.663)
+			elif p.x< -3.412:destination=g.north.P+Vector3(-2.021,1.214,-5.401)
+			elif p.x< -2.073:destination=g.north.P+Vector3(-.371,1.21,-5.401)
+			elif p.z>7.921 and absf(p.x)>1.676:destination=g.north.P+Vector3(0,1.46,8.157)
+			elif absf(p.z+7.341)>1.034 and p.x<2.366:destination=g.north.P+Vector3(.717,1.36,-7.321)
+			elif p.x<3.62 and pin.tag!="wrong_address":destination=g.north.P+Vector3(4.122,1.273,-7.36)
+		elif g.mill.Yard.inside(g.player.position):destination=g.north.P+g.mill.Yard.GATE
 	var d=destination-g.eye.global_position
 	aim=wrapf(atan2(-d.x,-d.z)-g.player.rotation.y,-PI,PI)
 	var end=pin.tag

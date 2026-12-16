@@ -55,9 +55,11 @@ def lanes():
     p=Part("Chisel")
     for n in range(3):
         p.start((2.586,0,-1.429-5.912*n),-pi/2)
-        brick(p,0,0,-.019,5.974,1.683,.281,'78503d')
-        p.box(0,1.522,.083,5.962,1.011,.187,pick(['b59c7c','c2ab8b','c9ba9f']),WALL)
-        p.box(0,2.076,.022,6.033,.154,.468,'645d50',WALL)
+        shade=pick(['b59c7c','c2ab8b','c9ba9f'])
+        for x,width in ([(0,5.974)] if n!=1 else [(-2.016,1.979),(2.016,1.979)]):
+            brick(p,x,0,-.019,width,1.683,.281,'78503d')
+            p.box(x,1.522,.083,width-.012,1.011,.187,shade,WALL)
+            p.box(x,2.076,.022,width+.059,.154,.468,'645d50',WALL)
         for s in [-1,1]:
             p.box(s*2.747,1.056,.151,.452,2.302,.413,'80614c',WALL)
             p.box(s*2.747,2.25,.151,.527,.141,.523,'6b6453',WALL)
@@ -65,10 +67,7 @@ def lanes():
             p.box(0,1.453,.204,3.906,1.448,.137,'3d625f',METAL)
             for j in range(3):
                 p.box(-1.21+1.211*j,1.463,.284,1.104,.997,.019,'dad1ae',PAPER,(0,0,.012*j))
-        if n==1:
-            p.box(0,1.195,.188,1.963,2.402,.211,'75352b',METAL)
-            for j in range(-4,5):p.box(j*.209,1.147,.311,.033,2.158,.042,'943f31',METAL)
-            p.box(0,2.425,.204,2.651,.224,.891,'665c4b',WOOD)
+        # The two leaves and return posts are part of MillYard08.
         if n==2:
             p.box(0,1.499,.226,4.61,.779,.097,'d8cfb7',PAPER)
     p.start((-2.558,0,-13.543),pi/2)

@@ -721,6 +721,28 @@ const FAMILY=[
 			"script":"play/rope_basket","qa":"flour",
 			"later":"先到的窗口拿走面兔子。一趟也能走，回来只送剩下的。两家都收到了，才听小满说姥姥家的楼梯。是跑下去买，还是陪她在窗边等，会跟到送别那天。"
 		}
+	]},
+	{"name":"红铁门里","notes":[
+		{
+			"id":"handmill","entry":"apricot","via":"wrong_address","spot":"mill_press","where":"隔壁的面案",
+			"by":"陈小满","title":"等我喊三",
+			"voice":["奶奶叫你摇两下，你就蹲桌子底下去了。","搭着我袖子，别松。"],
+			"find":"从奶奶家出来，巷子对过敲红铁门。往前是面案。",
+			"hands":["D 顺摇，A 回转。面垂下来按空格接。","F 搭把手。X 先停，竿上的面留着。"],
+			"when":"mill_share","echo":"还有个数，怎么也数不出来。",
+			"script":"play/kitchen_yard","qa":"noodles",
+			"later":"哪家晾好了，竹竿上看得见。把短面头留给妹妹，或者和小满数三下。回屋蒸鸡蛋、临走时和四年后都有机会想起这事。"
+		},
+		{
+			"id":"comma","entry":"apricot","via":"wrong_address","spot":"mill_pool","where":"井边的搪瓷盆",
+			"by":"远然","title":"倒着游的逗号",
+			"voice":["我拿勺子给她指。","她说你倒是别搅和呀。"],
+			"find":"巷子对面敲开红铁门，往左手边辘轳底下找。",
+			"hands":["鼠标或方向键移勺。靠近水纹，停一小会儿。","空格喊人，F 让小满帮忙。X 把勺子放回去。"],
+			"when":"mill_seen","echo":"我给她们挡着一点儿太阳。",
+			"script":"play/kitchen_yard","qa":"noodles",
+			"later":"勺子挪得快，小虾会弹开。手腕搁在谁手上，或是谁抽开蓝线头，过门槛或送别的时候就知道了。"
+		}
 	]}
 ]
 

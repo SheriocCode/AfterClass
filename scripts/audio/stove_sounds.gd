@@ -7,7 +7,7 @@ static func make(snd):
 	if snd.bank.has("whir"):return
 	var rng=RandomNumberGenerator.new()
 	rng.seed=147287
-	for key in ["whir","beadline","stiregg","crockdrop","tinlid"]:
+	for key in ["whir","beadline","stiregg","crockdrop","tinlid","roller","peck","peep"]:
 		var loop=key=="whir"
 		var size=RATE if loop else roundi(.72*RATE)
 		var wave=PackedByteArray()
@@ -41,6 +41,18 @@ static func make(snd):
 				"stiregg":
 					a=(.31*mid+.443*low)*exp(-7.1*t)
 					a+=.155*sin(TAU*1678.*t)*exp(-17.1*t)+.22*short*exp(-64.*t)
+				"roller":
+					var rumble=(.832*low+.297*mid+.141*sin(TAU*91.*t))*exp(-14.41*t)
+					var tooth=fmod(t,.032)
+					a=rumble+.161*exp(-19.*t)*exp(-139.*tooth)*(sin(TAU*413.*tooth)+.762*short)
+					a+=exp(-58.*t)*(.132*short+.143*sin(TAU*238.*t))
+				"peck":
+					a=(.42*mid+.37*sin(TAU*423.*t)+.23*short)*exp(-109.*t)
+					if t>.079:a+=(.25*short+.32*sin(TAU*496.*t))*exp(-121.*(t-.079))
+				"peep":
+					var chirp=fmod(t,.243)
+					var tune=2247.-1361.*t
+					if t<.414:a=.262*sin(TAU*(tune*chirp+1.133*sin(chirp*34.)))*smoothstep(.0,.014,chirp)*(1.-smoothstep(.041,.149,chirp))
 				"tinlid":
 					a=.134*sin(TAU*151.*t)*exp(-6.3*t)
 					a+=(.172*sin(TAU*637.*t)+.164*sin(TAU*1203.*t)+.395*short)*exp(-17.1*t)

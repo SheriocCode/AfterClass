@@ -74,6 +74,7 @@ func register_events():
 	cues_for("chapters/north_lane","event","north_")
 	cues_for("chapters/garden","event","patch_")
 	cues_for("chapters/blue_day","event","tile_")
+	cues_for("chapters/noodle_day","event","mill_")
 	cues_for("chapters/sundown","event","husk_")
 	cues_for("chapters/before_boarding","event","parcel_")
 	cues_for("chapters/late_summer","event","shade_")

@@ -38,6 +38,23 @@ static func make(r):
 	if r.get("north_muted",false):lines.append("那一声笑，我帮她擦了。")
 	spread(out,"bridge","过了桥","暑假",lines,"water" if r.has("north_bow") else "shoal","竹筛子晾在桥头，谁来都能拿。")
 	lines=[]
+	if r.has("mill_straw"):lines.append("那床露着棉花的被子，缝了朵歪歪扭扭的小红花。")
+	if r.has("mill_fed"):lines.append("小鸡听见小满叫，倒比我叫它还灵。")
+	if r.has("mill_halter"):lines.append("一条马尾巴。她头回看电影也只看见这么宽。")
+	if r.has("mill_tag"):lines.append("楼下搬到五楼去了。面还在竿上晾着。")
+	if r.has("mill_share"):
+		lines.append("短的给了我妹。她煮给我的。" if r.mill_share=="kid" else "她说数到三就松手。二和三隔了好久。")
+	elif r.get("mill_sets",0)>0:lines.append("竿上挂了"+("一" if r.mill_sets==1 else "两")+"绺。摇把还等着我。")
+	if r.has("mill_seen"):
+		lines.append("小虾就比逗号大一点儿。")
+		lines.append("我用勺子把儿，在她腕子上给她比了个镯子。" if r.mill_seen=="hold" else "我替她俩挡太阳。我妹替我抽了下摆的线头。")
+	if r.has("mill_squash"):lines.append("南瓜下头压着个写了我爸名字的铅笔盒。")
+	if r.has("mill_flour"):lines.append("小指头，她给我接长了一截。")
+	if r.has("mill_bar"):lines.append("她比我少数了一圈。")
+	if r.has("mill_towel"):lines.append("三块毛巾，不知道哪一块是干的。")
+	if r.has("mill_cup"):lines.append("小满把缺口放在自己这头。")
+	spread(out,"nextdoor","敲错了门","隔壁",lines,"comma" if r.has("mill_seen") else "handmill","我站在这头喊，她在那头应。")
+	lines=[]
 	if r.has("tile_speed"):lines.append(["它慢下来，我俩都往跟前凑。","小满对着电扇，拖了个好长的音。","二挡。她姥姥家也是这个调。"][r.tile_speed])
 	if r.has("tile_clock"):lines.append("每一张挂历都在十七底下歪歪地圈了一笔。")
 	if r.has("tile_elbow"):lines.append("我在下头举着白纸，等爸爸往下磕灰。")
