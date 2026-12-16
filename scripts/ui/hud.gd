@@ -1,6 +1,7 @@
 extends Control
 var font
 var press=preload("res://scripts/ui/edition.gd").new()
+var home=preload("res://scripts/ui/river_map.gd").new()
 var sleeve=preload("res://scripts/ui/sleeve.gd").new()
 var west=false
 var can_return=false
@@ -144,6 +145,11 @@ func tip(s,duration=5.):
 
 func _process(dt):
 	journal.advance(dt)
+	if home.opened:
+		home.step(dt)
+		lens.set_shader_parameter("quiet",2.)
+		queue_redraw()
+		return
 	if title and not album and not paused:sleeve.advance(self,dt)
 	if album:atlas.time+=dt
 	if pocket.opened:pocket.prop.step(dt)
@@ -176,6 +182,9 @@ func burst():
 	return minf(.066,flash*.092) if dim_flash else flash
 
 func _draw():
+	if home.opened:
+		home.draw(self)
+		return
 	var mid=size*.5
 	var x=mid.x
 	var h=size.y

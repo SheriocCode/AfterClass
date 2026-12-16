@@ -173,14 +173,15 @@ func title_event(ev,key,click):
 		return
 	var selection=-1
 	if click:
-		for i in 4:
+		for i in 5:
 			if ui.press.row(ui,i).has_point(ev.position):selection=i
 	if key==KEY_SPACE:selection=maxi(ui.press.cursor,0)
 	if key==KEY_E:selection=0
 	if key==KEY_ENTER:
 		selection=ui.press.cursor if ui.press.cursor>=0 else (1 if not saves.pages.is_empty() else 0)
 	if key in [KEY_M,KEY_TAB,KEY_G]:selection=2
-	if key==KEY_X:selection=3
+	if key==KEY_J:selection=3
+	if key==KEY_X:selection=4
 	match selection:
 		0:
 			ui.title=false
@@ -191,7 +192,8 @@ func title_event(ev,key,click):
 		2:
 			ui.atlas.open(self)
 			if key==KEY_G:ui.atlas.page(self,3)
-		3:go_west(0)
+		3:ui.home.open(self)
+		4:go_west(0)
 
 func go_west(target):
 	if locked:return
@@ -227,6 +229,7 @@ func open_preview(ch,where="",snapshot={},from_backup=false,invite=""):
 	swapped.testing=testing
 	swapped.score.copy_preferences(self,swapped)
 	swapped.ui.can_return=swapped.origin!=null
+	if swapped.origin and swapped.origin.ui.home.active:swapped.saves.prefix=swapped.origin.saves.prefix
 	if snapshot.is_empty():
 		swapped.saves.preview(swapped,ui.CONTENTS[ch][0] if where=="" else where)
 		if swapped.ui.can_return:swapped.ui.tip("选读    ·    退格键可回到刚才的位置",5.)
@@ -260,12 +263,20 @@ func resume_preview():
 
 func drop_preview():
 	if is_instance_valid(origin):
+		origin.drop_preview()
 		origin.free()
 		origin=null
 
 func _input(ev):
 	var key=ev.keycode if ev is InputEventKey and ev.pressed and not ev.echo else 0
 	var click=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_LEFT
+	if ui.home.opened and key!=KEY_F11:
+		ui.home.input(self,ev,key,click)
+		return
+	if key==KEY_J and not ui.title and not ui.final and not ui.side_trip and not west.active and not ui.pocket.opened and not ui.album and not ui.log_open and not ui.journal.opened:
+		if can_browse():
+			ui.home.open(self)
+			return
 	if ui.pocket.opened and key!=KEY_F11:
 		ui.pocket.input(self,ev,key,click)
 		return
@@ -434,7 +445,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -444,7 +455,7 @@ func pause_game(on):
 
 func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready(): shutdown()
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not testing and not ui.title and not ui.final and not ui.album and not ui.log_open and not ui.journal.opened:
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not ui.home.opened and not testing and not ui.title and not ui.final and not ui.album and not ui.log_open and not ui.journal.opened:
 		pause_game(true)
 
 func _physics_process(dt):
@@ -669,6 +680,7 @@ func play_lines(id):
 	drizzle.recall(self,id)
 	eve.recall(self,id)
 	yard.recall(self,id)
+	if ui.home.active:ui.home.story.recall(self,id)
 	market.recall(self,id)
 	clocks.recall(self,id)
 	lab.recall(self,id)
@@ -721,6 +733,7 @@ func advance():
 	while timeline.size()>0:
 		var row=timeline.pop_front()
 		if row is Array:
+			assert(timeline.is_empty(),"Unreachable lines following a choice in "+phase+" / "+str(timeline))
 			ui.options=row.slice(0,2)
 			ui.reply.since=0.
 			snd.fx("paper",-17,1.27)
@@ -747,6 +760,7 @@ func advance():
 
 func set_phase(id,write=true):
 	phase=id
+	ui.home.visit(self,id)
 	route_form.table(self)
 	projector.table(self)
 	magazine.table(self)
@@ -782,6 +796,7 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
+	if cmd.begins_with("lane_"):return ui.home.story.event(self,cmd.trim_prefix("lane_"))
 	if cmd in ["shop_day","shop_later","clock_day","clock_back","rain_day","coach_morning","coach_post"]:
 		transition(cmd)
 		return true
@@ -1146,6 +1161,7 @@ func stage_scene(id):
 		"clock_back":clocks.leave(self)
 		"shop_day","shop_later":market.enter(self,id=="shop_later")
 		"july_day":
+			eve.leave(self)
 			market.leave(self)
 			north.july(self)
 		"village_day":north.enter(self,"village")

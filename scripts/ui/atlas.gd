@@ -25,6 +25,7 @@ var invites=preload("res://scripts/ui/invitations.gd").new()
 const CLOSE=Rect2(1211,680,245,80)
 const ENTER=Rect2(1120,568,287,106)
 const SINGLE=Rect2(1214,574,192,65)
+const BYWAY=Rect2(145,689,129,71)
 const REPLAY=Rect2(984,573,229,68)
 var torn=""
 var until=.0
@@ -74,7 +75,7 @@ func sync(g):
 	saved.clear()
 	torn=""
 	until=.0
-	var book=g.origin.saves if is_instance_valid(g.origin) else g.saves
+	var book=g.ui.home.book_for(g)
 	for item in book.pages:saved.append(item.id)
 	for key in book.written:
 		if not key in saved:saved.append(key)
@@ -248,7 +249,7 @@ func selected_id(u,underneath=false):
 func again(g):
 	var id=selected_id(g.ui)
 	if id not in saved:return
-	var book=g.origin.saves if is_instance_valid(g.origin) else g.saves
+	var book=g.ui.home.book_for(g)
 	var data=book.read_page(id)
 	if data.is_empty():
 		torn=id
@@ -284,6 +285,11 @@ func input(g,ev,k,click):
 		return
 	if county.active and ink.active:
 		ink.input(g,self,ev,k,click)
+		return
+	if k==KEY_J or click and BYWAY.has_point(takeoff(u).affine_inverse()*ev.position):
+		if (u.title or can_look) and not wet and not u.side_trip:
+			close(g)
+			u.home.open(g)
 		return
 	if k==KEY_V or click and invites.OPEN.has_point(takeoff(u).affine_inverse()*ev.position):
 		invites.open(g,self,slips.select(u,self))
@@ -339,7 +345,7 @@ func input(g,ev,k,click):
 			if CAMPUS.has_point(p):page(g,0 if campus else 2);return
 			if PERSON.has_point(p):page(g,0 if thread else 1);return
 			if CHAPTER.has_point(p):page(g,0);return
-			if Rect2(-12,680,240,80).has_point(p):
+			if Rect2(-12,680,155,80).has_point(p):
 				input(g,null,KEY_X,false)
 				return
 		if near.active:
@@ -693,6 +699,8 @@ func draw(u):
 			mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
 		help="方向键     选地方" if campus else (("← →    换人" if thread else "← →    换章")+"           ↑ ↓    选片段           实心  ·  到过")
 	mark(u,"X   回原处" if wet else "X   去西楼",Vector2(29,737),22,FAR,0,286,d.narrow)
-	mark(u,help,Vector2(581 if county.active and not u.title else 728,737),22,MILK,1,624 if county.active else 789,d.narrow)
+	if (u.title or can_look) and not wet and not u.side_trip:
+		mark(u,"J   回北巷",Vector2(156,737),22,LIT if BYWAY.has_point(cursor) else FAR,0,111,d.narrow)
+	mark(u,help,Vector2(596 if county.active and not u.title else 728,737),22,MILK,1,624 if county.active else 789,d.narrow)
 	mark(u,"M / Esc   收起",Vector2(1394,737),22,LIT if CLOSE.has_point(cursor) else FAR,2,217,d.narrow)
 	u.draw_set_transform(Vector2.ZERO)

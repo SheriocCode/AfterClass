@@ -311,8 +311,62 @@ def phone():
     p.pipe([(-.125,0,0),(-.098,.039,-.004),(-.068,.047,-.002),(.068,.047,-.002),(.096,.039,-.004),(.123,0,.004)],.019,'b83629',PAINT,12)
     for s in [-1,1]:
         glaze(p,.121*s,0.,0.,[(-.013,.035),(.018,.036),(.031,.022)],'a63129',PAINT,12)
+        ring(p,.121*s,-.014,0.,.028,'751e19',.00141,PAINT,19)
+        for j in range(9):
+            a=j*tau/9
+            p.rod((.121*s+.017*cos(a),-.0148,.017*sin(a)),(.121*s+.017*cos(a),-.0129,.017*sin(a)),.00237,'57221e',PAINT,6)
     p.finish((.698,.921,-1.972))
 
+
+def new_year_tin():
+    # A repurposed round tin, six dividers, ridged lid rim. The caller
+    # taps the lip with a bamboo chopstick. Geometry pivots at the tip.
+    p=Part("SugarTin")
+    x=.946; y=.805; z=-1.818
+    carmine='a33629'
+    brass='daaf61'
+    glaze(p,0,0,0,[(0,.108),(.003,.118),(.049,.122),(.05,.116),(.008,.11)],carmine,PAINT,48)
+    for h,r,t in [(.003,.115,.002),(.045,.12,.002),(.049,.12,.003),(.016,.119,.0017)]:
+        ring(p,0,h,0,r,brass,t,METAL,48)
+    for j in range(22):
+        a=tau*j/22
+        p.start((.119*sin(a),.031,.119*cos(a)),a)
+        p.slab(0,0,0,.012,.011,.002,brass,PAINT,.004,.001,(0.,0.,.71))
+    local=Random(21891)
+    for j in range(6):
+        a=tau*j/6
+        p.start((0,0,0),a)
+        p.box(0,.031,.069,.003,.035,.096,'c87240',PAINT)
+        p.box(0,.05,.069,.003,.003,.092,brass,METAL)
+        for k in range(8 if j%2 else 10):
+            b=a+local.uniform(.2,.846)
+            r=local.uniform(.039,.091)
+            p.start((r*sin(b),.022+.008*(k%3),r*cos(b)),(local.uniform(-.29,.29),b+local.uniform(.88,2.4),local.uniform(-.18,.18)))
+            c=local.choice([['c99d65','b9825a'],['ae4534','cf3929'],['404038','352e2a'],
+                            ['bda479','e1c794'],['bc8a42','d6a552'],['689187','488d80']][j])
+            if j%2:
+                p.slab(0,0,0,.029,.018,.015,c,PAPER,.004,.002)
+                p.box(0,.008,0,.011,.002,.016,'e9c784',PAPER)
+                for s in [-1,1]:
+                    p.box(s*.016,.0,0,.003,.016,.017,'e5ca88',PAPER)
+                    p.box(s*.009,.009,0,.002,.002,.016,'f0dec9',PAPER)
+            else:
+                p.rod((0,0,-.012),(.0,.002,.009),.006,c,PAINT,7,.003)
+                p.rod((0,.005,-.01),(0,.006,.009),.001,'e2c28a',PAINT,4)
+    p.start()
+    glaze(p,0,.017,0,[(0,.024),(.037,.025),(.039,.022)],carmine,PAINT,20)
+    ring(p,0,.057,0,.021,brass,.002,METAL)
+    ring(p,0,.058,0,.008,'d89439',.004,METAL,10)
+    p.finish((x,y,z))
+    p=Part("SugarStick")
+    p.rod((0,0,0),(0,0,.239),.00242,'d7ba82',WOOD,10,.0048)
+    for b,h,c in [(.155,.062,'943224'),(.176,.004,brass),(.201,.003,brass),(.214,.005,brass)]:
+        p.rod((0,0,b),(0,0,b+h),.00496,c,PAINT,10)
+    p.finish((x,.858,z))
+    # The telephone is set on its back so the earpiece faces the ceiling.
+    p=Part("SugarCord")
+    p.pipe([(.508,.833,-1.74),(.477,.815,-1.728),(.474,.812,-1.686),(.536,.821,-1.683),(.54,.853,-1.706)],.0038,'a3322b',PAINT,7)
+    p.finish()
 
 def quilt(p,x,y,z,sx,sz,h,c,edge):
     # A soft edge with tucked corners and slight lumps in the batting.
@@ -602,6 +656,7 @@ def main():
     room()
     table()
     phone()
+    new_year_tin()
     stove()
     bed()
     tv()

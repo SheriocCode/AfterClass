@@ -47,7 +47,8 @@ func run():
 		var panel=Rect2(Vector2.ZERO,u.size)
 		for side in [true,false]:
 			assert(panel.encloses(u.press.service_row(u,side)))
-			assert(not u.press.service_row(u,side).intersects(u.press.row(u,3)))
+			assert(not u.press.service_row(u,side).intersects(u.press.row(u,4)))
+			assert(not u.press.row(u,4).intersects(u.press.row(u,3)))
 		assert(not u.press.service_row(u,true).intersects(u.press.service_row(u,false)))
 		press(u.press.service_row(u,true).get_center())
 		assert(c.tuner.active and u.paused)

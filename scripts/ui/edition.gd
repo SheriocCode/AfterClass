@@ -161,8 +161,8 @@ func strip(ui):
 
 func row(ui,i):
 	if i==1 and ui.resume_label=="":return Rect2(-40,-50,1,1)
-	var y=(i if i==0 or ui.resume_label!="" else i-1)*66
-	return Rect2(strip(ui)+Vector2(-38,y-43),Vector2(451,63))
+	var y=(i if i==0 or ui.resume_label!="" else i-1)*56
+	return Rect2(strip(ui)+Vector2(-38,y-39),Vector2(451,53))
 
 func resume_action(ui,point):
 	if not row(ui,1).has_point(point):return ""
@@ -191,7 +191,7 @@ func title(ui):
 	if mouse.distance_to(seen_mouse)>1.:
 		var held=cursor==1 and ui.sleeve.showable() and (mouse.x>row(ui,1).end.x-28. or mouse.x>seen_mouse.x+1 and ui.sleeve.grace>.0)
 		var hit=-1
-		for i in 4:
+		for i in 5:
 			if row(ui,i).has_point(mouse):hit=i
 		if not held and (hit>=0 or not nav_key):
 			cursor=hit
@@ -202,17 +202,18 @@ func title(ui):
 	masthead(ui,t+Vector2(1,3),1.227,Color("121a1e62"))
 	masthead(ui,t,1.227,Color("ecead7"))
 	print_ink(ui,"二 〇 〇 六 年   ·   六 月",base+Vector2(1,-89),21,Color("b5c2b8"),hand,0,1)
-	var names=["从头开始","接着读","剧情地图","去西楼"]
-	for n in 4:
+	var names=["从头开始","接着读","剧情地图","回北巷","去西楼"]
+	for n in 5:
 		if n==1 and ui.resume_label=="":continue
-		var p=row(ui,n).position+Vector2(38,43)
+		var p=row(ui,n).position+Vector2(38,39)
 		var active=n==focus
 		var color=Color("ffe6b6") if active else Color("d7dcd0")
 		if active:corner(ui,p+Vector2(-14,-12),color)
 		var length=print_ink(ui,names[n],p,34 if active else 31,color,hand,0,1)
-		var keyname=["E","Enter","M","X"][n]
+		var keyname=["E","Enter","M","J","X"][n]
 		if n!=1:
 			if active:print_ink(ui,keyname,p+Vector2(length+24,-3),19,Color("d9c7ab"),narrow)
+			if n==3:print_ink(ui,"家里的事",p+Vector2(length+67,-3),21,Color("b5c2b8"),hand,0,1)
 		else:
 			var sub=ui.resume_label.replace("  "," ").strip_edges()
 			print_ink(ui,sub,p+Vector2(123,-3),21,Color("dbd3bc"),hand,0,1,173)
@@ -229,7 +230,7 @@ func title(ui):
 	if ui.hint_time>0.:print_ink(ui,ui.hint,Vector2(ui.size.x-75,70),24,CHALK,hand,2,2,482)
 
 func title_move(ui,step):
-	var idx=posmod(maxi(cursor,0)+step,4)
+	var idx=posmod(maxi(cursor,0)+step,5)
 	if idx==1 and ui.resume_label=="":idx+=step
 	cursor=idx
 	seen_mouse=ui.get_local_mouse_position()

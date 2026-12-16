@@ -3,9 +3,9 @@ extends RefCounted
 const SPOT=Vector2(287,0)
 const BACK=Rect2(-253,-291,516,560)
 var echo=""
-const EV=[KEY_ESCAPE,KEY_M,KEY_B,KEY_BACKSPACE,KEY_R,KEY_Q]
-const K=["Esc","M","B","退格","R","Q"]
-const LABEL=["继续游戏","剧情地图","翻错题本","回到刚才","回到标题","退出游戏"]
+const EV=[KEY_ESCAPE,KEY_M,KEY_B,KEY_BACKSPACE,KEY_R,KEY_Q,KEY_J]
+const K=["Esc","M","B","退格","R","Q","J"]
+const LABEL=["继续游戏","剧情地图","翻错题本","回到刚才","回到标题","退出游戏","回北巷"]
 var tuner=preload("res://scripts/ui/receiver.gd").new()
 var over_freq=false
 var position=0.
@@ -40,6 +40,7 @@ func open(g):
 	if u.title:chapter="县中   末班车"
 	scene_line=chapter.replace("   ","   ·   ").replace(" / "," · ")
 	if u.side_trip:scene_line+="    /    选读"
+	elif u.home.active:scene_line+="    /    J   回北巷"
 	note="乘车须知" if u.title else "下课了"
 	if u.west:note="雨还没停"
 	if u.caption!="":note="话说到一半"
@@ -47,7 +48,8 @@ func open(g):
 	actions=[0]
 	if show_all:
 		actions.append(1)
-		if not u.title: actions.append(2)
+		if not u.side_trip and not u.west:actions.append(6)
+		if not u.title:actions.append(2)
 	if u.can_return: actions.append(3)
 	if not u.title:actions.append(4)
 	actions.append(5)
@@ -126,7 +128,8 @@ func center(u,id):
 	return u.size*.5+Vector2(-583,86+(i-(n-1)*.5)*step)
 
 func zone(u,id):
-	return Rect2(center(u,id)+Vector2(-28,-38),Vector2(425,65))
+	var h=minf(63.,321./(actions.size()-1)-1.)
+	return Rect2(center(u,id)+Vector2(-28,-h*.5-10),Vector2(425,h))
 
 func hit(u,mouse):
 	var delta=mouse-u.size*.5
@@ -175,6 +178,11 @@ func respond(g,event,k,click):
 		cursor=posmod(cursor+(1 if k in [KEY_S,KEY_DOWN] else -1),actions.size())
 		return -1
 	if k==KEY_ENTER:k=EV[actions[cursor]]
+	if k==KEY_J:
+		if 6 in actions:
+			g.pause_game(false)
+			u.home.open(g)
+		return -1
 	if k==KEY_I and not u.title and 2 in actions:
 		g.pause_game(false)
 	if k in [KEY_M,KEY_B,KEY_G,KEY_N]:

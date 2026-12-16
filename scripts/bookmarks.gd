@@ -72,6 +72,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pick.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
+	if not preload("res://scripts/chapters/byway.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
@@ -138,12 +139,14 @@ static func translate_old(words,legacy=true):
 	for source in places:words=words.replace(source,places[source])
 	return words
 
-func save(g):
-	if g.ui.side_trip or not g.phase in PAGES: return
-	var data={"cast":Names.EDITION,"term":2000,"id":g.phase,"time":Time.get_unix_time_from_system(),"version":1,
+func snapshot(g):
+	return {"cast":Names.EDITION,"term":2000,"id":g.phase,"time":Time.get_unix_time_from_system(),"version":1,
 		"marks":g.mist.marks.get_data(),"history":g.ui.history,"read":g.read,"wish":g.wish,
 		"heard":g.heard,"truth":g.truth,"praised":g.praised}
-	write_data(g,data)
+
+func save(g):
+	if g.ui.side_trip or not g.phase in PAGES:return
+	write_data(g,snapshot(g))
 
 func remember_walk(g):
 	# Update only the margin notes of this run's last committed page. Never
@@ -159,7 +162,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("husk_") or key.begins_with("patch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("yard_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if key.begins_with("lane_") or key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("husk_") or key.begins_with("patch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("yard_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
@@ -182,7 +185,7 @@ func resume(g):
 	restore_data(g,data)
 	g.ui.tip(("已找回上一份   " if recovered else "")+g.ui.bookmark+"    ·    Tab 回看",5. if recovered else 3.)
 
-func restore_data(g,data,as_guest=false):
+func restore_data(g,data,as_guest=false,enter_room=true):
 	# The scene preview owns its own copy of every mutable record.
 	g.ui.side_trip=as_guest
 	g.heard=data.heard
@@ -197,7 +200,7 @@ func restore_data(g,data,as_guest=false):
 	last_page="" if as_guest else data.id
 	g.mist.marks.set_data(512,640,false,Image.FORMAT_RGBA8,data.marks)
 	g.mist.tex.update(g.mist.marks)
-	restore(g,data.id)
+	if enter_room:restore(g,data.id)
 	if not g.testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 
 func preview(g,id):

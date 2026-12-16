@@ -50,6 +50,11 @@ func _initialize():
 	rejected(func(b):b.next.thumbbook="lastglass","Ticket book cannot")
 	rejected(func(b):b.lines.lantern.erase("!glass_show"),"Missing lantern entry")
 	rejected(func(b):b.next.lantern="door","must return to the lectern")
+	for branch in ["at_work","same_bus"]:
+		rejected(func(b):b.lines[branch].erase("!village_day"),"July invitation bypasses the bridge")
+	rejected(func(b):b.lines.lane_knock.erase("!lane_tap"),"Missing family action")
+	rejected(func(b):b.lines.lane_line.append("姑姑|等一下。"),"Choice discards the lines after")
+	rejected(func(b):b.lines.lane_end.append("远然|等一下。"),"Stray dialogue after")
 	var clean=Audit.Scenario.new()
 	clean.load_chapters()
 	s.points["girl"][0]=Vector3.ZERO

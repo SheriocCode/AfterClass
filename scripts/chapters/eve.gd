@@ -76,6 +76,7 @@ func build(g):
 	root.process_mode=Node.PROCESS_MODE_PAUSABLE
 	for part in root.find_children("*","MeshInstance3D",true,false):pieces[part.name]=part
 	receiver=pieces.EveReceiver.position
+	for part in [pieces.SugarTin,pieces.SugarStick,pieces.SugarCord]:part.hide()
 	bank_fire=w.enamel.duplicate()
 	pieces.FrostYard.material_override=bank_fire
 	w.solid(HERE.x,-.085,0.,6.62,.17,5.11)
@@ -101,6 +102,15 @@ func build(g):
 	w.ink("2 0 0 1    一 月",.91,1.828,2.188,.039,"7e3022",PI,0,root)
 	w.ink("23",.91,1.68,2.187,.203,"963222",PI,0,root).font=d.narrow
 	w.ink("腊月廿九   除夕",.91,1.492,2.187,.042,"4b3624",PI,0,root)
+	# Numerals are actual print on the inclined keys. Keep the uneven
+	# wear around the 0 and the 7, the two keys used to ring the county.
+	for a in 4:
+		for b in 3:
+			var n=a*3+b
+			var digit="123456789*0#"[n]
+			var colour="80684f" if n in [6,10] else "443636"
+			w.ink(digit,.698+.029*(b-1),.8953-.00255*a,-1.915+.025*a,.0164,colour,0,-PI*.5+.111,root).font=g.ui.press.mono
+	w.ink("H    ·    821",.698,.904,-1.943,.0089,"eadab5",0,-PI*.5+.104,root).font=g.ui.press.mono
 	w.ink("三  班",.936,.822,-2.021,.026,"564d3a",-.11,-PI*.5,root)
 	w.ink("37    38",.938,.821,-1.964,.022,"433742",-.11,-PI*.5,root)
 	make_screen(w,d)
@@ -211,6 +221,7 @@ func enter(g,id):
 	elapsed=.0
 	dim=.0
 	off_hook=false
+	hang()
 	intrusion=false
 	ringing=id=="nightline"
 	interval=.179
@@ -273,6 +284,7 @@ func event(g,cmd):
 		"eve_lift":
 			ringing=false
 			off_hook=true
+			hang()
 			g.snd.fx("key",-20.,1.126)
 			hold(g,Vector3(.696,-.275,-1.126),Vector3(.733,.926,-1.938),39.1)
 		"eve_tv_on":
@@ -292,6 +304,7 @@ func event(g,cmd):
 			intrusion=false
 			lit=true
 			off_hook=false
+			hang()
 			broadcast(["县 有 线 台","恭 贺 新 春","初 四 见"])
 			g.snd.fx("knock",-19.,1.243)
 			free_view(g)
@@ -328,6 +341,11 @@ func recall(g,id):
 		var slot=g.scenario.anchor(g.timeline,"loose_window")
 		if slot>=0:g.timeline.insert(slot,"陈小满|我说的那间屋，窗花我可剪不来。过年还得上你家去。")
 
+func hang():
+	pieces.EveReceiver.visible=not off_hook
+	pieces.LongCord.visible=off_hook
+	pieces.ShortCord.visible=not off_hook
+
 func tick(g,dt):
 	elapsed+=dt
 	dusk=move_toward(dusk,1. if lit or intrusion else .0,dt*.516)
@@ -357,11 +375,10 @@ func tick(g,dt):
 			interval=5.291
 			g.snd.fx("ring",-14.,.867,TARGETS.nightline[0])
 	if lit and is_instance_valid(crackling):crackling.volume_db=move_toward(crackling.volume_db,-37.+opened*20.,dt*(73. if opening else 19.))
+	if g.ui.game==g.ui.home.story.spoon:return
 	var bell=.004 if ringing and interval>4.23 and g.bob else .0
 	pieces.EveReceiver.position=receiver+Vector3(.0,absf(sin(t*57.36))*bell,.0)
-	pieces.EveReceiver.visible=not off_hook
-	pieces.LongCord.visible=off_hook
-	pieces.ShortCord.visible=not off_hook
+	hang()
 	if opening:opened=move_toward(opened,1.,dt*(1.14 if g.bob else 5.))
 	pieces.EveEast.rotation.y=-1.862*smoothstep(.0,.754,opened)
 	pieces.EveWest.rotation.y=1.84*smoothstep(.136,1.,opened)

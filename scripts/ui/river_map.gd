@@ -1,0 +1,231 @@
+extends RefCounted
+# The route owns a separate set of regular bookmarks. Moving on this map
+# carries the latest memories forward. M retains its guest-preview semantics.
+const Route=preload("res://scripts/chapters/byway.gd")
+const Book=preload("res://scripts/bookmarks.gd")
+const Sketch=preload("res://scripts/ui/river_ink.gd")
+const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","longstreet","backhill","homebus"]
+const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","镇上","后山","回程"]
+const CLUE=[
+	"门口支着口热锅。推门之前，先跟妹妹在雪里玩一会儿。",
+	"窗户上的鱼，还缺一片尾巴。有人从很远的地方打来电话。",
+	"煤块的尖儿冒火星。爷爷说，站高一点就能看见。",
+	"七月，跟小满借了台摄像机。先去哪儿，过桥再说。",
+	"穿过牵牛花遮着的小门。两只桃罐头的盖儿都叫人拆了。",
+	"坐在长凳上，挑三秒给别人看。也可以谁都不给。",
+	"一头笼着豆腐的热气，一头有人在等妈妈下班。",
+	"记得是十月。爸爸的三轮一颠，小时候的事全跑出来了。",
+	"再去院里坐一小会儿。回县城的班车停在桥对面。"]
+const BUTTON=Rect2(1036.,632.,335.,83.)
+const AGAIN=Rect2(510.,719.,240.,65.)
+const OUT=Rect2(1151.,723.,254.,68.)
+const PAGE=Rect2(1041.,26.,357.,76.)
+var sketch=Sketch.new()
+var active=false
+var opened=false
+var tail=false
+var last=""
+var stand=-1
+var idx=0
+var story=Route.new()
+var letters=false
+var t=.0
+var swapped=false
+var memory={}
+var resume={}
+var pages=[]
+var shadow=""
+var stock=""
+
+static func parent(id):
+	return 1 if id in ["nightline","firelight"] else DAYS.find(id)
+
+func book_for(g):
+	return g.origin.saves if is_instance_valid(g.origin) and not g.ui.home.active else g.saves
+
+func visit(g,id):
+	if not active or id not in Route.ENTRIES:return
+	if not g.read.has("lane_visits"):g.read.lane_visits=[]
+	if id not in g.read.lane_visits:g.read.lane_visits.append(id)
+
+func collect(g):
+	pages.clear()
+	memory={}
+	resume={}
+	shadow=""
+	if active:
+		stock=g.saves.prefix
+		memory=g.read
+		last=g.phase
+		pages=g.saves.pages.duplicate()
+		for id in g.saves.written:
+			if not pages.any(func(page):return page.id==id):pages.append({"id":id})
+	else:
+		var saved=Book.new()
+		stock=g.saves.prefix+"bei_"
+		saved.prefix=stock
+		for id in Route.ENTRIES:
+			var brief=saved.read_page(id,true)
+			if brief:pages.append({"time":brief.time,"id":id})
+		pages.sort_custom(func(a,b):return a.time>b.time)
+		last=""
+		for page in pages:
+			var data=saved.read_page(page.id)
+			if data.is_empty():continue
+			resume=data
+			memory=data.read
+			last=data.id
+			if saved.recovered:shadow="从上一份书签接上"
+			break
+	stand=parent(last)
+	idx=maxi(0,stand)
+	if tail or (not active and memory.has("lane_round") and last=="homebus"):
+		idx=8
+		for i in DAYS.size():
+			if not DAYS[i] in memory.get("lane_visits",[]):
+				idx=i
+				break
+
+func open(g,after=false):
+	if opened:return
+	tail=after
+	opened=true
+	letters=after
+	collect(g)
+	swapped=false
+	t=.0
+	sketch.load_notes(memory)
+	g.ui.hint_time=.0
+	g.ui.journal.rustle()
+	g.get_tree().paused=true
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+
+func close(g):
+	opened=false
+	letters=false
+	memory={}
+	resume={}
+	sketch.clear()
+	g.ui.journal.rustle()
+	g.pause_game(false)
+
+func select(g,which):
+	which=posmod(which,DAYS.size())
+	if which==idx:return
+	idx=which
+	g.ui.journal.rustle()
+
+func step(dt):
+	t+=dt
+
+func input(g,ev,k,click):
+	if swapped:return
+	var p=Vector2(-100,-100)
+	if ev is InputEventMouse:p=sketch.fit(g.ui).affine_inverse()*ev.position
+	var back=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT
+	if k==KEY_F or click and PAGE.has_point(p):
+		letters=not letters
+		g.ui.journal.rustle()
+		return
+	if k in [KEY_ESCAPE,KEY_BACKSPACE,KEY_J] or back or click and OUT.has_point(p):
+		if letters:
+			letters=false
+			g.ui.journal.rustle()
+		elif tail or k==KEY_BACKSPACE and active and g.origin:
+			swapped=true
+			g.get_tree().paused=false
+			if g.origin:g.resume_preview.call_deferred()
+			else:g.get_tree().change_scene_to_file("res://scenes/main.tscn")
+		else:close(g)
+		return
+	if letters:
+		if k in [KEY_E,KEY_ENTER,KEY_SPACE] or click:
+			letters=false
+			g.ui.journal.rustle()
+		return
+	if (k==KEY_R or click and AGAIN.has_point(p)) and last!="":
+		use(g,stand)
+		return
+	if k in [KEY_W,KEY_A,KEY_LEFT,KEY_UP]:
+		select(g,idx-1)
+		return
+	if k in [KEY_S,KEY_D,KEY_RIGHT,KEY_DOWN,KEY_TAB]:
+		select(g,idx+1)
+		return
+	if k>=KEY_1 and k<=KEY_9:
+		select(g,k-KEY_1)
+		return
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
+		select(g,idx+(1 if ev.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1))
+		return
+	if k in [KEY_E,KEY_ENTER,KEY_SPACE] or click and BUTTON.has_point(p):
+		use(g,idx)
+		return
+	if click:
+		for i in DAYS.size():
+			if sketch.hit(i).has_point(p):
+				var again=idx==i
+				select(g,i)
+				if again or ev.double_click:use(g,idx)
+				return
+
+func use(g,which):
+	if which<0 or swapped:return
+	if active and not tail and which==stand:
+		close(g)
+		return
+	swapped=true
+	g.locked=true
+	var id=last if which==stand else DAYS[which]
+	if active:
+		resume=g.saves.snapshot(g)
+		if not tail:g.saves.write_data(g,resume)
+	travel.call_deferred(g,id)
+
+func travel(g,id):
+	var tree=g.get_tree()
+	var next=g.get_script().new()
+	next.preview_save=true
+	if active:
+		next.origin=g.origin
+		g.origin=null
+	elif not g.ui.title:next.origin=g
+	var back_to_play=next.origin==g
+	var was_present=tree.current_scene==g
+	g.score.hand_off(g,next.score)
+	if back_to_play:
+		opened=false
+		sketch.clear()
+	tree.root.remove_child(g)
+	tree.paused=false
+	tree.root.add_child(next)
+	if was_present:tree.current_scene=next
+	next.testing=g.testing
+	next.score.copy_preferences(g,next)
+	next.score.can_write=g.score.can_write
+	next.ui.home.active=true
+	next.ui.can_return=next.origin!=null
+	next.saves.prefix=stock
+	next.saves.pages=pages.duplicate()
+	next.ui.sleeve.attach(next.saves)
+	var july=id=="village" and "village" not in memory.get("lane_visits",[])
+	var data=resume.duplicate(true) if resume else next.saves.snapshot(next)
+	data.id=id
+	if july:
+		next.saves.restore_data(next,data,false,false)
+		next.north.july(next)
+		next.pending="village"
+		next.play_lines("summer_text")
+	else:
+		next.saves.restore_data(next,data)
+		next.saves.save(next)
+		var hint="J   回北巷    ·    这一趟单独记" if not next.origin else "J   换地方    ·    退格回正篇"
+		if shadow!="":hint=shadow+"    ·    "+hint
+		next.ui.tip(hint,5.5)
+	if back_to_play:
+		memory={}
+		resume={}
+	else:g.queue_free()
+
+func draw(u):
+	sketch.draw(u,self)

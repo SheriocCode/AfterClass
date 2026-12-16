@@ -125,6 +125,7 @@ if ($Captures -or $ReviewOnly) {
         hilltop='HILLTOP_PASS 12 places'
         garden='GARDEN_PASS 10 places'
         sundown='SUNDOWN_PASS 10 places'
+        byway='BYWAY_PASS true'
         snowcheck='SNOW_PASS 20 places'
         ticket_book='TICKET_BOOK_PASS'
         noon='NOON_PASS'
@@ -170,6 +171,7 @@ if ($Captures -or $ReviewOnly) {
     foreach ($check in $checks.GetEnumerator()) {
         $label = $check.Key
         $opt = $camera + @('7500','--script',"res://tests/$label.gd",'--','--photos')
+        if ($label -eq 'byway') { $opt += '--second' }
         Invoke-GodotCheck "view-$label" $opt @($check.Value) -Source
     }
     Invoke-GodotCheck 'meter' @('--disable-vsync','--max-fps','90','--quit-after','3400','--script','res://tests/continuity.gd','--','--sound-check') @('CONTINUITY_PASS') -Source
@@ -193,6 +195,8 @@ Invoke-GodotCheck 'coach-rules' ($head + @('50','--script','res://tests/station_
 Invoke-GodotCheck 'ticket-book' ($head + @('2100','--script','res://tests/ticket_book.gd','--','--west')) @('TICKET_BOOK_PASS') -Source
 Invoke-GodotCheck 'receiver' ($head + @('3100','--script','res://tests/receivers.gd','--','--west')) @('PEACH_PASS') -Source
 Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd','--','--west')) @('GARDEN_PASS 10 places') -Source
+Invoke-GodotCheck 'byway' ($head + @('4400','--script','res://tests/byway.gd','--','--west')) @('BYWAY_PASS false') -Source
+Invoke-GodotCheck 'kitchen' ($head + @('5000','--script','res://tests/kitchen.gd','--','--west')) @('KITCHEN_PASS') -Source
 Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 20 places') -Source
 Invoke-GodotCheck 'hilltop' ($head + @('3300','--script','res://tests/hilltop.gd','--','--west')) @('HILLTOP_PASS 12 places') -Source
 Invoke-GodotCheck 'longstreet' ($head + @('3200','--script','res://tests/town.gd','--','--west')) @('LONGSTREET_PASS 14 points') -Source

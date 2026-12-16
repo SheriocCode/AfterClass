@@ -1,6 +1,7 @@
 extends RefCounted
 # Can be checked before loading a single mesh. References come from the
 # same constant maps used by main. No handwritten duplicate dialogue list.
+const Valley=preload("res://scripts/ui/river_map.gd")
 const Scenario=preload("res://scripts/chapters/scenario.gd")
 const Book=Scenario.Book
 const Atlas=preload("res://scripts/chapters/atlas_data.gd")
@@ -73,6 +74,7 @@ func register_events():
 	cues_for("chapters/north_lane","event","north_")
 	cues_for("chapters/garden","event","patch_")
 	cues_for("chapters/sundown","event","husk_")
+	cues_for("chapters/byway","event","lane_")
 	cues_for("chapters/town_day","event","town_")
 	cues_for("chapters/field_day","event","field_")
 	cues_for("chapters/eve","event")
@@ -558,6 +560,63 @@ func rain_report(s):
 	outputs.append("| --- | --- |")
 	for i in Drip.LINE.size():outputs.append("| %s | %s |"%[Drip.LABELS[i],Drip.LINE[i][0].get_slice("|",1)])
 
+func check_lane(s):
+	# The stand-alone route can change the words or cut to July, but it
+	# cannot lose the July invitation, the courtyard, or the ride back.
+	require(Valley.DAYS.size()==Valley.TITLE.size() and Valley.DAYS.size()==Valley.CLUE.size() and Valley.DAYS.size()==Valley.Sketch.LOC.size(),"Unpaired North Lane map labels")
+	for i in Valley.DAYS.size():
+		var site=Valley.DAYS[i]
+		require(Valley.Route.ENTRIES.count(site)==1 and Valley.parent(site)==i,"Unmapped memory "+site)
+	for site in Valley.Route.ENTRIES:
+		require(s.points.has(site) and Book.PAGES.has(site) and Valley.parent(site)>=0,"Missing independent page "+site)
+	for site in Valley.Route.CHAPTER:
+		var name=Valley.Route.CHAPTER[site]
+		require(s.lines.has(site) and s.lines.has(name),"Missing family dialogue "+site+" / "+name)
+	for id in ["same_bus","at_work"]:
+		var rows=s.lines.get(id,[])
+		require(rows.count("!village_day")==1 and rows[-1]=="!north_tip" and "!north_september" not in rows,"July invitation bypasses the bridge in "+id)
+	for pair in [["summer_text","same_bus","at_work"],["lane_line","lane_ladle","lane_knock"]]:
+		var last=s.lines.get(pair[0],[])
+		require(not last.is_empty() and last.back() is Array and last.back().slice(2)==pair.slice(1),"Missing July or winter choice "+pair[0])
+	for item in [["lane_ladle","!lane_give","!eve_fire"],["lane_knock","!lane_wait","!lane_tap","!eve_fire"],["lane_supper","!lane_time","!july_day","!north_summer"],["homebus","!husk_board","!husk_window","!husk_roll","!north_september"],["lane_end","!lane_put"]]:
+		var steps=s.lines.get(item[0],[])
+		var prev=-1
+		for key in item.slice(1):
+			require(steps.count(key)==1 and steps.find(key)>prev,"Missing family action "+key+" at "+item[0])
+			prev=steps.find(key)
+	for id in ["lane_supper","lane_end","homebus"]:
+		var last=s.lines.get(id,[])
+		require(not last.is_empty() and last[-1]=={"lane_supper":"!north_summer","lane_end":"!lane_put","homebus":"!north_september"}[id],"Stray dialogue after a change of day in "+id)
+	for id in ["lane_ring","lane_line","lane_ladle","lane_knock","lane_open","lane_supper","lane_end"]:
+		for key in ["!eve_tv_on","!eve_dial","!north_eaves","!spring_day","!north_september"]:
+			require(key not in s.lines.get(id,[]),"Unexpected school cut in "+id)
+	var joins=Valley.Route.ENTRIES
+	for i in joins.size()-1:
+		if joins[i]!="yardmeal":require(s.next.get(joins[i])==joins[i+1],"Broken north lane path after "+joins[i])
+
+func lane_report(s):
+	outputs.append("")
+	outputs.append("## 回北巷")
+	outputs.append("")
+	outputs.append("按 J 打开[沿河的图](../scripts/ui/river_map.gd)。这一趟另存。词条和落脚点取自同一份图。每次换地方，已做的事和留下的物件随玩家一起走。")
+	outputs.append("")
+	outputs.append("| 键 | 地点 | 书签 | 图上写的 |")
+	outputs.append("| --- | --- | --- | --- |")
+	for i in Valley.DAYS.size():
+		var names=[]
+		for slot in Valley.Route.ENTRIES:
+			if Valley.parent(slot)==i:names.append(link(s.origins[slot],slot))
+		outputs.append("| %d | %s | %s | %s |"%[i+1,Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
+	outputs.append("")
+	outputs.append("除夕电话换成姑姑从宿舍打来。递给奶奶，暑假会收到一张照片。敲糖盘，间隔留在土电话里。只听姑姑敲，也有后文。人物在书签上的留念由[手绘地图](../scripts/ui/river_ink.gd)逐项读取。")
+	outputs.append("")
+	for id in Valley.Route.CHAPTER:
+		var variant=Valley.Route.CHAPTER[id]
+		outputs.append("- "+link(s.origins[id],id)+"　→　"+link(s.origins[variant],variant))
+	outputs.append("- 在 "+link(s.origins.homebus,"homebus")+" 把车窗推开或隔雾招手，再接 "+link(s.origins.lane_end,"lane_end")+"。正篇照旧回到九月。")
+	outputs.append("")
+	outputs.append("两种答复都会抵达河湾桥。七月二十六日先给奶奶打电话。跟爸爸去送货，会带着他画的路在二十九日回来。换日期时还要核对奶奶的电话、庙坡的馒头铺、摄像机日期、站牌和回程。")
+
 func check(s):
 	register_events()
 	check_graph(s)
@@ -570,6 +629,7 @@ func check(s):
 	check_fish(s)
 	check_lamp(s)
 	check_data(s)
+	check_lane(s)
 	return failures.is_empty()
 
 func link(path,id):
@@ -636,6 +696,7 @@ func build(s):
 	coach_report(s)
 	ticket_report()
 	flow_report(s)
+	lane_report(s)
 	outputs.append("")
 	outputs.append("## 走到哪里")
 	outputs.append("")
