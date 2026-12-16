@@ -101,6 +101,9 @@ Test-ReleaseFolder
 Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.gd') @('EIGHTHS_PASS 262144') -Source
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
+    # The photo walk sees Xiaoman off. Populate the other July bookmark on
+    # this checkout as well, before reloading the captured class photo.
+    Invoke-GodotCheck 'other-july' ($head + @('40000','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
     Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','CHAPTER lastglass / lastglass','STORY_OK reopen meet') -Source
     Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) (@('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200') + $restoreCheck) -Source
     $checks = [ordered]@{

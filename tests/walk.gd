@@ -168,7 +168,7 @@ func run(g):
 			if id=="book" and i in [0,1,4]: await shot(g,"page"+str(g.notebook.current))
 			if i==0 or (i==1 and id in ["book","return"]): await shot(g,id)
 			g.use()
-	await campaign(g,[["snowcut",2299.527,1.087],["nightline",2300.741,-.945],["firelight",2302.219,-.973],["exhibit",1.213,3.941],["stapler",1.224,-3.08],["take_watch",2601.82,-1.622],["watchdesk",3400.08,.537],["noontable",2601.82,-1.622],["village",1709.19,-5.354],["apricot",1709.517,-14.612],["hill",1714.763,-42.047],["dorm",712.,2.392],["stand",1248.655,3.73],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["blackrag",2100.067,-3.377],["rain_join",2101.854,-3.579],["eaves",3300.231,2.229],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79],["reopen",2598.248,-.961]])
+	await campaign(g,[["snowcut",2299.527,1.087],["nightline",2300.741,-.945],["firelight",2302.219,-.973],["exhibit",1.213,3.941],["stapler",1.224,-3.08],["take_watch",2601.82,-1.622],["watchdesk",3400.08,.537],["noontable",2601.82,-1.622],["village",1709.19,-5.354],["apricot",1709.517,-14.612],["hill",1714.763,-42.047],["dorm",712.,2.392],["stand",1248.655,3.73],["bags",580.,-9.11],["swipe",579.423,9.324],["walkout",579.42,9.361],["camera",103.47,3.43],["goodbye",102.09,.71],["blackrag",2100.067,-3.377],["rain_join",2101.854,-3.579],["eaves",3300.231,2.229],["sendoff",3603.026,-1.741],["lastdesk",147.54,-1.08],["lastglass",146.47,1.79],["reopen",2598.248,-.961]])
 	assert(g.ui.final and g.truth and g.phase=="reopen")
 	assert(g.read.get("rain_reply")=="meet")
 	print("STORY_OK ",g.phase," ",g.read.rain_reply)
@@ -190,6 +190,26 @@ func playground(g):
 	await campaign(g,[["answer",306.661,-7.414]])
 func paper_and_cap(g):
 	var v=g.ui.game
+	if v==g.magazine.game:
+		await shot(g,"cat_begin")
+		for i in 12:
+			if v.rules.prize()>=0:break
+			v.input(g,null,KEY_H,false)
+			v.input(g,null,KEY_SPACE,false)
+			for j in 540:
+				if v.writing<0 and (v.rules.prize()>=0 or not v.rules.turn):break
+				await g.get_tree().physics_frame
+		assert(v.rules.prize()>=0)
+		await shot(g,"cat_signed")
+		v.input(g,null,KEY_E,false)
+		return
+	if v==g.station:
+		for i in 140:
+			if not g.ui.game:break
+			if i==36:await shot(g,"driving_away")
+			await g.get_tree().physics_frame
+		assert(not g.ui.game)
+		return
 	if v==g.drizzle.game:
 		v.input(g,null,KEY_E,false)
 		for frame in 1422:
@@ -262,7 +282,7 @@ func paper_and_cap(g):
 		await shot(g,"loop_sheet")
 		v.input(g,null,KEY_E,false)
 		await shot(g,"cleared")
-	elif v.mode=="knock":
+	elif v==g.night and v.mode=="knock":
 		v.input(g,null,KEY_E,false)
 		await shot(g,"calling")
 		v.input(g,null,KEY_E,false)
