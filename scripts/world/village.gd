@@ -289,7 +289,7 @@ func enter(g,id):
 	g.girl.following=true
 	before=[g.eye.far,g.room.env.fog_light_energy,g.room.env.fog_sun_scatter]
 	g.eye.far=491.
-	g.ui.date_card="七    北巷    ·    2001 年 7 月 26 日"
+	g.ui.date_card="七    北巷    ·    2001 年 7 月 %d 日"%(29 if g.read.has("north_shift") else 26)
 	g.ui.date_time=4.17
 	g.ui.band=""
 	g.ui.journal_tip=0.

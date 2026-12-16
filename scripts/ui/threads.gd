@@ -98,8 +98,8 @@ static func forks(key,r):
 		"roll":
 			if r.has("seat_for"):return ["把椅子挪进第七排。","留在门外。"] if r.seat_for=="row" else ["把椅子留在门外。","搬进第七排。"]
 		"exhibit":
-			if r.has("north_shift"):return ["留下来帮爸爸。","赶上那趟班车。"]
-			if r.has("north_fare"):return ["一起去奶奶家。","替爸爸送货。"]
+			if r.has("north_shift"):return ["礼拜天再去。" if r.has("north_fare") else "留下来帮爸爸。","当天就动身。"]
+			if r.has("north_fare"):return ["当天就动身。","送完货，礼拜天去。"]
 		"apricot","hill":
 			if r.has("north_cut"):return ["留给我们俩。","给班里也看看。"] if r.north_alone else ["给班里看了。","留在我们这儿。"]
 		"bags","walkout":

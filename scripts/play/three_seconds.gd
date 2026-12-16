@@ -41,7 +41,7 @@ static func valid(data):
 	for field in ["north_fish","north_pods","north_water","north_custom"]:
 		var count=data.get(field,0)
 		if not count is int or count<0 or count>63:return false
-	for field in ["north_bow","north_duet","north_paws","north_muted","north_alone","north_fare","north_shadow","north_secret"]:
+	for field in ["north_bow","north_duet","north_paws","north_muted","north_alone","north_fare","north_shift","north_shadow","north_secret"]:
 		if not data.get(field,false) is bool:return false
 	var pick=data.get("north_cut","")
 	if pick!="" and not pick in SUBJECTS:return false

@@ -36,7 +36,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -1272,8 +1272,11 @@ func run(game):
 	await walk(1.224,-3.08)
 	await interact("stapler")
 	await market_day()
-	if not second:await summer()
-	else:assert(g.read.has("north_shift") and not g.read.has("north_fare"))
+	assert(g.read.has("north_shift")==second and g.read.has("north_fare"))
+	assert(("29 日" if second else "26 日") in g.ui.date_card)
+	await summer()
+	assert(g.read.has("north_remind")!=second)
+	print("SAME_BRIDGE_PASS ",29 if second else 26)
 	assert(g.read.has("byline")==(not second))
 	assert(g.ui.history.any(func(row):return row[1].contains("全压成饼" if second else "签字得签我的")))
 	assert(g.dorm.running and g.phase=="dorm")
@@ -1398,7 +1401,8 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
-	var total=((15 if held else 14) if second else 16)+extra*(1 if second else 2)
+	# Both dates end at the shrine. The question on the bench is common.
+	var total=15+int(not second or held)+extra*(1 if second else 2)
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

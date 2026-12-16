@@ -90,7 +90,7 @@ const EXITS={
 	"ray":["blink"],"seatglass":["stop"],
 	"downhill":["palace"],"uphill":["snack","dub"],
 	"receipt":["return"],"rewind":["receipt"],
-	"noontable":["village","dorm","watchdesk"],
+	"noontable":["village","watchdesk"],
 	"raincheck":["lastdesk","eaves"],"rain_join":["eaves"],"rain_home":["lastdesk"],
 	"eaves":["sendoff","mailbox"],"sendoff":["lastdesk"],
 	"take_watch":["watchdesk"],"clock_door":["noontable"],"watchdesk":["noontable"]}
