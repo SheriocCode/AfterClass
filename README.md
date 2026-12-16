@@ -61,6 +61,7 @@
 | 想查什么 | 入口 |
 | --- | --- |
 | 十章怎样连起来，谁想要什么，哪些选择有回声 | [全篇设计](docs/全篇设计.md) · [章节与书签索引](docs/章节索引.md) · [场次与分歧](docs/场次与分歧.md) |
+| 两个结局里，哪几句话变了 | 运行 `tools/release.ps1 -ReadThroughOnly`，打开 `build/AfterClass-v0.7.0-Readthrough.html`。见[离线校读](docs/开发与发布.md#对着两份剧本校读) |
 | 纸条、小游戏的前置动作、后续影响和测试 | [玩法与回响](docs/玩法与回响.md) · [纸条原稿](scripts/chapters/paper_trail.gd) |
 | 县城生活、家庭与学校的资料来源 | [取材手记](docs/取材手记.md) |
 | 场景源工程在哪里，改完怎样导出 | [资源目录](docs/资源目录.md) · [Blender 制作](tools/blender/README.md) |

@@ -143,10 +143,16 @@ func focus(g,dt):
 		mode=ROAD
 		move(g,.0)
 		return
-	for i in 3:
-		slots[i]=g.eye.unproject_position(yard.parts["Pan"+str(i)].global_position+Vector3.UP*(Yard.HEIGHT[i]-.219))
+	targets(g)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	phrase(false)
+
+# The user may change window size or toggle fullscreen mid-phrase.
+# Use the same world anchors for the labels, click areas and ripples.
+func targets(g):
+	for i in 3:
+		var p=yard.parts["Pan"+str(i)].global_position+Vector3.UP*(Yard.HEIGHT[i]-.207)
+		slots[i]=g.eye.unproject_position(p)
 
 func phrase(ours):
 	mode=ECHO if ours else LISTEN
@@ -190,6 +196,7 @@ func beat_step(g,dt):
 
 func step(g,dt):
 	pulse=maxf(.0,pulse-dt)
+	if pointer():targets(g)
 	match mode:
 		ROAD:move(g,dt)
 		TURN,BACK:focus(g,dt)
@@ -243,9 +250,11 @@ func input(g,ev,k,click):
 		return
 	if not pointer():return
 	if ev is InputEventMouse:
+		targets(g)
 		hover=-1
 		for i in 3:
-			if slots[i].distance_to(ev.position)<g.ui.size.y*.144:hover=i
+			var label=slots[i]-Vector2(.0,g.ui.size.y*.153+9.)
+			if slots[i].distance_to(ev.position)<g.ui.size.y*.157 or label.distance_to(ev.position)<32.:hover=i
 		if click and hover!=-1:
 			tap(g,hover)
 			return

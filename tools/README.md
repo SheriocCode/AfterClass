@@ -11,6 +11,7 @@
 | [图标](fare_icon.gd) 与 [镜头拼版](contact_print.gd) | 前者输出应用程序图标，后者只供测试。拼版不进入游戏 |
 | [清单](manifest.gd) 和 [资源检查](asset_index.gd) | 校验实际安装的资源、外部依赖、重复和漏项。对 GLB 的检查直接读取头部和三角面，不改源文件 |
 | [课间纸条与玩家说明](activity_index.gd)、[通用说明底稿](../docs/编写/试玩说明底稿.txt) | 从游戏内纸条生成[玩法与回响](../docs/玩法与回响.md)和随包说明，关联所在章节、脚本和测试 |
+| [校读数据](readthrough.gd) 和 [阅读版式](reading.html) | 从四次完整自动试玩提取玩家说过和听过的话、选择和书签。浏览器单文件留在 build，行号通过逐字匹配获得。参见[离线校读](../docs/开发与发布.md#对着两份剧本校读) |
 | [人物预览](actor_review.gd) | [启动器](../Preview-Xiaoman.cmd)和[取景测试](../tests/portraits.gd)共用，和游戏正式入口分开 |
 | [章节检查](story_index.gd)、[场次与分歧](plot_index.gd)、[构建](release.ps1) | 详见[开发与发布](../docs/开发与发布.md) |
 

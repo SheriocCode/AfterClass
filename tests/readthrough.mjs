@@ -1,0 +1,107 @@
+// Optional browser regression for the local editorial file. No server,
+// npm packages, personal profile, remote data or open browser required.
+import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath,pathToFileURL} from 'node:url'
+import {resolve} from 'node:path'
+import assert from 'node:assert/strict'
+
+const root = fileURLToPath(new URL('../',import.meta.url))
+const version = readFileSync(resolve(root,'project.godot'),'utf8').match(/^config\/version="([\d.]+)"/m)[1]
+const desk = readFileSync(resolve(root,'build','AfterClass-v'+version+'-Readthrough.html'),'utf8')
+const browser = [
+  process.env.AFTERCLASS_TEST_BROWSER,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/chromium', '/usr/bin/google-chrome'
+].find(p=>p && existsSync(p))
+assert.ok(browser,'Set AFTERCLASS_TEST_BROWSER to a local Chromium executable')
+const local = resolve(root,'.test')
+mkdirSync(local,{recursive:true})
+const page = resolve(local,'check-script-table.html')
+const mark = '<pre id="check-done">'
+function exercise(){
+ const result=document.createElement('pre')
+ result.id='check-done'
+ const ok=(valid,label)=>{if(!valid)throw Error(label)}
+ const click=id=>document.getElementById(id).click()
+ const type=(id,value)=>{
+   const node=document.getElementById(id)
+   node.value=value
+   node.dispatchEvent(new Event(node.tagName==='INPUT'?'input':'change'))
+ }
+ try{
+  ok(seq.length>0&&runs.length===4,'no content')
+  const desktop=document.documentElement
+  const fits=()=>desktop.scrollWidth<=innerWidth+1&&$('scroll').scrollWidth<=$('scroll').clientWidth+1
+  ok(fits(),'first layout')
+  ok(document.querySelectorAll('button.ch').length===chapters.length,'chapters')
+  const group=runs.map(r=>r.title)
+  ok(group.every((x,n)=>group.indexOf(x)===n),'ends')
+  for(let i=0;i<4;i++){
+   const unused=seq.flatMap(s=>get(i,s.id)).map(v=>v[2]).sort((x,y)=>x-y)
+   ok(unused.length===runs[i].length&&unused.every((n,j)=>j+1===n),'lost utterance')
+   for(let j=i+1;j<4;j++){
+    for(const s of seq){
+     const l=get(i,s.id),r=get(j,s.id), pairs=compare(l,r)
+     ok(pairs.filter(t=>t[0]).every((p,k)=>p[0]===l[k])&&pairs.filter(t=>t[0]).length===l.length,'left diff order')
+     ok(pairs.filter(t=>t[1]).every((p,k)=>p[1]===r[k])&&pairs.filter(t=>t[1]).length===r.length,'right diff order')
+     ok(pairs.every(([x,y,d])=>d||same(x,y)),'false match')
+    }
+   }
+  }
+  type('a','1')
+  type('b','3')
+  openPage(locate('eaves'))
+  click('compare')
+  ok(!document.querySelector('#grid .pair:not(.diff)')&&$('grid').textContent.includes('车站'),'diff filter')
+  click('reply')
+  ok(document.querySelectorAll('#grid .pick').length===2&&$('grid').textContent.includes('寄给你'),'choices')
+  document.querySelector('button.cell').click()
+  ok($('detail').open&&$('text').textContent.includes('车站'),'receipt')
+  click('close')
+  click('switch')
+  ok(a===3&&b===1,'switch')
+  click('full')
+  type('actor','赵小满')
+  ok(current.length>0&&Array.from(document.querySelectorAll('#grid .pair')).every(p=>p.textContent.includes('赵小满')),'character')
+  type('q','空相框')
+  ok($('grid').textContent.includes('空相框')&&document.querySelector('.hit'),'cross-route search')
+  document.querySelector('.hit').click()
+  ok(document.querySelector('.cell.focus')?.textContent.includes('空相框'),'context')
+  document.querySelector('.focus').click()
+  ok($('text').textContent.includes('rain_walk.gd:'),'source match')
+  click('close')
+  type('q','<script language=demo>')
+  ok(!document.querySelector('#subject script')&&!document.querySelector('.hit'),'untrusted query')
+  type('q','')
+  click('routes')
+  ok($('detail').open&&document.querySelectorAll('details').length===4,'route data')
+  click('close')
+  for(let i=0;i<seq.length;i++){
+    openPage(i)
+    ok(fits(),'layout '+innerWidth+' '+seq[i].id)
+    ok($('stage').textContent===seq[i].id&&$('subject').textContent===seq[i].name,'page title')
+    ok(document.querySelector('.jump.on'),'no active entry')
+  }
+  ok($('next').disabled,'end')
+  click('before')
+  ok(idx===seq.length-2,'prev')
+  click('next')
+  click('forward')
+  ok(differences[idx],'jump')
+  result.textContent='DESK_PASS '+seq.length+' scenes, 6 comparisons, '+data.count+' lines, viewport '+innerWidth
+ }catch(e){result.textContent='DESK_FAIL '+String(e)}
+ document.body.replaceChildren(result)
+}
+writeFileSync(page, desk.replace('</body>','<script>('+exercise.toString()+')()<\/script></body>'))
+for(const size of ['1440,900','1024,740','620,810']){
+ const check=spawnSync(browser,['--headless','--no-first-run','--no-default-browser-check',
+   '--disable-sync','--disable-extensions','--disable-gpu','--disable-background-networking',
+   '--user-data-dir='+resolve(local,'desk-test-profile'),'--window-size='+size,'--dump-dom',pathToFileURL(page).href],
+   {cwd:local,encoding:'utf8',windowsHide:true,maxBuffer:5242880,timeout:45000})
+ assert.equal(check.status,0,String(check.error||check.stderr).slice(-512))
+ const value=(check.stdout.split(mark)[1]||'').split('</pre>')[0]
+ assert.match(value,/^DESK_PASS /,value||'Check did not run')
+ console.log(value)
+}

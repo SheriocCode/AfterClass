@@ -247,6 +247,18 @@ func test():
 		for size in [Vector2i(1024,768),Vector2i(1920,816),Vector2i(1280,720)]:
 			root.size=size
 			await frames(7)
+			for i in 3:
+				var place=g.eye.unproject_position(day.yard.parts["Pan"+str(i)].global_position+Vector3.UP*(day.yard.HEIGHT[i]-.167))
+				assert(place.distance_to(table.slots[i])<u.size.y*.043)
+				mouse(place)
+				mouse(place,false)
+				assert(table.notes==[i])
+				tap(KEY_Z)
+				var label=table.slots[i]-Vector2(.0,u.size.y*.153+9.)
+				mouse(label)
+				mouse(label,false)
+				assert(table.notes==[i])
+				tap(KEY_Z)
 			await snap("porch"+str(size.x))
 	tap(KEY_1)
 	tap(KEY_Z)

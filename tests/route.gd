@@ -6,6 +6,42 @@ var second
 var choices=0
 var first_marks=0
 
+# The script desk compares actual caption history in QA, never a player's
+# saves. Use history offsets as receipts, since an option can end an event.
+var proof=false
+var page_start=0
+var rows=[]
+var picked={}
+var phase=""
+var next_id=""
+
+func record_words():
+	if not proof:return
+	while page_start<g.ui.history.size():
+		var row=g.ui.history[page_start]
+		var id=g.phase if phase=="" else phase
+		var record=[id,next_id,row[0],row[1]]
+		if picked.has(page_start):
+			var options=picked[page_start]
+			assert(options.size()==2 and row[1] in options)
+			record.append(options)
+		rows.append(record)
+		page_start+=1
+	if phase!=g.phase:next_id=""
+	phase=g.phase
+
+func read_back():
+	if not proof:return
+	tree.physics_frame.disconnect(record_words)
+	record_words()
+	assert(picked.size()==choices and rows.size()==g.ui.history.size())
+	var flags={}
+	for id in ["seat_for","watch_time","noon_voice","lab_copy","rain_reply","slate_keep","rain_beats","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
+		if g.read.has(id):flags[id]=g.read[id]
+	for i in range(0,rows.size(),16):
+		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
+	print("READ_END ",JSON.stringify({"title":g.ui.epilogue,"heard":g.heard,"truth":g.truth,"flags":flags,"length":rows.size(),"choices":choices,"pages":g.saves.written}))
+
 func key(code,on=true):
 	var e=InputEventKey.new()
 	e.keycode=code
@@ -716,6 +752,8 @@ func interact(id):
 	if g.active!=id:
 		fail([id,g.active])
 		return
+	record_words()
+	if proof:next_id=id
 	print("INTERACT ",id," at ",g.player.position)
 	tap(KEY_E)
 	for count in 60:
@@ -810,6 +848,7 @@ func interact(id):
 		if g.ui.final or g.ui.caption=="": return
 		if g.ui.options.size()>0:
 			assert(g.ui.options.size()==2)
+			if proof:picked[g.ui.history.size()]=g.ui.options.duplicate()
 			if choices==1:
 				var mouse=InputEventMouseButton.new()
 				mouse.pressed=true
@@ -846,6 +885,8 @@ func pass_the_note():
 func run(game):
 	g=game
 	tree=g.get_tree()
+	proof="--read-through" in OS.get_cmdline_user_args()
+	if proof:tree.physics_frame.connect(record_words)
 	second="--second" in OS.get_cmdline_user_args()
 	await tree.process_frame
 	tap(KEY_E)
@@ -1194,5 +1235,6 @@ func run(game):
 	var ending_slots={"正好":"笔管","上坡":"坡底","挂历纸":"挂历","后座":"没骑出去"}
 	assert(g.ui.stack.PAIR.has(g.ui.epilogue) and ending_slots.has(g.ui.epilogue))
 	assert(g.ui.history.any(func(l):return l[1].contains(ending_slots[g.ui.epilogue])))
+	read_back()
 	print("ROUTE_PASS choices=",choices," truth=",g.truth," heard=",g.heard," epilogue=",g.ui.epilogue)
 	await g.shutdown()

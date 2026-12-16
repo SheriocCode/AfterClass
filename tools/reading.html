@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>放学以后　剧本校读</title>
+<style>
+:root{--ink:#1b3635;--ink2:#40605e;--teal:#285c5a;--teald:#143c3c;--paper:#f6f3e7;--red:#9c402f;--line:#bbbfac;--pale:#fffaf0;--gold:#ffd08f;--serif:"Songti SC","STSong",SimSun,"Noto Serif CJK SC",serif;--hand:KaiTi,"Kaiti SC",STKaiti,FangSong,var(--serif);--sans:"Microsoft Yahei UI","Microsoft Yahei",system-ui,sans-serif;--mono:Consolas,monospace}
+*{box-sizing:border-box}body,button,select,input{font:15px/1.6 var(--sans);color:var(--ink)}
+body{margin:0;display:grid;grid-template-columns:clamp(230px,19vw,302px) minmax(0,1fr);background:var(--paper);height:100vh;height:100dvh;overflow:hidden}
+button,select{cursor:pointer;border:0;background:none;padding:0}button:hover,summary:hover{color:var(--red)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #ac523c;outline-offset:4px}
+button:disabled{cursor:default;opacity:.32}button:disabled:hover{color:inherit}
+h1,h2,h3,p{margin:0}button,select,input{border-radius:0}::selection{background:#f8d6a6;color:#3e2721}
+nav{background:var(--teald);color:#e3ebd8;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+nav button{color:inherit}nav button:focus-visible{outline-color:#ffca92}nav button:hover{color:white}
+#brand{padding:30px 25px 14px;color:#f8edce;position:relative}
+#brand b{display:inline-block;font:36px var(--hand);letter-spacing:.04em;transform:rotate(-3deg)}
+#brand span{font:14px/1.2 var(--serif);letter-spacing:.34em;margin:12px 0 11px;display:block;color:#eed2a0}
+#brand small{font:12px var(--mono);opacity:.78;letter-spacing:.06em}
+#brand svg{display:block;width:100%;height:auto;color:#98b6a6;margin-top:5px}
+#book{overflow:auto;flex:auto;min-height:0;padding:0 0 25px;scrollbar-width:thin;scrollbar-color:#66847a transparent}
+nav hr{border:0;border-top:1px solid #ffffff35;margin:0 22px 11px}
+.ch{width:100%;display:flex;align-items:center;text-align:left;position:relative;padding:8px 20px 8px 28px;line-height:1.42}
+.ch b{font:16px var(--hand);width:34px;color:#b6c9b6}.ch strong{font:18px/1.36 var(--serif);font-weight:600;flex:auto}.ch em{color:#adc3b8;font:12px var(--mono)}
+.ch.on{color:var(--gold)}.ch.on b,.ch.on em{color:inherit}.ch.on:before,.jump.on:before{content:'';position:absolute;width:11px;height:7px;left:9px;top:calc(50% - 4px);background:currentColor;clip-path:polygon(1% 0,100% 38%,19% 100%,32% 57%);transform:rotate(-8deg)}
+.sub{padding:3px 11px 11px 22px}.jump{width:100%;text-align:left;position:relative;display:block;font:14px/1.5 var(--sans);padding:5px 12px 5px 39px;color:#b6cec0}
+.jump.on{color:#fff3ce;background:#96ae9e26}.jump.on:before{left:20px;width:9px}
+.jump i{position:absolute;top:50%;right:5px;background:#d7a474;width:4px;height:4px;border-radius:50%}
+#navfoot{padding:12px 20px;font:13px/1.7 var(--sans);border-top:1px solid #b1ceaf33;color:#c5d7c7;display:flex;justify-content:space-between;align-items:center}
+#navfoot button{text-decoration:underline;text-underline-offset:5px}
+main{min-width:0;min-height:0;background:linear-gradient(90deg,#c6c2af42 0px,transparent 19px),#f6f3e7;display:flex;flex-direction:column}
+#desk{padding:27px clamp(23px,3.55vw,74px) 0}
+#tray,#grid,#foot,#heading,#controls,.tools,.pager,.filters,.lanes,.more,.badge,.controls{display:flex;align-items:center;gap:16px}
+#tray,#foot,#heading,#controls{justify-content:space-between}
+.tools{gap:21px;color:var(--ink2);font-size:13px}#count{font:15px/1.35 var(--hand);letter-spacing:.05em}
+#find{display:flex;align-items:center;gap:12px;border-bottom:1px solid #6e8277;padding:4px 2px 6px;width:clamp(260px,25vw,487px)}
+#find input{width:100%;padding:0;background:none;outline:none;border:none;color:var(--ink)}#find:focus-within{border-color:var(--red);box-shadow:0 1px var(--red)}
+#find input::placeholder{color:#64756b}#find svg{width:18px;height:18px;flex:none}
+kbd{font:13px/1.2 var(--mono);color:#63786d}
+#heading{margin:25px 0 19px;align-items:flex-end}#heading h2{font:600 clamp(24px,2.25vw,40px)/1.3 var(--serif);letter-spacing:.04em;color:var(--ink)}
+.eyebrow{font:16px var(--hand);color:var(--red);margin:0 0 7px;letter-spacing:.14em}#where{font:15px var(--hand);color:#555f57;margin:7px 0 0;letter-spacing:.045em}
+.pager button{line-height:30px;font-size:14px;white-space:nowrap}.pager>span{font:14px var(--mono);color:var(--ink2)}
+#controls{border-top:2px solid var(--ink);min-height:49px;flex-wrap:wrap;row-gap:2px}
+.filters{gap:19px;font-size:14px}.filters button,select,#routebutton,.tools button{font-size:14px}select{max-width:158px;background:transparent;padding:5px 2px}
+.filters button{position:relative;padding:10px 0}.filters button.on,.filters button[aria-pressed=true]{color:var(--red)}
+.filters button.on:after,.filters button[aria-pressed=true]:after{content:'';position:absolute;left:-2%;bottom:4px;height:2px;background:var(--red);width:101%;transform:rotate(-1deg)}
+.lanes{position:relative;align-items:stretch;gap:0;background:#eeeddf;border:solid var(--line);border-width:1px 0}
+.badge{flex:1 1 50%;gap:16px;padding:11px 19px;min-width:0}
+.badge+.badge{border-left:1px solid var(--line);padding-left:30px}
+.badge>span{font:18px var(--hand);color:var(--red)}
+.badge select{font:bold 20px/1.3 var(--serif);padding:2px 7px 3px 1px}
+.badge p{font:13px/1.58 var(--sans);color:var(--ink2)}
+.badge .num{margin-left:auto;font:13px var(--mono);color:var(--ink2);white-space:nowrap}
+#switch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#eeeddf;font:22px var(--serif);width:32px;height:31px}
+#scroll{flex:1;min-height:0;overflow:auto;padding:0 clamp(23px,3.55vw,74px) 22px;scrollbar-color:#a7afa2 transparent;outline:none}
+#grid{display:block}#sheet{max-width:1760px;width:100%;margin:0 auto}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid #adb5a353;position:relative}
+.cell{display:grid;grid-template-columns:34px minmax(51px,15.7%) minmax(0,1fr);gap:10px;align-content:center;padding:13px 19px 13px 18px;width:100%;text-align:left;font:18px/1.72 var(--serif);position:relative;color:#20302d;letter-spacing:.011em}
+.cell+.cell{box-shadow:inset 1px 0 #b5bbaa;padding-left:18px}
+.cell .idx{font:12px/31px var(--mono);color:#6d776f;letter-spacing:-.03em;text-align:right}
+.cell .who{font:16px/31px var(--hand);color:var(--teal);overflow-wrap:anywhere;letter-spacing:0}
+.cell .words{overflow-wrap:anywhere}.cell .pick{font:12px/1.8 var(--sans);color:var(--red);display:block}
+.pair.chosen .words{color:var(--red);font-weight:600}.diff .cell:not(.empty){background:#ffe4c454}
+.diff .cell:nth-child(2):not(.empty){background:#d6e6df72}
+.cell:hover,.pair.diff button.cell:hover,.cell:focus-visible{background:#fce4bb9c;outline:1px dashed #a67652;outline-offset:-3px}
+.cell:hover .idx,.cell:focus .idx{color:var(--red)}
+.pair .empty{background:repeating-linear-gradient(-40deg,#d7d5c71a,#d7d5c71a 3px,transparent 3px,transparent 9px)}
+.low{font:14px/2 var(--sans);color:#5d6c62;text-align:center;padding:16px 10px}
+#foot{min-height:44px;gap:9px;border-top:1px solid var(--line);padding:9px clamp(23px,3.55vw,74px);font-size:13px;color:#495b52}
+#foot code,code{font:13px var(--mono);color:#375558;user-select:all;overflow-wrap:anywhere}
+#foot button{font-size:13px}
+#foot>div{display:flex;align-items:center;gap:14px}
+#foot .keys{margin-left:auto}
+#meta{padding:17px 0 4px;margin-top:10px;border-top:1px dashed var(--line);font:14px/1.8 var(--sans);color:#475e57}
+#meta p{margin:3px 0 9px}#meta b{color:var(--red);font-weight:400;padding-right:14px}
+#meta button,.mark{font-size:14px;color:var(--teal);border-bottom:1px solid #98a694;line-height:1.5;margin-right:12px}
+#meta button:hover{color:var(--red)}[hidden]{display:none!important}
+dialog{max-width:660px;width:90vw;max-height:86vh;overflow:auto;background:#f9f6e8;color:var(--ink);border:0;padding:26px 35px 35px;box-shadow:0 23px 80px #112f3030}
+dialog::backdrop{background:#1029298c}
+dialog h3{font:600 25px/1.4 var(--serif);margin:0 0 18px;padding-bottom:10px;border-bottom:2px solid var(--teal)}
+dialog .close{float:right;padding-left:16px;font:15px var(--sans);color:var(--red)}
+dialog p{margin:10px 0;font:16px/1.79 var(--serif)}
+dialog p.k{font:14px/1.65 var(--sans);color:var(--ink2)}dialog code{display:block;line-height:1.76;padding:1px 0}
+#excerpt{font:20px/1.86 var(--serif);color:var(--ink);padding:7px 0}
+dialog section{margin-top:14px;padding:13px 0 0;border-top:1px dashed #b8b9a7}
+.hit{display:block;text-align:left;width:100%;padding:14px 12px;border-bottom:1px solid #bcc0ac99;font:18px/1.62 var(--serif)}
+.hit small{display:block;font:13px/1.63 var(--sans);margin-bottom:3px;color:var(--teal)}
+.hit:hover{background:#ebe9d8}.hit mark{padding:1px;background:#f3c994;color:inherit}
+#grid .focus{outline:2px solid var(--red);outline-offset:-3px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px 7px;text-align:left;border-bottom:1px solid var(--line)}
+.footnote{font:14px/1.72 var(--sans);color:#536153}
+@media(max-height:820px){#brand{padding-top:15px;padding-bottom:5px}#brand svg{display:none}#brand span{display:inline-block;margin:4px 7px 9px 2px;font-size:13px}#brand b{display:block;margin-bottom:7px;font-size:32px}#desk{padding-top:13px}#heading{margin:12px 0}#navfoot{padding:8px 18px}.ch{padding-top:8px;padding-bottom:8px}}
+@media(max-width:1250px){.badge{padding:10px;gap:8px}.badge p{font-size:12px}.badge .num,#foot .keys{display:none}.badge select{font-size:18px}.cell{grid-template-columns:25px minmax(46px,17%) minmax(0,1fr);gap:9px;font-size:17px;padding:11px}.cell+.cell{padding-left:11px}.cell .who{font-size:15px;line-height:29px}#count{font-size:14px}.tools,.filters{gap:13px}}
+@media(max-width:1020px){body{grid-template-columns:192px minmax(0,1fr)}#brand b{font-size:28px}#brand svg,.badge>span,.tools #count,#navfoot span,.cell .idx,#foot .keys{display:none}#brand{padding:20px 14px 9px}.jump{padding-left:20px}.jump.on:before{left:3px}.ch{padding-left:22px}.ch strong{font-size:16px}.ch b{width:26px}.ch.on:before{left:6px}.cell{grid-template-columns:minmax(38px,20%) 1fr;padding:10px 6px}.cell+.cell{padding-left:6px}.tools{margin-right:auto}#find{width:222px}#foot{flex-wrap:wrap;gap:3px}#foot code{display:none}.pager{gap:8px}.pager span{display:none}.filters{gap:9px}#controls{gap:8px}.badge{flex-wrap:wrap}.badge p{width:100%}}
+@media(max-width:760px){body{display:flex;flex-direction:column}nav{flex:none;max-height:32vh}#brand{display:flex;align-items:center;gap:12px;padding:8px 16px 2px}#brand b{font-size:22px}#brand span,#brand small{display:inline;margin:0;font-size:12px}#book{display:flex;overflow-x:auto;flex:0 0 auto;padding:0 9px 7px}.ch{width:auto;white-space:nowrap;padding:6px 9px}.ch strong{font-size:14px}.ch b,.ch em,.ch.on:before,.sub,#navfoot,nav hr{display:none}main{flex:1}#desk{padding:9px 12px 0}#scroll{padding:0 12px 12px}.tools button,#find input,#controls *{font-size:13px}#find{width:56%;gap:8px}#where,.eyebrow{font-size:13px;margin:0}#heading h2{font-size:21px}#heading{margin-top:10px}#foot{padding:7px 12px}#controls{min-height:35px;gap:2px}.filters{gap:12px}#actor{max-width:98px}.pager{gap:8px}.pager button{font-size:13px}#sheet .cell{display:block;padding:7px 8px;font-size:16px;line-height:1.68}.cell .who{display:block;font-size:13px;line-height:1.5}.badge{padding:7px;gap:2px}.badge+.badge{padding-left:18px}.badge select{font-size:16px}.badge p{font-size:11px}dialog{padding:20px}#foot .keys{display:none}}
+@media print{nav,.tools,#controls,#find,#foot,.pager,#switch,#meta button{display:none}body,main,#scroll{display:block;height:auto;overflow:visible;background:white}#desk,#scroll{padding:0}.pair{break-inside:avoid}.cell{font-size:13px;line-height:1.72}.cell .who{font-size:13px;line-height:1.72}.badge p{color:black}}
+</style>
+</head>
+<body>
+<nav aria-label="章回">
+<div id="brand"><b>放学以后</b><span>剧本校读</span><small id="ver"></small>
+<svg viewBox="0 0 226 64" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+<g transform="rotate(-1 110 34)">
+<path d="M1 56Q114 54 225 55M5 59l38-1m111 1h56M27 54l-1-32 93 1v32m-96-34h98M28 33h90m-89 10 89 .1M25 24l-6 6m103-8 9 11-1 22M75 54V33h20l1 21m-18-17h14v17M16 15l1 40m-6-35h13m-13 3h13m-8-2Q43 28 79 5l1 15m-2-13q52 31 99 3m0-3-1 47m-8-42h16m-9-1q19 16 50 11M140 55l1-20 21 1v19m-26-20 9-7h12l9 8m-20 9h11v9"/>
+<path stroke-dasharray="5.3 3" stroke-width="4.5" opacity=".7" d="M34 28h80M34 38h34m31 0h17M35 49h33m31 0h17"/>
+<path d="M119 4l5 3 5-4m6 5 3 3 5-2m47 46 -1-30m-3 15q2-9 6-8m-9-1q8-30 14 0l1 14-7 4-9-6z"/>
+<path stroke="#e4ae75" d="M92 24v-10l15 3-5 2 5 3-15-2"/>
+</g></svg></div>
+<hr>
+<div id="book"></div>
+<div id="navfoot"><span>含片尾剧透</span><button id="about">校读说明　?</button></div>
+</nav>
+<main>
+<div id="desk">
+<div id="tray">
+<div class="tools"><span id="count"></span><button id="routes">四条路线 ↗</button></div>
+<label id="find"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75"><circle cx="10" cy="10" r="7.2"/><path d="m15 15 7 7"/></svg><input type="search" id="q" aria-label="搜索全篇" placeholder="搜台词、人物或场次"><kbd>/</kbd></label>
+</div>
+<div id="heading">
+<div><div id="kicker" class="eyebrow"></div><h2 id="subject"></h2><p id="where"></p></div>
+<div class="pager"><button id="before" title="上一场（左方向键）">← 上一场</button><span id="counter"></span><button id="next" title="下一场（右方向键）">下一场 →</button></div>
+</div>
+<div id="controls">
+<div class="filters"><button id="full">全部对白</button><button id="compare">只看不同</button><button id="reply">看选择</button></div>
+<select id="actor" aria-label="只看一位说话人"></select>
+</div>
+<div class="lanes">
+<div class="badge"><span>甲</span><select id="a" aria-label="甲栏结局"></select><p id="sa"></p><span class="num" id="na"></span></div>
+<div class="badge"><span>乙</span><select id="b" aria-label="乙栏结局"></select><p id="sb"></p><span class="num" id="nb"></span></div>
+<button id="switch" aria-label="交换甲乙两栏" title="对调">⇄</button>
+</div>
+</div>
+<div id="scroll" tabindex="0"><div id="sheet"><div id="grid"></div><div id="meta"></div></div></div>
+<footer id="foot"><div><code id="stage"></code><span id="summary" aria-live="polite"></span></div><div class="keys">点一句看出处　·　← → 翻场　/ 搜索</div><button id="forward">下一处分歧 ↘</button></footer>
+</main>
+<dialog id="detail"><button class="close" id="close">合上 ×</button><h3 id="dt"></h3><div id="text"></div></dialog>
+<script id="trace" type="application/json">@@MANUSCRIPT@@</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById('trace').textContent);
+const $=id=>document.getElementById(id), runs=data.scans, chapters=data.book, seq=chapters.flatMap((c,i)=>c.pages.map(p=>({...p,ch:i})));
+const zero=(n,k=2)=>String(n).padStart(k,'0');
+const make=(type,cls='',txt='')=>{const n=document.createElement(type);if(cls)n.className=cls;n.textContent=txt;return n};
+const put=(host,tag,cls,txt)=>host.appendChild(make(tag,cls,txt));
+const button=(host,cls,txt,act)=>{const b=put(host,'button',cls,txt);b.onclick=act;return b};
+const val=(k,v)=>$(k).textContent=v;
+const get=(path,stage)=>runs[path].content[stage]||[];
+const title=(i)=>chapters[i].label+'　'+chapters[i].title;
+const route=r=>(r.heard?'听过原带':'没听原带')+' · '+(r.truth?'说了实话':'没说出口');
+const locate=id=>seq.findIndex(p=>p.id===id);
+const same=(a,b)=>a[1]===b[1]&&a[0]===b[0]&&JSON.stringify(a[4])===JSON.stringify(b[4]);
+const actors=[...new Set(runs.flatMap(r=>Object.keys(r.people)))];
+actors.sort((x,y)=>runs.reduce((n,r)=>n+(r.people[y]||0)-(r.people[x]||0),0)||x.localeCompare(y,'zh'));
+const options=(n,list)=>list.forEach(([label,v])=>n.add(new Option(label,v)));
+options($('actor'),[['全部人物',''],...actors.map(x=>[x,x])]);
+for(const which of ['a','b'])options($(which),runs.map((r,i)=>[r.title,i]));
+const defaultPage=Math.max(0,locate('terminal'));
+let idx=defaultPage, a=0, b=3, mode='full', scoped='', differences=[], focus=-1, current=[];
+const original=new URLSearchParams(location.hash.slice(1));
+const incoming=locate(original.get('scene'));
+if(incoming!==-1)idx=incoming;
+for(const r of ['a','b']){
+  const i=runs.findIndex(x=>x.title===original.get(r));
+  if(i!==-1){if(r==='a')a=i;else b=i}
+}
+if(a===b)b=(b+1)%runs.length;
+if(['full','compare','reply'].includes(original.get('mode')))mode=original.get('mode');
+function address(){
+  const parts=new URLSearchParams({scene:seq[idx].id,a:runs[a].title,b:runs[b].title,mode});
+  const id='#'+parts.toString();
+  if(location.hash===id)return;
+  try{history.replaceState(null,"",id)}catch(e){location.hash=id}
+}
+// Line numbers are particular to a route. A speaker and their complete
+// utterance identify a match even after an optional event inserts lines.
+function compare(A,B){
+ const m=A.length,n=B.length;
+ const grid=Array.from({length:m+1},()=>new Uint16Array(n+1));
+ for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)
+  grid[i][j]=same(A[i],B[j])?grid[i+1][j+1]+1:Math.max(grid[i+1][j],grid[i][j+1]);
+ const out=[],left=[],right=[];
+ function merge(){
+  for(let p=0;p<Math.max(left.length,right.length);p++)out.push([left[p],right[p],true]);
+  left.length=0;right.length=0;
+ }
+ let i=0,j=0;
+ while(i<m||j<n){
+  if(i<m&&j<n&&same(A[i],B[j])){merge();out.push([A[i++],B[j++],false]);continue}
+  if(j===n||(i<m&&grid[i+1][j]>=grid[i][j+1]))left.push(A[i++]);
+  else right.push(B[j++])
+ }
+ merge();return out;
+}
+function calculate(){
+ differences=seq.map(p=>{
+  const l=get(a,p.id),r=get(b,p.id);
+  return l.length!==r.length||l.some((x,i)=>!same(x,r[i]));
+ });
+ current=compare(get(a,seq[idx].id),get(b,seq[idx].id));
+}
+function contents(){
+ const book=$('book'),p=seq[idx],initial=book.scrollTop;
+ book.replaceChildren();
+ chapters.forEach((chapter,i)=>{
+  const on=i===p.ch;
+  const c=button(book,'ch'+(on?' on':''),'',()=>openPage(locate(chapter.pages[0].id)));
+  put(c,'b','',chapter.label);put(c,'strong','',chapter.title);put(c,'em','',zero(chapter.pages.length));
+  if(!on)return;
+  const group=put(book,'div','sub','');
+  chapter.pages.forEach(entry=>{
+    const j=locate(entry.id);
+    const row=button(group,'jump'+(j===idx?' on':''),entry.name,()=>openPage(j));
+    row.title=entry.id+' · '+entry.place;
+    if(j===idx)row.setAttribute('aria-current','page');
+    if(differences[j])put(row,'i','','').title='两栏有差别';
+  });
+ });
+ book.scrollTop=initial;
+ const selected=book.querySelector(matchMedia('(max-width:760px)').matches?'.ch.on':'.jump.on');
+ if(selected)selected.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+function controls(){
+ const p=seq[idx],ch=chapters[p.ch];
+ val('counter',zero(idx+1)+' / '+seq.length);
+ val('kicker',title(p.ch));
+ val('subject',p.name);
+ val('where',p.date+'　　'+p.place);
+ val('count','全篇　·　'+chapters.length+' 章　'+seq.length+' 场');
+ val('stage',p.id);
+ $('before').disabled=idx===0;$('next').disabled=idx===seq.length-1;
+ $('a').value=a;$('b').value=b;$('actor').value=scoped;
+ for(const k of ['a','b']){
+  const i=k==='a'?a:b;
+  val('s'+k,route(runs[i]));
+  val('n'+k,get(i,p.id).length+' 句')
+ }
+ for(const k of ['full','compare','reply'])$(k).setAttribute('aria-pressed',String(mode===k));
+}
+function openPage(i,line=-1){
+ if(i<0||i>=seq.length)return;
+ idx=i;$('q').value='';focus=line;render();
+}
+function showPair(aRow,bRow,delta,root){
+ const pair=put(root,'div','pair'+(delta?' diff':'')+((aRow?.[4]||bRow?.[4])?' chosen':''),'');
+ for(const [item,side] of [[aRow,a],[bRow,b]]){
+  if(!item){put(pair,'div','cell empty','');continue}
+  const [who,words,number]=item;
+  const cell=button(pair,'cell','',()=>inspect(item,side));
+  cell.title='查看台词和脚本位置';
+  put(cell,'span','idx',zero(number,3));
+  put(cell,'span','who',who);
+  const line=put(cell,'span','words','');
+  if(item[4])put(line,'span','pick','选择　'+(item[4].indexOf(words)+1));
+  put(line,'span','',words);
+  if(focus===side+'-'+number)cell.classList.add('focus')
+ }
+}
+function context(p){
+ const n=$('meta');n.replaceChildren();
+ const field=name=>{const para=put(n,'p','','');put(para,'b','',name);return para};
+ let path=field('选读');
+ path.append(p.at?'M → '+p.ch+' → '+p.at:'从本章起点开始');
+ if(p.book)path.append('　·　书签　'+p.book);
+ if(p.action)field('互动').append(p.action);
+ if(p.owner)put(field('台本'),'code','',p.owner);
+ if(p.moves.length){
+   const go=field('接着去哪儿');
+   for(const next of p.moves){const i=locate(next);if(i!==-1)button(go,'',seq[i].name+' →',()=>openPage(i))}
+ }
+ for(const [name,file,test,key] of p.slips){
+   const slot=field('纸条');
+   slot.append(name+'　');put(slot,'code','','scripts/'+file+'.gd　·　tests/'+test+'.gd　·　'+key)
+ }
+}
+function render(){
+ calculate();controls();contents();address();
+ const query=$('q').value.trim();
+ const search=query!=='';
+ for(const n of ['meta','controls','forward'])$(n).hidden=search;
+ for(const cls of ['.lanes','.pager'])document.querySelector(cls).hidden=search;
+ $('scroll').scrollTop=0;
+ const holder=$('grid');holder.replaceChildren();
+ if(search){results(query);return}
+ const show=current.filter(([l,r,dif])=>(mode==='full'||mode==='compare'&&dif||mode==='reply'&&(l?.[4]||r?.[4]))&&(!scoped||l?.[0]===scoped||r?.[0]===scoped));
+ val('summary',show.length+' 组　·　不同 '+current.filter(row=>row[2]).length+' 组');
+ if(!show.length){
+  const empty=put(holder,'div','low',current.length?'本场没有符合筛选的对白。':'两趟都没记下对白。可以看下方的互动和去向。');
+  if(scoped||mode!=='full')button(empty,'mark','清除筛选',()=>{scoped='';mode='full';render()})
+ }
+ for(const [l,r,delta] of show)showPair(l,r,delta,holder);
+ context(seq[idx]);
+ const spot=holder.querySelector('.focus');
+ if(spot)spot.scrollIntoView({block:'center'});
+ focus=-1;
+}
+function results(query){
+ const term=query.toLocaleLowerCase('zh-CN'),hits=[];
+ val('kicker','四次试玩　·　全篇检索');val('subject','「'+(query.length>28?query.slice(0,27)+'…':query)+'」');
+ val('where','相同场次、人物和台词合在一行。点开回到前后文。');
+ let found=0;
+ const routes=[...new Set([a,b,0,1,2,3])];
+ seq.forEach((p,i)=>{
+  const page=new Map();
+  const place=[p.id,p.name,p.place,p.date,chapters[p.ch].title].join(' ').toLowerCase().includes(term);
+  if(place)hits.push({i,who:'场次',words:p.name,from:[]});
+  for(const side of routes)for(const row of get(side,p.id)){
+    const [who,words,number,source]=row;
+    if(!(who+' '+words+' '+source).toLowerCase().includes(term))continue;
+    found++;
+    const k=who+'|'+words;
+    if(!page.has(k))page.set(k,{i,who,words,from:[],side,number});
+    const which=page.get(k).from;
+    if(!which.includes(side))which.push(side)
+  }
+  hits.push(...page.values());
+ });
+ val('stage','× '+hits.length);val('summary',found+' 条对白匹配');
+ if(!hits.length)put($('grid'),'p','low','没有找到。试试「周远」「车站」或「修表铺」。');
+ hits.forEach((hit,pos)=>{
+  const p=seq[hit.i];
+  const el=button($('grid'),'hit','',()=>{
+    if(hit.from.length&&hit.side!==a&&hit.side!==b)a=hit.side;
+    scoped='';mode='full';openPage(hit.i,hit.from.length?hit.side+'-'+hit.number:-1)
+  });
+  put(el,'small','',title(p.ch)+'　/　'+p.name+'　·　'+hit.from.map(t=>runs[t].title).join('、'));
+  const raw=hit.who+'　'+hit.words,here=raw.toLowerCase().indexOf(term);
+  if(here<0)el.append(raw);
+  else{el.append(raw.slice(0,here));put(el,'mark','',raw.slice(here,here+term.length));el.append(raw.slice(here+term.length))}
+ })
+}
+function modal(label){
+ val('dt',label);$('text').replaceChildren();$('detail').showModal();return $('text')
+}
+function inspect(item,side){
+ const [speaker,words,no,spot,choice]=item,p=seq[idx];
+ const pane=modal(speaker+'　·　'+runs[side].title);
+ put(pane,'p','k',title(p.ch)+'　/　'+p.name+'　·　该路线第 '+no+' 句');
+ put(pane,'p','',words).id='excerpt';
+ if(choice){
+  const s=put(pane,'section','','');
+  choice.forEach((txt,j)=>put(s,'p','',(words===txt?'✓ ':'　')+(j+1)+'　'+txt))
+ }
+ const section=put(pane,'section','','');
+ const list=data.source[speaker+'|'+words]||[];
+ put(section,'p','k','场次　'+p.id+(spot&&spot!==p.id?'　·　上一次互动　'+spot:''));
+ if(list.length){
+  put(section,'p','k',list.length===1?'脚本中逐字匹配的位置':'多处写有同一句，请结合上下文核对');
+  for(const file of list)put(section,'code','',file);
+ }else{
+  put(section,'p','k',choice?'台词来自玩家选择。到场次里查选项文字。':'没找到完整原句，可能由动作、变量或短句拼接。先查场次台本。');
+  if(p.owner)put(section,'code','',p.owner);
+ }
+ const variants=runs.filter(r=>(r.content[p.id]||[]).some(row=>row[0]===speaker&&row[1]===words));
+ put(pane,'p','k','本场出现于　'+variants.map(r=>r.title).join('、'));
+ const other=button(pane,'mark','在全篇找这句话',()=>{$('detail').close();$('q').value=words;render()})
+}
+function info(){
+ const host=modal('四次试玩');
+ put(host,'p','k','以下是同一版游戏的自动试玩记录。每趟从末班车走到片尾，除两次关键选择，还分别完成了不同的支线。');
+ const t=put(host,'table','',''),tr=put(t,'tr','','');
+ for(const h of ['片尾','原带','校门口','雨路','选择','句数'])put(tr,'th','',h);
+ for(const r of runs){
+  const row=put(t,'tr','','');
+  for(const value of [r.title,r.heard?'听完':'走过',r.truth?'说明白':'没说完',({meet:'送站',mail:'寄信'})[r.flags.rain_reply]||'各自走',r.choices,r.length])put(row,'td','',value)
+ }
+ put(host,'p','k','点击路线名查看本次留下的几条记录。');
+ runs.forEach(r=>{
+  const d=put(host,'details','','');
+  put(d,'summary','',r.title+'　·　'+r.pages.length+' 处书签');
+  Object.entries(r.flags).forEach(([k,v])=>put(d,'code','',k+'  =  '+JSON.stringify(v)))
+ });
+ put(host,'section','k','这些记录只能说明该次试玩发生过什么。判断必要条件、未选项和可绕过的场次，请核对《场次与分歧》和对应脚本。');
+ button(host,'mark','校读说明',()=>{$('detail').close();about()})
+}
+function about(){
+ const h=modal('读这份校样');
+ put(h,'p','', '甲乙两栏各选一个片尾。两边都有的句子对齐在同一行，淡黄与浅青的行是有出入的地方。点一句，查原话、选项和脚本行号。');
+ put(h,'p','', '场次沿时刻表排列。每句左边的数字是该趟实际出现的顺序，去过又折返的地方会收在同一场。选择「只看不同」能跳过相同的对白。章内的小点表示两栏在这里不同。');
+ put(h,'p','', '用 / 搜索所有路线，Esc 收起，方向键左右翻场，N 跳到下一处有变化的场次。复制地址栏能保留所选场次和两趟路线。同一份文件里就能用。');
+ put(h,'p','k','这里收录四次试玩中进入回看记录的对白。手上操作时的浮字、场景标牌、没去过的地方和没触发的分支无法从这里查全。浅色区域是按原句顺序配对，未必有因果关系。行号随脚本修改会变化。');
+ put(h,'p','k','共 '+data.count+' 句，其中 '+data.exact+' 句能在脚本里找到完整原话。只读本地校样。没有玩家存档和联网依赖。');
+ put(h,'code','','tools/release.ps1 -ReadThroughOnly')
+}
+function change(which){
+ const n=Number($(which).value);
+ if(which==='a'){if(n===b)b=a;a=n}
+ else {if(n===a)a=b;b=n}
+ render()
+}
+function forward(){
+ for(let i=1;i<=seq.length;i++){
+  const n=(idx+i)%seq.length;
+  if(!differences[n])continue;
+  if(scoped||mode==='reply'){
+   const match=compare(get(a,seq[n].id),get(b,seq[n].id)).some(([l,r,delta])=>delta&&(!scoped||l?.[0]===scoped||r?.[0]===scoped)&&(mode!=='reply'||l?.[4]||r?.[4]));
+   if(!match)continue;
+  }
+  openPage(n);return;
+ }
+ val('summary','当前筛选下没有其他分歧')
+}
+$('switch').onclick=()=>{[a,b]=[b,a];render()};
+$('a').onchange=()=>change('a');$('b').onchange=()=>change('b');
+$('actor').onchange=()=>{scoped=$('actor').value;render()};
+$('q').oninput=render;$('q').onsearch=render;
+$('about').onclick=about;$('routes').onclick=info;
+$('close').onclick=()=>$('detail').close();
+$('forward').onclick=forward;
+$('next').onclick=()=>openPage(idx+1);$('before').onclick=()=>openPage(idx-1);
+for(const key of ['full','compare','reply'])$(key).onclick=()=>{mode=key;render()};
+document.addEventListener('keydown',e=>{
+ if($('detail').open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+ if(e.key==='Escape'){$('q').value='';$('q').blur();render();return}
+ if(e.target.matches('input,select'))return;
+ if(e.key==='/'){e.preventDefault();$('q').focus();$('q').select();return}
+ if(e.key==='?'){about();return}
+ if(e.key==='ArrowRight')openPage(idx+1);
+ if(e.key==='ArrowLeft')openPage(idx-1);
+ if(e.key.toLowerCase()==='n')forward()
+});
+val('ver','v'+data.version);render();
+</script>
+</body>
+</html>

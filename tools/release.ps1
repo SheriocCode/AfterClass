@@ -6,6 +6,7 @@ param(
     [switch] $NoZip,
     [switch] $Captures,
     [switch] $ReviewOnly,
+    [switch] $ReadThroughOnly,
     [switch] $UpdateDocs,
     [switch] $CheckDocs
 )
@@ -14,11 +15,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $consolePath = (Resolve-Path -LiteralPath $Console).Path
 if ($UpdateDocs -and $CheckDocs) { throw "Choose UpdateDocs or CheckDocs." }
-if ($ReviewOnly -or $UpdateDocs -or $CheckDocs) { $NoZip = $true }
-if ($UpdateDocs -or $CheckDocs) { $Runtime = $Console }
+if ($ReviewOnly -or $ReadThroughOnly -or $UpdateDocs -or $CheckDocs) { $NoZip = $true }
+if ($UpdateDocs -or $CheckDocs -or $ReadThroughOnly) { $Runtime = $Console }
 if (!$Runtime) { $Runtime = $consolePath -replace '_console\.exe$', '.exe' }
 $runtimePath = (Resolve-Path -LiteralPath $Runtime).Path
-if (!$UpdateDocs -and !$CheckDocs -and $runtimePath -eq $consolePath) { throw 'Specify the windowed Godot runtime using -Runtime.' }
+if (!$UpdateDocs -and !$CheckDocs -and !$ReadThroughOnly -and $runtimePath -eq $consolePath) { throw 'Specify the windowed Godot runtime using -Runtime.' }
 $project = Get-Content -LiteralPath (Join-Path $root 'project.godot') -Raw -Encoding UTF8
 if ($project -notmatch '(?m)^config/version="(\d+\.\d+\.\d+)"') { throw 'Missing project version.' }
 $version = $Matches[1]
@@ -64,7 +65,7 @@ function Invoke-GodotCheck {
     foreach ($item in $Required) {
         if ($data -notmatch $item) { throw "Missing $item in $log" }
     }
-    $data -split '\r?\n' | Where-Object { $_ -match 'CONTINUITY_PASS|PACKED |ROUTE_PASS |RESUME_PASS|CHAPTER_PASS|SEAT_PASS|PAGES_PASS|TIMETABLE_OK|ASSETS_OK|STATION_RETURN_PASS|ROUTE_BOOK_PASS|WEST_ALL_OK|REPO_OK|SCENARIO_PASS|_RESTORED' }
+    $data -split '\r?\n' | Where-Object { $_ -match 'CONTINUITY_PASS|PACKED |ROUTE_PASS |RESUME_PASS|CHAPTER_PASS|SEAT_PASS|PAGES_PASS|TIMETABLE_OK|ASSETS_OK|STATION_RETURN_PASS|ROUTE_BOOK_PASS|WEST_ALL_OK|REPO_OK|SCENARIO_PASS|READ_THROUGH_OK|_RESTORED' }
 }
 Write-Host "$name   logs: $run"
 $head = @('--headless','--fixed-fps','60','--quit-after')
@@ -80,11 +81,26 @@ $restoreCheck = @("RESUME_PASS $($stats.pages)\b","CHAPTER_PASS $($stats.chapter
 Invoke-GodotCheck 'assets' ($head + @('320','--script','res://tools/asset_index.gd') + $docs) @('ASSETS_OK') -Source
 Invoke-GodotCheck 'paths' ($head + @('70','--script','res://tools/check_links.gd')) @('REPO_OK') -Source
 if ($UpdateDocs -or $CheckDocs) { return }
+function Invoke-StoryRoutes {
+    param([switch] $FromSource)
+    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','ROUTE_PASS choices=\d+')
+    $story = $head + @('40000','--','--route','--read-through')
+    Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay')) -Source:$FromSource
+    Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
+    Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0')) -Source:$FromSource
+    Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
+    $job = Split-Path -Path $run -Leaf
+    Invoke-GodotCheck 'read-through' ($head + @('200','--script','res://tools/readthrough.gd','--', $job)) @('READ_THROUGH_OK') -Source
+}
+if ($ReadThroughOnly) {
+    Invoke-StoryRoutes -FromSource
+    return
+}
 Test-ReleaseFolder
 Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.gd') @('EIGHTHS_PASS 262144') -Source
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
-    Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','STORY_OK lastglass') -Source
+    Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','CHAPTER lastglass / lastglass','STORY_OK reopen meet') -Source
     Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) (@('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200') + $restoreCheck) -Source
     $checks = [ordered]@{
         printshop='PRINTSHOP_OK'
@@ -155,12 +171,7 @@ foreach ($file in $files) {
 }
 # The working directory for these launches contains neither assets nor project.godot.
 # The four full routes intentionally share only the QA prefix. Restore before other tests.
-$required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','ROUTE_PASS choices=\d+')
-$story = $head + @('40000','--','--route')
-Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay'))
-Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send'))
-Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0'))
-Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2'))
+Invoke-StoryRoutes
 Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) $restoreCheck
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @("ROUTE_BOOK_PASS $($stats.stops)\b",'STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
