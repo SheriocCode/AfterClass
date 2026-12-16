@@ -37,7 +37,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -178,6 +178,29 @@ func summer():
 	assert(not g.north.running and g.read.north_alone==short)
 	assert(g.read.north_cut==("ridge" if short else "minnows"))
 	print("NORTH_ROUTE_PASS ",g.read.north_cut," private=",short)
+
+func fair_day(short):
+	assert(g.phase=="oldfair" and g.fair.land.running)
+	var x=g.fair.P.x
+	await walk(x,6.826)
+	if not short:
+		await interact("fair_hang")
+		await walk(x+.768,5.594)
+		await walk(x+1.399,5.576)
+		await interact("fair_pole")
+		assert(g.read.fair_load==("two" if second else "even"))
+		await walk(x+.148,5.24)
+	await walk(x,-1.613)
+	await walk(x+.083,-10.519)
+	await walk(x,-14.94)
+	if not short:
+		await walk(x+1.571,-15.047)
+		await interact("fair_light")
+		assert(g.read.fair_keep==("nap" if second else "sis"))
+	await walk(x+.609,-19.756)
+	await interact("oldfair")
+	assert(not g.fair.land.running and g.phase=="longstreet")
+	print("FAIR_WALK_PASS short=",short," tin=",g.read.get("fair_keep","-"))
 
 func town_walk(short):
 	assert(g.phase=="longstreet" and g.town.lane.entered)
@@ -389,6 +412,7 @@ func draw_test():
 func walk(x,z):
 	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight","stand"] else 0.,z)
 	if g.north.running:target.y=g.north.land.height(z)
+	if g.fair.land.running:target.y=g.fair.land.height(z)
 	var frames=0
 	key(KEY_W)
 	while g.player.position.distance_to(target)>.144:
@@ -632,6 +656,23 @@ func small_game():
 		tap(KEY_F)
 		for j in 75:await tree.physics_frame
 		tap(KEY_E)
+		assert(not g.ui.game)
+		return
+	if v==g.fair.game:
+		if v.mode=="hangup":
+			if second:tap(KEY_F)
+			else:
+				tap(KEY_D)
+				tap(KEY_D)
+				tap(KEY_W)
+				tap(KEY_D)
+				for i in 35:await tree.physics_frame
+				tap(KEY_E)
+		else:
+			tap(KEY_F)
+			for i in 147:
+				if not g.ui.game:break
+				await tree.physics_frame
 		assert(not g.ui.game)
 		return
 	if v==g.field.game:
@@ -1532,6 +1573,7 @@ func run(game):
 	assert(g.read.has("north_shift")==second and g.read.has("north_fare"))
 	assert(("29 日" if second else "26 日") in g.ui.date_card)
 	await summer()
+	await fair_day("--reverse-tape" in OS.get_cmdline_user_args())
 	await town_walk("--reverse-tape" in OS.get_cmdline_user_args())
 	await autumn_field("--reverse-tape" in OS.get_cmdline_user_args())
 	assert(g.read.has("north_remind")!=second)
@@ -1661,7 +1703,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# Both dates end at the shrine. The question on the bench is common.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+int(not extra)
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

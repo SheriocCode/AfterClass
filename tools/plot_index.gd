@@ -75,6 +75,7 @@ func register_events():
 	cues_for("chapters/garden","event","patch_")
 	cues_for("chapters/sundown","event","husk_")
 	cues_for("chapters/byway","event","lane_")
+	cues_for("chapters/fair_day","event","fair_")
 	cues_for("chapters/town_day","event","town_")
 	cues_for("chapters/field_day","event","field_")
 	cues_for("chapters/eve","event")
@@ -578,7 +579,7 @@ func check_lane(s):
 	for pair in [["summer_text","same_bus","at_work"],["lane_line","lane_ladle","lane_knock"]]:
 		var last=s.lines.get(pair[0],[])
 		require(not last.is_empty() and last.back() is Array and last.back().slice(2)==pair.slice(1),"Missing July or winter choice "+pair[0])
-	for item in [["lane_ladle","!lane_give","!eve_fire"],["lane_knock","!lane_wait","!lane_tap","!eve_fire"],["lane_supper","!lane_time","!july_day","!north_summer"],["homebus","!husk_board","!husk_window","!husk_roll","!north_september"],["lane_end","!lane_put"]]:
+	for item in [["lane_ladle","!lane_give","!eve_fire"],["lane_knock","!lane_wait","!lane_tap","!eve_fire"],["fair_arrive","!fair_day","!fair_hello"],["oldfair","!fair_later","!fair_town"],["lane_supper","!lane_time","!july_day","!north_summer"],["homebus","!husk_board","!husk_window","!husk_roll","!north_september"],["lane_end","!lane_put"]]:
 		var steps=s.lines.get(item[0],[])
 		var prev=-1
 		for key in item.slice(1):
@@ -606,7 +607,7 @@ func lane_report(s):
 		var names=[]
 		for slot in Valley.Route.ENTRIES:
 			if Valley.parent(slot)==i:names.append(link(s.origins[slot],slot))
-		outputs.append("| %d | %s | %s | %s |"%[i+1,Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
+		outputs.append("| %d | %s | %s | %s |"%[(i+1)%10,Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
 	outputs.append("")
 	outputs.append("除夕电话换成姑姑从宿舍打来。递给奶奶，暑假会收到一张照片。敲糖盘，间隔留在土电话里。只听姑姑敲，也有后文。人物在书签上的留念由[手绘地图](../scripts/ui/river_ink.gd)逐项读取。")
 	outputs.append("")

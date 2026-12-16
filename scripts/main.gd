@@ -44,6 +44,7 @@ var west=preload("res://scripts/world/west.gd").new()
 var night=preload("res://scripts/chapters/night_study.gd").new()
 var dorm=preload("res://scripts/chapters/dormitory.gd").new()
 var pe=preload("res://scripts/chapters/last_pe.gd").new()
+var fair=preload("res://scripts/chapters/fair_day.gd").new()
 var field=preload("res://scripts/chapters/field_day.gd").new()
 var town=preload("res://scripts/chapters/town_day.gd").new()
 var supper=preload("res://scripts/chapters/sundown.gd").new()
@@ -445,7 +446,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==fair.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -477,6 +478,7 @@ func _physics_process(dt):
 	if lab.running and not west.active:lab.tick(self,dt)
 	if not west.active:visitor.tick(self,dt)
 	if town.lane.entered and not west.active:town.tick(self,dt)
+	if fair.land.running and not west.active:fair.tick(self,dt)
 	if field.land.running and not west.active:field.tick(self,dt)
 	if north.running and ui.game:north.tick(self,dt)
 	if west.active and ui.game:west.around(self,dt)
@@ -514,6 +516,7 @@ func _physics_process(dt):
 		foot=0
 		snd.fx("snowstep" if (room.gate_group.visible or (eve.running and yard.land.outdoors)) and not west.active else "step",-13,randf_range(.88,1.13))
 	var viewpoint=field.land.HEIGHT if field.land.running and not west.active else 1.58
+	if fair.land.running and not west.active:viewpoint=fair.land.EYE
 	eye.position.y=lerpf(eye.position.y,viewpoint+(sin(step*8)*minf(.012,motion*.5) if bob else 0.),.25)
 	if west.active:
 		west.around(self,dt)
@@ -588,6 +591,7 @@ func offered():
 		garden.offer(self,candidates)
 		supper.offer(self,candidates)
 	if town.lane.entered:town.offer(self,candidates)
+	if fair.land.running:fair.offer(self,candidates)
 	if field.land.running:field.offer(self,candidates)
 	if booth.running:booth.offer(self,candidates)
 	if june.running:june.offer(self,candidates)
@@ -628,7 +632,7 @@ func update_target():
 		if diff.length()<=data[3] and alignment>safety and alignment>best and (k!="door" or player.position.x>2.1):
 			best=alignment
 			active=k
-			if k==phase and not phase in ["lastdesk","podium"]: break
+			if k==phase and not phase in ["lastdesk","podium","oldfair"]: break
 	if phase=="answer" and park.allowed(self): active=phase
 	ui.action=spots[active][1] if active!="" else ""
 	if meal.running and active in meal.TARGETS:ui.action=meal.action(active)
@@ -673,6 +677,7 @@ func play_lines(id):
 	garden.recall(self,id)
 	supper.recall(self,id)
 	town.recall(self,id)
+	fair.recall(self,id)
 	field.recall(self,id)
 	booth.recall(self,id)
 	june.recall(self,id)
@@ -817,7 +822,8 @@ func cue(cmd):
 	if cmd.begins_with("eve_") and cmd!="eve_day":return eve.event(self,cmd)
 	if cmd in ["pass_rag","grow_forms","come_back","stand_again","chalk_echo"]:return june.event(self,cmd)
 	if cmd in ["dub_keys","dub_trial","dub_echo","dub_listen"]:return booth.event(self,cmd)
-	if cmd in ["town_day","field_day","after_field"]:transition(cmd);return true
+	if cmd in ["town_day","field_day","after_field","fair_day"]:transition(cmd);return true
+	if cmd.begins_with("fair_"):return fair.event(self,cmd.trim_prefix("fair_"))
 	if cmd.begins_with("field_"):return field.event(self,cmd.trim_prefix("field_"))
 	if cmd.begins_with("town_"):return town.event(self,cmd.trim_prefix("town_"))
 	if cmd.begins_with("husk_"):return supper.event(self,cmd.trim_prefix("husk_"))
@@ -1171,7 +1177,11 @@ func stage_scene(id):
 		"after_field":
 			field.leave(self)
 			north.enter(self,"homebus")
+		"fair_day":
+			north.leave(self)
+			fair.enter(self)
 		"town_day":
+			fair.leave(self)
 			north.leave(self)
 			town.enter(self)
 		"dub_day":booth.enter(self)
@@ -1183,6 +1193,7 @@ func stage_scene(id):
 		"yard_dark":eve.enter(self,"yardmeal")
 		"eve_day":eve.enter(self,"snowcut")
 		"dorm_day":
+			fair.leave(self)
 			field.leave(self)
 			town.leave(self)
 			north.leave(self)

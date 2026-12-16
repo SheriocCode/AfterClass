@@ -123,6 +123,8 @@ if ($Captures -or $ReviewOnly) {
         first_coach='FIRST_COACH_PASS'
         town='LONGSTREET_PASS 14 points'
         hilltop='HILLTOP_PASS 12 places'
+        fair='FAIR_PASS 16 places, even sis 3'
+        fair_views='FAIR_VIEWS_PASS'
         garden='GARDEN_PASS 10 places'
         sundown='SUNDOWN_PASS 10 places'
         byway='BYWAY_PASS true'
@@ -198,6 +200,7 @@ Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd',
 Invoke-GodotCheck 'byway' ($head + @('4400','--script','res://tests/byway.gd','--','--west')) @('BYWAY_PASS false') -Source
 Invoke-GodotCheck 'kitchen' ($head + @('5000','--script','res://tests/kitchen.gd','--','--west')) @('KITCHEN_PASS') -Source
 Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 20 places') -Source
+Invoke-GodotCheck 'fair' ($head + @('3200','--script','res://tests/fair.gd','--','--west','--second')) @('FAIR_PASS 16 places, two nap 1') -Source
 Invoke-GodotCheck 'hilltop' ($head + @('3300','--script','res://tests/hilltop.gd','--','--west')) @('HILLTOP_PASS 12 places') -Source
 Invoke-GodotCheck 'longstreet' ($head + @('3200','--script','res://tests/town.gd','--','--west')) @('LONGSTREET_PASS 14 points') -Source
 Invoke-GodotCheck 'first-coach' ($head + @('2600','--script','res://tests/first_coach.gd','--','--west')) @('FIRST_COACH_PASS') -Source

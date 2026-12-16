@@ -87,7 +87,7 @@ func test():
 	tap(KEY_1)
 	await talk()
 	assert(g.read.has("north_secret") and u.history.any(func(h):return h[1].contains("练习册翻到")))
-	await jump(8)
+	await jump(9)
 	aim("husk_dial",g.north.P+Vector3(-7.708,0,-7.113))
 	tap(KEY_E)
 	await talk()

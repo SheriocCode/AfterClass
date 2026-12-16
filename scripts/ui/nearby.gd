@@ -35,6 +35,7 @@ const TITLES={
 	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
 	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
 	"homebus":"回县城的班车","husk_seeds":"葵花盘","husk_pipe":"黑烟囱","husk_grate":"八宝粥","husk_sheet":"旧报纸","husk_dial":"拨盘电话","husk_heads":"向日葵","husk_step":"门口","husk_crate":"一筐杏","husk_ledge":"桥下的石头",
+	"oldfair":"红提篮","fair_rope":"半截绳","fair_hang":"桥沿儿","fair_sugar":"罐头","fair_buns":"馍馍","fair_red":"黄布条","fair_shoes":"布鞋","fair_cane":"拐棍","fair_kite":"风筝","fair_pole":"扁担","fair_gate":"灯笼","fair_sand":"沙鼎","fair_tree":"树杈","fair_light":"盒盖","fair_millet":"小米","fair_seat":"垫子",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
 	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
@@ -365,6 +366,31 @@ func room_plan(g):
 			text("炕",-2.39,1.784)
 			text("院 里",2.132,-2.724)
 			text("窗 台",-.62,-2.763)
+		"oldfair":
+			anchor=Vector2(g.fair.P.x,g.fair.P.z)
+			paper(-11.,-24.,22.,37.)
+			for i in range(4):
+				stroke(-7.77-i*.732,-4.,-7.389-i*.766,11.4,Sage,1.57)
+			for i in range(15):
+				stroke(-1.47,-2.-.67*i,1.77,-2.05-.67*i,Graphite,1.34)
+			for s in [-1,1]:
+				stroke(s*6.53,-21.6,s*6.53,-12.62,Wall,3.85)
+				stroke(s*6.53,-12.62,s*1.823,-12.62,Wall,3.68)
+				stroke(s*2.33,-2.,s*2.42,-12.,Graphite,1.82)
+				stroke(-10.4,4.76+s*1.62,9.833,4.76+s*1.62,Wall,2.46)
+			box(.0,-21.9,11.95,.975,Wall,.372)
+			box(-2.159,-17.85,1.29,1.18,Graphite,.257)
+			box(3.87,-17.087,3.812,3.526,Sage,.278)
+			for i in range(16):
+				var rock=g.fair.land.parts["OldStone%02d"%i]
+				var bounds=rock.get_aabb()
+				var mid=rock.position+bounds.get_center()
+				box(mid.x,mid.z,bounds.size.x*.817,bounds.size.z*.824,Wall,.266)
+			text("供  桌",.016,-22.55)
+			text("大 树",6.329,-18.985)
+			text("山 门",-4.81,-11.346)
+			text("河 滩",-8.783,1.571)
+			text("旧 桥",6.69,5.063)
 		"backhill":
 			anchor=Vector2(g.field.P.x,g.field.P.z)
 			paper(-11.08,-10.76,23.42,21.678)

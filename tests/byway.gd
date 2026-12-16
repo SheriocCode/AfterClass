@@ -84,7 +84,7 @@ func after(page):
 func jump(n):
 	if not family.opened:tap(KEY_J)
 	assert(paused and family.opened and not family.letters)
-	tap(KEY_1+n)
+	tap(KEY_0 if n==9 else KEY_1+n)
 	assert(family.idx==n)
 	var page=family.DAYS[n]
 	tap(KEY_E)
@@ -110,8 +110,8 @@ func title():
 		if hardware:root.size=v
 		await frames(4)
 		var basis=family.sketch.fit(u)
-		for i in range(1,10):
-			var n=i%9
+		for i in range(1,11):
+			var n=i%10
 			var point=basis*family.sketch.hit(n).get_center()
 			assert(Rect2(Vector2.ZERO,u.size).has_point(point))
 			mouse(point)
@@ -239,14 +239,16 @@ func here_at_dinner():
 	for prop in ["north_cut","north_alone","north_muted"]:g.read.erase(prop)
 	assert(checks.has("陈小满|怎么有两下铃？"))
 	await jump(6)
-	assert(g.town.lane.entered)
+	assert(g.fair.land.running)
 	await jump(7)
-	assert(g.field.land.running)
+	assert(g.town.lane.entered)
 	await jump(8)
+	assert(g.field.land.running)
+	await jump(9)
 	assert(g.origin and g.origin.read.margin=="正篇")
 	await frames()
 	tap(KEY_J)
-	assert(family.memory.lane_visits.size()==11)
+	assert(family.memory.lane_visits.size()==12)
 	tap(KEY_F)
 	assert(family.letters)
 	await snap("letter")

@@ -324,7 +324,7 @@ func good_take(g):
 		result+=["远然|不对。咱们上坡的时候，有打上课铃吗？","陈小满|你再听。",
 			"!north_eaves","校内广播|远然同学，请把录像带交到讲台。","远然|我拨小了一格。","校内广播|不要调小音量。"]
 	result+=["陈小满|走吧。得下去了。","远然|我把手往长凳上一撑。","陈小满|再等一会儿。","远然|多久？","陈小满|三秒。","!north_wait"]
-	result+=g.story["town_arrive"].duplicate(true)
+	result+=g.story["fair_arrive"].duplicate(true)
 	return result
 
 func last_three(g):

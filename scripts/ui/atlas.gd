@@ -520,6 +520,9 @@ func detail(u,id,n):
 		parts=[]
 		if now.has("husk_step"):parts.append("得蹲下来才看得见。")
 		if now.has("husk_trace"):parts.append("她把铅笔横着蹭了几下。")
+	if id=="oldfair":
+		parts=[]
+		if now.has("fair_spots"):parts=["铁盒盖儿里，有"+["","一","两","三"][now.fair_spots]+"粒太阳。"]
 	if id=="backhill":
 		parts=["去年埋的玻璃球，长成了两个。"] if now.get("field_loam",0)&4 else []
 	if id=="longstreet":

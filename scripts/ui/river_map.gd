@@ -4,8 +4,8 @@ extends RefCounted
 const Route=preload("res://scripts/chapters/byway.gd")
 const Book=preload("res://scripts/bookmarks.gd")
 const Sketch=preload("res://scripts/ui/river_ink.gd")
-const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","longstreet","backhill","homebus"]
-const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","镇上","后山","回程"]
+const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus"]
+const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程"]
 const CLUE=[
 	"门口支着口热锅。推门之前，先跟妹妹在雪里玩一会儿。",
 	"窗户上的鱼，还缺一片尾巴。有人从很远的地方打来电话。",
@@ -13,6 +13,7 @@ const CLUE=[
 	"七月，跟小满借了台摄像机。先去哪儿，过桥再说。",
 	"穿过牵牛花遮着的小门。两只桃罐头的盖儿都叫人拆了。",
 	"坐在长凳上，挑三秒给别人看。也可以谁都不给。",
+	"桥洞里喊奶奶。猜猜看，有几个人要答应你。",
 	"一头笼着豆腐的热气，一头有人在等妈妈下班。",
 	"记得是十月。爸爸的三轮一颠，小时候的事全跑出来了。",
 	"再去院里坐一小会儿。回县城的班车停在桥对面。"]
@@ -80,7 +81,7 @@ func collect(g):
 	stand=parent(last)
 	idx=maxi(0,stand)
 	if tail or (not active and memory.has("lane_round") and last=="homebus"):
-		idx=8
+		idx=DAYS.size()-1
 		for i in DAYS.size():
 			if not DAYS[i] in memory.get("lane_visits",[]):
 				idx=i
@@ -152,8 +153,8 @@ func input(g,ev,k,click):
 	if k in [KEY_S,KEY_D,KEY_RIGHT,KEY_DOWN,KEY_TAB]:
 		select(g,idx+1)
 		return
-	if k>=KEY_1 and k<=KEY_9:
-		select(g,k-KEY_1)
+	if k>=KEY_0 and k<=KEY_9:
+		select(g,9 if k==KEY_0 else k-KEY_1)
 		return
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_DOWN,MOUSE_BUTTON_WHEEL_UP]:
 		select(g,idx+(1 if ev.button_index==MOUSE_BUTTON_WHEEL_DOWN else -1))

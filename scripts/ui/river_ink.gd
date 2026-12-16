@@ -2,7 +2,7 @@ extends RefCounted
 # A single landscape. The paths, graphite outlines, steam and pencil labels
 # stay legible under the same transform used for the hit areas.
 const SIZE=Vector2(1440,810)
-const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(1167,435),Vector2(986,272),Vector2(1139,587)]
+const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587)]
 const PAPER=Color("d7dfcf")
 const CHALK=Color("f3eccf")
 const BLUE=Color("8baca9")
@@ -429,7 +429,7 @@ func badge(i,a,p):
 	elif over:line(c,y+5,c+w,y+4,PAPER,1.84)
 	if visited:knot(c-19,y-11,10.18,Color(MADDER,.883))
 	if i==a.stand:line(c-25,y+8,c-12,y+7,MADDER,2.42)
-	ink(str(i+1),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
+	ink(str((i+1)%10),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
 	d.print_ink(u,label,pos,gap,accent,d.hand,1,5)
 
 func memento(memory):
@@ -445,6 +445,8 @@ func memento(memory):
 	if memory.has("north_shift"):bits.append("爸爸在货单背面，画了一座窄桥。")
 	if memory.has("north_hand"):bits.append("爬坡歇了三次。有一回是我装的。")
 	if memory.has("patch_note"):bits.append("桥栏上，蓝白两股线打的是死扣。" if memory.has("patch_knot") else ("她在「然」字底下又点了四个点。" if memory.patch_note=="post" else "两股线都在手里。过桥的时候记着试一试。"))
+	if memory.has("fair_load"):bits.append("柱叔捏着两根手指头。我勾了一下。" if memory.fair_load=="even" else "柱叔回来了。我手里还有半个苹果。")
+	if memory.has("fair_keep"):bits.append("把手给妹妹。她分给我一小块太阳。" if memory.fair_keep=="sis" else "有人在树杈上睡着了。给他留着。")
 	if memory.has("town_reply"):bits.append("隔院喊小满。隔壁蒜铺也有人答应。" if memory.town_reply=="call" else "小满把那一瓣掀开，我看见了针脚。")
 	if memory.has("field_half"):bits.append("烫的那一口，吹了吹给爸爸了。" if memory.field_half=="him" else "包给妹妹的半个土豆，捂在衣裳里。")
 	if memory.has("husk_to"):bits.append("铅笔蹭下的那张，进了小满的画夹。" if memory.husk_to=="her" else "相框里有一张比我年纪大的拓印。")
@@ -480,8 +482,9 @@ func letter_page(a,p):
 		bits.append("你要空着手来，回来的时候得帮我拿东西。")
 		d.print_ink(u,"小满",Vector2(559,365),29,INK,d.hand)
 		pen.chalk(u,"snowcap",basis,t,Vector2(159,452),1.12)
-	for j in 11:
-		var y=218.+41.4*j
+	var count=maxi(11,bits.size())
+	for j in count:
+		var y=218.+414.*j/float(count-1)
 		line(117,y+10,655,y+8,Color("7e8b783f"),1.61)
 		if j>=bits.size():continue
 		d.print_ink(u,bits[j],Vector2(120,y),25,INK,d.hand,0,0,531)
@@ -513,7 +516,7 @@ func draw_map(a,p,can_return):
 	var same=a.stand==a.idx and not a.tail
 	var lead="接着走" if same else "去这里"
 	ink(a.CLUE[a.idx],81,694,29,CHALK,0,891)
-	ink("←  →   换地方       1 — 9   选一处",80,757,23,PAPER)
+	ink("←  →   换地方       1 — 0   选一处",80,757,23,PAPER)
 	if a.last!="":ink("R   上回在"+a.TITLE[a.stand],535,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER)
 	ink(a.shadow if a.shadow!="" else ("退格回正篇" if can_return else "单独存档"),861,757,22,BLUE,1)
 	var bright=a.BUTTON.has_point(p)

@@ -47,6 +47,7 @@ const DAYS=[
 	["village","Ride Sugar Change"],
 	["apricot hill homebus","Key Sugar Ride"],
 	["longstreet","Ride Pen Sugar"],
+	["oldfair","Sugar Rubber"],
 	["backhill","Sugar Rubber"],
 	["dorm","Sugar Pen Daily"],
 	["stand","Shuttle Plane Daily"],
@@ -129,6 +130,8 @@ const USES={
 	"bells":["apricot hill homebus","Key","screen_door","奶奶家纱门","用钥匙碰一下门环","key",[
 		"远然|小时候奶奶午睡，我只敢碰这么一下。","陈小满|轻成这样，听不见吧？",
 		"奶奶|进来呀！","远然|陈小满在院里愣了一会儿，冲着纱门喊了一声奶奶。","奶奶|哎！"]],
+	"kitepatch":["oldfair","Sugar","fair_kite","断线的风筝","用糖纸糊好裂口","paper",[
+		"远然|还透风。","妹妹|我出一张。","远然|你早说你也有糖。","妹妹|我专门留着，等你问我要纸。","远然|两张糖纸一红一绿。抬头看，太阳有两个颜色。"]],
 	"fieldprint":["backhill","Rubber","field_bag","写名字的白布条","拿橡皮擦掉一个点","pencil",[
 		"远然|铅笔写的，能擦。","父亲|擦哪个？","远然|第四个点。今天只交三袋，有一袋明年还得来。","父亲|这儿空了个坑。我补个明年。"]],
 	"receipt_back":["longstreet","Pen","town_board","诊所小黑板","在票背上照着她的小字写", "pencil",[

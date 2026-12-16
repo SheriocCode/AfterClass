@@ -102,6 +102,9 @@ static func forks(key,r):
 			if r.has("north_fare"):return ["当天就动身。","送完货，礼拜天去。"]
 		"homebus":
 			if r.has("husk_to"):return ["小满的画夹。","奶奶的相框。"] if r.husk_to=="her" else ["奶奶的相框。","小满的画夹。"]
+		"oldfair":
+			if r.has("fair_keep"):return ["捎给妹妹。","留在树底下。"] if r.fair_keep=="sis" else ["等他睡醒。","捎给妹妹。"]
+			if r.has("fair_load"):return ["挂平了。","还可以走两趟。"] if r.fair_load=="even" else ["走了两趟。","把它挂平。"]
 		"backhill":
 			if r.has("field_half"):return ["爸爸先尝。","给妹妹包着。"] if r.field_half=="him" else ["给妹妹包着。","递到爸爸嘴边。"]
 		"longstreet":
