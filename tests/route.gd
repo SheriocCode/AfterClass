@@ -122,6 +122,28 @@ func return_to_market():
 		assert(g.ui.history.any(func(row):return row[1].contains("六点半，来人换班")))
 	print("MAY_RETURN_PASS ",g.read.noon_after)
 
+func garden_walk():
+	var base=g.north.land.P.x
+	await walk(base-6.341,-2.097)
+	await walk(base-6.309,.217)
+	await walk(base-4.628,.245)
+	await interact("patch_cabbage")
+	await walk(base-7.324,.219)
+	await interact("patch_tomatoes")
+	await walk(base-10.021,.166)
+	await interact("patch_vine")
+	await walk(base-10.613,.214)
+	await interact("patch_tins")
+	await walk(base-8.718,.221)
+	await interact("patch_basket")
+	assert(g.read.patch_note==("keep" if second else "post"))
+	assert(g.north.land.beds.parts.BrownPacket.visible!=second)
+	for part in g.north.land.beds.KEYS:assert(g.read[part]==(2 if second else 0))
+	await walk(base-6.29,.186)
+	await walk(base-6.308,-2.173)
+	await walk(base-6.271,-5.421)
+	print("BASKET_PASS ",g.read.patch_note)
+
 func summer():
 	assert(g.north.running and g.phase=="village")
 	var base=g.north.land.P.x
@@ -143,6 +165,7 @@ func summer():
 		await walk(base-7.226,-5.417)
 		await interact("sunshower")
 		assert(g.read.north_bow and g.read.north_water==7)
+		await garden_walk()
 		await walk(base-3.71,-5.447)
 		await walk(base-.069,-5.453)
 	await walk(base-.358,-14.414)
@@ -360,6 +383,9 @@ func walk(x,z):
 		await tree.physics_frame
 		frames+=1
 		if frames>620:
+			if g.north.running:
+				var path=g.north.land.companion
+				print("Alley companion ",g.girl.position," aiming for ",path.aim," aside ",path.yield_spot," time ",path.passing," velocity ",g.player.velocity)
 			if g.town.lane.entered:
 				var feet=g.town.lane.companion
 				print("Street companion ",g.girl.position," aiming for ",feet.aim," aside ",feet.yield_spot," time ",feet.passing," velocity ",g.player.velocity)
@@ -559,6 +585,14 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.garden.game:
+		tap(KEY_RIGHT if second else KEY_LEFT)
+		tap(KEY_E)
+		tap(KEY_F)
+		for j in 75:await tree.physics_frame
+		tap(KEY_E)
+		assert(not g.ui.game)
+		return
 	if v==g.field.game:
 		if v.mode=="dig":
 			tap(KEY_E)
@@ -1586,7 +1620,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# Both dates end at the shrine. The question on the bench is common.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+2*int(not held)
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+3*int(not held)
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

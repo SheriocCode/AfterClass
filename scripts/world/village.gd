@@ -27,6 +27,8 @@ var dog
 var paws=[]
 var dog_speed=.0
 var dog_steps=.0
+var beds=preload("res://scripts/world/bean_walk.gd").new()
+var blessing
 var companion=preload("res://scripts/world/footpath.gd").new()
 var rng=RandomNumberGenerator.new()
 
@@ -60,7 +62,8 @@ func roads(w):
 	wall(w,-2.43,-11.877,.431,11.034)
 	gate=wall(w,-2.43,-5.391,.177,2.118)
 	for side in [-1,1]:wall(w,-3.016,-5.39+side*.982,1.12,.119)
-	wall(w,-7.029,-.626,9.717,.191)
+	wall(w,-9.604,-.535,5.038,.303)
+	wall(w,-3.932,-.535,3.218,.303)
 	wall(w,-7.05,-8.943,10.173,.298)
 	wall(w,-10.784,-5.201,.442,7.667)
 	wall(w,-4.575,-2.491,.441,.519)
@@ -166,7 +169,7 @@ func plant(w):
 	for k in range(7):
 		crop(w,-9.912+.22*sin(1.625*k),-2.577-.871*k,rng.randf_range(.948,1.425),rng.randf_range(.946,2.095))
 	for k in range(7):
-		crop(w,-3.52-.811*k,-1.087,rng.randf_range(.82,1.422),rng.randf_range(1.831,3.204))
+		crop(w,[-3.32,-4.013,-4.826,-7.432,-7.986,-8.553,-9.109][k],-1.087,rng.randf_range(.82,1.422),rng.randf_range(1.831,3.204))
 	for k in range(14):
 		crop(w,7.338+.512*cos(k*2.334),1.747-.266*k,rng.randf_range(.811,1.232),rng.randf_range(-1.829,-.531))
 	# Tall stalks alternate with a low cultivated strip on the opposite bank.
@@ -239,7 +242,8 @@ func lettering(w):
 		["收 旧 彩 电\n联系小卖部",2.277,1.449,-.22,.127,"365953",-PI/2],
 		["前方台阶     车辆绕行",2.304,1.512,-13.253,.29,"7b412f",-PI/2],
 		["当心有电",1.534,1.182,-4.62,.093,"3e402d",-PI/2]]:
-		w.ink(line[0],line[1],line[2],line[3],line[4],line[5],line[6],.0,root)
+		var text=w.ink(line[0],line[1],line[2],line[3],line[4],line[5],line[6],.0,root)
+		if line[0].begins_with("出    入"):blessing=text
 	for s in [-1,1]:
 		var wing=pieces.SouthWing if s<0 else pieces.NorthWing
 		w.ink("福",-s*.605,1.462,.066,.322,"ebbd6b",.0,.0,wing)
@@ -272,6 +276,8 @@ func hinge(t):
 
 func enter(g,id):
 	build(g)
+	beds.enter(g,self)
+	blessing.text="阖    家    欢    乐" if g.read.get("yard_word","peace")=="family" else "出    入    平    安"
 	g.last_bus.off()
 	g.term.street.hide()
 	g.spring.mark.hide()
@@ -379,6 +385,7 @@ func tick(g,dt,play=""):
 		companion.walk(g,P,dt)
 	if play!="beans":
 		var wait=Vector3(-4.553,0,-5.328) if unlocked else Vector3(-4.169,0,-5.266)
-		if unlocked and foot.x< -3.729:
+		if unlocked and foot.x< -3.729 and foot.z< -1.067:
 			wait=Vector3(clampf(foot.x+.983,-8.917,-4.23),0,clampf(foot.z+.832,-7.603,-3.537))
+		if unlocked and foot.x< -3.729 and foot.z>= -1.067:wait=Vector3(-6.414,.0,-1.573)
 		run_dog(wait,dt,foot)

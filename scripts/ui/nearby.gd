@@ -27,6 +27,8 @@ const TITLES={
 	"study":"小满对面的画架","extension":"绿电话","slip":"桌上的便签","tin":"铁盒","father":"等在车棚的人",
 	"invite":"栏杆边的小满","theatre":"床单后面的电影","griddle":"左边窗口","millet":"右边窗口","tofu":"中间窗口",
 	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
+	"patch_glory":"牵牛花","patch_crate":"黄黄的窝","patch_sack":"旧面口袋","patch_vine":"黄瓜架","patch_tomatoes":"西红柿","patch_cabbage":"卷心菜",
+	"patch_tins":"土电话","patch_basket":"柳条篮子","patch_current":"水边的篱笆","patch_knot":"桥栏上的线",
 	"northyard":"进堂屋","yardmeal":"回屋守岁","yard_again":"回院里","yard_gate":"门上的对联","yard_pot":"糨糊锅","yard_mittens":"冻手套",
 	"yard_man":"堆雪人","yard_play":"打雪仗","yard_coal":"搭旺火","yard_shovel":"铁锹","yard_roof":"冰溜子","yard_tree":"杏树","yard_grandpa":"量个头",
 	"yard_cob":"黄棋子","yard_stew":"大烩菜","yard_juice":"沙棘汁","yard_bright":"烘手","yard_shadow":"爷爷背上","yard_number":"门牌","yard_supper":"屋里说话声",
@@ -424,7 +426,15 @@ func longstreet():
 
 func village(g):
 	paper(-14.,-49.1 if g.phase=="hill" else -17.74,27.,66.5 if g.phase=="hill" else 35.2,PI*.5)
-	box(-7.296,-6.482,10.01,8.324,Wall,.065)
+	box(-7.296,-5.32,10.01,9.58,Wall,.065)
+	stroke(-7.037,-.535,-5.529,-.535,Back,4.172)
+	stroke(-11.866,-.427,-11.866,1.429,Wall)
+	stroke(-11.866,1.429,-3.647,1.429,Wall)
+	stroke(-3.647,1.429,-3.647,-.53,Wall)
+	for k in 3:
+		var bed=-10.953+2.677*k
+		for idx in 5:stroke(bed+idx*.381,1.31,bed+.319+idx*.381,.891,Sage)
+	text("小 菜 园",-8.49,2.644)
 	box(-7.611,-8.986,6.991,2.631,Wall,.112)
 	stroke(-2.29,-6.43,-2.29,-4.231,Back,4.9)
 	for side in [-1.,1.]:

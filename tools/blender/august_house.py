@@ -131,10 +131,11 @@ def house():
     door()
     p=Part("YardWalls")
     p.box(-8.27,-.105,-5.227,11.87,.204,9.504,'b1a18a',ROAD)
-    for z in [-10.18,-.494]:
-        p.start((-8.173,0,z),pi if z> -1 else 0)
-        brick(p,0,0,0,12.05,2.243,.258)
-        p.box(0,2.26,0,12.068,.082,.328,'676157',WALL)
+    # Break the south wall at the old sunflower path, facing the river.
+    for x,z,w in [(-8.173,-10.18,12.05),(-10.67,-.494,7.056),(-3.788,-.494,3.298)]:
+        p.start((x,0,z),pi if z> -1 else 0)
+        brick(p,0,0,0,w,2.243,.258)
+        p.box(0,2.26,0,w+.018,.082,.328,'676157',WALL)
     for s,z,w in [(-1,-2.156,3.426),(-1,-8.686,3.854),(1,-5.324,9.709)]:
         p.start((-14.016 if s>0 else -2.44,0,z),pi/2*s)
         brick(p,0,0,0,w,2.103,.293)

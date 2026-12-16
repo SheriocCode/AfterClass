@@ -70,6 +70,7 @@ func read_file(path,id,brief,legacy):
 	if data.read.has("glass_path") and (not data.read.get("lantern") is bool or not data.read.lantern or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
 	if not preload("res://scripts/play/winter_hands.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/pick.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
@@ -157,7 +158,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("yard_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("patch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("yard_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):

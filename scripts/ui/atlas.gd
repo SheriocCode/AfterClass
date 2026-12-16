@@ -498,6 +498,10 @@ func detail(u,id,n):
 		parts=[]
 		if now.has("north_shift"):parts=["那天，我替爸爸送了趟货。"]
 		if now.has("north_cut"):parts=[preload("res://scripts/play/three_seconds.gd").SUBJECTS[now.north_cut]]
+		if now.has("patch_knot"):parts.append("桥上，咱俩拴了个结。")
+		elif now.get("patch_note","")=="post":parts.append("铅笔写的十二号。")
+		elif now.get("patch_note","")=="keep":parts.append("两股线还在手上。")
+		elif now.has("patch_crate"):parts.append("黄黄怀里有颗鸡蛋。")
 	if id=="northyard":
 		parts=[]
 		if now.has("yard_word"):parts=["出入平安，里外各念了一遍。" if now.yard_word=="peace" else "头一个字我小时候认成开。"]

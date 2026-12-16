@@ -168,7 +168,7 @@ func enter(g,id):
 	for j in 3:games.hose.patch[j].visible=(g.read.get("north_water",0)&(1<<j))!=0
 	sounds.enter(g)
 	skip_tips=2.434
-	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"低头看看豆荚和水管。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段"}[id],5.871)
+	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段"}[id],5.871)
 
 func leave(g):
 	if not running:return
@@ -273,7 +273,7 @@ func event(g,id):
 			g.snd.fx("huang",-16.,.967,P+Street.TURN)
 			g.place(P+Vector3(-.663,0,-5.37),P+Vector3(-5.1,.774,-5.375))
 		"yard":
-			g.ui.tip("院里有水管和豆荚。出门左拐，沿巷子能上坡。",6.)
+			g.ui.tip("黄黄踩的豆荚、牵牛花旁的小门。出院左拐能上坡。",6.)
 		"steps":
 			land.stair.set_deferred("disabled",true)
 			g.place(P+Vector3(-.456,.0,-15.716),P+Vector3(.0,4.418,-21.842))
@@ -355,6 +355,8 @@ func tick(g,dt):
 		zone="bank";note="陈小满    石头缝里有鱼！你看，岸边有个筛子。"
 	elif here.z<6.362 and here.z>2.27:
 		zone="creek";note="陈小满    这么窄啊。我还认真带了双拖鞋。"
+	elif here.x< -3.12 and here.z> -.687:
+		zone="beds";note="陈小满    远然，谁把俩罐头盒子拴一块儿了？"
 	elif here.x< -3.12:
 		zone="garden";note="陈小满    低头。你脚底下都响了。"
 	elif here.z< -23.412 and here.z> -31.531:

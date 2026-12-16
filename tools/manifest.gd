@@ -21,6 +21,7 @@ const ROOMS={
 	"NorthWindow07":["north_window","旧菜站，北窗小饭桌、四把凳子、示教算盘和脚踏缝纫机","world/market"],
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
 	"Bleachers06":["sports","西看台、跑道、铁路线和两架纸飞机","world/sports_day"],
+	"Garden08":["riverside_beds","河岸菜畦、三行蔬菜、牵牛花、果篮和狗窝","world/bean_walk"],
 	"NorthLane06":["north_lane","暑假北巷、河湾、十二号院、黄黄与社庙","world/village"],
 	"BusWindow06":["passing","县中站、隔离栏和修车摊","world/conductor"],
 	"EastGate06":["east","铁门、站牌、毕业照、搬空的教室","chapters/semester"],

@@ -17,9 +17,10 @@ const MARKS=[
 	[-2.519,0,-5.466],[-4.026,0,-5.463],[-5.277,0,-7.278],[-7.941,0,-7.529],
 	[-5.537,0,-3.395],[-8.143,0,-3.108],[-2.18,9.9,-41.747],[-3.371,9.9,-45.024],
 	[.682,2.655,-22.901],[.712,4.95,-28.], [.732,7.65,-34.],[.696,0,-9.045],
-	[-.441,0,4.711],[2.887,0,14.144],[-1.229,0,15.06]]
+	[-.441,0,4.711],[2.887,0,14.144],[-1.229,0,15.06],
+	[-6.308,0,-2.336],[-6.308,0,-.631],[-6.308,0,.287],[-4.697,0,.346],[-8.432,0,.269],[-10.749,0,.257]]
 
-const LINKS=[[0,1,27,2,3,4,26,5,6,23,24,25,7,8,9],[7,21,22],[8,10],[0,11,12,14,28,0],[1,13,12],[1,11,13],[0,29],[4,15,16,17,18],[16,19,20],[17,19],[18,20]]
+const LINKS=[[0,1,27,2,3,4,26,5,6,23,24,25,7,8,9],[7,21,22],[8,10],[0,11,12,14,28,0],[1,13,12],[1,11,13],[0,29],[4,15,16,17,18],[16,19,20],[17,19],[18,20],[19,30,31,32,33],[20,30],[32,34,35]]
 
 func _init(marks=MARKS,links=LINKS):
 	for i in marks.size():
@@ -63,18 +64,22 @@ func make_room(g,dt):
 		var offset=side.dot(gap)
 		if absf(offset)<.486 and gap.dot(dir)>.0:
 			var world=g.get_world_3d().direct_space_state
-			for signum in ([1.,-1.] if offset>=.0 else [-1.,1.]):
-				var shift=side*(signum*.585-offset)
-				var clear=true
-				for k in [-.159,.0,.159]:
-					var a=now+Vector3.UP*.83+dir*k
-					var ray=PhysicsRayQueryParameters3D.create(a,a+shift+side*(signum*.246))
-					ray.exclude=[g.player.get_rid()]
-					if not world.intersect_ray(ray).is_empty():clear=false;break
-				if not clear:continue
-				passing=1.15
-				yield_spot=now+shift
-				break
+			# At the basket two people only just fit. Test a shoulder turn if
+			# there is no space for a whole step on either side.
+			for width in [.585,.413]:
+				for signum in ([1.,-1.] if offset>=.0 else [-1.,1.]):
+					var shift=side*(signum*width-offset)
+					var clear=true
+					for k in [-.159,.0,.159]:
+						var a=now+Vector3.UP*.83+dir*k
+						var ray=PhysicsRayQueryParameters3D.create(a,a+shift+side*(signum*.212))
+						ray.exclude=[g.player.get_rid()]
+						if not world.intersect_ray(ray).is_empty():clear=false;break
+					if not clear:continue
+					passing=1.15
+					yield_spot=now+shift
+					break
+				if passing>.0:break
 	if passing<=.0:return false
 	var step=now.move_toward(yield_spot,dt*1.872)
 	g.girl.position=step
