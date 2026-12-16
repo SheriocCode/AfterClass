@@ -37,7 +37,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -241,6 +241,42 @@ func fair_day(short):
 	assert(not g.fair.land.running and g.phase=="longstreet")
 	print("FAIR_WALK_PASS short=",short," tin=",g.read.get("fair_keep","-"))
 
+func walk_south(base,quick):
+	# Reach the deep side of the courtyard from the same paving the cart stands on.
+	await walk(base+.074,6.044)
+	await walk(base+2.234,8.413)
+	await interact("south_times")
+	await walk(base+.085,8.561)
+	await walk(base+.106,12.74)
+	await interact("south_wall")
+	await walk(base+.123,17.591)
+	await walk(base+.216,18.34)
+	await interact("south_chalk")
+	assert(g.read.town_hop==(4 if second else 7))
+	if quick and second:
+		# Leave via the gate without helping either window. The letter should
+		# still remember the room number, the ride must not invent a delivery.
+		await walk(base+.122,15.285)
+		await walk(base+.127,9.281)
+		await walk(base+.131,5.476)
+		assert(not g.read.has("town_baskets") and not g.read.has("town_delivery"))
+		return
+	await walk(base+5.414,18.34)
+	await interact("south_basket")
+	assert(g.read.town_baskets==([3,2] if second else [2,3]))
+	assert(g.read.town_delivery==("wait" if second else "ahead"))
+	await walk(base+4.045,17.518)
+	await walk(base+4.076,14.061)
+	await walk(base+4.313,12.736)
+	await interact("south_buns")
+	await walk(base+4.017,11.517)
+	await walk(base+7.986,11.58)
+	await interact("south_rabbit")
+	await walk(base+4.011,11.699)
+	await walk(base+4.008,9.084)
+	await walk(base+4.061,5.555)
+	print("FLOUR_WALK_PASS ",g.read.town_delivery)
+
 func town_walk(short):
 	assert(g.phase=="longstreet" and g.town.lane.entered)
 	var base=g.town.P.x
@@ -259,6 +295,7 @@ func town_walk(short):
 		await interact("town_mould")
 		assert(g.read.town_cake==(3 if second else 1))
 		await walk(base-2.619,2.46)
+	await walk_south(base,short)
 	await walk(base+6.709,2.47)
 	if not short:
 		await walk(base+6.743,-1.345)
@@ -750,6 +787,27 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.town.south.hop:
+		tap(KEY_4 if second else KEY_7)
+		tap(KEY_F)
+		for j in 650:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.town_help)
+		return
+	if v==g.town.south.lift:
+		if second:
+			tap(KEY_3)
+			for i in 470:
+				await tree.physics_frame
+				if v.seen and not v.waiting:break
+			assert(v.seen==[3] and not v.waiting)
+		tap(KEY_F)
+		for j in 1130:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.town_baskets.size()==2)
+		return
 	if v==g.town.flags:
 		for i in 3:
 			tap(KEY_F if second or i==1 else KEY_E)
@@ -1930,8 +1988,10 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# All routes visit the pennants. Longer walks examine the cloth flower, walk uphill with Dad and record a private night.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
+	assert(g.ui.history.any(func(r):return r[1].contains("车库前头有人吆喝" if second else "从门口跑到二楼"))==(not extra or not second))
 	if extra:
+		assert(g.ui.history.any(func(r):return r[1].contains("我家还给你空着半间" if second else "刚买的馒头")))
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))
 		assert(g.ui.history.any(func(r):return r[1].contains("第四下"))==second)

@@ -79,6 +79,7 @@ func register_events():
 	cues_for("chapters/byway","event","lane_")
 	cues_for("chapters/fair_day","event","fair_")
 	cues_for("chapters/town_day","event","town_")
+	cues_for("chapters/three_oclock","event","south_")
 	cues_for("chapters/field_day","event","field_")
 	cues_for("chapters/upper_path","event","field_")
 	cues_for("chapters/eve","event")

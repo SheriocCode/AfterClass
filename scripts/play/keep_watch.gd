@@ -155,6 +155,7 @@ func close(g,keep):
 		else:
 			if tape.packet.size()==Film.FRAMES:g.read["husk_shot"]=tape.packet.duplicate()
 			g.timeline=RECORDS[SUBJECT[spot]].duplicate()+g.story.shade_keep.duplicate(true)
+			g.town.south.recall(g,"shade_keep")
 	else:g.read.erase("shade_cot")
 	tape.cancel()
 	lamp.light(g,.835 if keep else sky)

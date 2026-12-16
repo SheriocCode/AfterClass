@@ -468,7 +468,9 @@ def street():
             gable(p,x,-4.11,6.149,6.741,h,True)
             window(p,x-1.222,1.516,-.712,2.409,1.336)
             p.box(x+1.452,1.14,-.719,1.782,2.32,.1,pick([ink,sage,wood]),WOOD)
+    # The opening faces the grain dormitory and the passage in FlourYard08.
     for i in range(-5,6):
+        if i in (-1,0,1):continue
         x=i*6.02+.662
         h=u(3.,5.917)
         p.box(x,h/2,13.021,5.973,h,5.89,pick(peel),WALL)
@@ -501,6 +503,7 @@ def street():
         locust(p,(x,.0,u(.694,1.44)),135+i)
     for i in range(9):
         x=-19.673+5.274*i
+        if -8.<x<9.:continue
         locust(p,(x,0,u(8.,8.732)),25+i)
         road_bike(p,(x+1.351,.0,8.719),u(-.285,.246))
     tricycle(p,(11.746,.0,3.093),-.219,1)

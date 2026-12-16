@@ -92,6 +92,19 @@ static func make(r):
 	if r.has("town_breeze"):lines.append(preload("res://scripts/play/slipstream.gd").KEEP[r.town_breeze])
 	spread(out,"street","一条街","镇上",lines,"tassel" if r.has("town_steps") else "soap","星期三休息。粉笔写的，一直没擦。")
 	lines=[]
+	if r.has("south_times"):lines.append("早六点一锅，下午三点一锅。小孩的脚印白花花的。")
+	if r.has("south_wall"):lines.append("小满给“能吃苦”添了两个字。那年她妈走了两个月。")
+	if r.has("south_bench"):lines.append("二楼的阿姨让她上屋里去哭，关上门哭。")
+	if r.has("south_rabbit"):lines.append("蹲到案板那头，左眼也找着了。")
+	if r.has("town_hop"):
+		var tile=r.town_hop
+		lines.append(preload("res://scripts/play/chalk_houses.gd").LABELS[tile]+"号。"+("左脚" if r.town_lead=="left" else "右脚")+"先跳。"+("她要的半间也画上了。" if r.has("south_pocket") else "瓦片底下一朵蓝花。"))
+	elif r.has("town_stone"):lines.append("鞋印还留在粉笔格子上。")
+	if r.get("town_baskets",[]):
+		lines.append(("二楼" if r.town_baskets[0]==2 else "三楼")+"拿到了小兔子。"+("另外一扇窗还开着。" if r.town_baskets.size()==1 else "一包红糖，一个布石榴。"))
+	if r.has("town_delivery"):lines.append("我下楼买。篮子还没我俩的拳头大。" if r.town_delivery=="ahead" else "我画了卷帘门。她画了一辆四个轮子的车。")
+	spread(out,"mill","三点出锅","门洞",lines,"hoist" if r.has("town_baskets") else "houses","粉笔头揣兜里，洗了三遍还有一块白。")
+	lines=[]
 	if r.has("husk_evening") or r.get("husk_dark",false):lines.append("她把院门一关。咱俩就这么错过了一趟车。")
 	if r.has("shade_bean"):lines.append("她妈妈用炒大豆教她算数。算不了一会儿就吃光了。")
 	if r.has("shade_tile"):lines.append("挂历翻到明年七月，有个一模一样的指甲印。")

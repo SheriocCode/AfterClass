@@ -3,7 +3,7 @@ extends RefCounted
 const Street=preload("res://scripts/world/town_lane.gd")
 const P=Street.P
 const TARGETS={
-	"longstreet":[P+Street.STOP,"问小满逛够了没","街东头的三轮还等着。豆腐坊、月饼铺、诊所都开着，随你先逛哪一家。",2.39],
+	"longstreet":[P+Street.STOP,"问小满逛够了没","街东头的三轮还等着。还有两条路通后院，粮站门洞和馍房。",2.39],
 	"town_bowl":[P+Vector3(-10.37,.937,-2.785),"挪一挪青花碗","",2.443],
 	"town_vat":[P+Vector3(-6.491,1.073,-2.711),"辨一辨豆腐上的印子","",2.423],
 	"town_steam":[P+Vector3(-12.163,1.168,-5.262),"等锅边的雾散一散","",2.516],
@@ -56,6 +56,7 @@ const LINES={
 		"陈小满|我小时候使劲儿吹，怎么也吹不出这么大。","远然|坐回来的时候，我姑父就逗我。他说我一吹，车就往前跑。","陈小满|你信啦？","远然|过了桥一直是上坡。回回吹得我眼前发黑。",
 		"姑父|前头有个坎儿，俩手扶好。","!town_then"]}
 var lane=Street.new()
+var south=preload("res://scripts/chapters/three_oclock.gd").new()
 var flags=preload("res://scripts/play/pennants.gd").new()
 var ride=preload("res://scripts/play/slipstream.gd").new()
 var game=preload("res://scripts/play/shops.gd").new()
@@ -65,10 +66,13 @@ var delay=.0
 
 func enter(g):
 	lane.enter(g)
+	south.land.enter(g)
+	south.shown.clear()
+	south.last=3.3
 	delay=4.6
 	hinted.clear()
 	game.table(g)
-	g.ui.tip("顺着街走走。   N   看店面     东头有回去的三轮。",6.4)
+	g.ui.tip("对街门洞通着个院子。    N   看看附近    东头有回去的三轮。",6.4)
 
 func leave(g):
 	flags.land.leave(g)
@@ -77,11 +81,13 @@ func leave(g):
 
 func offer(g,ids):
 	if g.phase!="longstreet" or not lane.entered:return
+	south.offer(g,ids)
 	for key in TARGETS:
 		if key=="longstreet":continue
 		if key in ["town_mould","town_bowl"] or not g.read.has(key):ids.append(key)
 
 func visible_from(g,key):
+	if key in south.TARGETS:return south.visible_from(g,key)
 	if not lane.entered or not TARGETS.has(key):return true
 	var p=g.player.position-P
 	if key in ["longstreet","town_bench"]:return p.z>.0
@@ -135,7 +141,7 @@ func recall(g,id):
 
 func event(g,id):
 	match id:
-		"free":g.ui.tip("街东头有车等着。   N   看看沿街三家店",6.7)
+		"free":g.ui.tip("街东头有车等着。   N   看看街两边",6.7)
 		"drip","press":
 			game.begin(g,id)
 			return true
@@ -187,6 +193,7 @@ func event(g,id):
 func tick(g,dt):
 	if ride.road.on_road or flags.land.active:return
 	lane.tick(g,dt)
+	south.tick(g,dt)
 	if g.ui.game or g.ui.caption!="" or g.focusing:return
 	delay=maxf(.0,delay-dt)
 	if delay>.0:return
@@ -195,7 +202,7 @@ func tick(g,dt):
 	if pos.x< -5.48 and pos.z<.0:s="陈小满    门口那只碗，你替他接一下。"
 	elif pos.x> -5.48 and pos.x<2.4 and pos.z<.2:s="陈小满    你挑一个。下一个我来。"
 	elif pos.x>5.4 and pos.z<.34:s="陈小满    还在呀……我还以为冻死了。"
-	elif pos.x>9.8 and pos.z>1.:s="姑父    凳子我收着了，你俩还逛不逛？"
+	elif pos.x>9.8 and pos.z>1. and pos.z<6.:s="姑父    凳子我收着了，你俩还逛不逛？"
 	if s=="" or hinted.has(s):return
 	g.ui.tip(s,3.47)
 	hinted[s]=true

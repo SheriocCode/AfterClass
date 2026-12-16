@@ -41,6 +41,8 @@ const TITLES={
 	"oldfair":"红提篮","fair_rope":"半截绳","fair_hang":"桥沿儿","fair_sugar":"罐头","fair_buns":"馍馍","fair_red":"黄布条","fair_shoes":"布鞋","fair_cane":"拐棍","fair_kite":"风筝","fair_pole":"扁担","fair_gate":"灯笼","fair_sand":"沙鼎","fair_tree":"树杈","fair_light":"盒盖","fair_millet":"小米","fair_seat":"垫子",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
 	"field_gap":"墙上的豁口","field_wind":"风过山坡","field_roofs":"看一眼山下","field_moss":"绿苔","field_glass":"玻璃杯","field_fruit":"爸爸的橘子","field_bough":"老树",
+	"south_shutter":"蓝卷帘门","south_times":"出锅时辰","south_stamp":"粮袋上的戳","south_wall":"门洞里半张纸","south_buns":"笼屉","south_rabbit":"面兔子","south_flour":"白面袋","south_bench":"后门的木凳",
+	"south_tree":"老槐树","south_chalk":"粉笔房子","south_basket":"楼上放下来的篮子","south_basin":"水泥池","south_bike":"旧后架","south_pocket":"窗沿上的粉笔",
 	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳","town_flags":"旧锦旗",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
 	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
@@ -467,7 +469,7 @@ func base_hill(g):
 	text("石头墙",-14.437,-.415)
 
 func longstreet():
-	paper(-15.2,-10.1,30.4,18.27)
+	paper(-25.2,-10.51,50.4,33.19)
 	for x in [-9.38,-2.596,6.726]:
 		var clinic=x>1.
 		var far=8.324 if clinic else 6.598
@@ -481,11 +483,43 @@ func longstreet():
 	for a in [[-10.37,-2.785,2.37,1.124],[-6.49,-2.73,1.075,3.487],[-10.273,-5.76,5.87,1.577],[-2.56,-2.884,3.3,1.174],[-3.58,-5.69,2.512,1.386],[.484,-3.343,1.389,4.205],[6.53,-6.451,2.51,.939],[4.121,-5.153,1.925,.39],[4.756,-8.098,3.99,.51],[8.916,-2.615,2.36,.846],[11.635,3.078,2.568,1.369]]:
 		box(a[0],a[1],a[2],a[3],Graphite,.221)
 	for j in 13:stroke(-14.08+j*2.25,5.37,-12.91+j*2.25,5.37,Wall,1.22)
-	text("豆 腐 坊",-9.34,-7.637)
-	text("月 饼 铺",-2.62,-7.636)
-	text("中 医 诊 所",6.71,-9.374)
-	text("来 时 的 路",-9.293,6.588)
-	text("三 轮",11.613,6.588)
+	# The two doors into the courtyard are actual gaps in the linework.
+	box(-4.886,12.969,6.866,5.809,Wall,.074)
+	for j in 3:
+		var x=-7.99+j*2.194
+		for i in 3:stroke(x,10.26+i*.244,x+1.856,10.24+i*.244,Fog,.904)
+	for x in [1.74,9.523]:stroke(x,10.,x,15.859)
+	for z in [10.,15.859]:
+		stroke(1.74,z,3.17,z)
+		stroke(4.776,z,9.523,z)
+		stroke(3.17,z,3.17,z+.92)
+		stroke(4.776,z,4.776,z+.92)
+	for a in [[2.37,13.,.85,4.27],[7.221,12.929,4.17,1.17],[6.69,14.801,2.532,.467],[-7.19,16.813,1.32,.92],[-3.43,20.42,1.943,.813],[5.38,20.076,.814,.728]]:
+		box(a[0],a[1],a[2],a[3],Graphite,.194)
+	for x in [-8.283,9.523]:stroke(x,15.864,x,21.29)
+	stroke(-8.283,21.29,9.523,21.29)
+	for j in 6:
+		var wide=j in [2,4]
+		var x=-1.537-j*.718
+		box(x,18.439,.688,1.355 if wide else .708,Sage if j==5 else Wall)
+		if wide:stroke(x-.344,18.439,x+.344,18.439)
+	for x in [.143,4.032]:
+		for j in 6:
+			var z=8.322+j*1.534
+			stroke(x,z,x,z+.584,Color(Gold,.495),1.323)
+		stroke(x,16.769,x-.343,16.119,Sage)
+		stroke(x,16.769,x+.343,16.119,Sage)
+	# Captions in the margin leave space between nearby pins.
+	for d in [["豆腐坊",-19.415,-6.284,-13.385,-5.449],["月饼铺",-10.419,-9.304,-3.015,-7.209],
+			["老大夫",18.754,-5.53,11.716,-5.177],["三轮在这头",21.377,3.656,13.214,3.282],
+			["门洞",-14.582,8.336,-.061,8.558],["馍房",15.924,12.929,10.155,13.019],
+			["跳房子",-14.892,19.451,-6.211,19.297],["送到窗口",16.372,20.823,7.455,20.307]]:
+		var sign_x=signf(d[1]-d[3])
+		var edge=d[1]-sign_x*(len(d[0])*.821+.756)
+		text(d[0],d[1],d[2])
+		stroke(edge,d[2],lerpf(edge,d[3],.381),d[2],Fog,1.032)
+		stroke(lerpf(edge,d[3],.381),d[2],d[3],d[4],Fog,1.033)
+	text("来 时 的 路",-19.291,2.96)
 
 func indoors(g):
 	var house=g.north.land.blue
@@ -636,6 +670,13 @@ func enter(g):
 				var obj=g.spots[id]
 				if obj[1]=="":continue
 				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",obj[1])
+	if g.phase=="longstreet" and not g.west.active and fixed.y>6.219:
+		var back=[]
+		var front=[]
+		for it in slots:
+			if it.id.begins_with("south_"):back.append(it)
+			else:front.append(it)
+		slots=back+front
 	for j in slots.size():
 		var it=slots[j]
 		bound=bound.expand(it.point)

@@ -448,7 +448,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -565,6 +565,7 @@ func guide():
 	ui.tip(current_clue(),6.)
 
 func current_clue():
+	if town.lane.entered and player.position.z>10.08:return "穿过门洞或馍房回大街。背对门洞，往右手边走就有三轮。"
 	if late_summer.land.active:return "珠帘外是小桌，桌子旁边就是院门。开门能回到下午。" if north.land.Blue.inside(player.position) else late_summer.TARGETS.shade_exit[2]
 	if field.land.running and player.position.x<field.P.x-10.64:return "石头墙那头是土豆地。顺着两道弯下去，车还停在地头。"
 	if north.running and north.land.Blue.inside(player.position):return "从珠帘回院里，顺着巷子往坡上走。" if phase=="apricot" else "珠帘外面是院子，沿原路回木桥。"
@@ -657,6 +658,7 @@ func update_target():
 		if late_summer.land.active:dest=spots.shade_exit[0]
 		if north.running and north.land.Blue.inside(player.position):dest=north.land.Blue.ORIGIN+Vector3(.0,1.442,.336)
 		if field.land.running:dest=field.land.up.waypoint(player.position,dest)
+		if town.lane.entered:dest=town.south.waypoint(self,dest)
 		var local=eye.to_local(dest)
 		ui.guide=Vector2(local.x,-local.y) if local.z<0 else Vector2(signf(local.x) if local.x!=0 else 1.,0)
 
@@ -691,6 +693,7 @@ func play_lines(id):
 	supper.recall(self,id)
 	late_summer.recall(self,id)
 	town.recall(self,id)
+	town.south.recall(self,id)
 	fair.recall(self,id)
 	field.recall(self,id)
 	booth.recall(self,id)
@@ -839,6 +842,7 @@ func cue(cmd):
 	if cmd in ["town_day","town_cart","town_low","town_now","field_day","after_field","fair_day"]:transition(cmd);return true
 	if cmd.begins_with("fair_"):return fair.event(self,cmd.trim_prefix("fair_"))
 	if cmd.begins_with("field_"):return field.event(self,cmd.trim_prefix("field_"))
+	if cmd.begins_with("south_"):return town.south.event(self,cmd.trim_prefix("south_"))
 	if cmd.begins_with("town_"):return town.event(self,cmd.trim_prefix("town_"))
 	if cmd.begins_with("shade_"):return late_summer.event(self,cmd.trim_prefix("shade_"))
 	if cmd.begins_with("husk_"):return supper.event(self,cmd.trim_prefix("husk_"))

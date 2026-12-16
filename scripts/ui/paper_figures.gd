@@ -160,6 +160,49 @@ func umbrella(x,y,s):
 
 func sheet(id):
 	match id:
+		"houses":
+			for j in 6:
+				var x=56+39*j
+				var wide=j in [2,4]
+				box(x,43 if wide else 63,39,78 if wide else 39,I,1.86)
+				if wide:line([x,82,x+38,82],I,1.63)
+			arc(291,82,39,-1.57,1.57,I,2.)
+			line([303,69,318,66,313,73,313,89,320,99,304,94,303,69],T,2.)
+			for w in [76,85]:ring(309,w,1.29,1.11,T,1.28)
+			var progress=fposmod(t*.145,1.)
+			var step=mini(6,int(progress*7.))
+			var height=sin(fposmod(progress*7.,1.)*PI)
+			var at_x=32+step*39+fposmod(progress*7.,1.)*39
+			for foot in [-1,1]:
+				var offset=20 if step==2 or step==4 else 8
+				var y=82+foot*offset-height*22
+				if step==2 and foot==1:continue
+				ring(at_x,y,11,5,R,2.51)
+				line([at_x-9,y+3,at_x-9,y-3],R,2.)
+			line([144,98,159,93,164,105,149,112,144,98],T,2.2)
+			ring(153,102,5.1,4.6,T,1.61)
+			line([16,132,240,132,338,128],P,1.61)
+		"hoist":
+			for y in [14,65]:
+				box(75,y,69,39,I,2.)
+				line([110,y,110,y+38,111,y+13,75,y+12],I,1.72)
+				line([69,y+39,74,y+42,152,y+41,153,y+36],T,2.83)
+				line([76,y+13,83,y+23,75,y+38,92,y+37,87,y+27,95,y+13],L,1.75)
+			line([157,5,159,128,104,127],I,2.)
+			var y=82+38*lean
+			line([158,8,206,8,207,y-18],I,2.53)
+			line([186,y,192,y+13,224,y+13,229,y,186,y,206,y-18,229,y],R,2.46)
+			for j in 3:ring(195+j*12,y-4,6,5,R,1.63)
+			line([109,129,272,127,301,130,339,129],P,1.34)
+			for j in 3:
+				var a=j*9+247
+				line([a,y+4,a+2,y-1,a,y-6,a+2,y-11],L,1.71)
+			line([311,128,308,99,302,78,315,59,317,36],I)
+			line([317,67,339,51,343,25],I,1.85)
+			for j in 7:
+				var x=305+12*(j%4)
+				var r=22+23*(j%3)
+				ring(x,r,11,13,T,1.63)
 		"cards":
 			line([24,78,40,34,324,31,349,76,335,127,36,128],L,1.82)
 			for row in 2:

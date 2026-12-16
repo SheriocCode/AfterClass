@@ -689,6 +689,28 @@ const FAMILY=[
 			"script":"play/keep_watch","qa":"july_watch",
 			"later":"花、月亮、灯下的小满，或是睡得什么都没看见。多出来的三秒留在自己本子里。送行时可能想起手背上的错字，也可能是两节电池。"
 		}
+	]},
+	{"name":"对街的门洞","notes":[
+		{
+			"id":"houses","entry":"longstreet","spot":"south_chalk","where":"宿舍后院",
+			"by":"陈小满","title":"分我半间",
+			"voice":["那排车库以前是不是个馍房？","先不跟你说了。我要那间有窗户的。"],
+			"find":"穿过粮站门洞，转身找地上的粉笔格。",
+			"hands":["点格子扔瓦片，A 左、D 右，空格两脚。","R 重扔，F 一起跳。X 先歇，回来接着跳。"],
+			"when":"town_hop","echo":"两个人挤在一朵蓝花下面。",
+			"script":"play/chalk_houses","qa":"flour",
+			"later":"瓦片占住哪一格，过那一排就得绕开。回去的车上按门牌喊人，院门槛前还记得哪只脚先迈出去。"
+		},
+		{
+			"id":"hoist","entry":"longstreet","spot":"south_basket","where":"槐树下",
+			"by":"远然","title":"送馍上楼",
+			"voice":["一篮馍里头，只有一个捏了耳朵。","二楼三楼都伸出手来。"],
+			"find":"从馍房一直穿到后院，看谁家放了根绳。",
+			"hands":["按住上下拉放，窗边停稳。也能按 2 或 3。","R 先拉回来，X 离开。按 F 一起拉。"],
+			"when":"town_delivery","echo":"一包红糖，一个石榴针插。",
+			"script":"play/rope_basket","qa":"flour",
+			"later":"先到的窗口拿走面兔子。一趟也能走，回来只送剩下的。两家都收到了，才听小满说姥姥家的楼梯。是跑下去买，还是陪她在窗边等，会跟到送别那天。"
+		}
 	]}
 ]
 

@@ -34,6 +34,7 @@ func test():
 	await snap("gather"+str(int(other)))
 	var book=family.sketch
 	assert(book.current_leaf()=="bus")
+	assert(book.leaves.any(func(page):return page.key=="mill" and page.rows.size()>=5))
 	tap(KEY_LEFT)
 	await frames(17)
 	assert(book.current_leaf()=="cool" and book.leaves[book.page].rows.size()>=4)

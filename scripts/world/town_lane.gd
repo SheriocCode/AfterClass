@@ -5,6 +5,7 @@ const BEAM=Vector3(-10.37,2.387,-2.785)
 const BOARD=Vector3(-2.56,.874,-2.631)
 const STOP=Vector3(11.142,1.,3.281)
 const BLACKBOARD=Vector3(8.597,1.139,-2.548)
+const South=preload("res://scripts/world/flour_yard.gd")
 const Foot=preload("res://scripts/world/footpath.gd")
 const MARKS=[
 	[-12.,0.,3.4],[-9.33,0.,2.17],[-6.2,0.,2.69],[-2.59,0.,2.26],[1.,0.,2.79],
@@ -15,7 +16,7 @@ const MARKS=[
 	[-10.974,0.,-1.646],[-4.727,0.,-1.971],[-4.925,0.,-3.949]]
 const PATHS=[[0,1,2,3,4,5,6,7,8,9],[1,10,11,12,13],[10,23],[3,14,15,16,17],
 	[15,24,25],[6,18,19,20,21],[19,22]]
-var companion=Foot.new(MARKS,PATHS)
+var companion=Foot.new(MARKS+South.WALK,PATHS+South.CONNECTIONS)
 var root
 var parts={}
 var ready_marks=[]
@@ -39,7 +40,7 @@ func build(g):
 	for part in root.find_children("*","MeshInstance3D",true,false):parts[part.name]=part
 	# The east end of the bridge is visible all the way to the bend.
 	w.solid(P.x, -.105,-.739,30.669,.21,17.431)
-	for a in [[-14.99,.0,.293,18.],[14.791,.0,.292,18.],[.0,7.544,30.,.189],[.0,-8.437,30.,.284],
+	for a in [[-14.99,.0,.293,18.],[14.791,.0,.292,18.],[-11.654,7.544,7.34,.189],[12.16,7.544,5.25,.189],[.0,-8.437,30.,.284],
 			[-14.132,-3.059,1.891,7.24],[-5.435,-6.675,16.46,.312],[4.756,-8.098,3.99,.511],[-5.5,-3.145,.612,6.713],
 			[-11.951,.023,3.139,.261],[-5.974,.023,4.849,.266],[.707,.023,4.349,.259],
 			[-10.439,-.61,.128,1.635],[-8.32,-.61,.128,1.634],[-3.647,-.61,.138,1.615],[-1.532,-.61,.139,1.617],

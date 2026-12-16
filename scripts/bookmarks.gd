@@ -80,6 +80,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/slipstream.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pennants.gd").valid(data.read):return {}
+	if not preload("res://scripts/chapters/three_oclock.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
 		if not data.read.get("pouch_route") is bool or not data.read.pouch_route:return {}
@@ -155,7 +156,7 @@ func save(g):
 	write_data(g,snapshot(g))
 
 # Optional scenes may finish between two full story checkpoints.
-const MARGINS=["fair_","field_","husk_","lane_","noon_","north_","paper_","patch_","pouch_","shade_","tile_","town_","west_","yard_"]
+const MARGINS=["fair_","field_","husk_","lane_","noon_","north_","paper_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
 func remember_walk(g):
 	# Update only the margin notes of this run's last committed page. Never
 	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
