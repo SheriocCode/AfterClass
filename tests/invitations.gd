@@ -53,11 +53,15 @@ func retire():
 	await process_frame
 
 func choose(i,j,by_mouse):
+	if Trail.family(i)!=Trail.family(v.group):
+		if by_mouse:press(v.OTHER.get_center())
+		else:key(KEY_TAB)
+	assert(i in v.piles())
 	if by_mouse:
 		press(v.tab(i).get_center())
 		press(v.row(j).get_center())
 	else:
-		key(KEY_0 if i==9 else KEY_1+i)
+		key(KEY_0 if Trail.position(i)==9 else KEY_1+Trail.position(i))
 		for n in j:key(KEY_DOWN)
 	assert(v.group==i and v.leaf==j)
 	assert(a.selected_id(u)==Trail.PILES[i].notes[j].entry)
@@ -124,6 +128,15 @@ func walk():
 	assert(not v.active and a.near.active and a.near.selected==was)
 	key(KEY_V)
 	choose(3,3,false)
+	key(KEY_TAB)
+	assert(Trail.family(v.group))
+	choose(Trail.PILES.size()-1,1,true)
+	press(v.OTHER.get_center())
+	assert(v.group==3 and v.leaf==3)
+	key(KEY_TAB)
+	assert(v.note().id=="glints")
+	key(KEY_TAB)
+	assert(v.note().id=="beads")
 	await snap("near")
 	press(v.HERE.get_center())
 	assert(not u.album and not paused and not u.side_trip and u.pocket.pin.tag=="counting")

@@ -31,7 +31,7 @@ func chapter(p):
 	return ""
 
 func title(p):
-	return "第 %d 摞　%s"%[p+1,Trail.PILES[p].name]
+	return "%s　%d　%s"%["回家路上" if Trail.family(p) else "课间纸条",Trail.position(p)+1,Trail.PILES[p].name]
 
 func scan(s,phases):
 	var seen={}
@@ -44,7 +44,7 @@ func scan(s,phases):
 		if file!="scripts/chapters/paper_trail.gd":checks.append(file_text(file))
 	var corpus="\n".join(checks)
 	var figures=file_text("scripts/ui/paper_figures.gd").split("func sheet(id):")[-1]
-	require(Trail.PILES.size() in range(1,11),"The map can display one to ten piles")
+	for bundle in [Trail.SCHOOL,Trail.FAMILY]:require(bundle.size() in range(1,11),"The map can display one to ten piles per bundle")
 	for i in Trail.PILES.size():
 		var pile=Trail.PILES[i]
 		require(pile.notes.size() in range(1,7),"No room on the paper for "+pile.name)

@@ -1,7 +1,7 @@
 extends RefCounted
 # A folded note leads to a scene, never straight to its consequences.
 # Narrative copy, gesture hints and the playtest index share this record.
-const PILES=[
+const SCHOOL=[
 	{"name":"铃响以前","notes":[
 		{
 			"id":"race","entry":"stop","spot":"seatglass","where":"七路车",
@@ -405,7 +405,9 @@ const PILES=[
 			"script":"chapters/afterimage","qa":"afterimage",
 			"later":"过去与今天可以在同一机位比较。前景和照片归谁会改变后话，成片在散场能翻看或洗出来。"
 		}
-	]},
+	]}
+]
+const FAMILY=[
 	{"name":"除夕回家","notes":[
 		{
 			"id":"couplet","entry":"northyard","spot":"yard_gate","where":"院门",
@@ -560,6 +562,28 @@ const PILES=[
 			"when":"town_reply","echo":"我记得那朵花的颜色。",
 			"script":"chapters/town_day","qa":"town",
 			"later":"老大夫、豆腐坊和陈小满小时候等妈妈的这间院子连在一起。你怎么叫她会带到毕业。"
+		}
+	]},
+	{"name":"桥底下","notes":[
+		{
+			"id":"balance","entry":"oldfair","spot":"fair_pole","where":"桥洞里",
+			"by":"奶奶","title":"一根扁担挑两头",
+			"voice":["罐头重，你给柱叔往里挪挪。","他要是朝你比划，你就仔细看着。"],
+			"find":"从石头中间往桥洞里走，看右边的扁担。",
+			"hands":["左右挪绳，上下换一头。也能直接拖。","E 松手。F 分两趟。X 先搁回去。"],
+			"when":"fair_load","echo":"比了个二，到底是啥意思？",
+			"script":"play/sun_basket","qa":"fair",
+			"later":"两个位置都能挂平。还可以分两趟挑。到了镇上和旧教室，各有人记得柱叔打的手势。"
+		},
+		{
+			"id":"glints","entry":"oldfair","spot":"fair_light","where":"山门里",
+			"by":"妹妹","title":"脚挪一下",
+			"voice":["哥哥，你踩着我的太阳了。","你这么使劲跺，踩碎了怎么办？"],
+			"find":"过山门往右转。铁盒盖在树根底下。",
+			"hands":["方向键或鼠标挪动，E 或点一下接光。","F 先收下，空着手按 F 让妹妹来。"],
+			"when":"fair_keep","echo":"指头缝里，也有亮光。",
+			"script":"play/sun_basket","qa":"fair",
+			"later":"接一到三粒，把光捎给妹妹，或留在树下。分别在回程车上、豆腐坊里接到下一句。"
 		},
 		{
 			"id":"marble","entry":"backhill","spot":"field_furrow","where":"后山",
@@ -583,6 +607,14 @@ const PILES=[
 		}
 	]}
 ]
+
+const PILES=SCHOOL+FAMILY
+
+static func family(i):
+	return i>=SCHOOL.size()
+
+static func position(i):
+	return i-SCHOOL.size() if family(i) else i
 
 static func find(id):
 	for pile in PILES:

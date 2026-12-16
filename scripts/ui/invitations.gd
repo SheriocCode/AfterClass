@@ -6,6 +6,7 @@ const Pen=preload("res://scripts/ui/paper_figures.gd")
 const Places=preload("res://scripts/ui/threads.gd")
 const Things=preload("res://scripts/play/things.gd")
 const OPEN=Rect2(183,25,148,65)
+const OTHER=Rect2(24,599,264,76)
 const BACK=Rect2(12,679,264,76)
 const GO=Rect2(1162,612,267,78)
 const AGAIN=Rect2(928,612,225,78)
@@ -21,6 +22,7 @@ const PAGE=[Color("dad9c6"),Color("ddd6bf"),Color("d3d8cb"),Color("e2d6ba"),Colo
 var active=false
 var group=0
 var leaf=0
+var folder=[Vector2i(0,0),Vector2i(Trail.SCHOOL.size(),0)]
 var source=""
 var available={}
 var changed_at=.0
@@ -30,7 +32,17 @@ func row(i):
 	return Rect2(300.,138.+i*83.,420.,81.)
 
 func tab(i):
-	return Rect2(25.,128.+i*52.,248.,51.)
+	return Rect2(25.,128.+Trail.position(i)*58.,248.,56.)
+
+func piles():
+	if Trail.family(group):return range(Trail.SCHOOL.size(),Trail.PILES.size())
+	return range(Trail.SCHOOL.size())
+
+func turn(g,a):
+	var shelf=int(Trail.family(group))
+	folder[shelf]=Vector2i(group,leaf)
+	var old=folder[1-shelf]
+	select(g,a,old.x,old.y)
 
 func note():
 	return Trail.PILES[group].notes[leaf]
@@ -39,6 +51,7 @@ func select(g,a,i,j):
 	i=posmod(i,Trail.PILES.size())
 	j=posmod(j,Trail.PILES[i].notes.size())
 	if i==group and leaf==j:return
+	if Trail.family(i)!=Trail.family(group):folder[int(Trail.family(group))]=Vector2i(group,leaf)
 	group=i
 	leaf=j
 	changed_at=a.time
@@ -151,10 +164,13 @@ func input(g,a,ev,k,click):
 			a.close(g)
 			lead(g,id)
 		return
-	if k>=KEY_0 and k<=KEY_9 and posmod(k-KEY_1,10)<Trail.PILES.size():
-		select(g,a,posmod(k-KEY_1,10),0)
+	if k in [KEY_TAB,KEY_PAGEUP,KEY_PAGEDOWN] or click and OTHER.has_point(pos):
+		turn(g,a)
 		return
-	if k in [KEY_RIGHT,KEY_D,KEY_LEFT,KEY_A,KEY_TAB]:
+	if k>=KEY_0 and k<=KEY_9 and posmod(k-KEY_1,10)<piles().size():
+		select(g,a,piles()[posmod(k-KEY_1,10)],0)
+		return
+	if k in [KEY_RIGHT,KEY_D,KEY_LEFT,KEY_A]:
 		select(g,a,group+(-1 if k in [KEY_LEFT,KEY_A] else 1),0)
 		return
 	if k in [KEY_DOWN,KEY_S,KEY_UP,KEY_W] or b in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
@@ -163,7 +179,7 @@ func input(g,a,ev,k,click):
 		else:select(g,a,group,leaf+inc)
 		return
 	if click:
-		for i in Trail.PILES.size():
+		for i in piles():
 			if tab(i).has_point(pos):
 				select(g,a,i,0)
 				return
@@ -187,9 +203,9 @@ func fold(u,p,which,has,base,age,turn):
 	var d=u.press
 	var time=clampf(age*4.7,0.,1.)
 	var slide=pow(1.-time,3.)
-	var tr=base*Transform2D([-.053,-.018,-.032,.019,-.045,-.014,-.03,-.025,-.041,-.017][group]-.022*slide,Vector2(754 if group!=3 else 772,55 if group!=3 else 26)+Vector2(14,-8)*slide)
+	var tr=base*Transform2D([-.053,-.018,-.032,.019,-.045,-.014,-.03,-.025,-.041,-.017][group%PAGE.size()]-.022*slide,Vector2(754 if group!=3 else 772,55 if group!=3 else 26)+Vector2(14,-8)*slide)
 	u.draw_set_transform_matrix(tr)
-	var paper=PAGE[group]
+	var paper=PAGE[group%PAGE.size()]
 	var shape=PackedVector2Array([Vector2(6,0),Vector2(578,0),Vector2(618,38),Vector2(615,546),Vector2(609,553),Vector2(6,556)])
 	for i in range(52,-1,-1):
 		shape.append(Vector2(5.+3.*sin(i*18.045)+2.*sin(i*5.18),i*10.4+3.1))
@@ -214,7 +230,7 @@ func fold(u,p,which,has,base,age,turn):
 	u.draw_line(Vector2(8,340),Vector2(610,332),Color("fff3d946"),2.,true)
 	u.draw_colored_polygon(PackedVector2Array([Vector2(577,0),Vector2(569,48),Vector2(618,38)]),paper.darkened(.133))
 	u.draw_colored_polygon(PackedVector2Array([Vector2(578,0),Vector2(575,41),Vector2(618,38)]),paper.lightened(.32))
-	var family=group>=7
+	var family=Trail.family(group)
 	var hello={"妹妹":"哥，","爷爷":"小然，","父亲":"小然，","奶奶":"小然，","婶子":"来，"}.get(p.by,"远然，" if p.by!="远然" else "记在手上，")
 	d.print_ink(u,hello,Vector2(75,50),28,INK,d.hand)
 	d.print_ink(u,("河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
@@ -232,25 +248,36 @@ func fold(u,p,which,has,base,age,turn):
 		d.print_ink(u,p.echo,Vector2.ZERO,23,RED,d.hand,2,0,488)
 		u.draw_set_transform_matrix(tr)
 	else:
-		d.print_ink(u,str(group+1)+"   /   "+str(which+1),Vector2(580,532),20,Color(BLUE,.66),d.mono,2)
+		d.print_ink(u,str(Trail.position(group)+1)+"   /   "+str(which+1),Vector2(580,532),20,Color(BLUE,.66),d.mono,2)
 
 func draw(u,a,mouse):
 	var d=u.press
 	var pile=Trail.PILES[group]
 	var p=note()
 	var age=maxf(0.,a.time-changed_at)
-	a.mark(u,"回家路上" if group>=7 else "课间纸条",Vector2(55,89),54)
-	a.mark(u,"再待一会儿？" if group>=7 else "下课玩什么？",Vector2(312,84),31,GOLD)
+	a.mark(u,"回家路上" if Trail.family(group) else "课间纸条",Vector2(55,89),54)
+	a.mark(u,"再待一会儿？" if Trail.family(group) else "下课玩什么？",Vector2(312,84),31,GOLD)
 	var stroke=PackedVector2Array([Vector2(304,95),Vector2(384,92),Vector2(477,93),Vector2(422,97)])
 	u.draw_polyline(stroke,Color(GOLD,.55),1.5,true)
-	for i in Trail.PILES.size():
+	for i in piles():
 		var hit=tab(i)
 		var at=hit.get_center()+Vector2(-89,8)
 		var on=i==group
 		var hue=GOLD if on else (CHALK if hit.has_point(mouse) else GRAY)
 		if on:d.corner(u,at+Vector2(-25,-8),GOLD)
-		a.mark(u,str((i+1)%10),at,20,hue,0,0,d.narrow)
+		a.mark(u,str((Trail.position(i)+1)%10),at,20,hue,0,0,d.narrow)
 		a.mark(u,Trail.PILES[i].name,at+Vector2(34,3),30 if on else 27,hue)
+	var tint=GOLD if OTHER.has_point(mouse) else CHALK
+	# A sticking-out corner, with the other packet's name on the flap.
+	var edge=Vector2(60,621)
+	u.draw_polyline(PackedVector2Array([edge+Vector2(-3,3),edge+Vector2(-4,28),edge+Vector2(40,30),edge+Vector2(41,22)]),Color(DAWN,.651),1.8,true)
+	var page=PackedVector2Array([edge,edge+Vector2(26,-2),edge+Vector2(41,7),edge+Vector2(42,24),edge+Vector2(1,24)])
+	u.draw_colored_polygon(page,tint)
+	u.draw_line(edge+Vector2(26,-2),edge+Vector2(26,9),INK,1.83,true)
+	u.draw_line(edge+Vector2(26,9),edge+Vector2(40,7),INK,1.83,true)
+	d.print_ink(u,"Tab",edge+Vector2(18,19),16,INK,d.mono,1)
+	a.mark(u,"课间纸条" if Trail.family(group) else "回家路上",Vector2(121,646),29,tint)
+	u.draw_line(Vector2(119,654),Vector2(226,651),Color(tint,.54),1.743,true)
 	for j in pile.notes.size():
 		var hit=row(j)
 		var n=pile.notes[j]

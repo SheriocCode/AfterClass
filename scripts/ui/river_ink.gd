@@ -386,6 +386,37 @@ func puppy(x,y):
 	var k=sin(t*9.21)
 	strokes([-7,-9,-13,-11,-14+k*2,-16,-11+k*4,-20],fur,2.948,Vector2(x,y))
 
+func underpass():
+	# A second, far older bridge. Sitting kids, dangling shoes and the
+	# ribbon in the wind are small enough to fit between the two seasons.
+	for j in range(3):
+		var x=81.+76.*j
+		strokes([x,482,x+1,516,x+11,521,x+12,483],Color(MIST,.74),3.24)
+		strokes([x-2,519,x+18,520,x+31,519],Color(BLUE,.53),1.46)
+	for j in range(9):
+		var x=59.+24.*j
+		line(x,473,x,487,MIST,2.7)
+	line(57,473,251,473,Color(BLUE,.76),2.25)
+	line(49,485,260,485,Color(SPRUCE,.97),11.)
+	line(49,480,260,480,Color(CHALK,.94),2.46)
+	line(51,490,258,490,Color(MIST,.636),1.86)
+	for j in 2:
+		var x=123.+27.*j
+		var dx=cos(t*2.51+j)*4.84
+		knot(x,456,6.,PAPER)
+		knot(x-.66,453,5.71,DEEP)
+		strokes([x-9,476,x-7,466,x,461,x+7,466,x+9,478],PAPER,2.77)
+		flat([x-7,467,x,459,x+6,464,x+8,479,x-6,481],MADDER if j==0 else BLUE)
+		for s in [-1,1]:
+			strokes([x+4*s,478,x+4*s,486,x+4*s+dx*s,499],PAPER,3.36)
+			line(x+4*s+dx*s,499,x+4*s+dx*s+s*4.2,500,LIGHT,2.97)
+	var a=sin(t*3.21)*3.4
+	strokes([202,471,200,463,211,448+a,222,462,212,476,200,463,221,462],MADDER,2.43)
+	strokes([212,476,216,488,210+a,498,216+a,510],MADDER,1.718)
+	strokes([76,515,88,507,97,512,99,522,111,521,118,516,128,524],MIST,2.24)
+	for j in 3:
+		line(160+16*j,522-2*j,167+15*j,521-2*j,MIST,1.868)
+
 func road_map():
 	hills()
 	path(PackedVector2Array([Vector2(42,418),Vector2(171,414),Vector2(258,413),Vector2(323,457),Vector2(417,460),Vector2(534,476),Vector2(619,473),Vector2(691,496)]))
@@ -404,9 +435,7 @@ func road_map():
 	child(639,485,1.51,false)
 	child(657,485,1.451,true)
 	puppy(606,481)
-	for i in range(4):
-		var x=131.+33*i
-		strokes([x,496,x+13,499,x+19,497,x+6,507,x-5,501,x-8,498,x,496],Color(BLUE,.347),1.52)
+	underpass()
 	for i in range(21):
 		var x=838.+i*7.77
 		line(x,533.+sin(i)*5.,x+sin(i)*7.,503.+21.*sin(i*.29),Color(BLUE,.317),2.11)
