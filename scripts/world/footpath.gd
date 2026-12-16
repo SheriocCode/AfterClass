@@ -2,6 +2,8 @@ extends RefCounted
 # A short centreline with spurs. Only steer toward the next visible segment.
 # The bridge, double gate and stairway all have enough room to pass each other.
 var graph=AStar3D.new()
+var passing=.0
+var yield_spot=Vector3.ZERO
 var node=0
 var goal=0
 var pace=0.
@@ -17,14 +19,17 @@ const MARKS=[
 	[.682,2.655,-22.901],[.712,4.95,-28.], [.732,7.65,-34.],[.696,0,-9.045],
 	[-.441,0,4.711],[2.887,0,14.144],[-1.229,0,15.06]]
 
-func _init():
-	for i in MARKS.size():
-		var item=MARKS[i]
+const LINKS=[[0,1,27,2,3,4,26,5,6,23,24,25,7,8,9],[7,21,22],[8,10],[0,11,12,14,28,0],[1,13,12],[1,11,13],[0,29],[4,15,16,17,18],[16,19,20],[17,19],[18,20]]
+
+func _init(marks=MARKS,links=LINKS):
+	for i in marks.size():
+		var item=marks[i]
 		graph.add_point(i,Vector3(item[0],item[1],item[2]))
-	for row in [[0,1,27,2,3,4,26,5,6,23,24,25,7,8,9],[7,21,22],[8,10],[0,11,12,14,28,0],[1,13,12],[1,11,13],[0,29],[4,15,16,17,18],[16,19,20],[17,19],[18,20]]:
+	for row in links:
 		for i in range(1,row.size()):graph.connect_points(row[i-1],row[i])
 
 func start(g,base,p):
+	passing=.0
 	pace=.0
 	g.girl.stride=.0
 	g.girl.position=base+p
@@ -39,7 +44,49 @@ func stop(g):
 	g.girl.stride=0.
 	if g.girl.rig:g.girl.stand(true)
 
+# She can be the first one through a doorway. Reserve shoulder room
+# when the player walks straight toward her, then rejoin the path.
+func make_room(g,dt):
+	passing=maxf(.0,passing-dt)
+	var dir=g.player.velocity*Vector3(1.,.0,1.)
+	# After a collision Godot projects velocity onto the tangent. Keep
+	# the attempted direction so turning around in a doorway still works.
+	if dir.length()<.42 and g.ui.caption=="":
+		var x=float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))
+		var z=float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))
+		dir=g.player.basis*Vector3(x,.0,z)
+	var now=g.girl.position
+	var gap=now-g.player.position
+	if passing<=.0 and gap.length()<1.531 and dir.length()>.414 and absf(gap.y)<.096:
+		dir=dir.normalized()
+		var side=Vector3(-dir.z,.0,dir.x)
+		var offset=side.dot(gap)
+		if absf(offset)<.486 and gap.dot(dir)>.0:
+			var world=g.get_world_3d().direct_space_state
+			for signum in ([1.,-1.] if offset>=.0 else [-1.,1.]):
+				var shift=side*(signum*.585-offset)
+				var clear=true
+				for k in [-.159,.0,.159]:
+					var a=now+Vector3.UP*.83+dir*k
+					var ray=PhysicsRayQueryParameters3D.create(a,a+shift+side*(signum*.246))
+					ray.exclude=[g.player.get_rid()]
+					if not world.intersect_ray(ray).is_empty():clear=false;break
+				if not clear:continue
+				passing=1.15
+				yield_spot=now+shift
+				break
+	if passing<=.0:return false
+	var step=now.move_toward(yield_spot,dt*1.872)
+	g.girl.position=step
+	g.girl.stride=move_toward(g.girl.stride,minf(1.,step.distance_to(now)*42.),dt*5.62)
+	g.girl.steps+=step.distance_to(now)*5.798
+	g.girl.update_contact()
+	pace=.0
+	if gap.length()>1.888:passing=.0
+	return true
+
 func walk(g,base,dt):
+	if make_room(g,dt):return
 	var girl=g.girl
 	var current=girl.position-base
 	var foot=g.player.position-base

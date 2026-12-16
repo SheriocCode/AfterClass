@@ -100,6 +100,10 @@ static func forks(key,r):
 		"exhibit":
 			if r.has("north_shift"):return ["礼拜天再去。" if r.has("north_fare") else "留下来帮爸爸。","当天就动身。"]
 			if r.has("north_fare"):return ["当天就动身。","送完货，礼拜天去。"]
+		"backhill":
+			if r.has("field_half"):return ["爸爸先尝。","给妹妹包着。"] if r.field_half=="him" else ["给妹妹包着。","递到爸爸嘴边。"]
+		"longstreet":
+			if r.has("town_reply"):return ["隔院喊了她。","别好那朵花。"] if r.town_reply=="call" else ["别好那朵花。","隔院喊她一声。"]
 		"apricot","hill":
 			if r.has("north_cut"):return ["留给我们俩。","给班里也看看。"] if r.north_alone else ["给班里看了。","留在我们这儿。"]
 		"bags","walkout":

@@ -218,7 +218,7 @@ func run():
 	await shot("silence")
 	await frames(160)
 	await talk()
-	assert(not g.north.running and g.phase=="dorm")
+	assert(not g.north.running and g.phase=="longstreet")
 	assert(g.read.north_cut=="rainbow" and g.read.north_muted)
 	tap(KEY_B)
 	assert(g.ui.journal.clippings.size()==5)
@@ -229,7 +229,7 @@ func run():
 	await frames(25)
 	await shot("clipping")
 	tap(KEY_ESCAPE)
-	var store=g.saves.read_page("dorm")
+	var store=g.saves.read_page("longstreet")
 	assert(hash(store.read.north_reel)==hash(g.read.north_reel))
 	var game2=App.new()
 	game2.preview_save=true
@@ -238,10 +238,10 @@ func run():
 	game2.saves.prefix=g.saves.prefix
 	game2.saves.pages=[store]
 	game2.saves.resume(game2)
-	assert(game2.phase=="dorm" and game2.read.north_cut=="rainbow" and game2.read.north_paws)
+	assert(game2.phase=="longstreet" and game2.town.lane.entered and game2.read.north_cut=="rainbow" and game2.read.north_paws)
 	game2.queue_free()
 	await frames(4)
-	g.pending="dorm"
+	g.pending="longstreet"
 	g.north.event(g,"replay")
 	await frames(73)
 	await shot("replay")

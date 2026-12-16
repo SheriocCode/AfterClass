@@ -4,6 +4,7 @@ var g
 var tree
 var second
 var choices=0
+var town_waited=false
 var first_marks=0
 
 # The script desk compares actual caption history in QA, never a player's
@@ -155,6 +156,73 @@ func summer():
 	assert(g.read.north_cut==("ridge" if short else "minnows"))
 	print("NORTH_ROUTE_PASS ",g.read.north_cut," private=",short)
 
+func town_walk(short):
+	assert(g.phase=="longstreet" and g.town.lane.entered)
+	var base=g.town.P.x
+	await walk(base-9.36,2.22)
+	if not short:
+		await walk(base-9.36,-1.177)
+		await interact("town_bowl")
+		assert(g.read.town_music=="two")
+		await walk(base-8.183,-1.955)
+		await interact("town_vat")
+		await walk(base-9.411,-1.037)
+		await walk(base-9.371,2.34)
+	await walk(base-2.573,2.54)
+	if not short:
+		await walk(base-2.569,-1.509)
+		await interact("town_mould")
+		assert(g.read.town_cake==(3 if second else 1))
+		await walk(base-2.619,2.46)
+	await walk(base+6.709,2.47)
+	if not short:
+		await walk(base+6.743,-1.345)
+		await walk(base+8.793,-1.355)
+		await interact("town_cactus")
+		assert(g.read.town_reply==("pin" if second else "call"))
+		await walk(base+6.718,-1.779)
+		await walk(base+6.621,-5.052)
+		await interact("town_doctor")
+		await walk(base+6.726,1.677)
+	await walk(base+9.348,4.504)
+	await walk(base+11.164,4.823)
+	if second:
+		await interact("longstreet")
+		assert(g.phase=="longstreet" and g.town.lane.entered)
+	await interact("longstreet")
+	assert(not g.town.lane.entered)
+	print("TOWN_WALK_PASS short=",short," flower=",g.read.get("town_reply","-"))
+
+func autumn_field(short):
+	assert(g.phase=="backhill" and g.field.land.running)
+	var x=g.field.P.x
+	if not short:
+		await walk(x-3.24,3.023)
+		await interact("field_furrow")
+		assert(g.read.field_loam&g.field.game.MARBLE)
+		await walk(x-1.67,2.235)
+		await walk(x-1.712,-2.23)
+		await walk(x-7.23,-3.107)
+		await interact("field_coals")
+		assert(g.read.field_half==("her" if second else "him"))
+		await walk(x-6.265,-3.103)
+		await walk(x-6.213,-5.36)
+		await interact("field_dad")
+	else:
+		await walk(x+1.847,2.499)
+		await walk(x+7.574,2.517)
+		await interact("field_shoe")
+		assert(g.read.has("field_goose"))
+		await walk(x+4.559,-1.687)
+		await interact("field_berry")
+		assert(g.read.field_sour)
+		await walk(x+1.789,-1.708)
+	await walk(x+.825,-6.557)
+	await interact("backhill")
+	assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered)
+	if not short:assert(g.ui.history.any(func(row):return row[1].begins_with("你兜漏了。")))
+	print("FIELD_WALK_PASS short=",short," shared=",g.read.get("field_half","-"))
+
 func cycling(returning):
 	var sat=g.saturday
 	if not sat.mounted or sat.back!=returning:
@@ -242,6 +310,9 @@ func walk(x,z):
 		await tree.physics_frame
 		frames+=1
 		if frames>620:
+			if g.town.lane.entered:
+				var feet=g.town.lane.companion
+				print("Street companion ",g.girl.position," aiming for ",feet.aim," aside ",feet.yield_spot," time ",feet.passing," velocity ",g.player.velocity)
 			fail(target)
 			return
 	key(KEY_W,false)
@@ -438,6 +509,41 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.field.game:
+		if v.mode=="dig":
+			tap(KEY_E)
+			tap(KEY_RIGHT)
+			tap(KEY_SPACE)
+			for j in 62:await tree.physics_frame
+			assert(v.lifted(2))
+			tap(KEY_F)
+		else:
+			tap(KEY_F)
+			for j in 420:
+				if v.stage=="crack":break
+				await tree.physics_frame
+			assert(v.stage=="crack")
+			key(KEY_SPACE,true)
+			for j in 144:await tree.physics_frame
+			key(KEY_SPACE,false)
+			assert(v.stage=="split")
+			tap(KEY_E)
+		assert(not g.ui.game)
+		return
+	if v==g.town.game:
+		if v.mode=="drip":
+			tap(KEY_F)
+		else:
+			tap(KEY_A if second else KEY_D)
+			tap(KEY_E)
+		for frame in 750:
+			await tree.physics_frame
+			if v.stage in ["knock","pass"]:tap(KEY_E)
+			if v.stage=="both" and v.clock>.5:break
+		assert(v.stage=="both")
+		tap(KEY_E)
+		assert(not g.ui.game)
+		return
 	if v==g.folio.game:
 		var pick=lamp_outcome()
 		assert(pick>=0)
@@ -962,7 +1068,8 @@ func interact(id):
 		if g.ui.options.size()>0:
 			assert(g.ui.options.size()==2)
 			if proof:picked[g.ui.history.size()]=g.ui.options.duplicate()
-			if id=="duty":tap(KEY_2 if lamp_outcome()<0 else KEY_1)
+			if id=="longstreet":tap(KEY_2 if second and not town_waited else KEY_1);town_waited=true
+			elif id=="duty":tap(KEY_2 if lamp_outcome()<0 else KEY_1)
 			elif choices==1:
 				var mouse=InputEventMouseButton.new()
 				mouse.pressed=true
@@ -1275,6 +1382,8 @@ func run(game):
 	assert(g.read.has("north_shift")==second and g.read.has("north_fare"))
 	assert(("29 日" if second else "26 日") in g.ui.date_card)
 	await summer()
+	await town_walk("--reverse-tape" in OS.get_cmdline_user_args())
+	await autumn_field("--reverse-tape" in OS.get_cmdline_user_args())
 	assert(g.read.has("north_remind")!=second)
 	print("SAME_BRIDGE_PASS ",29 if second else 26)
 	assert(g.read.has("byline")==(not second))
@@ -1402,7 +1511,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# Both dates end at the shrine. The question on the bench is common.
-	var total=15+int(not second or held)+extra*(1 if second else 2)
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+2*int(not held)
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

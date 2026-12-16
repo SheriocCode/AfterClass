@@ -68,6 +68,8 @@ func read_file(path,id,brief,legacy):
 	if data.read.has("fish_by") or data.read.has("fish_grid") or data.read.has("paw_mark"):
 		if not preload("res://scripts/play/grid_fish.gd").new().valid(data.read):return {}
 	if data.read.has("glass_path") and (not data.read.get("lantern") is bool or not data.read.lantern or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
+	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
 		if not data.read.get("pouch_route") is bool or not data.read.pouch_route:return {}
@@ -154,7 +156,7 @@ func remember_walk(g):
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue
 		var key=String(field)
-		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
+		if key.begins_with("noon_") or key.begins_with("pouch_") or key.begins_with("north_") or key.begins_with("town_") or key.begins_with("field_") or key.begins_with("west_") or key.begins_with("paper_") or key in ["rail_story","thumbbook","map_marks","covered","opened","sunspot","seat_for","recent_era","recent_to","recent_pixels","recent_frame","glide_line","alongside","flight","sortie","oldbib","shuttle","signout","racquet","invite"]:data.read[key]=g.read[field]
 	write_data(g,data)
 
 func write_data(g,data):
@@ -227,6 +229,8 @@ func restore(g,id):
 	elif id in ["terminal","send_17"]:g.lab.enter(g,id)
 	elif id=="proof":g.stage_scene("dawn_day")
 	elif id=="breakfast":g.meal.enter(g)
+	elif id=="backhill":g.field.enter(g)
+	elif id=="longstreet":g.town.enter(g)
 	elif id=="dorm":g.dorm.enter(g)
 	elif id=="stand":g.pe.enter(g)
 	elif id in ["village","apricot","hill"]:g.north.enter(g,id)

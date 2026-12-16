@@ -46,6 +46,8 @@ const DAYS=[
 	["reopen","Ride Film Note"],
 	["village","Ride Sugar Change"],
 	["apricot hill","Key Sugar Ride"],
+	["longstreet","Ride Pen Sugar"],
+	["backhill","Sugar Rubber"],
 	["dorm","Sugar Pen Daily"],
 	["stand","Shuttle Plane Daily"],
 	["bags swipe walkout","Daily Pen Note"],
@@ -127,6 +129,10 @@ const USES={
 	"bells":["apricot hill","Key","screen_door","奶奶家纱门","用钥匙碰一下门环","key",[
 		"远然|小时候奶奶午睡，我只敢碰这么一下。","陈小满|轻成这样，听不见吧？",
 		"奶奶|进来呀！","远然|陈小满在院里愣了一会儿，冲着纱门喊了一声奶奶。","奶奶|哎！"]],
+	"fieldprint":["backhill","Rubber","field_bag","写名字的白布条","拿橡皮擦掉一个点","pencil",[
+		"远然|铅笔写的，能擦。","父亲|擦哪个？","远然|第四个点。今天只交三袋，有一袋明年还得来。","父亲|这儿空了个坑。我补个明年。"]],
+	"receipt_back":["longstreet","Pen","town_board","诊所小黑板","在票背上照着她的小字写", "pencil",[
+		"陈小满|有事去家里找。","远然|家在哪儿？","陈小满|最边上种南瓜那家。","远然|我拿出车票让她画。她把刚刚写好的「找」字描了两遍。","陈小满|我写字还是这么往右歪。"]],
 	"coin":["dorm","Sugar","theatre","三〇六窗边","给下一个进来的人买张票","paper",[
 		"田昊|看了也得付一颗，睡着了也得付一颗。","远然|我想请下一个。","王杰|你先看看谁来了。",
 		"宿管阿姨|我就站着看一会儿。一会儿就走。"]],

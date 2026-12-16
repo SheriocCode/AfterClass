@@ -83,7 +83,11 @@ func open(g):
 	elif g.phase in ["ride","racks","uphill","snack","downhill","palace","paper","study"]:
 		admission="今天星期六。"
 		if u.caption=="":note="歇会儿"
-	elif g.phase in ["village","apricot","hill"]:
+	elif g.phase=="backhill":
+		stamp="那年十月"
+		admission="够得着那辆车了么？"
+		if u.caption=="":note="爸爸在烤山药蛋"
+	elif g.phase in ["village","apricot","hill","longstreet"]:
 		stamp="二〇〇一年   暑假"
 		if u.caption=="":note="乘会儿凉"
 		admission="你看，这个院子里，影子走得最快。"

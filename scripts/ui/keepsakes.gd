@@ -112,7 +112,8 @@ func collect(g,reset=true):
 		var frame=summer.develop(strip[floori(strip.size()*.527)])
 		if frame:
 			var note="她说，留给我们。" if r.north_alone else ("那次班会，只有这三秒没声儿。" if r.north_muted else "她说把笑声也留在里面。")
-			add("river",summer.SUBJECTS[chosen],"2001.07.26",[note,"纸套上写着，星期四。"],frame)
+			var label=preload("res://scripts/chapters/atlas_data.gd").summer(r)
+			add("river",summer.SUBJECTS[chosen],"2001."+label,[note,"纸套上写着，礼拜天。" if r.has("north_shift") else "纸套上写着，星期四。"],frame)
 			# Only the cut chosen at the end of the day can move here. A
 			# rewind never brings back the other takes or changes the save.
 			for raw in strip:

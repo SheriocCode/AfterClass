@@ -71,6 +71,8 @@ func register_events():
 	cues_for("main","stage_scene")
 	cues_for("chapters/semester","event")
 	cues_for("chapters/north_lane","event","north_")
+	cues_for("chapters/town_day","event","town_")
+	cues_for("chapters/field_day","event","field_")
 	cues_for("chapters/eve","event")
 	cues_for("chapters/market_day","event")
 	cues_for("chapters/clock_street","event")

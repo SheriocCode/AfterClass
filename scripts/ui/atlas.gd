@@ -498,6 +498,11 @@ func detail(u,id,n):
 		parts=[]
 		if now.has("north_shift"):parts=["那天，我替爸爸送了趟货。"]
 		if now.has("north_cut"):parts=[preload("res://scripts/play/three_seconds.gd").SUBJECTS[now.north_cut]]
+	if id=="backhill":
+		parts=["去年埋的玻璃球，长成了两个。"] if now.get("field_loam",0)&4 else []
+	if id=="longstreet":
+		parts=[]
+		if now.has("town_cake"):parts=["月饼上是"+preload("res://scripts/play/shops.gd").MOTIF[now.town_cake]+"。"]
 	if id=="stand":
 		parts=[]
 		if now.has("flight"):parts=["第一志愿，"+preload("res://scripts/play/airflow.gd").NAMES[now.flight]+"。"]

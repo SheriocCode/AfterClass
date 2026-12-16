@@ -115,7 +115,10 @@ func cancel():
 	tape=""
 	packet=[]
 
+var tape_day=""
+
 func begin(g,play):
+	tape_day=preload("res://scripts/chapters/atlas_data.gd").summer(g.read)
 	time_reset()
 	g.north.sounds.reel=.0
 	if play.mode in ["wait","replay"]:
@@ -268,7 +271,7 @@ func draw(u):
 		u.draw_rect(Rect2(Vector2.ZERO,u.size),Color(.008,.015,.023,weight*.867))
 		u.draw_set_transform(pos,-.021,Vector2.ONE)
 		u.draw_texture_rect(saved[at],Rect2(-saved_size*.5,saved_size),false,Color(1.,1.,1.,weight))
-		d.print_ink(u,"07.26     "+SUBJECTS[list[slot]],Vector2(-saved_size.x*.5,saved_size.y*.5+37),23,Color(d.CHALK,weight),d.hand)
+		d.print_ink(u,tape_day+"     "+SUBJECTS[list[slot]],Vector2(-saved_size.x*.5,saved_size.y*.5+37),23,Color(d.CHALK,weight),d.hand)
 		u.draw_set_transform(Vector2.ZERO)
 		return
 	if stage=="edit":
@@ -313,7 +316,7 @@ func draw_edit(u):
 	u.draw_texture_rect(u.grad,Rect2(0,h*.493,u.size.x,h*.51),false)
 	u.draw_texture_rect(u.grad,Rect2(0,0,u.size.x,-h*.271),false)
 	d.print_ink(u,"校庆带   ·   高三三班",Vector2(x-length*.5,h*.092),23,d.CHALK,d.body,0,4)
-	d.print_ink(u,"7月26日     17:08",Vector2(x+length*.5,h*.092),22,d.CHALK,d.hand,2,4)
+	d.print_ink(u,"7月"+tape_day.right(2)+"日     17:08",Vector2(x+length*.5,h*.092),22,d.CHALK,d.hand,2,4)
 	var text="「"+AFTER[id]+"」" if not mute else "只留画面"
 	if playing and position<.55 and not mute:text="听听原声"
 	d.print_ink(u,text,frame+Vector2(0,-92),25,d.CHALK,d.hand,1,4,length)

@@ -341,7 +341,7 @@ func open(g):
 	final=g.ui.final
 	for row in PLACE:
 		if g.phase in row[0].split(" "):
-			date=row[1]
+			date=preload("res://scripts/chapters/atlas_data.gd").when(row[1],g.read)
 			heading=row[2]
 			break
 	if g.phase in ["satchel","answer"] and g.park.band==1:
@@ -577,7 +577,7 @@ func keepsake(ui,kind):
 		var n=(index+1.)/roll.size()
 		ui.draw_line(Vector2(-202,105),Vector2(-202.+400.*n,105),Color("c39b41"),2.2)
 		Print.tape(ui,Vector2(-211,-113),101,-.55)
-		label(ui,"00:03   /   07.26",2,159,23,TEAL)
+		label(ui,"00:03   /   "+preload("res://scripts/chapters/atlas_data.gd").summer(day_read),2,159,23,TEAL)
 		if latest==key:Print.checkmark(ui,Vector2(175,133),1.)
 		return
 	if kind=="carbon":

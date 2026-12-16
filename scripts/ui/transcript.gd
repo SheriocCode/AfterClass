@@ -48,7 +48,7 @@ func prepare(g):
 func label(g):
 	if g.ui.west:return "西楼 · 雨天"
 	for row in g.ui.journal.PLACE:
-		if g.phase in row[0].split(" "):return row[1].split(" ")[0]+"   "+row[2].replace("   ","  ")
+		if g.phase in row[0].split(" "):return preload("res://scripts/chapters/atlas_data.gd").when(row[1],g.read).split(" ")[0]+"   "+row[2].replace("   ","  ")
 	return "县第一中学"
 
 func open(g):

@@ -30,7 +30,7 @@ def road_bike(q,p,yaw):
     q.rod((-.074,.269,-.093),(-.074,.269,.103),.089,TEAL,METAL,11)
     q.start()
 
-def tricycle(q,p,yaw,i):
+def tricycle(q,p,yaw,i,canopy=True):
     q.start(p,yaw)
     color=['456163','354e62','75493d','6a7649'][i%4]
     for k in [-1,1]:
@@ -38,11 +38,24 @@ def tricycle(q,p,yaw,i):
         q.box(-.318,.747,.519*k,1.384,.315,.032,color,METAL)
         q.box(-.332,.928,.542*k,1.438,.084,.045,CLOUD,METAL)
         for j in range(6):q.box(-.942+.237*j,.733,.539*k,.043,.311,.021,color,METAL)
-        q.rod((-.938,.871,.481*k),(-.892,1.609,.481*k),.022,DARK,METAL,6)
-        q.rod((.313,.871,.481*k),(.272,1.609,.481*k),.022,DARK,METAL,6)
+        if canopy:
+            q.rod((-.938,.871,.481*k),(-.892,1.609,.481*k),.022,DARK,METAL,6)
+            q.rod((.313,.871,.481*k),(.272,1.609,.481*k),.022,DARK,METAL,6)
         q.box(-.869,.987,.472*k,.184,.112,.038,BRICK)
-    q.slab(-.328,1.683,0,1.676,.114,1.184,'8e4e3b' if i%2 else '37676b',FABRIC,.12,.032,steps=2)
-    for j in range(10):q.box(-.92+j*.133,1.58,.551,.136,.135,.039,CLOUD if j%2 else '854632',FABRIC)
+    if canopy:
+        q.slab(-.328,1.683,0,1.676,.114,1.184,'8e4e3b' if i%2 else '37676b',FABRIC,.12,.032,steps=2)
+        for j in range(10):q.box(-.92+j*.133,1.58,.551,.136,.135,.039,CLOUD if j%2 else '854632',FABRIC)
+    else:
+        for end in [-1.,.354]:
+            q.box(end,.743,0,.047,.312,1.036,color,METAL)
+            q.box(end,.928,0,.055,.077,1.043,DARK,METAL)
+        for side in [1,-1]:
+            q.slab(.864,1.186,side*.288,.091,.068,.182,DARK,PAINT,.026,.01)
+            q.pipe([(.524,.482,0),(.527,.481,side*.185),(.618,.193,side*.189)],.018,DARK,METAL,6)
+            q.box(.638,.196,.212*side,.108,.026,.106,DARK,PAINT)
+            q.rod((.553,.715,side*.111),(.797,.931,side*.043),.019,color,METAL,7)
+            q.box(-.539,.507,.528*side,.73,.047,.241,color,METAL,rot=(0,0,.045))
+        q.pipe([(.555,.554,-.263),(.733,.685,.0),(.818,1.095,.0)],.021,color,METAL,6)
     wheel(q,.224,.896,.264,0)
     q.slab(-.126,.471,0,1.978,.247,1.,color,METAL,.18,.052,steps=2)
     q.box(.521,.734,0,.16,.548,.267,color)

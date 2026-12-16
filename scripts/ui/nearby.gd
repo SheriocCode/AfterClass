@@ -29,6 +29,8 @@ const TITLES={
 	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
 	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
 	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
+	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
+	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
 	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
 	"tapglass":"有人敲了两下","swipe":"铁皮打卡钟","walkout":"下楼的门","monday":"以前的座位","blink":"做操的音乐",
@@ -118,7 +120,7 @@ func room_plan(g):
 	var phase=Things.day(g)
 	for label in PLACE:
 		if phase in label[0].split(" "):
-			day=label[1]
+			day=preload("res://scripts/chapters/atlas_data.gd").when(label[1],g.read)
 			room_name=label[2]
 			break
 	quiet=phase in Things.FEVER
@@ -345,6 +347,26 @@ func room_plan(g):
 			text("炕",-2.39,1.784)
 			text("院 里",2.132,-2.724)
 			text("窗 台",-.62,-2.763)
+		"backhill":
+			anchor=Vector2(g.field.P.x,g.field.P.z)
+			paper(-11.08,-10.76,23.42,21.678)
+			for i in 9:stroke(-9.756,4.648+.486*i,-.228,4.655+.497*i,Sage,1.35)
+			for j in 6:stroke(3.636+j*.586,4.563,3.732+j*.581,9.435,Graphite)
+			for j in 20:
+				stroke(9.469+sin(.87*j)*.278,j-10.,9.469+sin(.87*j+.87)*.278,j-9.,Wall,2.)
+				stroke(11.91+sin(.87*j)*.31,j-10.,11.91+sin(.87*j+.87)*.31,j-9.,Sage,2.)
+			for j in 4:box(9.512+.652*j,1.741,.45,.34,Wall,.274)
+			for j in 6:box(4.445+.314*j,-3.112-.686*j,.829,.569,Sage,.197)
+			for item in [[-7.51,-4.634,1.576,1.342],[-7.158,-6.61,1.914,.618],[1.31,-8.379,2.43,1.44],[-3.61,1.641,1.246,.943],[-7.04,.734,1.66,1.156]]:
+				box(item[0],item[1],item[2],item[3],Wall,.217)
+			text("烤 火",-7.672,-8.243)
+			text("土 豆 地",-5.067,3.616)
+			text("玉 米",4.873,3.628)
+			text("溪 水",10.727,-4.275)
+			text("回 家",1.248,-9.941)
+		"longstreet":
+			anchor=Vector2(g.town.P.x,g.town.P.z)
+			longstreet()
 		"village","hill","apricot":
 			anchor=Vector2(g.north.P.x,g.north.P.z)
 			village(g)
@@ -364,6 +386,27 @@ func room_plan(g):
 			if phase in ["lastdesk","lastglass"]:anchor=Vector2(150,0)
 			if phase in ["blackrag","raincheck"]:anchor=Vector2(g.june.Here.x,0)
 			draw_room(g,phase in ["lastdesk","lastglass"])
+func longstreet():
+	paper(-15.2,-10.1,30.4,18.27)
+	for x in [-9.38,-2.596,6.726]:
+		var clinic=x>1.
+		var far=8.324 if clinic else 6.598
+		box(x,-far*.5,8.38 if clinic else 7.333,far,Wall)
+		stroke(x-1.06,.0,x+1.06,.0,Back,5.)
+		stroke(x-1.06,.0,x-1.06,-1.2,Graphite)
+		stroke(x+1.06,.0,x+1.06,-1.2,Graphite)
+	stroke(2.47,-4.09,5.632,-4.09)
+	stroke(7.81,-4.09,10.87,-4.09)
+	for i in 3:box(3.58,-1.-i,.956,.781,Sage,.34)
+	for a in [[-10.37,-2.785,2.37,1.124],[-6.49,-2.73,1.075,3.487],[-10.273,-5.76,5.87,1.577],[-2.56,-2.884,3.3,1.174],[-3.58,-5.69,2.512,1.386],[.484,-3.343,1.389,4.205],[6.53,-6.451,2.51,.939],[8.916,-2.615,2.36,.846],[11.635,3.078,2.568,1.369]]:
+		box(a[0],a[1],a[2],a[3],Graphite,.221)
+	for j in 13:stroke(-14.08+j*2.25,5.37,-12.91+j*2.25,5.37,Wall,1.22)
+	text("豆 腐 坊",-9.34,-7.637)
+	text("月 饼 铺",-2.62,-7.636)
+	text("中 医 诊 所",6.71,-9.374)
+	text("来 时 的 路",-9.293,6.588)
+	text("三 轮",11.613,6.588)
+
 func village(g):
 	paper(-14.,-49.1 if g.phase=="hill" else -17.74,27.,66.5 if g.phase=="hill" else 35.2,PI*.5)
 	box(-7.296,-6.482,10.01,8.324,Wall,.065)
