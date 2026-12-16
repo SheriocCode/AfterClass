@@ -15,6 +15,11 @@ func run():
 	g.preview_save=true
 	root.add_child(g)
 	g.testing=true
+	for kind in ["chain","buzz"]:
+		var effect=g.snd.single(kind)
+		assert(effect==g.snd.single(kind) and effect.loop_mode==AudioStreamWAV.LOOP_DISABLED)
+		assert(g.snd.bank[kind].loop_mode==AudioStreamWAV.LOOP_FORWARD)
+	assert(g.snd.single("step")==g.snd.bank.step)
 	g.saves.preview(g,"duty")
 	await frames(22)
 	var s=g.score

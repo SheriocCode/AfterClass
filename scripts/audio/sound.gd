@@ -187,6 +187,19 @@ func loop(key,db):
 	if AudioServer.get_driver_name()!="Dummy": p.play()
 	return p
 
+# The room may already be playing the same waveform in a loop. A short
+# effect must still finish, without changing that room's stream.
+var once={}
+
+func single(key):
+	var clip=bank[key]
+	if not clip is AudioStreamWAV or clip.loop_mode==AudioStreamWAV.LOOP_DISABLED:return clip
+	if not once.has(key):
+		var one=clip.duplicate()
+		one.loop_mode=AudioStreamWAV.LOOP_DISABLED
+		once[key]=one
+	return once[key]
+
 func fx(key,db=-10.0,pitch=1.0,at=null):
 	if silent or AudioServer.get_driver_name()=="Dummy": return
 	var p
@@ -198,7 +211,7 @@ func fx(key,db=-10.0,pitch=1.0,at=null):
 		add_child(p)
 		p.global_position = at
 		p.unit_size = 3.
-	p.stream = bank[key]
+	p.stream = single(key)
 	p.pitch_scale = pitch
 	p.volume_db = db
 	p.finished.connect(p.queue_free)
