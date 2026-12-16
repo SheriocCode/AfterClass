@@ -40,11 +40,11 @@ func ink(g):
 	letters.ride=label(g,"Ride","",0,-.499,.0,5.8,"1b3444",true,-.037)
 	label(g,"Daily","县第一中学　通校证",0,.74,-18.01,6.981,"233f39",false,0.,p.header)
 	label(g,"Daily","高 二 （三）班　　　  037",.0,.811,-5.53,5.643,"30463d")
-	label(g,"Daily","周   远",-.811,.819,6.,8.819,"1b3842",false,-.077)
+	label(g,"Daily","远   然",-.811,.819,6.,8.819,"1b3842",false,-.077)
 	label(g,"Daily","东 门",19.,.94,12.994,5.964,"944739")
 	label(g,"Daily","放学以后，请从东门出校",.0,-.688,.0,6.571,"324a46",true)
 	label(g,"Meal","县  中   膳 食 卡　　　　学生",0,.881,-18.5,5.94,"d1ccaa")
-	label(g,"Meal","高二三班　　　　　周远",.0,.914,-.147,6.817,"223e39")
+	label(g,"Meal","高二三班　　　　　远然",.0,.914,-.147,6.817,"223e39")
 	label(g,"Meal","拾到请交一号窗口",.0,.901,14.4,4.1,"233c37")
 	label(g,"Meal","周三　鸡腿",2.,-1.1,4.874,7.62,"2a4161",true,.05)
 	label(g,"Rubber","美 术",2.45,5.934,-.021,5.23,"314c5a")
@@ -172,7 +172,7 @@ func select(g,id,from_right):
 		var d=maxf(length.x,length.z)
 		pivot.scale=Vector3.ONE*clampf(.104/d,.85,3.921)
 		var p=g.ui.press
-		var txt="周远　　高二（三）班"
+		var txt="远然　　高二（三）班"
 		quote=g.read.underline[1] if g.ui.replay.safe_quote(g.read.get("underline")) else ""
 		if quote!="":txt=quote
 		var lines=p.wrap_line(txt,p.hand,27,718.)

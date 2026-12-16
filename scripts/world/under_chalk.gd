@@ -51,11 +51,11 @@ func create(g):
 	w.ink("李佳",-.018,.0266,.121,.013,"344e65",.071,-PI/2,pad).font=g.ui.pen
 	notes.clear()
 	for k in 2:
-		var written=w.ink("周远"[k],-.054+.0184*k,.02686,-.0297+.005*k,.0197,"373836",-.066+k*.195,-PI/2,pad)
+		var written=w.ink("远然"[k],-.054+.0184*k,.02686,-.0297+.005*k,.0197,"373836",-.066+k*.195,-PI/2,pad)
 		written.font=g.ui.pen
 		notes.append(written)
 	# A pressure mark only visible when a classmate tips the clip to the sun.
-	unseen=w.ink("赵 小 满",-.043,.02676,-.004,.01325,"817c61",-.032,-PI/2,pad)
+	unseen=w.ink("陈 小 满",-.043,.02676,-.004,.01325,"817c61",-.032,-PI/2,pad)
 	unseen.font=g.ui.pen
 	for j in 32:
 		var bit=w.box(.0,.0269,.0,.00038+(j%4)*.00035,.00057,.00084,"675846" if j%3 else "be806b",pad)

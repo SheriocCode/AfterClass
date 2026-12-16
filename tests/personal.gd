@@ -57,7 +57,7 @@ func run():
 	assert(g.saves.written==["snowcut","nightline","firelight"])
 	var file=PREFIX+"nightline.dat"
 	var digest=FileAccess.get_sha256(file)
-	g.read.underline=["周远","等我一会儿。"]
+	g.read.underline=["远然","等我一会儿。"]
 	g.read.eve_paper=[1,0,0,0,0,0,0,0,0]
 	g.read.eve_petals=1
 	var start=g.player.transform

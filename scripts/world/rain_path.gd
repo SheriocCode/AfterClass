@@ -3,7 +3,7 @@ const P=Vector3(3300.,0.,0.)
 const WALK=preload("res://scripts/play/raindrops.gd")
 const FOLD=Vector3(2.96,.017,-4.309)
 const GRIP=Vector3(.58,.76,1.091)
-const NAMES=["周远家长","赵小满家长"]
+const NAMES=["远然家长","陈小满家长"]
 const HEIGHT=[.382,.237,.504]
 var root
 var parts={}
@@ -52,7 +52,7 @@ func make(g):
 		w.ink(msg,s*2.696,2.097,-28.621,.307,"412b25",0,0,root)
 	w.ink("高 考 期 间    请 保 持 安 静",.0,3.443,-27.854,.344,"f3e4c5",0,0,root)
 	w.ink("收 发 室",3.928,2.548,-11.573,.216,"302b27",-PI*.5,0,root)
-	w.ink("赵  吴",-.003,.867,-.693,.032,"302320",.0,1.142,parts.SharedRoof).font=g.ui.press.hand
+	w.ink("陈  吴",-.003,.867,-.693,.032,"302320",.0,1.142,parts.SharedRoof).font=g.ui.press.hand
 	w.ink("借   伞   登   记",-1.246,1.057,.779,.033,"383824",.084,-PI*.5,root)
 	w.ink("7\n县中\n东门",2.24,2.094,-37.43,.137,"503c31",0,0,root)
 	w.ink("晚 自 习\n凭 证 出 楼",2.68,2.173,.786,.109,"453932",0,0,root)

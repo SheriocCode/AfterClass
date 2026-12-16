@@ -101,7 +101,7 @@ func walk():
 	u.side_trip=false
 	g.read.noon_count=5
 	g.read.noon_voice="help"
-	u.history=[["赵小满","你看那儿的光。"]]
+	u.history=[["陈小满","你看那儿的光。"]]
 	g.saves.save(g)
 	var file=PREFIX+"noontable.dat"
 	var digest=FileAccess.get_sha256(file)

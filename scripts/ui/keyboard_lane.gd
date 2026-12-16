@@ -463,10 +463,10 @@ func title_card():
 	word("第 十 七 号",192,28,17,MILK)
 	if display=="pair":
 		word("两个人上学",192,216,21,CREAM)
-		word("赵小满  画       周远  走",192,266,16,MILK)
+		word("陈小满  画       远然  走",192,266,16,MILK)
 	elif display=="windows":
 		word("窗 户",192,216,20,CREAM)
-		word("二 年 三 班    赵 小 满",192,266,15,FOG)
+		word("二 年 三 班    陈 小 满",192,266,15,FOG)
 	else:
 		kid(179,205,0,frame%6>2,true)
 		kid(204,205,1,frame%6<=2,true)

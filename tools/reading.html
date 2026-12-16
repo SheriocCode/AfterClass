@@ -328,7 +328,7 @@ function results(query){
   hits.push(...page.values());
  });
  val('stage','× '+hits.length);val('summary',found+' 条对白匹配');
- if(!hits.length)put($('grid'),'p','low','没有找到。试试「周远」「车站」或「修表铺」。');
+ if(!hits.length)put($('grid'),'p','low','没有找到。试试「远然」「车站」或「修表铺」。');
  hits.forEach((hit,pos)=>{
   const p=seq[hit.i];
   const el=button($('grid'),'hit','',()=>{

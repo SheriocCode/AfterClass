@@ -20,8 +20,8 @@ const HIGH=1080
 const AIR=[
 	["司机师傅","县中下一站呢？","后排有个小孩儿天天背，今天怎么不背了？","我以为他放假了。刚一靠站，人都跟我一般高了。"],
 	["值周生","操场西边，捡到半张照片。","正面没照着人，背面写的「我」。","……另半张也捡到了。俩人各写了一个「我」。"],
-	["播音员","高二三班有位同学，给同桌点了这首歌。","他说请一定一定不要念他的名字。","周远，听见了吗？给你放了啊。"],
-	["试音员","下面试音。听到自己名字的，请举手。","周远。","后三排的家长，把他的手放下。"],
+	["播音员","高二三班有位同学，给同桌点了这首歌。","他说请一定一定不要念他的名字。","远然，听见了吗？给你放了啊。"],
+	["试音员","下面试音。听到自己名字的，请举手。","远然。","后三排的家长，把他的手放下。"],
 	["出租车司机","有个姑娘，出了考场，叫我绕县第一中学开一圈。","我说这是你学校？她说是。","我说今天不堵，给你绕两圈。她说，那表开着啊。"],
 	["英语老师","听力最后一题。Where does the conversation take place?","你们都填教室，我听着怎么像咱们楼底下？","听。一放学，卖凉粉的就开始拿勺子敲盆儿。"]]
 var box=preload("res://scripts/ui/fm_set.gd").new()
@@ -287,7 +287,7 @@ func note_page(u):
 	for i in 6:
 		u.draw_circle(Vector2(-184,-202+i*74),6.7,Color("1e2929"),true,-1.,true)
 	printed(u,"听 力 试 音",Vector2(6,-206),31,TEAL,d.header)
-	printed(u,"高二（三）      周  远",Vector2(7,-164),21,TEAL,d.hand)
+	printed(u,"高二（三）      远  然",Vector2(7,-164),21,TEAL,d.hand)
 	d.rule(u,Vector2(-166,-145),Vector2(207,-145),Color("498278"),2.)
 	for i in 6:
 		var y=-96+49*i
@@ -346,7 +346,7 @@ func draw(u):
 	var line="……嘶……" if quality<.82 else name[sentence+1]
 	var title="没调准" if quality<.82 else name[0]
 	if glow>0.:
-		title="周远"
+		title="远然"
 		line="算了，还是等那天再说。" if mark<0 else "散场那天，放这首《"+Score.TITLES[mark]+"》。"
 	printed(u,title,Vector2(0,248),24,d.OCHRE,d.hand)
 	printed(u,line,Vector2(0,294),39 if u.large else 31,d.CHALK,d.hand,1320)

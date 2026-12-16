@@ -154,7 +154,7 @@ func show_order(g,on):
 	for i in 6:
 		var mark=room.pale[i]
 		mark.visible=on
-		if on:mark.text="周  远" if i==1 else "第 "+str(36+i)+" 名"
+		if on:mark.text="远  然" if i==1 else "第 "+str(36+i)+" 名"
 	if on:
 		g.snd.fx("bell",-19.,.687)
 		saw=true

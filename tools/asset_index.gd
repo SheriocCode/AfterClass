@@ -167,7 +167,7 @@ func _initialize():
 		sc_bytes+=size_of(src)
 		describe(src,part[1],"tools/blender/"+key+".blend","tools/blender/"+part[0]+".py","scripts/"+part[2]+".gd")
 	for key in ["Xiaoman","Father"]:
-		describe("assets/actors/"+key+"06.glb","赵小满" if key=="Xiaoman" else "周父","tools/blender/"+key+"06.blend","tools/blender/actors.py","scripts/actors/"+("xiaoman_rig" if key=="Xiaoman" else "father")+".gd")
+		describe("assets/actors/"+key+"06.glb","陈小满" if key=="Xiaoman" else "远万平","tools/blender/"+key+"06.blend","tools/blender/actors.py","scripts/actors/"+("xiaoman_rig" if key=="Xiaoman" else "father")+".gd")
 	describe("assets/actors/Xiaoman.glb","小满备用网格","tools/base/Xiaoman.blend","tools/base/xiaoman_fallback.py","scripts/actors/xiaoman.gd")
 	describe("assets/props/Recorder.glb","操场录音机","tools/base/Recorder_Decoded.glb","tools/base/recorder.py","scripts/world/court.gd")
 	lines.append("")

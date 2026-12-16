@@ -209,7 +209,7 @@ func set_seat(row,col):
 		var yaw=angle if close else angle+.042*cos(key*7.71)
 		repeat_module(DESKS[item],v+Vector3.UP*.796,yaw,1.,sx)
 	if special:
-		ink("赵小满" if col==1 else "周 远",x+.091,.8002,z-.082,.027,"293342",0,-PI/2)
+		ink("陈小满" if col==1 else "远 然",x+.091,.8002,z-.082,.027,"293342",0,-PI/2)
 		if col==1:
 			book=pivot(Vector3(x+.015,.823,z+.025))
 			module("RedSketchbook",Vector3.ZERO,book)
@@ -279,7 +279,7 @@ func board():
 	box(0,1.94,4.86,5.58,1.52,.076,"674932")
 	box(0,1.94,4.818,5.5,1.442,.025,"214239")
 	ink("冬 日 来 信",0,2.25,4.79,.34,"eff1d3",PI)
-	ink("本期板报    赵小满    李佳",0,1.58,4.79,.095,"e2b390",PI)
+	ink("本期板报    陈小满    李佳",0,1.58,4.79,.095,"e2b390",PI)
 	# Individual notices are attached after the custom typefaces are available.
 
 var quarter=[]

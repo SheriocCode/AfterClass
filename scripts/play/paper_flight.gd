@@ -199,7 +199,7 @@ func pilot(g,dt):
 	g.hold_view(stand.HERE+RISE.lerp(eye,onset_t)-Vector3.UP*1.58,stand.HERE+(DART+Vector3(-.063,.104,-.4)).lerp(under,onset_t),58.+onset_t*4.)
 	if n==0 and range_m>5.1:
 		n+=1
-		say(g,"赵小满","哎，黄的是我的！",2.206)
+		say(g,"陈小满","哎，黄的是我的！",2.206)
 	elif n==1 and range_m>20.41:
 		n+=1
 		g.snd.fx("bell",-14,.792)
@@ -215,11 +215,11 @@ func pilot(g,dt):
 	elif n==4 and range_m>69.23:
 		n+=1
 		g.snd.fx("note",-13,1.062)
-		say(g,"赵小满","周远，过墙了。",2.342)
+		say(g,"陈小满","远然，过墙了。",2.342)
 	elif n==5 and range_m>86.:
 		n+=1
 		g.snd.fx("level_crossing",-14. if model.compass==1 else -17.,1.)
-		say(g,"赵小满","……还往前飞呀？",2.305)
+		say(g,"陈小满","……还往前飞呀？",2.305)
 	if not model.out.is_empty():
 		state="land"
 		recorded=true
@@ -263,7 +263,7 @@ func after(g):
 	g.ui.game=null
 	g.ui.fade=0.
 	if recorded:g.pe.landing(g)
-	else:g.timeline=["赵小满|你要还不舍得扔，拿着也行。"]
+	else:g.timeline=["陈小满|你要还不舍得扔，拿着也行。"]
 	g.advance()
 
 func draw(u):

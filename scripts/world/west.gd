@@ -252,7 +252,7 @@ func hidden_class(g):
 			obj.layers=4
 			obj.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			obj.material_override=shadow
-		var badge=w.ink("周远家长" if j==7 else "旁 听",0,.897,.489,.089,"f3ebc7",0,0,n)
+		var badge=w.ink("远然家长" if j==7 else "旁 听",0,.897,.489,.089,"f3ebc7",0,0,n)
 		badge.font=g.ui.press.sign
 		badge.shaded=false
 		badge.layers=4
@@ -302,7 +302,7 @@ func local_light(g):
 	if shock>.27 and not whisper and not g.focusing:
 		whisper=true
 		g.snd.fx("chair",-14,.746,CENTER+Vector3(0.,.32,.25))
-		g.ui.bike_speaker="校内广播" if ghost_count>1 else "周远"
+		g.ui.bike_speaker="校内广播" if ghost_count>1 else "远然"
 		g.ui.pedal_text="旁听的家长，请朝水面看。孩子就在里面。" if ghost_count>1 else "广播站门口，什么时候放了把椅子？"
 		g.ui.remember(g.ui.bike_speaker,g.ui.pedal_text)
 		g.ui.bike_talk=4.23

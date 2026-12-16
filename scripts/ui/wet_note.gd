@@ -18,7 +18,7 @@ static func note(r):
 
 static func back(r):
 	if r.rain_reply=="meet":return ["茶叶蛋的纸袋","剥好了。","不爱吃的给你。","我可没说不爱吃。"]
-	return ["信封背后的字","周远同学收。","这一行，谁写得下，","就算谁的。"] if r.get("pouch_names") else ["信封背后的字","你要搬家了就告诉我。","照片我都收到了。","你收到我的了吗？"]
+	return ["信封背后的字","远然同学收。","这一行，谁写得下，","就算谁的。"] if r.get("pouch_names") else ["信封背后的字","你要搬家了就告诉我。","照片我都收到了。","你收到我的了吗？"]
 
 func stop():
 	for speaker in players:speaker.stop()
@@ -65,7 +65,7 @@ func draw(u,r):
 	label(u,105,-117,"借 伞 登 记",24,TEAL)
 	for y in [-98.,-94.,-51.,-9.]:
 		u.draw_line(Vector2(7.,y),Vector2(194.,y-3.),Color(TEAL,.72),1.38,true)
-	label(u,94,-62,"周 远     赵小满" if r.has("pouch_names") else "赵 小 满",22)
+	label(u,94,-62,"远 然     陈小满" if r.has("pouch_names") else "陈 小 满",22)
 	label(u,101,-21,"东 门    晚自习",22)
 	for side in [-1.,1.]:
 		var y=58.+18.*side

@@ -2,7 +2,7 @@ extends RefCounted
 # Tabletop rendered on demand. It uses the same stepped focus and colour
 # shoulder as the school scene; the translucent edges let the room through.
 const FRAME=Rect2(-1192,-655,1410,1280)
-const LABELS=["课 间 记 事","赵 小 满","家 里","校 内 广 播"]
+const LABELS=["课 间 记 事","陈 小 满","家 里","校 内 广 播"]
 var view
 var hubs=[]
 var rolls=[]
@@ -46,7 +46,7 @@ func make(g):
 	side=g.room.ink("A",-.036,.01135,-.0222,.00692,"7e322e",.043,-PI*.5,shell)
 	here=g.room.ink("英语听力",.0257,.011226,-.02096,.00376,"645348",-.017,-PI*.5,shell)
 	here.font=g.ui.press.narrow
-	var name=g.room.ink("周  远",-.058,.0061,-.051,.00666,"1e3642",-.147,-PI*.5,model)
+	var name=g.room.ink("远  然",-.058,.0061,-.051,.00666,"1e3642",-.147,-PI*.5,model)
 	name.font=g.ui.press.hand
 	name.shaded=false
 	words.shaded=false

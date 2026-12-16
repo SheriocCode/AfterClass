@@ -303,7 +303,7 @@ func draw(u):
 		line="留下"+Face.NAMES[left[0]]+"的那一句。"
 		instruction="E 揭下薄纸          退格 撤一笔          R 重新选          C 放下"
 	elif not help.is_empty():
-		line="赵小满在擦另一边。"
+		line="陈小满在擦另一边。"
 		instruction="R 重来      C 放下"
 	else:
 		var q=quad(stroke)

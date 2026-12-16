@@ -34,7 +34,7 @@ func setup(g,yard,on):
 		var note=parts.Letter
 		note.reparent(tray,false)
 		note.position=Vector3(.0,.01,.0)
-		for row in [["东门外    修表铺",-.036,-.024],["赵小满    收",-.026,.017],["县中    周远 寄",-.058,.059]]:
+		for row in [["东门外    修表铺",-.036,-.024],["陈小满    收",-.026,.017],["县中    远然 寄",-.058,.059]]:
 			var writing=w.ink(row[0],row[1],.0089,row[2],.024 if row[2]==.017 else .0184,"294155",0,-PI*.5,note)
 			writing.font=g.ui.press.hand
 			writing.shaded=false
@@ -148,7 +148,7 @@ func toggle(g,k):
 	rules.include(k)
 	g.snd.fx("paper",-11.,.799+.163*k)
 	refresh()
-	brief("周远    "+(WORDS[k] if rules.extra&(1<<k) else "把"+Mail.NAMES[k]+"抽出来。"))
+	brief("远然    "+(WORDS[k] if rules.extra&(1<<k) else "把"+Mail.NAMES[k]+"抽出来。"))
 
 func push(g,k):
 	if not rules.attach(k):
@@ -157,7 +157,7 @@ func push(g,k):
 		return
 	refresh()
 	g.snd.fx("paper",-11.,1.46)
-	brief("周远    "+Mail.STAMPS[k]+"。"+["翅膀上有个白点儿。","拆信的时候，花会不会掉？","她以前老说我画不直。","桥底下像是坐着个人。"][k])
+	brief("远然    "+Mail.STAMPS[k]+"。"+["翅膀上有个白点儿。","拆信的时候，花会不会掉？","她以前老说我画不直。","桥底下像是坐着个人。"][k])
 
 func remove(g,i):
 	if not rules.lift(i):return
@@ -258,7 +258,7 @@ func step(g,dt):
 		parts.Letter.hide()
 		parts.TrayPlate.position.y=.098
 		parts.RedHand.rotation.z=1.98
-		back(g,["代办员|纪念戳给你盖这头了，离邮票远点儿。","周远|我把拇指按在邮戳上，红墨水过到手上一个七字。"])
+		back(g,["代办员|纪念戳给你盖这头了，离邮票远点儿。","远然|我把拇指按在邮戳上，红墨水过到手上一个七字。"])
 
 func drop(g,t):
 	if not bucket.visible:
@@ -298,7 +298,7 @@ func draw(u):
 		tag(u,str(k+4)+"   "+str(Mail.VALUES[k])+"角",p,Gold if hover_id==3+k else Ivory,k+3)
 	var about="代办员    二十克以内六角，再重就翻一番。"
 	if time_left>.0:about=tip
-	elif due==0:about="周远    "+Mail.explain(rules.extra)+"。就寄这些吧。"
+	elif due==0:about="远然    "+Mail.explain(rules.extra)+"。就寄这些吧。"
 	var keys="1 2 3 夹进信里    4 至 7 贴票    点邮票揭下    Z 撤销    H 帮一次    F 贴足    E 收信    X 歇会"
 	tag(u,line,Vector2(u.size.x*.5,u.size.y*.787),Gold if due==0 else (Red if due<0 else Ivory),11)
 	foot(u,about,keys,due==0)

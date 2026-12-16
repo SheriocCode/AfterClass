@@ -4,14 +4,14 @@ extends RefCounted
 const Paper=preload("res://scripts/ui/paper_ink.gd")
 const TARGETS={"proof":[Vector3(-2.697,.87,.134),"坐下来补上最后一页","靠窗第三排，拿起压着蓝瓶盖的那摞卷子",2.335]}
 const LINES={
-	"proof":["!sit_exam","周远|最后一页。怎么是我上小学那会儿用的格子纸？",
+	"proof":["!sit_exam","远然|最后一页。怎么是我上小学那会儿用的格子纸？",
 	"课代表|写快点儿。你后头的人还等着呢。","!exercise",
-	"周远|我把卷子递到身后。后面没有人。","!few","赵小满|哎，你把瓶盖按那么紧，纸都破了。",
-	"周远|你看，明明七点十分……","赵小满|现在都下早读了。你刚才睡着了？",
+	"远然|我把卷子递到身后。后面没有人。","!few","陈小满|哎，你把瓶盖按那么紧，纸都破了。",
+	"远然|你看，明明七点十分……","陈小满|现在都下早读了。你刚才睡着了？",
 	"!breakfast_day","李佳|别着急回去看分儿了。先吃点？",
-	"赵小满|我去窗户底下占个座，你想吃啥自己打啊。","值周生|要回班的从东门走，别从打饭的队里头穿。"]
+	"陈小满|我去窗户底下占个座，你想吃啥自己打啊。","值周生|要回班的从东门走，别从打饭的队里头穿。"]
 }
-const HEADERS=["一、黑板上，今天是哪一年？","二、铃声停下时，长针指着几？","三、早读七点十分开始。周远迟到了几分钟？"]
+const HEADERS=["一、黑板上，今天是哪一年？","二、铃声停下时，长针指着几？","三、早读七点十分开始。远然迟到了几分钟？"]
 const OPTIONS=[["2000 年","1992 年","2006 年"],["2","7","12"],["1 分钟","3 分钟","5 分钟"]]
 const CORRECT=[1,0,-1]
 const EYES=Vector3(-2.763,-.311,.537)
@@ -44,7 +44,7 @@ func scene(g):
 	g.room.env.ambient_light_color=Color("afbbc4")
 	g.room.sun.light_color=Color("d7e2ff")
 	g.room.enamel.set_shader_parameter("breeze",.35)
-	g.term.set_board("早  读","第  十  一  周      ·      齐   读   课   文","值日生\n────\n周  远")
+	g.term.set_board("早  读","第  十  一  周      ·      齐   读   课   文","值日生\n────\n远  然")
 	var w=g.room
 	clock=Vector2(w.hour_hand.rotation.z,w.clock_hand.rotation.z)
 	w.hour_hand.rotation.z=-.611
@@ -104,7 +104,7 @@ func look_up(g):
 	mode="look"
 	observed=true
 	if item==0:
-		g.term.set_board("","二年（三）班      ·      第 三 册","领读\n────\n周  远")
+		g.term.set_board("","二年（三）班      ·      第 三 册","领读\n────\n远  然")
 		hidden.show()
 		g.hold_view(EYES,Vector3(-.161,1.838,-4.736),24.)
 		g.snd.fx("pipe",-12,.62)
@@ -112,7 +112,7 @@ func look_up(g):
 		g.hold_view(EYES,Vector3(0,2.965,-4.773),14.)
 		g.snd.fx("bell",-15,1.338)
 	else:
-		g.term.set_board("应 到   37","缺 席     周  远","罚 抄\n────\n一百遍")
+		g.term.set_board("应 到   37","缺 席     远  然","罚 抄\n────\n一百遍")
 		g.hold_view(EYES,Vector3(-.132,1.876,-4.714),26.)
 		g.snd.fx("knock",-8,1.08)
 func input(g,ev,key,down):
@@ -251,7 +251,7 @@ func draw(ui):
 	Paper.ink(ui,"县 第 一 中 学    ·    语 文 组" if item==0 else "第 二 小 学    ·    语 文 组",Vector2(108,61),20,Paper.TEAL)
 	Paper.ink(ui,"第 37 页     共 37 页" if item<2 else "第 %d 页     共 37 页"%(37+again),Vector2(654,61),21)
 	Paper.ink(ui,"早 读 随 堂 练 习",Vector2(483,114),41,Paper.DARK,true)
-	Paper.ink(ui,"班级    "+("高二（三）" if item==0 else "二年（三）")+"        姓名    周 远",Vector2(108,161),24,Paper.BLUE)
+	Paper.ink(ui,"班级    "+("高二（三）" if item==0 else "二年（三）")+"        姓名    远 然",Vector2(108,161),24,Paper.BLUE)
 	Paper.line(ui,104,181,762,Paper.DARK,1.5)
 	Paper.line(ui,104,187,762)
 	for k in hits.size():Paper.checkmark(ui,Vector2(730.+k*56,149),.815)
@@ -271,7 +271,7 @@ func draw(ui):
 	Paper.rule(ui,Vector2(104,367),Vector2(754,0))
 	if item<2:
 		Paper.ink(ui,"给同桌留个空，等他自己填。",Vector2(131,450),29,Paper.BLUE)
-		Paper.ink(ui,"赵小满",Vector2(554,525),26,Paper.BLUE)
+		Paper.ink(ui,"陈小满",Vector2(554,525),26,Paper.BLUE)
 		if notice=="":Paper.ink(ui,"订 正 栏",Vector2(127,582),21,Paper.TEAL)
 		for i in 3: Paper.line(ui,109,467+65*i,559)
 		Paper.blue_lid(ui,SEAL,35)

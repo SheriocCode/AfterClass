@@ -521,7 +521,7 @@ func keepsake(ui,kind):
 		for i in 2:
 			var y=-69.+i*122.
 			var line=Keys.CALL if i==0 else tune
-			label(ui,"小 满" if i==0 else "周 远",-212,y,22,TEAL,false)
+			label(ui,"小 满" if i==0 else "远 然",-212,y,22,TEAL,false)
 			for j in 8:
 				var x=-135.+j*49.
 				var tone=line[j]
@@ -603,8 +603,8 @@ func keepsake(ui,kind):
 		for at in [-191.,-142.,-6.,55.,135.]:stroke(ui,[at,-45,at,99],TEAL,1.1)
 		label(ui,"姓名",-81,-19,22,RED)
 		if not list_blank:
-			label(ui,"周 远",-82,17,27,Color("a39874" if wiped else "565947"))
-			label(ui,"赵 小 满",-70,53,23,Color("9e9774"))
+			label(ui,"远 然",-82,17,27,Color("a39874" if wiped else "565947"))
+			label(ui,"陈 小 满",-70,53,23,Color("9e9774"))
 		for y in [-85.,96.]:
 			ui.draw_rect(Rect2(65,y-87,73,158),Color("436e63"))
 			for j in 17:rule(ui,68,y-84+9*j,64,Color("67948c"),2.)
@@ -699,7 +699,7 @@ func keepsake(ui,kind):
 			Print.paper(ui,Rect2(104,-194,112,377),Color("d8cba8"))
 			for i in 8:
 				rule(ui,107,-151+i*46,106,Color("86765e"),1.2)
-				label(ui,["姓名","陶森","吴薇","周远","陈科","乔丹","李想","赵小满"][i],159,-163+i*46,24,BLUE)
+				label(ui,["姓名","陶森","吴薇","远然","陈科","乔丹","李想","陈小满"][i],159,-163+i*46,24,BLUE)
 			Print.oval(ui,Vector2(159,-32),86,41,RED,2.)
 		else:
 			Print.oval(ui,Vector2(87,36),102,84,RED,2.)
@@ -730,7 +730,7 @@ func keepsake(ui,kind):
 		label(ui,["烙饼拌汤","豆腐脑   油条","小米粥   馒头"][menu],0,-7,25,BLUE)
 		label(ui,["2.00","2.50","1.50"][menu],0,42,33,RED)
 		rule(ui,-109,65,218,BLUE)
-		label(ui,"周    远",0,102,23,TEAL)
+		label(ui,"远    然",0,102,23,TEAL)
 		for i in 37:ui.draw_rect(Rect2(-99+i*5,121,1.6+fmod(i*i*.3,2.),25),Print.DARK)
 		Print.tape(ui,Vector2(-57,-161),135,-.159)
 		return
@@ -750,7 +750,7 @@ func keepsake(ui,kind):
 		Print.paper(ui,Rect2(-180,-119,360,230),Color("eee0ae"))
 		ui.draw_rect(Rect2(-180,-119,360,62),Color("2b625c"))
 		label(ui,"县第一中学   通校证",0,-78,26,Color("f0e2bc"))
-		label(ui,"周  远",-86,9,31,BLUE)
+		label(ui,"远  然",-86,9,31,BLUE)
 		label(ui,"21:47    东楼梯",0,78,24,TEAL)
 		Print.oval(ui,Vector2(73,0),105,81,RED,2.4)
 		label(ui,"两人" if kind=="two_pass" else "已出",74,9,26,RED)
@@ -761,7 +761,7 @@ func keepsake(ui,kind):
 		ui.draw_rect(Rect2(-196,-109,392,19),Color("376b73"))
 		for i in range(41):rule(ui,-188+9*i,-102,6,Color("b2cebb"),3.)
 		ui.draw_rect(Rect2(123,-115,43,31),Color("998265"))
-		label(ui,"周 远",-56,-21,32,BLUE)
+		label(ui,"远 然",-56,-21,32,BLUE)
 		rule(ui,-139,28,244,Color("3b4353"),13.)
 		rule(ui,-137,28,15,Color("a8a391"),10.)
 		ui.draw_rect(Rect2(-136,52,256,34),Color("b4c9cb"))
@@ -776,7 +776,7 @@ func keepsake(ui,kind):
 		return
 	if kind=="keyhole":
 		Print.paper(ui,Rect2(-165,-133,330,259),Color("d8c5a1"))
-		label(ui,"二 年 三 班    ·    周 远",0,-83,24,BLUE)
+		label(ui,"二 年 三 班    ·    远 然",0,-83,24,BLUE)
 		for i in 5:rule(ui,-148,-56+i*32,296,Print.RULE)
 		label(ui,"家长签字",0,-19,26,TEAL)
 		label(ui,"妈，我在门外。",0,48,27,RED)
@@ -818,7 +818,7 @@ func keepsake(ui,kind):
 		Print.paper(ui,Rect2(-202,-114,404,228),Color("e7d8b2"))
 		label(ui,"西 楼    ·    家 长 证" if kind=="fold" else "校 刊    ·    留 稿 联",0,-56,24,TEAL)
 		rule(ui,-184,-31,368,Color(TEAL,.72))
-		label(ui,"周 远 家 长" if kind=="fold" else "第 37 号   已收",0,42,29,RED)
+		label(ui,"远 然 家 长" if kind=="fold" else "第 37 号   已收",0,42,29,RED)
 		Print.oval(ui,Vector2(0,29),221,64,RED,1.86)
 		return
 	if kind=="pings":
@@ -878,7 +878,7 @@ func keepsake(ui,kind):
 		label(ui,"·   ·   ·",110,-27,20,TEAL)
 		stroke(ui,[1,-121,2,-46,0,82,0,123],Color("a3998079"),2.65)
 		label(ui,"给王杰     初四回学校",-13,48,24,BLUE)
-		label(ui,"退六个。父亲也来。" if direct else "回个电话。周远等。",-12,87,24,BLUE)
+		label(ui,"退六个。父亲也来。" if direct else "回个电话。远然等。",-12,87,24,BLUE)
 		Print.tape(ui,Vector2(-126,-118),94.,-.102)
 		return
 	if kind=="third":
@@ -913,20 +913,20 @@ func keepsake(ui,kind):
 	if kind=="cover":
 		label(ui,"语    文",0,-40,38,TEAL)
 		label(ui,"高  二  （ 三 ） 班",0,1,22,TEAL)
-		label(ui,"姓 名    周 远",0,40,25)
+		label(ui,"姓 名    远 然",0,40,25)
 		label(ui,"二〇〇〇年秋",0,77,22,TEAL)
 	elif kind=="duty":
 		label(ui,"星 期 五      值 日 生",0,-35,24,TEAL)
-		label(ui,"赵小满     周 远",0,38,29)
+		label(ui,"陈小满     远 然",0,38,29)
 		Print.oval(ui,Vector2(3,29),256,71)
 	elif kind=="stub":
-		label(ui,"周 远 收",4,-39,25)
+		label(ui,"远 然 收",4,-39,25)
 		stroke(ui,[-102,31,-84,20,-31,20,-31,43,-84,43,-102,31],Color("aa793c"),3.)
 		ui.draw_rect(Rect2(-31,19,152,24),Color("7c9587"))
 		for j in 6:ui.draw_line(Vector2(-44+6*j,17),Vector2(-40+6*j,45),Color("bfa47a"),5.)
 	elif kind in ["byline","sticks"]:
 		label(ui,"校 刊    第 四 期",0,-35,25,TEAL)
-		label(ui,"周 赵 远 满" if kind=="byline" else "筷    子",0,34,34)
+		label(ui,"远 陈 然 满" if kind=="byline" else "筷    子",0,34,34)
 		label(ui,"留样",107,88,19,RED)
 		Print.oval(ui,Vector2(107,81),57,35)
 	elif small:
@@ -985,7 +985,7 @@ func draw(ui):
 	ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y*.61,ui.size.x,ui.size.y*.39),false,Color(1,1,1,.67))
 	ui.draw_set_transform(base)
 	d.print_ink(ui,"错题本",Vector2(2,62),49,milky,d.hand,0,2)
-	d.print_ink(ui,"周　远",Vector2(181,59),23,gray,d.hand,0,1)
+	d.print_ink(ui,"远　然",Vector2(181,59),23,gray,d.hand,0,1)
 	d.print_ink(ui,date,Vector2(483,58),22,gray,d.narrow,2,1,203)
 	if reveal:
 		var wrapped=d.wrap_line(hint,d.hand,23,519.)

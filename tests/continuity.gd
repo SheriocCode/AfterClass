@@ -90,7 +90,7 @@ func run():
 		await part(a[1])
 		key(KEY_ESCAPE)
 		assert(not paused)
-	g.ui.who="赵小满"
+	g.ui.who="陈小满"
 	g.ui.caption="慢点儿，我跟不上了。"
 	g.phase="erase"
 	g.snd.fx("key")

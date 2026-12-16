@@ -659,13 +659,13 @@ func play_lines(id):
 	results.recall(self,id)
 	ui.pocket.Notes.echo(self,id)
 	if id=="goodbye" and read.has("walkout"):
-		var exchange=["赵小满|你那天都走到楼梯口了，又站那儿等我。","周远|有那么明显？","赵小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["赵小满|发考试袋那天，怎么没再回一下头？","周远|你也在？","赵小满|嗯。回来拿我那支蓝笔。"]
+		var exchange=["陈小满|你那天都走到楼梯口了，又站那儿等我。","远然|有那么明显？","陈小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["陈小满|发考试袋那天，怎么没再回一下头？","远然|你也在？","陈小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
-			exchange=["赵小满|你那天站楼梯口，又在摸校服的侧缝。","周远|这回真有兜儿。","赵小满|那你在里面装什么了？","周远|两张通校证。你的和我的。"]
+			exchange=["陈小满|你那天站楼梯口，又在摸校服的侧缝。","远然|这回真有兜儿。","陈小满|那你在里面装什么了？","远然|两张通校证。你的和我的。"]
 		var cut=scenario.anchor(timeline,"still_drawing")
 		timeline=timeline.slice(0,cut)+exchange+timeline.slice(cut)
 	if id=="lastdesk" and read.has("bags"):
-		timeline.insert(1,"周远|包里那张通校证，是我自己的。我都毕业四年了，照片上还穿着长袖校服。" if read.has("unanswered") else "周远|我找了半天，在当年那个考试袋里找到一把钥匙。名字早蹭没了，最后那一捺还在。")
+		timeline.insert(1,"远然|包里那张通校证，是我自己的。我都毕业四年了，照片上还穿着长袖校服。" if read.has("unanswered") else "远然|我找了半天，在当年那个考试袋里找到一把钥匙。名字早蹭没了，最后那一捺还在。")
 	if id=="receipt" or id=="rewind":
 		ui.tape_choice=false
 		room.tape_light.visible=false
@@ -673,9 +673,9 @@ func play_lines(id):
 	if id=="tin" and heard:
 		timeline=timeline.slice(0,4)+story["heard_tin"]
 	if id=="tell" and heard:
-		timeline[1]="周远|第三张也给我看过。她连纸条上写的什么都没画。"
+		timeline[1]="远然|第三张也给我看过。她连纸条上写的什么都没画。"
 		timeline[3]="父亲|……你在门口说到第二张，就不往下说了。"
-		timeline[4]="周远|我怕你问我纸条上写的什么。"
+		timeline[4]="远然|我怕你问我纸条上写的什么。"
 	ui.hint_time=0.
 	ui.guide=Vector2.ZERO
 	ui.action=""
@@ -684,7 +684,7 @@ func play_lines(id):
 
 func choose(i):
 	var to=branches[i]
-	ui.remember("周远",ui.options[i])
+	ui.remember("远然",ui.options[i])
 	if not testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	ui.options=[]
 	play_lines(to)
@@ -704,7 +704,7 @@ func advance():
 			branches=row.slice(2,4)
 			Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 			ui.picked=0
-			ui.who="周远"
+			ui.who="远然"
 			ui.caption="……"
 			return
 		if row.begins_with("!"):
@@ -714,7 +714,7 @@ func advance():
 		ui.who=words[0]
 		ui.caption=words[1]
 		ui.remember(ui.who,ui.caption)
-		girl.speaking=ui.who=="赵小满"
+		girl.speaking=ui.who=="陈小满"
 		dad.speaking=ui.who=="父亲" and phase not in ["four","five"]
 		if phase in ["four","five"]:room.copies[0 if phase=="four" else 1].speaking=ui.who=="父亲"
 		return
@@ -983,10 +983,10 @@ func late_cue(cmd):
 		"recall":
 			if wish==1:
 				timeline.push_front("父亲|……行。你说完，我再说。")
-				timeline.push_front("周远|这回能不能让我把话说完？")
+				timeline.push_front("远然|这回能不能让我把话说完？")
 			elif wish==2:
 				timeline.push_front("父亲|……知道了。你屋那锁，我也给你修修。")
-				timeline.push_front("周远|爸，你以后进我屋，先敲下门行吗？")
+				timeline.push_front("远然|爸，你以后进我屋，先敲下门行吗？")
 		"watch":
 			if phase=="window":
 				var z=spots[phase][0].z

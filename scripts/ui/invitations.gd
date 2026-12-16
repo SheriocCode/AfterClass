@@ -212,7 +212,7 @@ func fold(u,p,which,has,base,age,turn):
 	u.draw_line(Vector2(8,340),Vector2(610,332),Color("fff3d946"),2.,true)
 	u.draw_colored_polygon(PackedVector2Array([Vector2(577,0),Vector2(569,48),Vector2(618,38)]),paper.darkened(.133))
 	u.draw_colored_polygon(PackedVector2Array([Vector2(578,0),Vector2(575,41),Vector2(618,38)]),paper.lightened(.32))
-	d.print_ink(u,"周远，" if p.by!="周远" else "记在手上，",Vector2(75,50),28,INK,d.hand)
+	d.print_ink(u,"远然，" if p.by!="远然" else "记在手上，",Vector2(75,50),28,INK,d.hand)
 	d.print_ink(u,"三 班     ·     "+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
 	for i in 2:
 		d.print_ink(u,p.voice[i],Vector2(98-19*i,98+42*i),29,INK,d.hand,0,0,488)

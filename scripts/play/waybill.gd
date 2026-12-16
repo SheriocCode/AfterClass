@@ -44,15 +44,15 @@ static func voice(g,id):
 	if id=="podium":
 		# Only the marks on the school's sheet can be read back here.
 		var record=sentence(sheet(way,true),"，")
-		var aside=["周远|讲台抽屉没关严。露出来一沓蓝字，最上头是我的。","周远|"+record+"。","赵小满|哎，你把它翻过去。今天我当家长。"]
+		var aside=["远然|讲台抽屉没关严。露出来一沓蓝字，最上头是我的。","远然|"+record+"。","陈小满|哎，你把它翻过去。今天我当家长。"]
 		g.timeline=g.timeline.slice(0,1)+aside+g.timeline.slice(1)
 	if id=="lastdesk":
 		var kept=hidden(way)
-		var note="周远|十月十三日。她把回去的路多画了一趟。"
-		if kept!=-1:note="周远|那张交上去的表里，可没写咱们还去了"+PLACES[kept][0]+"。"
+		var note="远然|十月十三日。她把回去的路多画了一趟。"
+		if kept!=-1:note="远然|那张交上去的表里，可没写咱们还去了"+PLACES[kept][0]+"。"
 		g.timeline.insert(1,note)
 	if id=="monday" and 1 in way[0]:
-		g.timeline.insert(1,"赵小满|上次说的那两家，进去问过了。是两兄弟，各干各的。")
+		g.timeline.insert(1,"陈小满|上次说的那两家，进去问过了。是两兄弟，各干各的。")
 
 # Hand-drawn shortcuts between the two gates, yard and school buildings.
 # Bend around the inked place names. A segment can also be walked in reverse.

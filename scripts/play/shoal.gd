@@ -33,7 +33,7 @@ func begin(g,play):
 	velocity.clear()
 	for i in land.shoal.size():velocity.append(Vector2(.28,.0).rotated(i*2.4))
 	g.hold_view(land.P+Vector3(4.886,-.467,6.861),land.P+land.FISH,47.)
-	play.line(g,"赵小满","先别追。网放在水底，等它们自己来。",3.12)
+	play.line(g,"陈小满","先别追。网放在水底，等它们自己来。",3.12)
 	position_net(g,land)
 
 func input(g,play,ev,key,click):
@@ -46,7 +46,7 @@ func input(g,play,ev,key,click):
 	if key==KEY_E:
 		automatic=not automatic
 		play.down=automatic
-		play.line(g,"赵小满","我来托着。你猜这有几条？" if automatic else "慢点，鱼不等人。",1.83)
+		play.line(g,"陈小满","我来托着。你猜这有几条？" if automatic else "慢点，鱼不等人。",1.83)
 	elif key==KEY_ENTER:play.down=not play.down
 	elif click or key==KEY_SPACE:automatic=false
 
@@ -115,7 +115,7 @@ func step(g,play,dt):
 		if release>=2.343 and release-dt<2.343:
 			splash(g,land,1.079)
 			stir=1.
-			play.line(g,"赵小满","最小的那个，钻你鞋底下去了。",2.8)
+			play.line(g,"陈小满","最小的那个，钻你鞋底下去了。",2.8)
 		drift(land,dt)
 		if release>5.3:play.finish(g)
 		return
@@ -143,10 +143,10 @@ func step(g,play,dt):
 			seen=caught.size()
 			g.read["north_fish"]=maxi(g.read.get("north_fish",0),seen)
 			g.north.film.take(g,"minnows")
-			play.line(g,"周远","一条！" if seen==1 else "还有一条压在底下！",1.823)
+			play.line(g,"远然","一条！" if seen==1 else "还有一条压在底下！",1.823)
 		else:
 			stir=.831
-			play.line(g,"赵小满","网先别提，再多等一小会儿。",2.33)
+			play.line(g,"陈小满","网先别提，再多等一小会儿。",2.33)
 	if not caught.is_empty():
 		play.down=false
 		if dip<.016:
@@ -168,5 +168,5 @@ func leave(g):
 	land.surface.set_shader_parameter("ring",3.)
 	land.schooling(land.time)
 	if seen>0:
-		return ["周远|刚才你怎么不按快门？","赵小满|我按了。都给你录着呢。","周远|我叫那么大声？","赵小满|还有黄黄在里头答了你一声。"]
-	return ["周远|这么多年，一条都没捞住过。","赵小满|那你是怎么给我吹到两斤半的？"]
+		return ["远然|刚才你怎么不按快门？","陈小满|我按了。都给你录着呢。","远然|我叫那么大声？","陈小满|还有黄黄在里头答了你一声。"]
+	return ["远然|这么多年，一条都没捞住过。","陈小满|那你是怎么给我吹到两斤半的？"]

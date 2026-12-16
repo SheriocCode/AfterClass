@@ -2,6 +2,7 @@ extends RefCounted
 # Each page is independent. Returning to an earlier chapter leaves the other pages intact.
 const PAGES=preload("res://scripts/chapters/timetable.gd").PAGES
 const Record=preload("res://scripts/chapters/page_store.gd")
+const Names=preload("res://scripts/chapters/old_names.gd")
 const CURRENT="user://afterclass06_"
 const LEGACY="user://afterclass05_"
 var prefix=CURRENT
@@ -115,6 +116,7 @@ func read_file(path,id,brief,legacy):
 		if data.get("term")!=2000:
 			for part in 2:pair[part]=translate_old(pair[part],legacy)
 	data.term=2000
+	Names.page(data)
 	return data
 
 # Only strings in a legacy transcript are migrated. The old .dat stays intact.
@@ -133,7 +135,7 @@ static func translate_old(words,legacy=true):
 
 func save(g):
 	if g.ui.side_trip or not g.phase in PAGES: return
-	var data={"term":2000,"id":g.phase,"time":Time.get_unix_time_from_system(),"version":1,
+	var data={"cast":Names.EDITION,"term":2000,"id":g.phase,"time":Time.get_unix_time_from_system(),"version":1,
 		"marks":g.mist.marks.get_data(),"history":g.ui.history,"read":g.read,"wish":g.wish,
 		"heard":g.heard,"truth":g.truth,"praised":g.praised}
 	write_data(g,data)

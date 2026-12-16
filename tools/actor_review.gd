@@ -134,7 +134,7 @@ func draw_panel():
 	info.draw_line(p-Vector2(0,22),p+Vector2(43,-22),amber,3.)
 	var a=actors.find(subject)
 	var pose_name=[["站立","抱着画夹","课桌旁","说话"],["站立","递出烤红薯","家长会","说话"]][a][pose]
-	var rows=[["放 学 以 后     /     角 色",p+Vector2(0,19),21,amber],["赵小满" if a==0 else "周远的父亲",p+Vector2(0,96),57,ink],[pose_name,p+Vector2(1,153),25,ink]]
+	var rows=[["放 学 以 后     /     角 色",p+Vector2(0,19),21,amber],["陈小满" if a==0 else "远然的父亲",p+Vector2(0,96),57,ink],[pose_name,p+Vector2(1,153),25,ink]]
 	var total=0
 	for part in subject.model.find_children("*","MeshInstance3D",true,false):
 		for j in part.mesh.get_surface_count():

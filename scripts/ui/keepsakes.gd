@@ -124,7 +124,7 @@ func collect(g,reset=true):
 		add("ledger",label,"2001.05.01",Ledger.post(r))
 	var img=g.spring.read_drawing(r.get("charcoal"))
 	if not img.is_empty():
-		var byline="周远  赵小满" if state.both else "一长一短"
+		var byline="远然  陈小满" if state.both else "一长一短"
 		add("sketch",byline,"2000.11",["她拿透明胶粘在窗上，描了一张。","撕的时候带下来一块墙皮。"],ImageTexture.create_from_image(img))
 	var film=r.get("west_negative")
 	if r.get("west_pin")!=true and film is PackedByteArray and film.size()==702*468:
@@ -420,7 +420,7 @@ func back_side(u,page):
 	d.print_ink(u,"收   县第一中学    窗边第三排",Vector2(-269,-82),25,Sepia,d.hand)
 	for i in 3:d.rule(u,Vector2(-272,9+76*i),Vector2(279,9+76*i),Color("afa180"),1.28)
 	for i in 2:d.print_ink(u,page.note[i],Vector2(-242+i*18,-6+i*76),31,Blue,d.hand,0,0,496.)
-	d.print_ink(u,"周   远",Vector2(104,147),27,Blue,d.hand)
+	d.print_ink(u,"远   然",Vector2(104,147),27,Blue,d.hand)
 	d.print_ink(u,"放 学 以 后",Vector2(-272,219),18,Print,d.header)
 	d.print_ink(u,"%02d  /  %02d"%[focus+1,pages.size()],Vector2(259,218),19,Sepia,d.mono,2)
 

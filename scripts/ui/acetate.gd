@@ -330,10 +330,10 @@ func register_sheet():
 	var n=clampi(int((net-.25)*7.6),0,6)
 	for i in n:
 		var y=249.+i*80.
-		mark("赵小满",210,y,42,red)
-		mark(["吴秋兰","王素梅","赵建国","赵小满","赵小满","赵小满"][i],481,y+1,42,red)
+		mark("陈小满",210,y,42,red)
+		mark(["吴秋兰","王素梅","陈建国","陈小满","陈小满","陈小满"][i],481,y+1,42,red)
 		mark(["夜班","代班","夜班","在校","在校","在校"][i],817,y,41,red)
-		if i>=3:mark("赵小满",1143,y-1,40,RED)
+		if i>=3:mark("陈小满",1143,y-1,40,RED)
 		else:
 			trace(1045,y-6,1221,y-6,RED,2.)
 		if i==n-1:draw_arc(Vector2(481,y-11),61.,-.34,4.87,42,red,3.,true)
@@ -354,7 +354,7 @@ func _draw():
 	trace(105,85,252,81,RED,1.5)
 	if page==2:
 		mark("食 品 站",1132,122,34,LIGHT)
-	mark("赵 小 满    十二月",217,709,32,CHALK)
+	mark("陈 小 满    十二月",217,709,32,CHALK)
 	if ending>=0:
 		mark(Rule.WINDOWS[ending],691,712,37,LIGHT)
 	if net>=0.:register_sheet()

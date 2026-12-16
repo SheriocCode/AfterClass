@@ -150,7 +150,7 @@ func build(g):
 	ink(g,"提  示     进 入 机 房 请 穿 鞋 套",Vector3(.0,2.777,5.444),.204,"ccb98d",PI)
 	ink(g,"上机守则",Vector3(4.837,2.557,.055),.129,"65352c",-PI*.5)
 	for z in [-4.312,4.386]:ink(g,"微 机 室",Vector3(4.871,2.772,z),.143,"542d25",-PI*.5)
-	ink(g,"周    远",Vector3(1.47,1.157,5.222),.048,"d7c6a6",PI,-.92)
+	ink(g,"远    然",Vector3(1.47,1.157,5.222),.048,"d7c6a6",PI,-.92)
 	sun=w.sun.duplicate()
 	node.add_child(sun)
 	sun.sky_mode=DirectionalLight3D.SKY_MODE_LIGHT_ONLY

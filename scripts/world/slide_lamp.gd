@@ -44,7 +44,7 @@ func table(g):
 		note.rotation.y=.083
 		room.box(0,0,0,.213,.003,.189,"ead9b2",note)
 		room.ink("谁 来 接",.0,.0031,.008,.039,"364d48",0,-PI/2,note).font=g.ui.pen
-		room.ink("赵 小 满",.051,.0032,.064,.0172,"934735",0,-PI/2,note)
+		room.ink("陈 小 满",.051,.0032,.064,.0172,"934735",0,-PI/2,note)
 		room.box(-.046,.002,-.076,.117,.002,.026,"b89b68",note,Vector3(0,.136,0))
 		glass=room.box(.016,.187,.0,.281,.003,.284,"dfd5b6",body)
 		glass.material_override=room.light_mat

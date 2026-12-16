@@ -11,7 +11,7 @@ const NOTES=[
 	["她拿碗挡住脸。","我第一次见她吃得比我还慢。"]]
 const RESPONSES=[
 	["车间的条子","修表师傅缺个帮手。","我闺女说她有空。","别让她知道我说的。"],
-	["赵师傅","替我看看她那边。","一到晌午尽喝面汤，","劝她也多吃两口。"],
+	["陈师傅","替我看看她那边。","一到晌午尽喝面汤，","劝她也多吃两口。"],
 	["两个慢的","那天咱俩吃完，","我到后头去洗碗。","你又洗了一遍。"]]
 var speaker
 var at=-1.
@@ -19,7 +19,7 @@ var at=-1.
 static func back(r):
 	if r.has("pouch_tag") and not r.has("noon_voice"):
 		return ["领表单的背面","画长的那条是我。","短的那个呢？","还差一公分。"]
-	if not r.has("noon_voice"):return ["小满的字","三毛钱先欠着。","钥匙交给周师傅，","下礼拜天来取。"]
+	if not r.has("noon_voice"):return ["小满的字","三毛钱先欠着。","钥匙交给远师傅，","下礼拜天来取。"]
 	return RESPONSES[Beat.index(r)]
 
 static func note(r):
@@ -81,10 +81,10 @@ func draw(u,r):
 			var t=at-k*(.173 if i!=2 else .429)
 			if t>=.0 and t<1.:u.draw_arc(p,112.+t*37.,-.79,.314,22,Color(Rust,1.-t),2.63,true)
 	var left=Vector2(112.,-93.)
-	label(u,left,"赵 记 钟 表",Ink,28)
+	label(u,left,"陈 记 钟 表",Ink,28)
 	u.draw_line(left+Vector2(-90,12),left+Vector2(85,13),Ink,1.5,true)
 	u.draw_line(left+Vector2(-90,16),left+Vector2(85,17),Ink,.93,true)
-	label(u,left+Vector2(-3,61),"取钟人   赵小满",Blue,24)
+	label(u,left+Vector2(-3,61),"取钟人   陈小满",Blue,24)
 	label(u,left+Vector2(-8,104),"试铃    "+Beat.DIAL[i],Blue,24)
 	label(u,left+Vector2(-1,147),"修 理 费    叁角",Blue,23)
 	u.draw_circle(Vector2(142,92),39.,Rust,false,2.25,true)

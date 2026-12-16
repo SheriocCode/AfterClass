@@ -97,7 +97,7 @@ func all_stops():
 				g.timeline=["!focus"]
 				Way.voice(g,"podium")
 				var words=g.timeline[2]
-				assert(words=="周远|"+Way.sentence(given,"，")+"。")
+				assert(words=="远然|"+Way.sentence(given,"，")+"。")
 				if not shortlist.is_empty():assert(u.journal.Back.note("way",g.read).size()==4)
 				count+=1
 	for idea in [null,true,[],["one",0],[[],1],[[1],2],[[-1],0],[[1],-1],[[3],0],[[1,2,5],7],[[1,1],0],[[9],0],[[0],0],[[false],0]]:assert(not Way.valid(idea))

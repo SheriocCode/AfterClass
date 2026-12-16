@@ -27,7 +27,7 @@ func build(g):
 			g.room.module("Visitor1",Vector3(0,-.059,0),figures,Vector3(0,-PI*.314,0))]:
 		item.layers=8
 		item.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var badge=g.room.ink("周   远",-.343,.914,.372,.085,"eedfc5",-.87,0,figures)
+	var badge=g.room.ink("远   然",-.343,.914,.372,.085,"eedfc5",-.87,0,figures)
 	badge.font=g.ui.press.hand
 	badge.shaded=false
 	badge.layers=8
@@ -176,11 +176,11 @@ func keep(g):
 	refresh()
 	var lines=[]
 	if doubled:
-		lines=["周远|窗户底下坐着一个家长。","王杰|我拍的时候他没来。你放大看，那牌子上写的是你。"]
-		if option==0:lines+=["周远|我把相片倒扣在桌上。","王杰|他在这儿等了多久了？","周远|我也不知道。我以前只从教室里往外看。"]
-		else:lines+=["王杰|交上去不到两节课，人就来了。","周远|谁？","王杰|门卫。说家长只登记了进校，缺一张出门条。"]
+		lines=["远然|窗户底下坐着一个家长。","王杰|我拍的时候他没来。你放大看，那牌子上写的是你。"]
+		if option==0:lines+=["远然|我把相片倒扣在桌上。","王杰|他在这儿等了多久了？","远然|我也不知道。我以前只从教室里往外看。"]
+		else:lines+=["王杰|交上去不到两节课，人就来了。","远然|谁？","王杰|门卫。说家长只登记了进校，缺一张出门条。"]
 	else:
-		lines=["周远|空的。王杰，你是不是把那张洗坏了？"]
+		lines=["远然|空的。王杰，你是不是把那张洗坏了？"]
 		if option==1:lines+=["王杰|隔天照片就挂在评比栏。","李佳|真会挑时候。那是跑操，谁还能在楼里。"]
 		else:lines+=["王杰|我回去把那天剩下的半卷也冲了。","王杰|找着了！她妈往馄饨锅里舀汤那张，还挺清楚。"]
 	g.west.book.complete(g,lines)

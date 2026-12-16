@@ -180,7 +180,7 @@ func input(g,ev,key,click):
 	if key==KEY_X:
 		g.read.erase("thumbbook")
 		table(g)
-		back(g,["周远|我把票摞整齐。轻轻一磕，掉下来好些橡皮渣。"])
+		back(g,["远然|我把票摞整齐。轻轻一磕，掉下来好些橡皮渣。"])
 		return
 	if ev is InputEventMouse:
 		handle(g,ev,click)
@@ -230,11 +230,11 @@ func draw(u):
 	var keys="按住左键在纸上画    ↑ ↓ 改高度    1 2 3 试画    Z 擦掉    X 放下"
 	var ok="接好了"
 	if stage=="mark":
-		first="周远    我拿笔尖点了一个地方。我就在这儿等。"
+		first="远然    我拿笔尖点了一个地方。我就在这儿等。"
 		keys="点纸上任一处    ← → 挪一挪    1 2 3 换地方    Z 再画    X 放下"
 		ok="翻给她看"
 	elif stage=="run":
-		first="周远    我放松拇指，听它一张一张落下去。"
+		first="远然    我放松拇指，听它一张一张落下去。"
 		keys="空格 翻动或停住    左右键、滚轮或拖动画面    Z 退回去改    X 放下"
 		if cursor==Road.LAST:first="小满的字    最后一张，留给你了。"
 		ok="翻到底" if playing else ("留下这本" if touched else "接着翻")

@@ -66,7 +66,7 @@ func run():
 	sat.pace=3.4
 	sat.position_rider(g,1.)
 	g.ui.bike_help=0.
-	sat.line(g,"赵小满","这都过了两个理发店了。")
+	sat.line(g,"陈小满","这都过了两个理发店了。")
 	await shot("uphill")
 	print("SATURDAY_PHOTOS_OK")
 	await g.shutdown()

@@ -87,7 +87,7 @@ func assembly():
 	# The student's desk is the only desk in the yard.
 	module("SigningTable",Vector3(60,0,-10.25),yard)
 	solid(60,.492,-10.25,1.65,.986,.8)
-	ink("周 远 家 长",60,1.039,-10.17,.109,"602c1f",0,-.25,yard)
+	ink("远 然 家 长",60,1.039,-10.17,.109,"602c1f",0,-.25,yard)
 	yard_lights.append(lamp(60,2.207,-9.738,1.16,"ffca81",3.33,yard))
 	flush_modules(yard)
 	batch()
@@ -96,7 +96,7 @@ func assembly():
 	yard.hide()
 
 func testimony():
-	var mat=plate_material("周 远 家 长")
+	var mat=plate_material("远 然 家 长")
 	for i in 10:
 		var poses=[]
 		var k=1.03+.086*i
@@ -112,7 +112,7 @@ func testimony():
 	# The absent chair has left its name tag and a short pencil on a tall exam stand.
 	var stand=pivot(Vector3(58.69,0,-2.39),yard)
 	module("SeventhStand",Vector3.ZERO,stand)
-	ink("周  远",0,1.011,0,.066,"602c1f",0,-PI/2,stand)
+	ink("远  然",0,1.011,0,.066,"602c1f",0,-PI/2,stand)
 	stub=pivot(Vector3(0,1.021,.072),stand)
 	tube(Vector3(-.055,0,0),Vector3(.046,0,0),.015,"dfa540",stub)
 	var tip=tube(Vector3(.046,0,0),Vector3(.063,0,0),.015,"d4ad77",stub)
@@ -177,7 +177,7 @@ func morning():
 	pencil_note=slip
 	slip.rotation.y=-.08
 	box(0,0,0,.245,.002,.117,"f6e5bc",slip)
-	ink("周 远 收",.052,.002,.036,.022,"303e58",PI,-PI/2,slip).shaded=false
+	ink("远 然 收",.052,.002,.036,.022,"303e58",PI,-PI/2,slip).shaded=false
 
 func call_names(listener):
 	called=true

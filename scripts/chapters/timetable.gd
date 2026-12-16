@@ -71,7 +71,7 @@ const PAGES={
 	"breakfast":"三  一食堂",
 	"newmate":"一  新同桌","duty":"二  值日生","rank":"三  月考","ride":"四  星期六",
 	"slip":"三  高二年级组","palace":"四  画室","racks":"四  回程","dub":"四  音像店","snack":"四  冷面摊","girl":"五  家长会那天",
-	"podium":"讲台上的周老师", "window":"家长进校", "roll":"六  第七排",
+	"podium":"讲台上的远老师", "window":"家长进校", "roll":"六  第七排",
 	"return":"三班门口", "father":"校门外的雪", "monday":"七  换座",
 	"snowcut":"七  除夕 · 剪窗花","nightline":"七  电话接力","firelight":"七  院里的旺火",
 	"exhibit":"七  春季作品展","noontable":"七  第五只碗","watchdesk":"七  对街的钟",

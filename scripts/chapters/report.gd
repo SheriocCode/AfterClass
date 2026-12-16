@@ -9,29 +9,29 @@ const TARGETS={
 }
 const LINES={
 	"slip":["!show_slip","班主任|你上次二十九，这次三十七。差在哪儿，自己说说。",
-	"周远|英语卷子背面还有篇阅读，我没翻过去。",
+	"远然|英语卷子背面还有篇阅读，我没翻过去。",
 	"班主任|这个我看得出来。我问你，最近心思都在哪儿？",
-	"周远|……","!name_missing","周远|老师，这儿怎么没我名字？",
+	"远然|……","!name_missing","远然|老师，这儿怎么没我名字？",
 	"班主任|我知道是你。","班主任|给家里打个电话。四点半以前，让家长来一趟。",
-	"周远|我爸在厂里，出来得请假。","班主任|去我桌上打吧。上回留过号，你自己找找。","!pocket"],
-	"extension":["!dial","厂总机|机修二班，找谁？","周远|麻烦帮我叫一下……",
-	"!pickup","父亲|小远？","周远|爸，你咋知道是我？",
+	"远然|我爸在厂里，出来得请假。","班主任|去我桌上打吧。上回留过号，你自己找找。","!pocket"],
+	"extension":["!dial","厂总机|机修二班，找谁？","远然|麻烦帮我叫一下……",
+	"!pickup","父亲|小然？","远然|爸，你咋知道是我？",
 	"父亲|就你，打个电话还得先吸一口气。","父亲|怎么了？",
 	["我这回考了第三十七。","爸，你吃上饭没？","thirtyseven","lunch"]],
-	"thirtyseven":["父亲|上回不还……","周远|老师让你四点半以前来签个字。",
-	"父亲|我找人替会儿。","周远|爸，要不我再去问问……","!receiver_down"],
-	"lunch":["!rice","父亲|吃了。","周远|我还没问你吃的啥呢。","父亲|……包子。搁暖气上，一会儿就热。",
-	"周远|老师让你四点半以前来签个字。","父亲|知道了。我把包子揣上。","!receiver_down"],
-	"rush":["!hang_up","周远|四点二十七，他跑进来，胳膊上还套着蓝袖头。",
+	"thirtyseven":["父亲|上回不还……","远然|老师让你四点半以前来签个字。",
+	"父亲|我找人替会儿。","远然|爸，要不我再去问问……","!receiver_down"],
+	"lunch":["!rice","父亲|吃了。","远然|我还没问你吃的啥呢。","父亲|……包子。搁暖气上，一会儿就热。",
+	"远然|老师让你四点半以前来签个字。","父亲|知道了。我把包子揣上。","!receiver_down"],
+	"rush":["!hang_up","远然|四点二十七，他跑进来，胳膊上还套着蓝袖头。",
 	"班主任|您别急，喘口气。从这儿签，家长签名。","!signed","班主任|这儿得签您自己的名。您把孩子名字写上了。",
-	"父亲|哎。我重写一张。","班主任|没事，挨着写吧。","!rewrite","周远|他拿手蹭了蹭，想蹭掉钢笔水。",
-	"!pocket","!dismissal","赵小满|干吗一直吹那张纸啊？","周远|我爸把我俩的名字签一块儿了，墨还没干。",
-	"赵小满|夹我画本里吧。吸点墨，正好给我那棵树添两片叶子。",
-	"赵小满|你爸还没走呢。光在楼下捏车闸，就捏了八回。","周远|这么远你都能认出他来？",
-	"赵小满|你俩等人的时候，一只手都插在那个根本没有兜儿的地方。",
-	"周远|我什么时候等过人了？","赵小满|对。每天都是我等你。",
-	"赵小满|哎，明天九点，七路站牌底下。你可别装忘了。","!saturday_day",
-	"赵小满|你真骑来了啊。你先别坐，车座上有露水。"]
+	"父亲|哎。我重写一张。","班主任|没事，挨着写吧。","!rewrite","远然|远万平。那个平的最后一竖，从我名字中间穿了过去。",
+	"!pocket","!dismissal","陈小满|干吗一直吹那张纸啊？","远然|我爸把我俩的名字签一块儿了，墨还没干。",
+	"陈小满|夹我画本里吧。吸点墨，正好给我那棵树添两片叶子。",
+	"陈小满|你爸还没走呢。光在楼下捏车闸，就捏了八回。","远然|这么远你都能认出他来？",
+	"陈小满|你俩等人的时候，一只手都插在那个根本没有兜儿的地方。",
+	"远然|我什么时候等过人了？","陈小满|对。每天都是我等你。",
+	"陈小满|哎，明天九点，七路站牌底下。你可别装忘了。","!saturday_day",
+	"陈小满|你真骑来了啊。你先别坐，车座上有露水。"]
 }
 var office
 var slip
@@ -111,7 +111,7 @@ func setup_slip(g):
 	var hand=w.module("Grip",Vector3(.141,-.072,.0),slip_holder)
 	hand.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tag(w,"县第一中学   十一月月考",Vector3(-.072,.051,.0015),.0124,"22291e",slip)
-	surname=tag(w,"高二三班   周 远",Vector3(.066,.051,.002),.0121,"202a25",slip)
+	surname=tag(w,"高二三班   远 然",Vector3(.066,.051,.002),.0121,"202a25",slip)
 	var cols=["语文","数学","英语","合计","名次"]
 	# The word 'name' is the only thing that moves. The columns stay put.
 	for j in 5:
@@ -122,10 +122,10 @@ func setup_slip(g):
 		v.font=w.sans
 	tag(w,"家长签字",Vector3(-.09,-.032,.0016),.0121,"344534",slip)
 	tag(w,"──────────────",Vector3(.03,-.051,.0017),.012,"526450",slip)
-	student_name=tag(w,"周  远",Vector3(-.021,-.032,.0022),.022,"192f52",slip)
+	student_name=tag(w,"远  然",Vector3(-.021,-.032,.0022),.022,"192f52",slip)
 	student_name.rotation.z=.143
 	# The second signature uses just a shared surname and a tight, running hand.
-	parent_name=tag(w,"周 建 平",Vector3(.055,-.033,.003),.019,"233f63",slip)
+	parent_name=tag(w,"远 万 平",Vector3(.055,-.033,.003),.019,"233f63",slip)
 	parent_name.rotation.z=.09
 	smear=w.pivot(Vector3(-.023,-.032,.002),slip)
 	for i in 6:
@@ -295,7 +295,7 @@ func event(g,cmd):
 			g.hold_view(CENTER+Vector3(-1.224,0,-.409),CENTER+Vector3(-1.48,1.301,-1.621),42.)
 			g.snd.fx("paper",-12)
 			if signed_copy:g.snd.fx("step",-9,.739)
-			surname.text="高二三班   周 远" if not signed_copy else "高二三班    ＿＿＿"
+			surname.text="高二三班   远 然" if not signed_copy else "高二三班    ＿＿＿"
 			parent_name.hide()
 			student_name.visible=signed_copy
 			smear.hide()
@@ -339,9 +339,9 @@ func event(g,cmd):
 			g.snd.fx("chair",-13,1.06)
 		"remember_call":
 			if g.read.has("asked_lunch"):
-				g.timeline.push_front("周远|爸，趁热吃。")
+				g.timeline.push_front("远然|爸，趁热吃。")
 				g.timeline.push_front("父亲|上回你给厂里打电话，我没跟你说。包子揣兜里，跑这一路，全压成饼了。")
 			elif g.read.has("extension"):
-				g.timeline.push_front("父亲|这回记住了。周远是你。签字得签我的。")
-				g.timeline.push_front("周远|爸，今天签的是谁的名？")
+				g.timeline.push_front("父亲|这回记住了。远然是你。签字得签我的。")
+				g.timeline.push_front("远然|爸，今天签的是谁的名？")
 	return false

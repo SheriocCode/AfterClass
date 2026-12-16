@@ -154,7 +154,7 @@ func print_form(p,d,w,copy):
 		p.draw_polyline(line,Color(TEAL,.19),1.62,true)
 	d.print_ink(p,"三班",Vector2(57,725),26,TEAL,d.header)
 	d.print_ink(p,"姓名",Vector2(172,725),23,TEAL,d.header)
-	d.print_ink(p,"周  远",Vector2(260,728),34,pigment,d.hand)
+	d.print_ink(p,"远  然",Vector2(260,728),34,pigment,d.hand)
 	d.rule(p,Vector2(236,733),Vector2(393,733),TEAL,1.36)
 	d.print_ink(p,"二〇〇〇 年  十 月  十三 日",Vector2(937,725),23,TEAL,d.hand,2)
 	var points=Way.sheet([w.dots,w.copied],copy)
@@ -189,7 +189,7 @@ func print_form(p,d,w,copy):
 			d.rule(p,Vector2(195,y),Vector2(338,y),TEAL,1.45)
 			if j<w.pressed:
 				p.draw_set_transform(Vector2(229+4*j,y-3)*1.5,-.026*j,Vector2(1.5+.034*j,1.5))
-				d.print_ink(p,"周  远",Vector2.ZERO,31,ROSE,d.hand)
+				d.print_ink(p,"远  然",Vector2.ZERO,31,ROSE,d.hand)
 				if j==2:p.draw_polyline([Vector2(69,-6),Vector2(77,-5),Vector2(89,-3),Vector2(103,-5)],BLUE,1.96,true)
 				p.draw_set_transform(Vector2.ZERO,.0,Vector2.ONE*1.5)
 	else:

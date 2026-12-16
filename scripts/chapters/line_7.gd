@@ -6,8 +6,8 @@ const TARGETS={
 }
 const LINES={
 	"seatglass":["!play_window"],
-	"stop":["!request_stop","车内报站|县中，到了。请下车的乘客从后门下车。","周远|我上学那会儿，这个铃就是坏的。","司机|哎，后面那个。县中下不下？",
-		"周远|下。","!open_bus","司机|今儿最后一趟。明儿绕行了。"],
+	"stop":["!request_stop","车内报站|县中，到了。请下车的乘客从后门下车。","远然|我上学那会儿，这个铃就是坏的。","司机|哎，后面那个。县中下不下？",
+		"远然|下。","!open_bus","司机|今儿最后一趟。明儿绕行了。"],
 	"alight":["!step_out"]
 }
 const CENTER=Vector3(100,0,3.77)
@@ -167,16 +167,16 @@ func recall(g,id):
 	if id=="looseleaf":
 		var n=g.timeline.find("!pass_back")
 		if n>0:
-			var chat=["周远|把他旁边那个人也画上呗。","赵小满|画不下。","周远|往后挪点儿。","赵小满|再挪就掉地上了。"]
+			var chat=["远然|把他旁边那个人也画上呗。","陈小满|画不下。","远然|往后挪点儿。","陈小满|再挪就掉地上了。"]
 			if g.read.rail_wait:
-				chat=["周远|那个人去哪儿了？","赵小满|等会儿就过来了。","周远|你不是擦了吗？","赵小满|他刚刚跑得太快，我得让他等等我。"]
+				chat=["远然|那个人去哪儿了？","陈小满|等会儿就过来了。","远然|你不是擦了吗？","陈小满|他刚刚跑得太快，我得让他等等我。"]
 			g.timeline=g.timeline.slice(0,n)+chat+g.timeline.slice(n)
 	if id=="duty":
 		var n=g.timeline.find("!beside")
 		if n>0:
-			var extra=["赵小满|你也在车窗上养小人吗？","周远|什么？","赵小满|我家的只跑栏杆。栏杆一断，它就往前跳。"]
-			if g.read.rail_wait:extra+=["周远|你那个背红书包？","赵小满|以前是。现在开线了，我拿黄线缝的。"]
-			else:extra+=["周远|要是没跳过去呢？","赵小满|落地了呗。下一个路口再上来。"]
+			var extra=["陈小满|你也在车窗上养小人吗？","远然|什么？","陈小满|我家的只跑栏杆。栏杆一断，它就往前跳。"]
+			if g.read.rail_wait:extra+=["远然|你那个背红书包？","陈小满|以前是。现在开线了，我拿黄线缝的。"]
+			else:extra+=["远然|要是没跳过去呢？","陈小满|落地了呗。下一个路口再上来。"]
 			g.timeline=g.timeline.slice(0,n)+extra+g.timeline.slice(n)
 
 func event(g,cmd):

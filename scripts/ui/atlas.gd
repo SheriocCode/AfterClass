@@ -419,7 +419,7 @@ func traces(i):
 			return a
 		7:
 			var a=[]
-			if now.has("stapler"):a.append("两笔，画上两个人。" if not now.has("byline") else "写了四个字，周赵远满。")
+			if now.has("stapler"):a.append("两笔，画上两个人。" if not now.has("byline") else "写了四个字，远陈然满。")
 			if now.has("walkout"):a.append("两个人一起下的楼。" if now.has("returned_signal") else "带走了第二张通校证。")
 			return a
 		8:

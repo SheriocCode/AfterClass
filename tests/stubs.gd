@@ -45,10 +45,10 @@ func run():
 	assert(u.title and u.press.cursor!=1)
 	s.prefix="user://afterclass06_test_album_"
 	g.preview_save=false
-	var words=[["赵小满","周远，你是不是没带凳子？"],["周远","没，我跟我爸轮着坐。"],["赵小满","你过来。"],["周远","她把我俩的书包往一边一扒拉，空出半截窗台。"]]
+	var words=[["陈小满","远然，你是不是没带凳子？"],["远然","没，我跟我爸轮着坐。"],["陈小满","你过来。"],["远然","她把我俩的书包往一边一扒拉，空出半截窗台。"]]
 	write_slot("bus",-96807.,[])
 	write_slot("dorm",-6642.,words)
-	write_slot("stand",-109763.,[["赵小满","我想让她送到站台。"]])
+	write_slot("stand",-109763.,[["陈小满","我想让她送到站台。"]])
 	write_slot("newmate",-83138.,[["广播","眼保健操。"]])
 	write_slot("roll",-25001.,[["校内广播","请各班按座次依次退出会场。"]])
 	write_slot("newmate",-40000.,[["旁白","损坏的文字不该出现。"]])

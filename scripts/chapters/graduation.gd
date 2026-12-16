@@ -96,7 +96,7 @@ func set_print(g):
 	emulsion.albedo_texture=picture
 	emulsion.albedo_color=Color("faebd1")
 	card.material_override=emulsion
-	var byline="周 赵 远 满" if g.read.has("byline") else ("筷 子" if g.read.has("stapler") else "高 三 （ 三 ） 班")
+	var byline="远 陈 然 满" if g.read.has("byline") else ("筷 子" if g.read.has("stapler") else "高 三 （ 三 ） 班")
 	w.ink("2002 . 6      县中东门       "+byline,.0,.0021,.061,.00665,"473729",0,-PI*.5,on_desk).shaded=false
 	print("PRINT_OK ",data.size())
 
@@ -104,5 +104,5 @@ func reveal(g):
 	if not on_desk: return
 	g.snd.fx("paper",-11,.77)
 	g.hold_view(Vector3(147.398,0,-.369),Vector3(147.391,.791,.086),16.)
-	g.timeline.push_front("周远|那两张照片一直叠在一起。底下那张，背面一栏地址还是空的。")
-	g.timeline.push_front("周远|王杰那天要一张空台子。我洗了两张，都有她。")
+	g.timeline.push_front("远然|那两张照片一直叠在一起。底下那张，背面一栏地址还是空的。")
+	g.timeline.push_front("远然|王杰那天要一张空台子。我洗了两张，都有她。")

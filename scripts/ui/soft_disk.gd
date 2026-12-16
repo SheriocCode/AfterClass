@@ -1,5 +1,5 @@
 extends RefCounted
-# Pencil tracing on Zhou's notebook. Replay the committed route, including
+# Pencil tracing on Yuan's notebook. Replay the committed route, including
 # places where only one girl could move. The stored paths stay read-only.
 const Print=preload("res://scripts/ui/paper_ink.gd")
 const Way=preload("res://scripts/play/two_doors.gd")
@@ -28,7 +28,7 @@ static func note(r):
 static func back(r):
 	if r.has("pouch_cover"):return ["纸圈","这两点得冲着里才行。","要不你在里头走，","我得大老远绕个圈。"]
 	match Way.screen(r):
-		"private":return ["盘套上的字","哪一边的牙刷是新的？","都不是，周远。","那边放的也是我。"]
+		"private":return ["盘套上的字","哪一边的牙刷是新的？","都不是，远然。","那边放的也是我。"]
 		"pair":return ["第三回上机","李佳给画了个卖饼的。","咱俩的脚全让摊子挡住了。","想了想，还是把饼留下了。"]
 		"windows":return ["第十七盏","王杰，灯是过年才挂的。","你说的那条裤子，","我今天收了。"]
 	return ["上机报告","题目，两人一机。","故障，没法分左右。","处理，坐得近了点。"]

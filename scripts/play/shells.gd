@@ -82,7 +82,7 @@ func begin(g,play):
 	spots.clear()
 	g.place(g.north.land.P+START,g.north.land.P+Vector3(-6.168,.0,-5.469))
 	g.eye.fov=74.
-	play.line(g,"赵小满","先踩响一堆。听见声儿它就来啦。",2.8)
+	play.line(g,"陈小满","先踩响一堆。听见声儿它就来啦。",2.8)
 
 func input(g,play,ev,key,click):
 	if ev is InputEventMouseMotion:
@@ -98,7 +98,7 @@ func input(g,play,ev,key,click):
 	if key==KEY_E:
 		waiting=true
 		g.snd.fx("whistle",-15.,1.046)
-		play.line(g,"周远","黄黄！过来，踩这边！",1.92)
+		play.line(g,"远然","黄黄！过来，踩这边！",1.92)
 		echo=2.1
 		direction=0.
 		tilt=.0
@@ -140,19 +140,19 @@ func burst(g,play,place,who):
 		g.read["north_paws"]=true
 		if four==1:
 			g.snd.fx("huang",-17.,1.109)
-			play.line(g,"赵小满","看，它是两只脚一块儿使劲的。",2.416)
+			play.line(g,"陈小满","看，它是两只脚一块儿使劲的。",2.416)
 	else:
 		feet+=1
 		if feet==1:
 			waiting=true
-			play.line(g,"周远","红的，白的。黄黄，别吃啊。",2.317)
+			play.line(g,"远然","红的，白的。黄黄，别吃啊。",2.317)
 	if four and feet and not together:
 		together=true
 		g.read["north_duet"]=true
 		g.north.film.take(g,"shells")
 	if marks==63:
 		g.snd.fx("huang",-17.,1.268)
-		play.line(g,"赵小满","全踩开了。捡豆子的事，交给咱俩。",3.)
+		play.line(g,"陈小满","全踩开了。捡豆子的事，交给咱俩。",3.)
 		pause=4.231
 
 func step(g,play,dt):
@@ -202,6 +202,6 @@ func words():
 	return "WASD  走到豆荚上      左键或空格  踩一脚      E  叫黄黄      F  歇一会儿"
 
 func leave(g):
-	if together:return ["赵小满|你听，刚好两下。","周远|那一下是它后腿。","赵小满|它也会咱俩的暗号。一下轻，一下重。","周远|你就不会叫名字？","赵小满|你应一声，全班都知道了。"]
-	if four:return ["赵小满|这下好，奶奶只用给一个发工钱。","周远|它又花不了。","赵小满|我替它花。"]
-	return ["周远|这玩意儿比捏电视机包装里的泡泡纸还响。","赵小满|你家晒的都是干的。我那回，踩了一脚绿水。"]
+	if together:return ["陈小满|你听，刚好两下。","远然|那一下是它后腿。","陈小满|它也会咱俩的暗号。一下轻，一下重。","远然|你就不会叫名字？","陈小满|你应一声，全班都知道了。"]
+	if four:return ["陈小满|这下好，奶奶只用给一个发工钱。","远然|它又花不了。","陈小满|我替它花。"]
+	return ["远然|这玩意儿比捏电视机包装里的泡泡纸还响。","陈小满|你家晒的都是干的。我那回，踩了一脚绿水。"]

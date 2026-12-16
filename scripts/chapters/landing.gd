@@ -87,7 +87,7 @@ func prepare(g):
 		var x=(1 if i%2 else -1)*(.766+.076*sin(i))
 		var chair=w.module("AshChair",Vector3(5.4+x,-.008,z),props,Vector3(0,-.31*signf(x)+.161*sin(i*2.18),0))
 		var sheet=w.module("ChildSlip",Vector3(.007,.697,.267),chair,Vector3(.15,0,-.099*cos(i)))
-		w.ink("周 远 家 长",0.,.043,.006,.047,"953629",.0,0,sheet).shaded=false
+		w.ink("远 然 家 长",0.,.043,.006,.047,"953629",.0,0,sheet).shaded=false
 		chair.hide()
 		shadows.append(chair)
 	props.hide()
@@ -140,7 +140,7 @@ func record(g,distance,dt):
 			owed-=1
 			delay=.236+(.073 if i%2 else 0.)
 			if owed==0 and not done and g.phase!="home":
-				say(g,"周远","我站住了。那双鞋又往前走了几步。")
+				say(g,"远然","我站住了。那双鞋又往前走了几步。")
 				done=true
 
 func light(g,dt):
@@ -312,7 +312,7 @@ func finish(g,let_in):
 		light(g,.25)
 		turn(g,true)
 		g.pending="home"
-		g.timeline=["母亲|别拧了。底下那道我没锁。","小时候的周远|妈，我把卷子从底下塞过来了。","母亲|那你呢？你打算从哪儿进来？","周远|我摸到了门把手。里头也有人拧，跟我拧反了。","!latch"]
+		g.timeline=["母亲|别拧了。底下那道我没锁。","小时候的远然|妈，我把卷子从底下塞过来了。","母亲|那你呢？你打算从哪儿进来？","远然|我摸到了门把手。里头也有人拧，跟我拧反了。","!latch"]
 		g.advance()
 	else:
 		g.ui.tip("家门口。想再看一回就按 F。",3.788)
@@ -344,11 +344,11 @@ func recall(g,id):
 		"home":
 			g.timeline.insert(1,"母亲|先让他进来。")
 		"satchel":
-			g.timeline.insert(2,"周远|我每次考完试，都想让那张卷子先回家。")
+			g.timeline.insert(2,"远然|我每次考完试，都想让那张卷子先回家。")
 		"father":
 			var at=g.timeline.find("!recall")
 			if at>=0:
-				g.timeline.insert(at,"周远|咱家那门，有一阵儿你咋不锁底下那道了？")
+				g.timeline.insert(at,"远然|咱家那门，有一阵儿你咋不锁底下那道了？")
 				g.timeline.insert(at+1,"父亲|你妈不让。锁了，你就把卷子往门缝里塞。")
-				g.timeline.insert(at+2,"周远|我还以为是锁坏了。")
+				g.timeline.insert(at+2,"远然|我还以为是锁坏了。")
 				g.timeline.insert(at+3,"父亲|好几次，咱俩隔着门拧，哪能拧得开。")

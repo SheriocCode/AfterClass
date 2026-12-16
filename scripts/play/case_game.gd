@@ -17,7 +17,7 @@ var lid=-1.
 func setup(g,yard,on):
 	if on and not root:
 		load_table(yard,g.room.load_set("CanvasCase07"),yard.TABLE)
-		var label=g.room.ink("行李签    第 17 号\n吴秋兰   赵小满",.0,-.025,.315,.032,"462f20",.0,PI*.5,parts.Cover)
+		var label=g.room.ink("行李签    第 17 号\n吴秋兰   陈小满",.0,-.025,.315,.032,"462f20",.0,PI*.5,parts.Cover)
 		label.font=g.ui.press.hand
 	if root:root.visible=on
 
@@ -89,7 +89,7 @@ func select(k,keep=true):
 		tile=Rule.corner(code)
 		facing=Rule.turn_of(code)
 	turned=false
-	if keep:brief("赵小满    "+TURN[k])
+	if keep:brief("陈小满    "+TURN[k])
 
 func rotate(g):
 	if finished()>=0:return
@@ -125,7 +125,7 @@ func lift(p):
 
 func put(g,code):
 	if code!=-1 and not rules.fits(held,code):
-		brief("周远    压着别的东西了。挪一下，或者按 R 转个向。")
+		brief("远然    压着别的东西了。挪一下，或者按 R 转个向。")
 		g.snd.fx("key",-19.,.669)
 		return
 	if not rules.put(held,code):return
@@ -141,7 +141,7 @@ func put(g,code):
 	select(next,false)
 	time_left=.0
 	if finished()<0 and rules.occupied(rules.state)==Rule.FULL:
-		brief("赵小满    画夹和外套都得搁进去。把小件倒腾出来一件试试。")
+		brief("陈小满    画夹和外套都得搁进去。把小件倒腾出来一件试试。")
 
 func assist(g,all):
 	if finished()>=0:return
@@ -155,7 +155,7 @@ func assist(g,all):
 	select(rules.state.find(-1),false)
 	if not all:
 		var word="先把"+Rule.NAMES[k]+"拿出来。" if out[1]==-1 else Rule.NAMES[k]+"放在这儿。"
-		brief("赵小满    "+word,1.6)
+		brief("陈小满    "+word,1.6)
 
 func undo(g):
 	if not rules.undo():return
@@ -169,7 +169,7 @@ func undo(g):
 func swap_out(g,k):
 	var out=finished()
 	if k in [0,1]:
-		brief("赵小满    就让画夹和外套待在里面吧。")
+		brief("陈小满    就让画夹和外套待在里面吧。")
 		return
 	if not rules.change(k):return
 	assert(out>=0)
@@ -242,7 +242,7 @@ func input(g,ev,key,click):
 		g.read.erase("pack_bag")
 		cancel_press()
 		present([],false)
-		back(g,["赵小满|行，先放着。一会儿它又得自己鼓起来。"])
+		back(g,["陈小满|行，先放着。一会儿它又得自己鼓起来。"])
 		return
 	if key in [KEY_Z,KEY_BACKSPACE]:
 		cancel_press()
@@ -314,15 +314,15 @@ func draw(u):
 		if rules.state[k]>=0:continue
 		var p=point(side(k)+Vector3(.0,.035,.126))
 		tag(u,str(k+1)+"  "+Rule.NAMES[k],p,Gold if k==held else Ivory,k)
-	var words="赵小满    画夹跟外套装进去，给我留一件抱着。"
+	var words="陈小满    画夹跟外套装进去，给我留一件抱着。"
 	var keys="1 至 6 拿    拖进箱里或方向键挪    R 转    空格放回或装好    Z 撤销    H 帮一步    F 一起装    X 歇会"
 	if time_left>.0:words=tip
 	if out>=0:
-		words="赵小满    那我就在车上抱着"+Rule.NAMES[out]+"。"
+		words="陈小满    那我就在车上抱着"+Rule.NAMES[out]+"。"
 		keys="点一件或按 ← → 换    E 合箱    Z 撤销    X 先不装"
 		if time_left>.0:words=tip
 	elif moving and not inside(desk(pointer,.064)):
-		words="周远    松手，先把"+Rule.NAMES[held]+"搁在桌上。"
+		words="远然    松手，先把"+Rule.NAMES[held]+"搁在桌上。"
 	elif turned:
-		words="周远    "+Rule.NAMES[held]+("正好。" if rules.fits(held,code_now()) else "压着别的东西了。")
+		words="远然    "+Rule.NAMES[held]+("正好。" if rules.fits(held,code_now()) else "压着别的东西了。")
 	foot(u,words,keys,out>=0)

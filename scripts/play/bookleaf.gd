@@ -94,7 +94,7 @@ func cover():
 		for j in 2:
 			tag(["班级","姓名"][j],108,489+j*81,35,c,edition.body)
 			line(198,497+j*81,410,497+j*81,c,2.4)
-			tag(["三","周 远"][j],295,481+j*81,47,BLUE,null,1)
+			tag(["三","远 然"][j],295,481+j*81,47,BLUE,null,1)
 		PEN.oval(self,Vector2(343,178),185,69,RED,4.3,-.24)
 		draw_set_transform(Vector2(343,178),-.24)
 		tag("已订正",0,14,38,RED,edition.hand,1)
@@ -124,7 +124,7 @@ func endpaper():
 			tag("高二（三）班",67,198,47,BLUE)
 			tag("最后一排田昊",78,268,45,BLUE)
 			line(80,282,418,266,BLUE,3.)
-			tag("周远的后桌",183,331,39,RED)
+			tag("远然的后桌",183,331,39,RED)
 			if port!="":
 				for j in range(4):line(84,518+j*14,434,521+j*14,Color(BLUE,.59),2.)
 				woodcut.fish(self,Vector2(127,496),2.,BLUE)
@@ -175,7 +175,7 @@ func marks():
 	tag("三班   月考原始成绩",265,79,43,INK,edition.header,1)
 	tag("2000    ·    11    ·    10",265,125,26,RED,edition.mono,1)
 	var ranks=["35","36","37","38","39","40","41"]
-	var names=["陶森","吴薇","周远","陈科","乔丹","李想","赵小满"]
+	var names=["陶森","吴薇","远然","陈科","乔丹","李想","陈小满"]
 	var totals=["501","499","497","494","491","489","488"]
 	rect(33,146,471,66,Color("c2b899"))
 	for i in range(9):line(31,146+i*61.,503,146+i*61.,Color(INK,.87),1.87)

@@ -112,7 +112,7 @@ func receipt(u,mid):
 	d.print_ink(u,"高二年级       班级",Vector2(-316,-69),23,w,d.body)
 	d.print_ink(u,"三 班",Vector2(-84,-68),30,BLUE,d.hand,1)
 	d.print_ink(u,"学生姓名",Vector2(47,-69),23,w,d.body)
-	d.print_ink(u,"周  远",Vector2(225,-68),32,BLUE,d.hand,1)
+	d.print_ink(u,"远  然",Vector2(225,-68),32,BLUE,d.hand,1)
 	Pen.line(u,-135,-61,111,faint)
 	Pen.line(u,155,-61,142,faint)
 	d.print_ink(u,"你希望家长回家后做的第一件事？",Vector2(-310,.0),28,w,d.body)

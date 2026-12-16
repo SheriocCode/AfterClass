@@ -33,7 +33,7 @@ static func canvas(parent,ui):
 	return viewport
 
 func set_names(r):
-	home="周      赵" if r.has("byline") else ""
+	home="远      陈" if r.has("byline") else ""
 	seen_rail=r.get("rail_wait",false)
 
 func paint(kind,i,data):
@@ -314,7 +314,7 @@ func actors():
 		mark(hero.x-24,hero.y-52,hero.x-17,hero.y-50,2.,Lime)
 
 func legend():
-	var text="周远，你家的小人，到哪儿啦？"
+	var text="远然，你家的小人，到哪儿啦？"
 	if face=="line":text="笔借你。接到这儿。"
 	if face=="mark":text=["你跟我，打一上车就顺路。","到站了。有人在那儿等我。","再往前一站，车上就剩咱俩了。"][road.stop()]
 	if face=="run":

@@ -3,15 +3,15 @@ extends RefCounted
 # advance the main scene immediately, even if the other papers are untouched.
 const TAG="pass_backwards"
 const SEAT_NAMES=["田昊","李佳","王杰"]
-const ASIDE=["别给我念。我认得我奶奶写的字。","有我那张没？折上啊，我自己看。","周远，替我接一下。张老师要把它念出来了。"]
+const ASIDE=["别给我念。我认得我奶奶写的字。","有我那张没？折上啊，我自己看。","远然，替我接一下。张老师要把它念出来了。"]
 const OPENED=[
-	["周远|「奶奶」两个字划了。田桂香，写了三遍。","田昊|她说，写奶奶，老师还能挨个问是谁奶奶？"],
-	["周远|面和得比我软。","李佳|我妈说，不能回回都写已阅，叫老师看出她净抄别人的。"],
-	["王杰|看了？","周远|你爸开的是照相馆啊。","王杰|我在作文里给他开了个相……","周远|相亲馆？","王杰|都让你别念了。"]]
+	["远然|「奶奶」两个字划了。田桂香，写了三遍。","田昊|她说，写奶奶，老师还能挨个问是谁奶奶？"],
+	["远然|面和得比我软。","李佳|我妈说，不能回回都写已阅，叫老师看出她净抄别人的。"],
+	["王杰|看了？","远然|你爸开的是照相馆啊。","王杰|我在作文里给他开了个相……","远然|相亲馆？","王杰|都让你别念了。"]]
 const CLOSED=[
-	["田昊|哎，最底下那道折，我自己来。","周远|他折得特别慢，像是里头夹了张钱。"],
-	["李佳|谢谢啊。","周远|她用书挡着，低头看。看着看着就笑了。"],
-	["王杰|谢了，下回你那张我也帮你按住。","周远|他把那张纸揣在了胸前的口袋里。"]]
+	["田昊|哎，最底下那道折，我自己来。","远然|他折得特别慢，像是里头夹了张钱。"],
+	["李佳|谢谢啊。","远然|她用书挡着，低头看。看着看着就笑了。"],
+	["王杰|谢了，下回你那张我也帮你按住。","远然|他把那张纸揣在了胸前的口袋里。"]]
 const DURATION=1.69
 var display
 var running=false
@@ -215,8 +215,8 @@ func pass_on(g):
 	g.ui.remember(SEAT_NAMES[group],ASIDE[group])
 	if passing==7:
 		g.timeline.append("!knock_twice")
-		g.timeline.append("周远|第三排，隔壁那张自己扣下去了。我的还立着。")
-		g.timeline.append("赵小满|周远。就剩你了。")
+		g.timeline.append("远然|第三排，隔壁那张自己扣下去了。我的还立着。")
+		g.timeline.append("陈小满|远然。就剩你了。")
 	g.pending="findname"
 	g.advance()
 
@@ -242,14 +242,14 @@ func recall(g,id):
 	var seen=g.read.get("opened",0)
 	if not sealed:return
 	if id=="findname":
-		var exchange=["周远|我的呢？","赵小满|在我这儿。我没看。","周远|折了几道啊，小这么多？","赵小满|你那会儿一直拿手盖着。我就照着你手心折的。"]
+		var exchange=["远然|我的呢？","陈小满|在我这儿。我没看。","远然|折了几道啊，小这么多？","陈小满|你那会儿一直拿手盖着。我就照着你手心折的。"]
 		var at=g.scenario.anchor(g.timeline,"dont_remember")+1
 		g.timeline=g.timeline.slice(0,at)+exchange+g.timeline.slice(at)
 	if id=="parcel" and sealed&1:
-		g.timeline+=["田昊|奶奶这回在下面写了个名字，挺熟吧？" if seen&1 else "田昊|你看底下那个名儿。田桂香，我奶奶。","周远|这是第四遍？" if seen&1 else "周远|写得真齐整。","田昊|她一笔一划教我写字，到头来我以为她不会。"]
+		g.timeline+=["田昊|奶奶这回在下面写了个名字，挺熟吧？" if seen&1 else "田昊|你看底下那个名儿。田桂香，我奶奶。","远然|这是第四遍？" if seen&1 else "远然|写得真齐整。","田昊|她一笔一划教我写字，到头来我以为她不会。"]
 	if id=="monday" and sealed&2:
 		var after=g.timeline.find("!afterword")
-		var line=["李佳|我把你的纸都反扣过来了。","周远|她把我的笔袋也扣过去了。"]
+		var line=["李佳|我把你的纸都反扣过来了。","远然|她把我的笔袋也扣过去了。"]
 		if not (seen&2):line+=["李佳|上回那张，你猜我妈写了个啥？","李佳|面和得比我软。昨天刚夸完，今儿就叫我四点起来和面。"]
 		if after>=0:g.timeline=g.timeline.slice(0,after)+line+g.timeline.slice(after)
 	if id=="camera" and sealed&4:

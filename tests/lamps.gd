@@ -236,7 +236,7 @@ func one(n):
 	for k in ["window","return","may_first","window_today"]:
 		g.timeline=g.story[k].duplicate(true)
 		day.recall(g,k)
-		assert(g.timeline.has({"window":"周远|爸伸进我的抽屉。","return":Glow.MEETING[n][0],"may_first":Glow.IN_MAY[n][0],"window_today":Glow.IN_JUNE[n][0]}[k]))
+		assert(g.timeline.has({"window":"远然|爸伸进我的抽屉。","return":Glow.MEETING[n][0],"may_first":Glow.IN_MAY[n][0],"window_today":Glow.IN_JUNE[n][0]}[k]))
 
 func test():
 	rules()

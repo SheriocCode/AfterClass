@@ -137,7 +137,7 @@ func run():
 	assert(g.read.has("pouch_borrow") and not p.talking)
 	tap(KEY_I)
 	for i in 2:tap(KEY_DOWN)
-	g.read.underline=["赵小满","你放那儿温着。等会儿给我一半。"]
+	g.read.underline=["陈小满","你放那儿温着。等会儿给我一半。"]
 	var files=p.list.duplicate()
 	assert(p.prop.items.size()==p.Notes.OBJECT.size())
 	var proofs=Image.create(4*422,4*311,false,Image.FORMAT_RGB8)

@@ -240,9 +240,9 @@ func finish(g,complete):
 		g.read["rail_marks"]=marks.duplicate()
 		g.read["rail_posts"]=num
 		if waited:
-			g.timeline+=["周远|她先跑到了，在站牌那儿系鞋带。","周远|隔着一块玻璃，我才发现她跟我穿的是一样的鞋。"]
+			g.timeline+=["远然|她先跑到了，在站牌那儿系鞋带。","远然|隔着一块玻璃，我才发现她跟我穿的是一样的鞋。"]
 		else:
-			g.timeline+=["周远|车停了。后头还有一个，跑到半路就不见了。","司机|你是找谁呢？","周远|没。找站牌。"]
+			g.timeline+=["远然|车停了。后头还有一个，跑到半路就不见了。","司机|你是找谁呢？","远然|没。找站牌。"]
 	g.ui.tip("红色下车铃在后门边。",4.56)
 	g.advance()
 

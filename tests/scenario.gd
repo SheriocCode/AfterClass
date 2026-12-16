@@ -21,10 +21,10 @@ func _initialize():
 		quit(1)
 		return
 	# Verify that the build fails closed for the regressions we have seen.
-	rejected(func(b):b.add_table(b.lines,b.origins,"test",{"stapler":["周远|同名"]}),"Duplicate")
+	rejected(func(b):b.add_table(b.lines,b.origins,"test",{"stapler":["远然|同名"]}),"Duplicate")
 	rejected(func(b):b.lines["stapler"]=[["去","不去","missing_scene","village"]],"Dangling choice")
 	rejected(func(b):b.lines["newmate"]=["!missing_call"],"Unknown cue")
-	rejected(func(b):b.lines["seat"]=["周远/写偏了"],"speaker|text")
+	rejected(func(b):b.lines["seat"]=["远然/写偏了"],"speaker|text")
 	rejected(func(b):b.next["apricot"]="snack","Wrong default")
 	rejected(func(b):b.points.erase("dorm"),"No action point")
 	rejected(func(b):b.anchors.erase("still_drawing"),"Unknown reply anchor")

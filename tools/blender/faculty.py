@@ -1,4 +1,4 @@
-"""A faculty office and the furniture that follows Zhou into the dream. Blender 4.5 LTS."""
+"""A faculty office and the furniture that follows Yuan into the dream. Blender 4.5 LTS."""
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parent))

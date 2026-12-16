@@ -223,10 +223,10 @@ func animate(g):
 
 func finish(g):
 	g.read.west_rally=maxi(int(g.read.get("west_rally",0)),returns)
-	var response=["周远|谁的饭盒？","墙那边|你帮忙捎到门卫吧。我爸拿走，还要给我送晚饭。","周远|饭盒的底儿，刻着个歪七扭八的「远」。"]
+	var response=["远然|谁的饭盒？","墙那边|你帮忙捎到门卫吧。我爸拿走，还要给我送晚饭。","远然|饭盒的底儿，刻着个歪七扭八的「远」。"]
 	if g.read.get("west_card")==2:
-		response=["王杰|看，半张台子怎么就不够用了？","周远|我往他背后看。白墙上有两个圆印，一高一低。","王杰|你没来的时候，我打到墙上，球弹回来，算他接的。"]
-	if returns>=7:response.append("周远|下课铃响完，墙里才传出最后一声。")
+		response=["王杰|看，半张台子怎么就不够用了？","远然|我往他背后看。白墙上有两个圆印，一高一低。","王杰|你没来的时候，我打到墙上，球弹回来，算他接的。"]
+	if returns>=7:response.append("远然|下课铃响完，墙里才传出最后一声。")
 	g.west.book.complete(g,response)
 
 func draw(u):

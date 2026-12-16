@@ -63,7 +63,7 @@ func chairs(u,a):
 		var selected=j==a.focus
 		if selected or idx==a.picked and held:
 			circle(u,p,70.,37.,Honey if selected else Cream,3.14)
-		if a.echo:name="周远" if j==1 else "第"+str(36+j)+"名"
+		if a.echo:name="远然" if j==1 else "第"+str(36+j)+"名"
 		elif j==a.focus and held:name="放这儿"
 		ink(u,name,p.x,p.y+9.,26,Honey if selected else (Dust if idx==-1 else Cream),1,136)
 	if a.echo:

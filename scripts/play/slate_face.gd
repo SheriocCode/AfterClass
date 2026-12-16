@@ -1,7 +1,7 @@
 extends Control
 # Both hands really sit on the slate in the 3D room. The wipe mixes these
 # transparent layers in local coordinates. Do not render menus into them.
-const NAMES=["李佳","田昊","王杰","赵小满"]
+const NAMES=["李佳","田昊","王杰","陈小满"]
 const WANT=["下回的歌，我想自己唱。","六点醒，翻个身，接着睡。","拍全家福，得把我爸也拍上。","想有间铺子。两扇窗，都朝北。"]
 const ANSWERS=["建议报本地师范，离家近。","晚自习再延长半小时。","照相馆有我，暂不缺人。","服从调剂，专业不限。"]
 const TARGETS=[Vector2(.26,.338),Vector2(.74,.338),Vector2(.26,.728),Vector2(.74,.728)]
@@ -47,4 +47,4 @@ func _draw():
 		for j in 2:
 			var pt=Vector2(1170.+j*17.,176.-j*7)
 			text("z",pt,24+j*10,Color("bcada0"),face)
-	text("交  表  之  前   请  核  对  姓  名" if copy else "值日生   赵小满   周远",Vector2(1518,565),30,Color(chalk,.73),face)
+	text("交  表  之  前   请  核  对  姓  名" if copy else "值日生   陈小满   远然",Vector2(1518,565),30,Color(chalk,.73),face)

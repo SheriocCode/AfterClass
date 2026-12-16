@@ -94,7 +94,7 @@ func input(g,ev,key,down):
 			delay=0.
 			g.snd.fx("knock",-7,1.31 if knocks==1 else 1.58)
 			if knocks==1:
-				target.text="37 号\n周   远"
+				target.text="37 号\n远   然"
 			else:
 				target.text="37 号\n到"
 				mode="arrived"
@@ -149,7 +149,7 @@ func step(g,dt):
 			if v1.length_squared()+v2.length_squared()<.00001: stop(g)
 		"rest":
 			if success and delay>.723:
-				g.timeline.push_front("赵小满|喂，你把我的撞出去了！" if bump else ("赵小满|你看，两个人都到了。" if not assisted else "赵小满|你这一下轻点儿。哎，刚好。"))
+				g.timeline.push_front("陈小满|喂，你把我的撞出去了！" if bump else ("陈小满|你看，两个人都到了。" if not assisted else "陈小满|你这一下轻点儿。哎，刚好。"))
 				finish(g)
 			elif not success and delay>2.416:
 				restart()

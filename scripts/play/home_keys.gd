@@ -179,7 +179,7 @@ func exit(g):
 	hand=false
 	if lesson:
 		room.switch(g,"form")
-		g.timeline=["赵小满|我得把这个键盘借给下一组了。咱俩走到哪儿了，你可得记着。"]
+		g.timeline=["陈小满|我得把这个键盘借给下一组了。咱俩走到哪儿了，你可得记着。"]
 	g.advance()
 
 func controls():

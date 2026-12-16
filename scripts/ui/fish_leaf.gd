@@ -118,7 +118,7 @@ func table():
 		var p=LEFT if not side else RIGHT
 		var c=INK[side]
 		var n=-1. if not side else 1.
-		mark(["周远","赵小满"][side],p,54,c,true,-.041*n)
+		mark(["远然","陈小满"][side],p,54,c,true,-.041*n)
 		mark(["星期天","加餐"][side],p+Vector2(0,116),46,c,true,.068*n)
 		mark(str(rules.score[side]),p+Vector2(0,275),122,c,true,.09*n)
 		for i in rules.score[side]:

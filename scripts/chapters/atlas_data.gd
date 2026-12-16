@@ -23,7 +23,7 @@ const PLACE=[
 	["snowcut nightline firelight","2001.01.23","除夕   北巷十二号"],
 	["exhibit stapler","2001.04.13","春季作品展"],
 	["noontable","2001.05.01","旧菜站   第五只碗"],
-	["watchdesk","2001.05.01    11:40","对街   赵记钟表"],
+	["watchdesk","2001.05.01    11:40","对街   陈记钟表"],
 	["reopen","2006.06","旧菜站   北窗"],
 	["village apricot hill","2001.07.26","北巷   一起回村"],
 	["dorm","2001.09.21","三〇六   下雨的晚上"],
@@ -69,8 +69,8 @@ const PLACES=[
 		{"margin":["sit","我留了两个点。","长椅上有人等一通电话。"],"me":Vector2(-28,0),"paste":Vector2(-63,-155),"lane":[Vector2(888,568),Vector2(779,526),Vector2(736,499),Vector2(699,475)]}]]
 
 const THREAD=[
-	["赵小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot goodbye raincheck eaves sendoff mailbox reopen"],
-	["周远","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
+	["陈小满","不顺路","newmate duty terminal palace dub snack return noontable village apricot goodbye raincheck eaves sendoff mailbox reopen"],
+	["远然","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father firelight exhibit dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
 	["李佳","没署名","duty terminal breakfast rank monday exhibit camera blackrag",{"breakfast":"paw","duty":"byline"}],

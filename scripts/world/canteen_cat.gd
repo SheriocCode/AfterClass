@@ -4,7 +4,7 @@ extends RefCounted
 const SCHOOL=Vector3(684.115,.464,.04)
 const HOME=Vector3(149.147,.464,3.91)
 const PADS=[-.104,.0,.104]
-const SIGNERS=["周远","赵小满","它自己"]
+const SIGNERS=["远然","陈小满","它自己"]
 const PAW=-.09
 const FISH_X=.198
 const HIGH=.004

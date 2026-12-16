@@ -263,7 +263,7 @@ func lab_report(s):
 	outputs.append("")
 	outputs.append("十月底，两个人用一副方向键。表格里的路线从[同一对起点和砖路](../scripts/play/two_doors.gd)走出来，接到[微机课台本](../scripts/chapters/computer_class.gd)和[错题本](../scripts/ui/soft_disk.gd)。可以中途松手。上台前能回原机重走，仍以最后一次为准。")
 	outputs.append("")
-	outputs.append("| 键盘留下的路 | 例子 | 一起讲时她选的画 | 周远自己讲 |")
+	outputs.append("| 键盘留下的路 | 例子 | 一起讲时她选的画 | 远然自己讲 |")
 	outputs.append("| --- | --- | --- | --- |")
 	var first=PackedByteArray(Way.solve(0,Way.start(0)))
 	var walks=[[],[PackedByteArray([0,0,0,0,0,1,1])],[PackedByteArray([0,0,0,0,0,3])],[first]]
@@ -480,7 +480,7 @@ func ticket_report():
 	outputs.append("")
 	outputs.append("## 借你一格")
 	outputs.append("")
-	outputs.append("在最后一张双人桌，摸桌缝前后都能翻[小满的车票](../scripts/chapters/students_ticket.gd)。[铅笔线](../scripts/play/rail_lines.gd)两头归到钉子上，中间九个落脚点的平均高度决定她看见什么。周远站在断口前、中间或后面，影响窗前的一句话和片尾的背面。纸上存 %d 个落脚高度和一处会合位置，能重放 %d 页。按 X 先放回，走到窗边之前还可以再来。"%[Ticket.Road.N,Ticket.Road.LAST+1])
+	outputs.append("在最后一张双人桌，摸桌缝前后都能翻[小满的车票](../scripts/chapters/students_ticket.gd)。[铅笔线](../scripts/play/rail_lines.gd)两头归到钉子上，中间九个落脚点的平均高度决定她看见什么。远然站在断口前、中间或后面，影响窗前的一句话和片尾的背面。纸上存 %d 个落脚高度和一处会合位置，能重放 %d 页。按 X 先放回，走到窗边之前还可以再来。"%[Ticket.Road.N,Ticket.Road.LAST+1])
 	outputs.append("")
 	outputs.append("| 笔迹 | 站在 | 小满想起 | 玻璃上的回话 | 翻面 |")
 	outputs.append("| --- | --- | --- | --- | --- |")

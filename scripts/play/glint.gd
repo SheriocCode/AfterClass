@@ -302,7 +302,7 @@ func draw(ui):
 		if paste:
 			ui.say("下面还有三个字。",Vector2(x,y-66),27,ui.white,1,true)
 			return
-		ui.say("周远      ·      这不是我的字。",Vector2(x,y-99),23,ui.amber,1,true)
+		ui.say("远然      ·      这不是我的字。",Vector2(x,y-99),23,ui.amber,1,true)
 		ui.say("按住左键或空格   擦去名字       E   就这么交       C   先放下",Vector2(x,y-44),21,ui.white)
 		return
 	if spots==CUTS:

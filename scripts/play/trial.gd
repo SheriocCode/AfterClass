@@ -27,7 +27,7 @@ func build(g,room,nodes,center):
 		chair.rotation.y=[.06,.16,-.15][j]
 		chair.layers=1<<(GUEST-1)
 		chair.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var tag=g.room.ink(["周远家长","赵小满家长","周远"][j],.0,1.299,.032,.164 if j!=1 else .147,"802d27",PI,0,chair)
+		var tag=g.room.ink(["远然家长","陈小满家长","远然"][j],.0,1.299,.032,.164 if j!=1 else .147,"802d27",PI,0,chair)
 		tag.font=g.ui.press.sign
 		tag.shaded=false
 		tag.layers=chair.layers

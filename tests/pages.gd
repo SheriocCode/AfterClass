@@ -29,7 +29,7 @@ func run():
 	save.prefix=PREFIX
 	g.saves.preview(g,"blink")
 	g.ui.side_trip=false
-	g.ui.history=[["周远","我的那一页。"]]
+	g.ui.history=[["远然","我的那一页。"]]
 	save.save(g)
 	var bytes=FileAccess.get_file_as_bytes(PATH)
 	var v=save.read_page("blink")
@@ -38,16 +38,21 @@ func run():
 	check(bytes.size()<before.size()/2,"unexpected compression ratio")
 	check(save.read_page("blink",true).size()==2,"index unpacked the full record")
 	# The actual old Godot store_var encoding. Only write a scratch copy.
-	v.erase("term")
-	v.history=[["周远","2014 年，市三中站。"],["报站","下一站，少年宫。"]]
+	var old_page=v.duplicate(true)
+	old_page.erase("term")
+	old_page.erase("cast")
+	old_page.read.underline=["赵小满","周远，周三来。"]
+	old_page.history=[["周远","2014 年，市三中站。"],["报站","下一站，少年宫。"],["赵爷爷","周建平，进来坐。"]]
 	var old=PREFIX+"earlier.dat"
 	var f=FileAccess.open(old,FileAccess.WRITE)
-	f.store_var(v,false)
+	f.store_var(old_page,false)
 	f.close()
 	var digest=FileAccess.get_sha256(old)
 	var page=save.read_file(old,"blink",false,true)
 	check(page.history[0][1]=="2000 年，县中站。" and page.history[1][1]=="下一站，老书店。","legacy transcript")
-	check(FileAccess.get_sha256(old)==digest and Record.read(old,"blink").history==v.history,"mutated older file")
+	check(page.history[0][0]=="远然" and page.history[2]==["陈爷爷","远万平，进来坐。"],"cast in older transcript")
+	check(page.read.underline==["陈小满","远然，周三来。"],"copied line preserves weekday")
+	check(FileAccess.get_sha256(old)==digest and Record.read(old,"blink").history==old_page.history,"mutated older file")
 	var marks=PackedByteArray()
 	marks.resize(560*315*3)
 	for i in 3200:

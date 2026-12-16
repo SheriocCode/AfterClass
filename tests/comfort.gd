@@ -69,7 +69,7 @@ func run():
 	var pair=u.press.wrap_line(words,u.press.hand,43,1189.)
 	assert(pair.size()==2 and "".join(pair)==words and pair[1][0] not in "，。！")
 	if DisplayServer.get_name()!="headless":
-		u.who="赵小满"
+		u.who="陈小满"
 		u.caption=words
 		for j in 11:await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://.test/large_type.png")

@@ -5,15 +5,15 @@ const Ink=Projector.Ink
 const WARM=Color("ffda92")
 const PAPER=Color("f4efda")
 const HAZE=Color("b3d0c4")
-const LINE_VARIANTS={"lamp":["周远|我把灯停在%s。",Rule.SIGN[2]]}
+const LINE_VARIANTS={"lamp":["远然|我把灯停在%s。",Rule.SIGN[2]]}
 const ASK=[
-	"赵小满|有个缸子搁在厨房窗台上。让它亮一下。",
-	"赵小满|王姨家在二楼。看见那件花衬衫了吗？",
-	"赵小满|我吃过饭回来了。先去哪儿呢？"]
+	"陈小满|有个缸子搁在厨房窗台上。让它亮一下。",
+	"陈小满|王姨家在二楼。看见那件花衬衫了吗？",
+	"陈小满|我吃过饭回来了。先去哪儿呢？"]
 const TOUCH=[
-	"赵小满|里面扣着一个煮鸡蛋。王姨煮的。",
-	"赵小满|她家窗户正好朝我妈上班的院子开。",
-	"赵小满|那我就在这儿等。"]
+	"陈小满|里面扣着一个煮鸡蛋。王姨煮的。",
+	"陈小满|她家窗户正好朝我妈上班的院子开。",
+	"陈小满|那我就在这儿等。"]
 var rig
 var page=0
 var bits=0
@@ -77,7 +77,7 @@ func new_page(g,j):
 	look()
 	rig.light_up(self)
 	g.snd.fx("slide",-18.,.914+.061*j)
-	g.ui.remember("赵小满",ASK[j].get_slice("|",1))
+	g.ui.remember("陈小满",ASK[j].get_slice("|",1))
 
 func cancel_press():
 	dragging=false
@@ -135,8 +135,8 @@ func assist_one(g):
 	edit(g,move)
 	assist=focus
 	var dest=Rule.SIGN[page][guide]
-	if move==5:flash("赵小满    试试"+dest+"？我把缺了个角的这片掀起来。")
-	else:flash("赵小满    要去"+dest+"，这片得朝这边。")
+	if move==5:flash("陈小满    试试"+dest+"？我把缺了个角的这片掀起来。")
+	else:flash("陈小满    要去"+dest+"，这片得朝这边。")
 
 func pull(g):
 	if pulled:return
@@ -147,23 +147,23 @@ func pull(g):
 func accept(g):
 	if not settled:return
 	if path.end<0:
-		flash("赵小满    拐岔了。再转一块试试。")
+		flash("陈小满    拐岔了。再转一块试试。")
 		focus=maxi(0,path.last)
 		return
 	kept.append(bits)
-	if page<Rule.LAST:g.ui.remember("赵小满",TOUCH[page].get_slice("|",1))
+	if page<Rule.LAST:g.ui.remember("陈小满",TOUCH[page].get_slice("|",1))
 	match page:
 		0:new_page(g,1)
 		1:
 			accuse=.0
 			left=.0
-			g.ui.remember("接送情况登记表","姓名    赵小满。接送人    赵小满。")
+			g.ui.remember("接送情况登记表","姓名    陈小满。接送人    陈小满。")
 			g.snd.fx("buzz",-16.,.578)
 			g.snd.fx("paper",-7.,.81)
 		2:
 			finish=path.end
 			countdown=1.06
-			g.ui.remember("周远",(LINE_VARIANTS.lamp[0]%Rule.SIGN[2][finish]).get_slice("|",1))
+			g.ui.remember("远然",(LINE_VARIANTS.lamp[0]%Rule.SIGN[2][finish]).get_slice("|",1))
 			g.snd.fx("key",-14.,.572)
 	dirty=true
 
@@ -176,7 +176,7 @@ func close(g,done):
 	else:g.read.erase("lantern")
 	rig.stop(g)
 	g.snd.fx("flick",-16.,.643)
-	g.timeline=g.projector.after(finish) if done else ["赵小满|行，先给你演。我把片子留在这儿。"]
+	g.timeline=g.projector.after(finish) if done else ["陈小满|行，先给你演。我把片子留在这儿。"]
 	g.advance()
 
 func at(p):
@@ -247,14 +247,14 @@ func draw(u):
 	var keys="数字或点镜片转动    ← → 选片    空格 转    H 帮一手    Z 退    X 收起"
 	if left>0.:line=message
 	elif settled and path.end>=0:
-		line=TOUCH[page].replace("|","    ") if page<2 else "赵小满    照在"+Rule.SIGN[2][path.end]+"？你还可以换。"
+		line=TOUCH[page].replace("|","    ") if page<2 else "陈小满    照在"+Rule.SIGN[2][path.end]+"？你还可以换。"
 	if page==2:keys="数字或点镜片转动    F 掀放缺角    H 帮一手    Z 退    X 收起"
 	if settled and path.end>=0:keys+="    E "+("停在这里" if page==Rule.LAST else "下一张")
 	if finish>=0:
 		line=(LINE_VARIANTS.lamp[0]%Rule.SIGN[2][finish]).replace("|","    ")
 		keys=""
 	elif accuse>=.0:
-		line="赵小满    ……谁把这张夹进来的？"
+		line="陈小满    ……谁把这张夹进来的？"
 		keys="F 抽掉上面一张    也可以按住左键往左拉    X 收起"
 	var small=clampi(floori((u.size.x-54.)/maxf(1.,keys.length()*.83)),16,21 if u.large else 19)
 	var tall=clampi(int(y*.038),21,31 if u.large else 26)

@@ -1,4 +1,4 @@
-放学以后  ·  AfterClass       0.7.0    Windows 64 位试玩
+放学以后  ·  AfterClass       0.8.0    Windows 64 位试玩
 
 把压缩包完整解到一个文件夹，双击 AfterClass.exe。
 请把同名的 AfterClass.pck 留在旁边。建议系统装有简体中文字体。

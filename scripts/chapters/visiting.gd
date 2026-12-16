@@ -3,20 +3,20 @@ extends RefCounted
 # seen, along a narrow strip to one side of the aisle. It is never a gate.
 const PLACES={"row":Vector3(58.244,0.,-1.777),"door":Vector3(61.776,0.,-13.624)}
 const FORMAL=[
-	"周远|少了一只胶皮脚。我把座位条折了三回，给它垫上。",
+	"远然|少了一只胶皮脚。我把座位条折了三回，给它垫上。",
 	"!count_board",
 	"校内广播|高二三班，应到四十八。实到四十八。",
-	"父亲|周远家长，到。",
-	"!also_here","小时候的周远|到！",
-	"周远|……我没张嘴。","周远|牌子又往前翻了一下。"]
+	"父亲|远然家长，到。",
+	"!also_here","小时候的远然|到！",
+	"远然|……我没张嘴。","远然|牌子又往前翻了一下。"]
 const PORCH=[
-	"周远|我把椅子挪到门口，给他留了一条进门的缝。",
-	"周远|爸，你咋不进去坐？",
+	"远然|我把椅子挪到门口，给他留了一条进门的缝。",
+	"远然|爸，你咋不进去坐？",
 	"父亲|在里头，一叫你的名字我就想站起来。",
 	"父亲|在这儿好。能听见。",
 	"!count_step",
 	"校内广播|最后一位家长，到了。",
-	"周远|门底下，那道光缺了一小截。"]
+	"远然|门底下，那道光缺了一小截。"]
 var frame
 var chair
 var shadow
@@ -439,7 +439,7 @@ func anchor(g,play):
 	light.light_energy=.678
 	for s in ground:s.hide()
 	for t in tags:
-		t.text="周 远 家 长"
+		t.text="远 然 家 长"
 		t.shaded=false
 		t.modulate=Color("9a3524")
 	folded.visible=placed=="row"
@@ -490,7 +490,7 @@ func recall(g,id):
 	if site=="" or id!="father":return
 	var a=g.timeline.find("!remember_call")
 	if a<0:return
-	var lines=["周远|爸，刚才点名，你答到没？","父亲|想答，给人抢了。","周远|谁呀？","父亲|听声儿像你小时候。你妈老说你隔着两排房都能听见。"]
+	var lines=["远然|爸，刚才点名，你答到没？","父亲|想答，给人抢了。","远然|谁呀？","父亲|听声儿像你小时候。你妈老说你隔着两排房都能听见。"]
 	if site=="door":
-		lines=["周远|爸，上回叫你来签字，你在门口坐了多久？","父亲|不长。","周远|不长是多久？","父亲|从你们讲到第三篇阅读，一直到你们下晚自习。","父亲|那道题我都听懂了。"]
+		lines=["远然|爸，上回叫你来签字，你在门口坐了多久？","父亲|不长。","远然|不长是多久？","父亲|从你们讲到第三篇阅读，一直到你们下晚自习。","父亲|那道题我都听懂了。"]
 	g.timeline=g.timeline.slice(0,a)+lines+g.timeline.slice(a)

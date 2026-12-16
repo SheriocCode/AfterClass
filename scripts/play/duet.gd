@@ -184,7 +184,7 @@ func draw(u):
 		d.print_ink(u,note,pos,25,amber if now else Color(milk,.67 if i<8 else .96),d.hand,1,1)
 		if now:d.rule(u,pos+Vector2(-9.,9.),pos+Vector2(10,9.),amber,1.88)
 	d.print_ink(u,"小满",Vector2(mid-381.,h-107),22,milk,d.hand,2,1)
-	d.print_ink(u,"周远",Vector2(mid+381.,h-107),22,milk,d.hand,0,1)
+	d.print_ink(u,"远然",Vector2(mid+381.,h-107),22,milk,d.hand,0,1)
 	var guide="点琴键或按 A S D F G H J K      空格 留一拍      退格 撤回      R 再听      Tab 小满代弹      C 起身"
 	if stage==2:guide="E 留下这一版      重新按琴键再弹一遍      退格 撤回      C 起身"
 	elif not answer.is_empty():guide="琴键  1 — 8      空格 留一拍      退格 撤回      R 再听      E 合起来听      C 起身"

@@ -269,7 +269,7 @@ func dialogue(ui):
 		return
 	var p=Vector2(mid.x,h-104)
 	var public_voice=ui.who.contains("广播") or ui.who.contains("报站")
-	var tone=Color("c2d5d5") if ui.who in ["周远","小时候的周远"] else Color("efcb99")
+	var tone=Color("c2d5d5") if ui.who in ["远然","小时候的远然"] else Color("efcb99")
 	if public_voice:tone=Color("e4ae9f")
 	var face=body if public_voice else hand
 	var limit=minf(ui.size.x*.805,1216.)

@@ -161,7 +161,7 @@ func place_chart(g):
 	for j in 4:
 		t=ink(g,["董小冬","董大冬","小琴","牛  牛"][j],Vector3(-.642,.752,-1.171+.021*j),.014,"413733",-.033,-PI/2.)
 		ledger_marks.append(t)
-	t=ink(g,"周  远",Vector3(-.504,.751,-1.105),.022,"793d30",-.1,-PI/2.)
+	t=ink(g,"远  然",Vector3(-.504,.751,-1.105),.022,"793d30",-.1,-PI/2.)
 	ledger_marks.append(t)
 	t=ink(g,"找我",Vector3(1.877,1.871,-2.993),.034,"574d3e")
 	t.rotation.z=-.119
@@ -268,7 +268,7 @@ func enter(g,is_later):
 	after.text="六 月" if is_later else "5 · 1"
 	sign.text=Work.LABEL[route] if is_later else "小 饭 桌"
 	chalk.text=Work.NOTICE[route] if is_later else "下  午    等  人  接"
-	notice.text="午后   吴秋兰\n晚上   王素梅\n门窗   赵小满" if not is_later else "人走  把灯关了\n门口留一盏"
+	notice.text="午后   吴秋兰\n晚上   王素梅\n门窗   陈小满" if not is_later else "人走  把灯关了\n门口留一盏"
 	open_ledger(route)
 	parts.Winder.visible=is_later and r.has("watch_time")
 	parts.Dinner.visible=true

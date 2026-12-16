@@ -247,8 +247,8 @@ func leave(g):
 	if stage=="kept":
 		var kept=g.read.get("north_reel",{})
 		if not kept.has("window"):
-			return ["赵小满|没转。把带子倒一下再试试？"]
-		if not kept.has("second"):return ["赵小满|行，这三秒归你。到坡上找个背光的地方，咱们再挑。"]
+			return ["陈小满|没转。把带子倒一下再试试？"]
+		if not kept.has("second"):return ["陈小满|行，这三秒归你。到坡上找个背光的地方，咱们再挑。"]
 		return []
 	if stage=="edit":return g.north.good_take(g)
 	return []

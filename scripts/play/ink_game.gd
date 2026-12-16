@@ -81,8 +81,8 @@ func placed(g):
 	writing=-1
 	if gained>0:
 		g.snd.fx("flick",-19.,1.11 if not side else 1.31)
-		if gained==2:say(["周远    这条线，两边都算我的。","赵小满    哎，一窝俩。"][side])
-		else:say(["赵小满    你接着。别把鱼画到我家来。","赵小满    这儿挤得下，再画一只。"][side])
+		if gained==2:say(["远然    这条线，两边都算我的。","陈小满    哎，一窝俩。"][side])
+		else:say(["陈小满    你接着。别把鱼画到我家来。","陈小满    这儿挤得下，再画一只。"][side])
 	if not rules.available(focus):focus=first_blank()
 	ai=.63+float(gained)*.15
 	dirty=true
@@ -151,7 +151,7 @@ func input(g,ev,key,click):
 		return
 	if key==KEY_F:
 		begin(g,(rules.layout+1)%Rule.SHEETS.size() if rules.opening else rules.layout,1-rules.opening)
-		say("赵小满    我来开头。你可别让我啊。" if rules.opening else "赵小满    翻一页。该你了。")
+		say("陈小满    我来开头。你可别让我啊。" if rules.opening else "陈小满    翻一页。该你了。")
 		return
 	if key in [KEY_Z,KEY_BACKSPACE] or (ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT):
 		cancel_press()
@@ -160,13 +160,13 @@ func input(g,ev,key,click):
 		elif rules.undo():
 			focus=first_blank()
 		else:
-			say("周远    我还没落笔。")
+			say("远然    我还没落笔。")
 			return
 		writing=-1
 		help=-1
 		dirty=true
 		g.snd.fx("paper",-17.,1.313)
-		say("赵小满    我刚才没看见。")
+		say("陈小满    我刚才没看见。")
 		return
 	if rules.prize()>=0:
 		if key in [KEY_E,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE] or click:close(g,rules.prize())
@@ -175,7 +175,7 @@ func input(g,ev,key,click):
 	if key==KEY_H:
 		help=rules.guide(rules.used,rules.turn)[1]
 		focus=help
-		say("周远    要是这条线给她，接下来她会画哪儿？")
+		say("远然    要是这条线给她，接下来她会画哪儿？")
 		dirty=true
 	elif key in [KEY_SPACE,KEY_E,KEY_ENTER,KEY_KP_ENTER]:stroke(g,focus)
 	elif key in [KEY_TAB,KEY_LEFT,KEY_A,KEY_D,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_W,KEY_S]:
@@ -206,7 +206,7 @@ func input(g,ev,key,click):
 			if ev is InputEventMouseButton and not ev.pressed:
 				cancel_press()
 				if rules.available(edge):stroke(g,edge)
-				else:say("赵小满    两点挨着才行，画过的线也不能再画。")
+				else:say("陈小满    两点挨着才行，画过的线也不能再画。")
 			dirty=true
 		else:
 			var edge=hit_edge(p)
@@ -214,17 +214,17 @@ func input(g,ev,key,click):
 				if focus!=edge:dirty=true
 				focus=edge
 				if click:stroke(g,edge)
-			elif click:say("赵小满    找两个挨着的点，往中间摁。")
+			elif click:say("陈小满    找两个挨着的点，往中间摁。")
 
 func draw(u):
-	var line="赵小满    两点间画一条。谁封上最后一边，谁就多画一次。"
+	var line="陈小满    两点间画一条。谁封上最后一边，谁就多画一次。"
 	var keys="点空边或拖两点    方向键选    空格画    H 想想    Z 悔棋    F 换先手重开    X 留给猫"
-	if rules.order.size()>1:line="周远    我围的多叫星期天，她围的多叫加餐。"
-	if rules.turn:line="赵小满    让我看看……"
+	if rules.order.size()>1:line="远然    我围的多叫星期天，她围的多叫加餐。"
+	if rules.turn:line="陈小满    让我看看……"
 	if timer>.0:line=caption
 	if rules.prize()>=0:
 		var title=Rule.NAMES[rules.prize()]
-		line="赵小满    "+["行，我给它画个红日历。","你念大声点。让打饭的师傅也听见。","念快点儿。星期天加餐，听着跟真的似的。"][rules.prize()]
+		line="陈小满    "+["行，我给它画个红日历。","你念大声点。让打饭的师傅也听见。","念快点儿。星期天加餐，听着跟真的似的。"][rules.prize()]
 		keys="E 写上「"+title+"」    Z 再想想    F 换先手重开    X 留给猫"
 	var y=u.size.y
 	var foot=minf(y*.148,111.)

@@ -49,7 +49,7 @@ func leave(g):
 	if last=="board":
 		mask_node.queue_free()
 		eraser.queue_free()
-		g.term.set_board("","","值日生\n────\n赵小满\n周 远")
+		g.term.set_board("","","值日生\n────\n陈小满\n远 然")
 		g.snd.fx("knock",-16,1.72)
 	elif last=="tape":
 		hum.stop()
@@ -130,7 +130,7 @@ func move_eraser(g,local):
 		g.snd.fx("pencil",-15,.57+randf()*.152)
 	if sweep>1.2 and not told:
 		told=true
-		voice(g,"赵小满","右边那两个名字，留着啊。")
+		voice(g,"陈小满","右边那两个名字，留着啊。")
 	if strikes.size()>=30 and not helping:
 		helping=true
 		timer=0.
@@ -146,7 +146,7 @@ func chalk_step(g,dt):
 	move_eraser(g,Vector2(x if row%2==0 else -x,y))
 	if t>=4.99:
 		eraser.position.y=1.192
-		g.term.set_board("","","值日生\n────\n赵小满\n周 远")
+		g.term.set_board("","","值日生\n────\n陈小满\n远 然")
 		mask_node.hide()
 		finish_time=.25
 

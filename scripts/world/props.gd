@@ -162,7 +162,7 @@ func decorate_hall():
 			box(6.518,2.865,z+s*.841,.151,.72,.212,"aea997")
 		box(6.51,2.535,z,.174,.082,1.897,"958c76")
 	# Separate letters let the pressure of the brush vary along the wall.
-	lettering("小远，过来一下。",9.94,1.987)
+	lettering("小然，过来一下。",9.94,1.987)
 	lettering("我不说你。",14.18,1.81)
 	lettering("就问你一句。",18.36,1.54)
 	for i in 26:

@@ -162,7 +162,7 @@ func run(g):
 				await shot(g,"stand")
 				g.hold_view(Vector3(5.98,0,-3.48),Vector3(4.14,1.45,-3.78))
 			if id=="father" and i==6: await shot(g,"recall")
-			if id=="father" and g.dad.offering and g.ui.who=="周远":
+			if id=="father" and g.dad.offering and g.ui.who=="远然":
 				await settle(g)
 				await shot(g,"warm")
 			if id=="book" and i in [0,1,4]: await shot(g,"page"+str(g.notebook.current))

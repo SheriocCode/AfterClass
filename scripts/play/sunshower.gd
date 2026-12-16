@@ -96,7 +96,7 @@ func begin(g,play):
 	arc.material_override.set_shader_parameter("strength",.0)
 	holder.show()
 	g.hold_view(g.north.land.P+Vector3(-7.174,-.09,-5.482),g.north.land.P+Vector3(-11.561,1.247,-5.45),61.)
-	play.line(g,"赵小满","捏住管口。往有太阳的地方喷。",2.931)
+	play.line(g,"陈小满","捏住管口。往有太阳的地方喷。",2.931)
 
 func input(g,play,ev,key,click):
 	if done>.0:
@@ -134,7 +134,7 @@ func fly(g,play,dt,v):
 					if wet[j]>=1.:
 						patch[j].show()
 						g.snd.fx("splash",-19.,1.01+j*.219)
-						play.line(g,"赵小满",["哎，叶子底下还藏着一个！","我奶奶叫这个架豆王。","好像都在朝你这边看。"][j],2.141)
+						play.line(g,"陈小满",["哎，叶子底下还藏着一个！","我奶奶叫这个架豆王。","好像都在朝你这边看。"][j],2.141)
 						g.read["north_water"]=g.read.get("north_water",0)|(1<<j)
 					break
 		life[i]+=dt
@@ -177,7 +177,7 @@ func step(g,play,dt):
 		g.snd.fx("splash",-14.,1.136)
 		done=.0001
 		assist=false
-		play.line(g,"赵小满","周远，别动。你袖口上也有一截。",3.163)
+		play.line(g,"陈小满","远然，别动。你袖口上也有一截。",3.163)
 	if done>.0:
 		done+=dt
 		demand=Vector2(sin(done*1.916)*1.743,.87)
@@ -196,5 +196,5 @@ func words():
 func leave(g):
 	holder.hide()
 	g.north.sounds.mist=.0
-	if done>.0:return ["周远|她捏着我袖口往自己那边拽了拽。","赵小满|嗯，过来了。","周远|什么？","赵小满|彩虹。","周远|她没松手。我也没往回抽。"]
-	return ["赵小满|浇多少算多少，别溅镜头上了。","周远|取景框上那块黑的，进水了吗。","赵小满|去年就有。我一着急，还以为拍进去块乌云。"]
+	if done>.0:return ["远然|她捏着我袖口往自己那边拽了拽。","陈小满|嗯，过来了。","远然|什么？","陈小满|彩虹。","远然|她没松手。我也没往回抽。"]
+	return ["陈小满|浇多少算多少，别溅镜头上了。","远然|取景框上那块黑的，进水了吗。","陈小满|去年就有。我一着急，还以为拍进去块乌云。"]

@@ -37,6 +37,10 @@ func _initialize():
 	for dir in ["","scripts","tests","tools","scenes"]:collect(dir,["gd","tscn","cmd"],code)
 	for file in code:
 		var raw=FileAccess.get_file_as_string("res://"+file)
+		if file.begins_with("scripts/") and file!="scripts/chapters/old_names.gd":
+			var old=preload("res://scripts/chapters/old_names.gd")
+			for name in old.BEFORE:
+				if raw.contains(name):invalid.append("Earlier cast name in "+file+" / "+name)
 		for hit in path.search_all(raw):verify_path(file.get_file(),hit.get_string(1))
 	var manual=FileAccess.get_file_as_string("res://docs/试玩说明.txt")
 	var release=FileAccess.get_file_as_string("res://tools/release.ps1")

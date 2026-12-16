@@ -324,7 +324,7 @@ func overprint():
 		pen([tip+Vector2(0,6),tip+Vector2(0,23),tip+Vector2(6,23)],c,4.76)
 		block(tip.x,tip.y+14.,6.,3.,c)
 	draw_set_transform(Vector2.ZERO)
-	if black<.31:ink("周    远",Vector2(619,408),84,Color(steam,.741*f))
+	if black<.31:ink("远    然",Vector2(619,408),84,Color(steam,.741*f))
 	else:
 		for j in 3: minnow(Vector2(421+j*189,393+32.*sin(j*3.+t*2.)),1.,.637+.214*j,JADE,deep,t*3.+j,.73)
 
@@ -338,7 +338,7 @@ func _draw():
 		if port!="":
 			minnow(Vector2(701.+sin(t*.724)*33.,634.+cos(t*.87)*12.),-1.,.742,dim,steam,t*3.9,.31)
 		ink("下  雨  的  晚  上",Vector2(467,452),44,deep)
-		ink(("周赵远满" if chalk else "筷子")+"   ·   高三（三）班",Vector2(458,499),20,dim)
+		ink(("远陈然满" if chalk else "筷子")+"   ·   高三（三）班",Vector2(458,499),20,dim)
 	else:
 		for ring in waves:
 			var f=ring[1]

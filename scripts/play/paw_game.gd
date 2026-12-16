@@ -96,7 +96,7 @@ func step(g,dt):
 	time_left-=dt
 	if tapped>.0:
 		tapped-=dt
-		if tapped<=.0:brief("周远    它歪着头，等着下一声。")
+		if tapped<=.0:brief("远然    它歪着头，等着下一声。")
 	tick(g,dt)
 
 func close(g,done):
@@ -122,7 +122,7 @@ func input(g,ev,key,click):
 	if key in [KEY_Z,KEY_BACKSPACE] or (ev is InputEventMouseButton and ev.button_index==MOUSE_BUTTON_RIGHT and ev.pressed):
 		if elapsed>=.0:
 			g.snd.fx("paper",-12.,1.263)
-			brief("周远    李佳从底下又抽出一张。")
+			brief("远然    李佳从底下又抽出一张。")
 		cancel_press()
 		stamped=-1
 		elapsed=-1.
@@ -164,13 +164,13 @@ func draw(u):
 	var line="李佳    「"+who+"」领？挪到爪子底下，敲两下。"
 	var keys="拖纸或 1 2 3 选名    空格或点纸外敲一下    F 连敲两下    X 收手"
 	if elapsed>=.0:
-		line="周远    它好像知道这是给它的。"
+		line="远然    它好像知道这是给它的。"
 		keys="Z 换张纸    X 收手"
 		if elapsed>=1.493:
 			line="李佳    "+["收条给你啊。鱼还给它。","这爪印一会儿我给她送去。","行。猫这栏我给改成亲领。"][stamped]
 			keys="E 收好    Z 换张纸再来    X 收手"
-	elif tapped>.0:line="周远    右耳朵动了。再敲一下。"
-	elif dragging:line="周远    "+PLACE[choice]+"。"
+	elif tapped>.0:line="远然    右耳朵动了。再敲一下。"
+	elif dragging:line="远然    "+PLACE[choice]+"。"
 	elif time_left>.0:line=tip
 	var bottom=minf(u.size.y*.169,120.)
 	var x=u.size.x*.5

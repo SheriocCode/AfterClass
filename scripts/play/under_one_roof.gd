@@ -278,13 +278,13 @@ func input(g,ev,k,click):
 	if k>=KEY_1 and k<=KEY_3:tap(g,k-KEY_1)
 
 func words():
-	if point<3.8:return "赵小满   你拿稳点，别又把我头发卷进去了。"
-	if point<7.3:return "赵小满   听见没？收发室门口，拿仨盆接水呢。"
+	if point<3.8:return "陈小满   你拿稳点，别又把我头发卷进去了。"
+	if point<7.3:return "陈小满   听见没？收发室门口，拿仨盆接水呢。"
 	if point<Drops.DRY_TO and not at_shelter:return "按 S 停在棚下，听她敲盆。" if together else "松开 W，在雨棚下停一下。"
-	if point<15.6:return "赵小满   下回我在窗户上这么敲，你就知道是谁了。" if not notes.is_empty() else "周远   雨里那几个白点，怎么越走越多。"
+	if point<15.6:return "陈小满   下回我在窗户上这么敲，你就知道是谁了。" if not notes.is_empty() else "远然   雨里那几个白点，怎么越走越多。"
 	if point<19.4:return "校内广播   同一把伞下，只准填一个姓名。"
-	if point<23.5:return "赵小满   你看。把咱俩的家长都叫来了。"
-	return "赵小满   伞给我。我去签。"
+	if point<23.5:return "陈小满   你看。把咱俩的家长都叫来了。"
+	return "陈小满   伞给我。我去签。"
 
 func draw(u):
 	var mid=u.size.x*.5
@@ -303,14 +303,14 @@ func draw(u):
 					u.draw_line(a,a+Vector2(-1.7,7.),PALE,1.3,true)
 	elif not pointer():return
 	else:
-		line="赵小满   听好啊，认准我敲的是哪个。"
+		line="陈小满   听好啊，认准我敲的是哪个。"
 		keys_line="H 再听一遍     E 一起敲     W 接着走     C 回楼里"
 		if mode==PLAY:
 			line="回她四声。跟她敲一样的，或者自己来一段。"
 			keys_line="点盆或按 1 2 3     Z 退一声     H 再听     E 一起敲     W 走"
-		if mode==ECHO:line="赵小满   等下，我试试你这个。"
+		if mode==ECHO:line="陈小满   等下，我试试你这个。"
 		if mode==AGAIN:
-			line="赵小满   一模一样。你刚才还说没听清。" if notes==Drops.CALL else "赵小满   嗯。你的这四声，我也认得了。"
+			line="陈小满   一模一样。你刚才还说没听清。" if notes==Drops.CALL else "陈小满   嗯。你的这四声，我也认得了。"
 			keys_line="Z 换个敲法     H 再听她敲     W 接着走     C 回楼里"
 		if mode!=LISTEN:
 			phrase_row(u,mode,notes,marks)
@@ -331,7 +331,7 @@ func draw(u):
 func phrase_row(u,part,values,after):
 	var mid=u.size.x*.5
 	var y=u.size.y*.117
-	u.say("小 满" if part==LISTEN else "周 远",Vector2(mid-144.,y),24,WHITE,1,true)
+	u.say("小 满" if part==LISTEN else "远 然",Vector2(mid-144.,y),24,WHITE,1,true)
 	for i in 4:
 		var col=GOLD if (part==LISTEN or part==PLAY) and i==values.size()-1 or (part==ECHO and i==after.size()-1) else WHITE
 		var p=Vector2(mid-64.+i*59.,y+sin(2.71*i)*2.72)

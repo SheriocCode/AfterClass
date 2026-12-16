@@ -83,7 +83,7 @@ func spoken():
 func tell(g,s,span=3.):
 	brief=s
 	hold=span
-	g.ui.remember("周远",s)
+	g.ui.remember("远然",s)
 
 func choose(g,j):
 	if j==selected:return
