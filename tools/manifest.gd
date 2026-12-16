@@ -7,6 +7,8 @@ const Score=preload("res://scripts/audio/score.gd")
 const ROOMS={
 	"TerminalRoom07":["terminal_room","微机室、十七号机、演示台、软盘和后排鞋架","world/terminal_room"],
 	"BlueBowl07":["blue_bowl","小满的搪瓷碗，豁口、胶布和半截粉笔","world/borrowed_bowl"],
+	"MealCat07":["meal_cat","旧木箱里的食堂猫、折纸鱼、领条和活动前爪","world/canteen_cat"],
+	"DeskPens07":["meal_cat","征文旁的练习夹、两支活动钢笔","world/match_paper"],
 	"SlideLamp07":["slide_lamp","家长会的透射式投影仪、折叠反光盖、挂轴和银幕","world/slide_lamp"],
 	"RainPath07":["rain_path","县中东门雨廊、搪瓷盆、第四把伞和收发室","world/rain_path"],
 	"Watchmaker07":["watchmaker","修表铺，双摆校时架、十九只旧钟、修理单和报饭针","world/watch_shop"],

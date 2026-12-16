@@ -16,6 +16,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/booth.gd"),
 	preload("res://scripts/chapters/story.gd"),
 	preload("res://scripts/chapters/small_light.gd"),
+	preload("res://scripts/chapters/cat_essay.gd"),
 	preload("res://scripts/chapters/second_half.gd"),
 	preload("res://scripts/chapters/snow_walk.gd"),
 	preload("res://scripts/chapters/night_study.gd"),

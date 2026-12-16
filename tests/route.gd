@@ -36,7 +36,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","noon_voice","lab_copy","rain_reply","slate_keep","rain_beats","glass_path","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","noon_voice","lab_copy","rain_reply","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -376,6 +376,8 @@ func notes(after):
 		assert(j.art and j.art.get_image().save_png_to_buffer()==g.read.charcoal)
 		assert(j.entries.any(func(a):return a[5]=="tape"))
 		assert(j.entries.any(func(a):return a[0]=="原带")==g.heard)
+		assert(j.entries.any(func(e):return e[5]=="byline"))
+		assert(j.entries.any(func(e):return e[5]=="receipt_cat")==g.read.has("paw_mark"))
 		assert(j.entries.any(func(e):return e[5]=="lamp")==g.read.has("glass_path"))
 		assert(j.entries.any(func(e):return e[5]=="rain")==g.read.has("rain_reply"))
 		if g.read.has("class_print"):assert(j.photo and j.photo.get_image().get_data()==g.read.class_print)
@@ -434,6 +436,30 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.magazine.game:
+		var n=lamp_outcome()
+		for edge in [[1,15,2,4,14,3,8],[1,2,3],[1,15,2,4,3,8]][n]:
+			assert(not v.rules.turn and v.rules.available(edge))
+			for t in 18:
+				if v.focus==edge:break
+				tap(KEY_TAB)
+			assert(v.focus==edge)
+			tap(KEY_SPACE)
+			for i in 530:
+				if v.writing<0 and (v.rules.prize()>=0 or not v.rules.turn):break
+				await tree.physics_frame
+		assert(v.rules.prize()==n)
+		tap(KEY_E)
+		assert(not g.ui.game and g.read.fish_by==n)
+		return
+	if v==g.magazine.slip:
+		var n=lamp_outcome()
+		tap(KEY_1+n)
+		tap(KEY_F)
+		for i in 101:await tree.physics_frame
+		tap(KEY_E)
+		assert(not g.ui.game and g.read.paw_mark==n)
+		return
 	if v==g.projector.game:
 		await project(v)
 		return
@@ -755,6 +781,13 @@ func breakfast():
 	else:
 		await walk(678.417,-1.287)
 		await walk(680.,-1.289)
+	var n=lamp_outcome()
+	if n>=0:
+		await walk(684.115,-1.28)
+		await interact("calico")
+		assert(g.saves.read_page("breakfast").read.paw_mark==n)
+		assert("calico" not in g.offered())
+	else:assert("calico" in g.offered() and not g.read.has("paw_mark"))
 	await walk(688.42,-1.254)
 	await interact("breakfast")
 	assert(g.phase=="rank" and not g.meal.running and not g.meal.root.visible)
@@ -892,7 +925,8 @@ func interact(id):
 		if g.ui.options.size()>0:
 			assert(g.ui.options.size()==2)
 			if proof:picked[g.ui.history.size()]=g.ui.options.duplicate()
-			if choices==1:
+			if id=="duty":tap(KEY_2 if lamp_outcome()<0 else KEY_1)
+			elif choices==1:
 				var mouse=InputEventMouseButton.new()
 				mouse.pressed=true
 				mouse.button_index=MOUSE_BUTTON_LEFT
@@ -983,6 +1017,8 @@ func run(game):
 		assert(not g.west.active and back.origin.distance_to(g.player.position)<.03 and g.phase=="duty")
 		print("PAPER_DOOR_PASS")
 	await interact("duty")
+	assert(g.read.fish_by==posmod(lamp_outcome(),4))
+	assert(g.magazine.game.rules.valid(g.read))
 	await walk(1.22,-3.176)
 	await interact("erase")
 	assert(not g.spring.mark.visible)
@@ -1250,6 +1286,15 @@ func run(game):
 		assert(g.ui.game==null and g.read.recent_era==(2006 if second else 2000))
 	await walk(147.54,-1.08)
 	await interact("lastdesk")
+	var stamp=lamp_outcome()
+	if stamp>=0:
+		await walk(149.31,-1.08)
+		await walk(149.31,2.658)
+		await interact("porchcat")
+		assert(g.read.porchcat and g.ui.history.any(func(a):return a[1]==g.magazine.YEARS[stamp][0].get_slice("|",1)))
+		await walk(149.31,-1.08)
+	else:assert("porchcat" not in g.offered())
+	print("CAT_ROUTE_OK ",g.read.fish_by," receipt=",stamp)
 	notes(true)
 	await walk(146.47,-1.08)
 	await walk(146.47,1.79)
@@ -1272,7 +1317,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
-	var total=((14 if held else 13) if second else 15)+extra
+	var total=((15 if held else 14) if second else 16)+extra
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

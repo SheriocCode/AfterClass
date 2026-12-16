@@ -83,7 +83,7 @@ Invoke-GodotCheck 'paths' ($head + @('70','--script','res://tools/check_links.gd
 if ($UpdateDocs -or $CheckDocs) { return }
 function Invoke-StoryRoutes {
     param([switch] $FromSource)
-    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','ROUTE_PASS choices=\d+')
+    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','ROUTE_PASS choices=\d+')
     $story = $head + @('40000','--','--route','--read-through')
     Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay')) -Source:$FromSource
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
@@ -115,6 +115,7 @@ if ($Captures -or $ReviewOnly) {
         clock_street='CLOCK_PASS'
         umbrella='UMBRELLA_PASS'
         lamps='GLASS_PASS'
+        cat='CAT_PASS'
         noon='NOON_PASS'
         market='MARKET_SURVEY_OK'
         personal='MAP_CLIP_PASS'
@@ -177,6 +178,8 @@ Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) $restoreCh
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @("ROUTE_BOOK_PASS $($stats.stops)\b",'STATION_RETURN_PASS')
 Invoke-GodotCheck 'paper' ($head + @('5000','--script','res://tests/pages.gd','--','--west')) @('PAGES_PASS')
 Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd','--','--west')) @('COUNTY_PASS') -Source
+Invoke-GodotCheck 'cat-rules' ($head + @('50','--script','res://tests/grid_fish.gd')) @('BOXES_PASS') -Source
+Invoke-GodotCheck 'cat' ($head + @('7500','--script','res://tests/cat.gd','--','--west')) @('CAT_PASS') -Source
 Invoke-GodotCheck 'slide-lamp' ($head + @('3100','--script','res://tests/lamps.gd','--','--west')) @('GLASS_SOLVER','GLASS_PASS') -Source
 Invoke-GodotCheck 'rain-path' ($head + @('6300','--script','res://tests/umbrella.gd','--','--west')) @('UMBRELLA_PASS') -Source
 Invoke-GodotCheck 'watchmaker' ($head + @('5400','--script','res://tests/clock_street.gd','--','--west')) @('CLOCK_PASS') -Source

@@ -50,6 +50,7 @@ func load_chime(g):
 			voices.append(key)
 	for j in 4:voices[j].stream=g.snd.bank.rerecord if j<2 else g.snd.bank.tine
 
+var fish_page=preload("res://scripts/ui/paw_page.gd").new()
 var lamp_page=preload("res://scripts/ui/lamp_page.gd").new()
 var wet_note=preload("res://scripts/ui/wet_note.gd").new()
 var clock_stub=preload("res://scripts/ui/clock_stub.gd").new()
@@ -60,10 +61,15 @@ func stop():
 	clock_stub.stop()
 	wet_note.stop()
 	lamp_page.stop()
+	fish_page.stop()
 	beat=-1
 	for voice in voices:voice.stop()
 
 func play(g):
+	if entries[cursor][5]=="byline" and day_read.has("fish_grid"):
+		folded_back=false
+		fish_page.play()
+		return
 	if entries[cursor][5]=="lamp":
 		folded_back=false
 		lamp_page.play()
@@ -170,6 +176,10 @@ func collect(g):
 		add("检查表","九月廿二","第二节","她去洗了把脸。我把表翻过来了。","下了操，谁也不用签字。","watch")
 	if r.has("duty"):
 		add("值日表","十月十三日","暗 号","敲两下。我先下楼，或者她先下楼。","没说过要是哪天谁都没敲，该怎么办。","knocks")
+	fish_page.remember(r)
+	if r.has("fish_by"):
+		var tag=fish_page.Board.title(r)
+		add("草稿纸","十月十三日","猫的理想","署名    "+(tag if tag!="" else "空着"),"把这张放在后黑板上，别擦。","byline")
 	if r.has("pouch_way"):
 		add("路线表","十月十三日","一式两联","我画到站牌，她在旁边又添了一条。","蓝的交了。红的还在这里。","way")
 	if r.has("cap"):
@@ -211,6 +221,8 @@ func collect(g):
 		menu=clampi(int(r.dish),0,2)
 		var txt=["窗边的书本上还别着她的发卡。","李佳把计算器调成了静音。","那张卷子要找老师的妈妈签字。","阿姨给我换了个带盖的杯子。"][clampi(last,0,3)] if r.has("meal_place") else "找个座位，先吃点热的。"
 		add("早饭","七点三十七",["烙饼拌汤","豆腐脑","小米粥"][menu],"一食堂   ·   "+["一号窗口","二号窗口","三号窗口"][menu],txt,"bill")
+	if r.has("paw_mark"):
+		add("领条","一食堂","代领稿费","签收    "+fish_page.Cat.SIGNERS[r.paw_mark],"它把爪子抬起来的时候，纸有点潮。","receipt_cat")
 	if r.has("meal_pick"):add("饭卡","回收台","谁的饭卡","背面那串数字，我没拍下来。","周三有鸡腿。","mealcard")
 	if r.has("extension"):
 		add("分机","十一月十日","机修二班","问他吃没吃饭。他说，包子。" if r.has("asked_lunch") else "头一回打到车间。电流声好响。","以后给家里打电话，好像都得先吸气。","phone")
@@ -385,7 +397,7 @@ func input(g,ev,key,click):
 		if click:
 			if over>=0:select(over)
 			elif REMINDER.has_point(pos):reveal=not reveal
-			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain","lamp"]:play(g)
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain","lamp","byline"]:play(g)
 			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
 			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
 			elif ribbon:turn_over()
@@ -403,6 +415,7 @@ func advance(dt):
 	clock_stub.step(dt)
 	wet_note.tick(dt)
 	lamp_page.tick(dt)
+	fish_page.tick(dt)
 
 func label(ui,words,x,y,px=25,col=BLUE,centre=true):
 	Print.ink(ui,words,Vector2(x,y),px,col,centre)
@@ -448,6 +461,9 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind):
+	if kind in ["byline","receipt_cat"]:
+		fish_page.draw(ui,day_read,kind)
+		return
 	if kind=="lamp":
 		lamp_page.draw(ui,day_read)
 		return
@@ -972,6 +988,8 @@ func draw(ui):
 	d.print_ink(ui,"往前翻",Vector2(2,661),23,gray if start==0 else milky,d.hand,0,1)
 	d.print_ink(ui,"往后翻",Vector2(450,661),23,gray if start+PAGES>=entries.size() else milky,d.hand,2,1)
 	d.print_ink(ui,"%d   /   %d"%[cursor+1,entries.size()],Vector2(222,660),21,gray,d.narrow,1,1)
+	if note[5]=="byline" and day_read.has("fish_grid"):
+		d.print_ink(ui,"R    看到最后" if fish_page.t>=0 else "R    从头下",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="lamp":
 		d.print_ink(ui,"R    停在这儿" if lamp_page.t>=0 else "R    再放一遍",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="rain" and not day_read.rain_beats.is_empty():

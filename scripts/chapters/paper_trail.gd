@@ -116,14 +116,14 @@ const PILES=[
 			"later":"摆到第七排或门口，临时座号与听到的家长不同。绕过也能回去找原带。"
 		},
 		{
-			"id":"light","entry":"podium","spot":"lantern","where":"家长会前",
-			"by":"赵小满","title":"谁来接",
-			"voice":["你把第一排那个开关推上去。","我上小学那会儿，回家得过三道门。"],
-			"find":"站到讲台前面，转身找第一排那台投影仪。",
-			"hands":["点镜片或按数字转。H 帮一手，Z 退。","F 抽掉表、掀放缺角，E 选定，X 收起。"],
-			"when":"glass_path","echo":"光还在那扇窗上。",
-			"script":"chapters/small_light","qa":"lamps",
-			"later":"三张透明片。最后一束光可以停在账房、门房或车棚。家长会、五一和毕业四年后各有回话。"
+			"id":"paw","entry":"breakfast","spot":"calico","where":"一食堂",
+			"by":"李佳","title":"猫的稿费",
+			"voice":["后厨扣了一碗鱼，没敢给。","咱校刊头一遭碰上不会签字的。"],
+			"find":"三号窗口回头找柱子。木箱上趴着一只猫。",
+			"hands":["拖领条，或按 1 2 3。敲两下空格。","F 连敲。Z 换一张，E 收好，X 放回。"],
+			"when":"paw_mark","echo":"爪印印上了。",
+			"script":"chapters/cat_essay","qa":"cat",
+			"later":"谁替猫领稿费，决定冷面摊那一段闲话和尾声后墙根的重逢。端着碗来，汤也会替你留着。"
 		}
 	]},
 	{"name":"绕远那条路","notes":[
@@ -238,9 +238,19 @@ const PILES=[
 			"when":"watch_time","echo":"取钟单上有一小截红线。",
 			"script":"play/alarm_hand","qa":"clock_street",
 			"later":"可留原样或早晚一刻。取钟单、吃饭那天和四年后再次拨动红针会提起时间归谁。"
+		},
+		{
+			"id":"light","entry":"podium","spot":"lantern","where":"家长会前",
+			"by":"赵小满","title":"谁来接",
+			"voice":["你把第一排那个开关推上去。","我上小学那会儿，回家得过三道门。"],
+			"find":"站到讲台前面，转身找第一排那台投影仪。",
+			"hands":["点镜片或按数字转。H 帮一手，Z 退。","F 抽掉表、掀放缺角，E 选定，X 收起。"],
+			"when":"glass_path","echo":"光还在那扇窗上。",
+			"script":"chapters/small_light","qa":"lamps",
+			"later":"三张透明片。最后一束光可以停在账房、门房或车棚。家长会、五一和毕业四年后各有回话。"
 		}
 	]},
-	{"name":"一卷暑假","notes":[
+	{"name":"鱼和电影票","notes":[
 		{
 			"id":"shoal","entry":"village","spot":"shoal","where":"小铁桥",
 			"by":"赵小满","title":"漏勺捞鱼",
@@ -290,6 +300,16 @@ const PILES=[
 			"when":"ferry_port","echo":"票根是拿演算纸撕的。",
 			"script":"play/ferry","qa":"dorm",
 			"later":"送纸船回家或过桥，还有一次遮不遮灯的机会。散场的留念和宿管的反应不同。"
+		},
+		{
+			"id":"byline","entry":"duty","spot":"duty","where":"后黑板",
+			"by":"赵小满","title":"猫的理想",
+			"voice":["红笔我拿了。蓝的给你。","你想让它叫什么，敢不敢跟我下一盘？"],
+			"find":"后黑板有张征文。选「蓝笔归我」。",
+			"hands":["点空边或连两点。方向选，空格画。","H 想想，Z 悔棋，F 换先手，X 留白。"],
+			"when":"fish_by","echo":"给它留了一格。",
+			"script":"chapters/cat_essay","qa":"cat",
+			"later":"两个人轮流围格子，赢的人起名。平手就把两个名字连起来。可以留给猫自己签。会带到月考、冷面摊和尾声。"
 		}
 	]},
 	{"name":"散场以前","notes":[

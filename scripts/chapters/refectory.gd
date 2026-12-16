@@ -619,11 +619,13 @@ func guide(g):
 	var choices=["breakfast"]
 	if carrying:choices=["hairpin","abacus","inkpen","breakfast"]
 	elif chosen<0:choices+=COUNTER
+	if not g.read.has("paw_mark"):choices.append("calico")
 	if g.ui.hint_time<=0. or tip_id not in choices:aim=0
 	else:aim=posmod(aim+1,choices.size())
 	tip_id=choices[aim]
 	var phrases={
 		"breakfast":"教室在东门外，三号窗口右转。",
+		"calico":"三号窗口回头看，柱子下的木箱子上趴着只猫。",
 		"griddle":"最左边一号，烙饼刚出锅。",
 		"tofu":"中间窗口，豆腐脑可以加丸子。",
 		"millet":"东门旁边的三号窗口，小米粥和馒头。",

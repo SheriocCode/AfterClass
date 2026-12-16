@@ -12,6 +12,7 @@ const Lab=preload("res://scripts/chapters/computer_class.gd")
 const Way=Lab.Way
 const Rain=preload("res://scripts/chapters/rain_walk.gd")
 const Drip=Rain.Yard.WALK
+const Essay=preload("res://scripts/chapters/cat_essay.gd")
 const Glow=preload("res://scripts/chapters/small_light.gd")
 const Beam=Glow.Rule
 const WetNote=preload("res://scripts/ui/wet_note.gd")
@@ -70,6 +71,7 @@ func register_events():
 	cues_for("chapters/eve","event")
 	cues_for("chapters/market_day","event")
 	cues_for("chapters/clock_street","event")
+	cues_for("chapters/cat_essay","event")
 	cues_for("chapters/rain_walk","event")
 	cues_for("chapters/computer_class","event")
 
@@ -324,6 +326,45 @@ func clock_report():
 	outputs.append("")
 	outputs.append("县中绿钟的修理单可单独读。十月踮过脚的玩家能认出躲在分针后面的红针。全墙对表后，离开这一段必须恢复指针、光线、视角和报时声。")
 
+func check_fish(s):
+	for key in ["calico","porchcat"]:
+		if not require(s.lines.has(key) and s.points.has(key),"Cat encounter missing "+key):return
+		require(not s.next.has(key),"Cat encounter displaced the next page "+key)
+	for key in ["grid_play","grid_skip","ink_end","duty"]:
+		if not require(s.lines.has(key) and not s.lines[key].is_empty(),"Byline missing "+key):return
+	require(s.lines.grid_play.back()=="!grid_paper" and s.lines.grid_skip.back()=="!paw_name","Both byline routes must rejoin the lesson")
+	require(s.lines.calico.back()=="!paw_chit" and s.lines.ink_end.back()=="!release","Unfinished receipt or paper")
+	var labels=Essay.Rule.NAMES
+	var marks=Essay.Cat.SIGNERS
+	var entries={"name":Essay.NAMES,"award":Essay.RECEIVED,"saturday":Essay.AFTER,"return":Essay.YEARS}
+	if not require(labels.size()==Essay.TEASERS.size(),"Missing score-day reply"):return
+	for i in labels.size():check_lines(s,"cat.rank"+str(i),[Essay.TEASERS[i]],s.origins.calico)
+	for k in entries:
+		var row=entries[k]
+		if not require(row.size()==(labels.size() if k=="name" else marks.size()),"Missing cat dialogue "+k):continue
+		for i in row.size():check_lines(s,"cat."+k+str(i),row[i],s.origins.calico)
+
+func fish_report():
+	outputs.append("")
+	outputs.append("## 猫的理想")
+	outputs.append("")
+	outputs.append("值日接过蓝笔。横竖两点连线，封住格子就再画一次。[三张开局](../scripts/play/grid_fish.gd)都能换先手。`fish_by` 记谁署名，`fish_grid` 只记下完的一局。没有替猫起名可以照样领稿费。")
+	outputs.append("")
+	outputs.append("| 署名 | 值日后 | 月考点名 |")
+	outputs.append("| --- | --- | --- |")
+	for i in Essay.NAMES.size():
+		var name=Essay.Rule.NAMES[i] if i!=Essay.Rule.PAW else "空着"
+		outputs.append("| %s | %s | %s |"%[name,Essay.NAMES[i][0].get_slice("|",1),Essay.TEASERS[i].get_slice("|",1)])
+	outputs.append("")
+	outputs.append("三号窗口柱子下可以敲木板。`paw_mark` 按接住爪子的那一栏填写。在[小摊](../scripts/chapters/semester.gd)多听一段话，毕业四年后再回教室，后墙根的箱子上多了一只[猫](../scripts/world/canteen_cat.gd)。错过食堂，可以直接去读榜。")
+	outputs.append("")
+	outputs.append("| 领条签名 | 早读以后 | 冷面摊 | 空教室 |")
+	outputs.append("| --- | --- | --- | --- |")
+	for i in Essay.Cat.SIGNERS.size():
+		outputs.append("| %s | %s | %s | %s |"%[Essay.Cat.SIGNERS[i],Essay.RECEIVED[i][0].get_slice("|",1),Essay.AFTER[i][0].get_slice("|",1),Essay.YEARS[i][0].get_slice("|",1)])
+	outputs.append("")
+	outputs.append("联调时看[稿费和回话](../scripts/chapters/cat_essay.gd)、[错题本里的一局](../scripts/ui/paw_page.gd)、[全局面回归](../tests/grid_fish.gd)和[两次敲木箱](../tests/cat.gd)。")
+
 func check_lamp(s):
 	if not require(s.lines.has("lantern") and s.points.has("lantern") and not s.lines.lantern.is_empty() and s.lines.lantern.back()=="!glass_show","Missing lantern entry"):return
 	require(not s.next.has("lantern"),"The projector must return to the lectern")
@@ -404,6 +445,7 @@ func check(s):
 	check_lab(s)
 	check_clock(s)
 	check_eaves(s)
+	check_fish(s)
 	check_lamp(s)
 	check_data(s)
 	return failures.is_empty()
@@ -466,6 +508,7 @@ func build(s):
 		outputs.append("| %s | %s | %s | %s | %s | %s |"%[link(pick[3],pick[0]),pick[1],row[0],link(s.origins[row[2]],row[2]),row[1],link(s.origins[row[3]],row[3])])
 	lab_report(s)
 	clock_report()
+	fish_report()
 	lamp_report()
 	rain_report(s)
 	flow_report(s)

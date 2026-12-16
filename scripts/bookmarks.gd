@@ -62,6 +62,8 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/pendulum.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/raindrops.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/two_doors.gd").valid(data.read):return {}
+	if data.read.has("fish_by") or data.read.has("fish_grid") or data.read.has("paw_mark"):
+		if not preload("res://scripts/play/grid_fish.gd").new().valid(data.read):return {}
 	if data.read.has("glass_path") and (data.read.get("lantern")!=true or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
