@@ -69,7 +69,7 @@ const POS={
 	"town_bench":[-7.29,1.741],"town_vat":[-8.17,-2.725],"town_steam":[-10.789,-4.373],"town_bowl":[-9.383,-1.688],
 	"town_mould":[-2.598,-1.381],"town_oven":[-4.59,-4.03],"town_tray":[-.914,-3.02],
 	"town_crate":[5.039,-1.281],"town_board":[8.441,-1.034],"town_cactus":[9.289,-1.151],
-	"town_wait":[5.666,-5.346],"town_doctor":[6.575,-5.253],"town_drawers":[8.12,-6.121],
+	"town_flags":[4.151,-6.497],"town_wait":[5.666,-5.346],"town_doctor":[6.575,-5.253],"town_drawers":[8.12,-6.121],
 	"longstreet":[11.106,4.633]}
 
 func play(id):
@@ -170,7 +170,7 @@ func test():
 	g.saves.preview(g,"longstreet")
 	u.side_trip=false
 	await skip(23)
-	assert(lane.entered and g.phase=="longstreet")
+	assert(lane.entered and g.phase=="longstreet" and u.date_card.contains("29 日"))
 	await snap("arrive")
 	tap(KEY_N)
 	await frames(4)
@@ -186,6 +186,17 @@ func test():
 	await bowl()
 	await print_pair()
 	for id in ["town_tray","town_oven","town_crate","town_board","town_drawers","town_wait","town_doctor"]:await play(id)
+	await play("town_flags")
+	assert(u.game==day.flags)
+	for i in 3:
+		tap(KEY_F if i!=2 else KEY_E)
+		await skip(223)
+		tap(KEY_E)
+	await talk()
+	assert(u.options.size()==2)
+	tap(KEY_1)
+	await talk()
+	assert(g.read.town_heels==4 and g.read.town_steps=="brick" and not g.focusing)
 	await play("town_cactus")
 	assert(u.options.size()==2)
 	await snap("flower")
@@ -200,6 +211,7 @@ func test():
 	assert(g.phase=="longstreet" and lane.entered)
 	for k in day.TARGETS:assert(k=="longstreet" or g.read.has(k))
 	var saved=g.saves.read_page("longstreet")
+	assert(saved.read.town_heels==4 and saved.read.town_steps=="brick")
 	assert(saved.read.town_reply=="pin" and saved.read.town_music=="two" and saved.read.town_cake==1)
 	assert(not table.valid({"town_cake":-1,"town_turn":1}) and not table.valid({"town_reply":true}))
 	g.free()

@@ -37,7 +37,7 @@ const TITLES={
 	"homebus":"回县城的班车","husk_seeds":"葵花盘","husk_pipe":"黑烟囱","husk_grate":"八宝粥","husk_sheet":"旧报纸","husk_dial":"拨盘电话","husk_heads":"向日葵","husk_step":"门口","husk_crate":"一筐杏","husk_ledge":"桥下的石头",
 	"oldfair":"红提篮","fair_rope":"半截绳","fair_hang":"桥沿儿","fair_sugar":"罐头","fair_buns":"馍馍","fair_red":"黄布条","fair_shoes":"布鞋","fair_cane":"拐棍","fair_kite":"风筝","fair_pole":"扁担","fair_gate":"灯笼","fair_sand":"沙鼎","fair_tree":"树杈","fair_light":"盒盖","fair_millet":"小米","fair_seat":"垫子",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
-	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳",
+	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳","town_flags":"旧锦旗",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
 	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
 	"tapglass":"有人敲了两下","swipe":"铁皮打卡钟","walkout":"下楼的门","monday":"以前的座位","blink":"做操的音乐",
@@ -442,7 +442,7 @@ func longstreet():
 	stroke(2.47,-4.09,5.632,-4.09)
 	stroke(7.81,-4.09,10.87,-4.09)
 	for i in 3:box(3.58,-1.-i,.956,.781,Sage,.34)
-	for a in [[-10.37,-2.785,2.37,1.124],[-6.49,-2.73,1.075,3.487],[-10.273,-5.76,5.87,1.577],[-2.56,-2.884,3.3,1.174],[-3.58,-5.69,2.512,1.386],[.484,-3.343,1.389,4.205],[6.53,-6.451,2.51,.939],[8.916,-2.615,2.36,.846],[11.635,3.078,2.568,1.369]]:
+	for a in [[-10.37,-2.785,2.37,1.124],[-6.49,-2.73,1.075,3.487],[-10.273,-5.76,5.87,1.577],[-2.56,-2.884,3.3,1.174],[-3.58,-5.69,2.512,1.386],[.484,-3.343,1.389,4.205],[6.53,-6.451,2.51,.939],[4.121,-5.153,1.925,.39],[4.756,-8.098,3.99,.51],[8.916,-2.615,2.36,.846],[11.635,3.078,2.568,1.369]]:
 		box(a[0],a[1],a[2],a[3],Graphite,.221)
 	for j in 13:stroke(-14.08+j*2.25,5.37,-12.91+j*2.25,5.37,Wall,1.22)
 	text("豆 腐 坊",-9.34,-7.637)

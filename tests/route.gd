@@ -37,7 +37,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_breeze","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -234,6 +234,14 @@ func town_walk(short):
 		await walk(base+6.718,-1.779)
 		await walk(base+6.621,-5.052)
 		await interact("town_doctor")
+		await walk(base+5.632,-5.676)
+		await walk(base+4.733,-5.661)
+		await walk(base+4.231,-6.692)
+		await interact("town_flags")
+		assert(g.read.town_steps==("water" if second else "brick"))
+		await walk(base+4.733,-5.661)
+		await walk(base+5.671,-5.654)
+		await walk(base+6.641,-5.028)
 		await walk(base+6.726,1.677)
 	await walk(base+9.348,4.504)
 	await walk(base+11.164,4.823)
@@ -641,6 +649,14 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.town.flags:
+		for i in 3:
+			tap(KEY_F if second or i==1 else KEY_E)
+			for j in 223:await tree.physics_frame
+			assert(v.phase=="answer" and v.index==i)
+			tap(KEY_E)
+		assert(not g.ui.game and g.read.town_heels==(0 if second else 5))
+		return
 	if v==g.town.ride:
 		var short="--reverse-tape" in OS.get_cmdline_user_args()
 		if short:

@@ -314,6 +314,26 @@ func sheet(id):
 			line([255,44,303,81,312,74,304,66,265,45,256,36,255,44],I)
 			line([85,98,100,135,193,134,203,99],P)
 			arc(226,56,19,.0,2.65+lean*.68,R)
+		"tassel":
+			for j in 3:
+				var x=21+j*105
+				var y=38 if j==1 else 19
+				line([x,3,x+1,y,x+51,y+16,x+104,y+4,x+105,3],R,2.9)
+				for k in 15:
+					var a=x+4+k*7
+					var h=y+14.-abs(k-7)*1.78
+					line([a,h+2,a+4.*sin(t*4.+.3*k),h+13+(4 if k%3==0 else 0)],T,1.77)
+			for j in 2:
+				var x=67.+j*157.
+				var y=99.+(clampf(lean,.0,1.)*7. if j==0 else clampf(-lean,.0,1.)*7.)
+				line([x,y-43,x+29,y-45,x+33,y-11,x+58,y-7,x+68,y+4,x+67,y+14,x-6,y+12,x-4,y-13,x,y-43],I)
+				line([x-6,y+7,x+67,y+9],I)
+				line([x+1,y-35,x+29,y-37],T,4.17)
+				if j==1:
+					for k in 5:ring(x+45+6*cos(TAU*k/5.),y+6*sin(TAU*k/5.),3,3,R,1.65)
+				else:arc(x+31,y+16,28.,.07,3.03,L)
+			arc(184,94,14.,-1.32,.523,I)
+			arc(184,94,19.,-1.32,.523,L)
 		"soap":
 			var x=79.+lean*15.
 			line([21,104,55,105,53,129,252,129,252,108,348,107],I,3.2)

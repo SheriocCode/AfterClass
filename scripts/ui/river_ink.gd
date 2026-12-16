@@ -477,6 +477,7 @@ func memento(memory):
 	if memory.has("fair_load"):bits.append("柱叔捏着两根手指头。我勾了一下。" if memory.fair_load=="even" else "柱叔回来了。我手里还有半个苹果。")
 	if memory.has("fair_keep"):bits.append("把手给妹妹。她分给我一小块太阳。" if memory.fair_keep=="sis" else "有人在树杈上睡着了。给他留着。")
 	if memory.has("town_reply"):bits.append("隔院喊小满。隔壁蒜铺也有人答应。" if memory.town_reply=="call" else "小满把那一瓣掀开，我看见了针脚。")
+	if memory.has("town_steps"):bits.append(preload("res://scripts/play/pennants.gd").KEEP[memory.town_steps])
 	if memory.has("town_breeze"):bits.append(preload("res://scripts/play/slipstream.gd").KEEP[memory.town_breeze])
 	if memory.has("field_half"):bits.append("烫的那一口，吹了吹给爸爸了。" if memory.field_half=="him" else "包给妹妹的半个土豆，捂在衣裳里。")
 	if memory.has("husk_to"):bits.append("铅笔蹭下的那张，进了小满的画夹。" if memory.husk_to=="her" else "相框里有一张比我年纪大的拓印。")
@@ -533,22 +534,47 @@ func letter_page(a,p):
 		line(841,507,1217,513,Color(INK,.33),1.88)
 		d.print_ink(u,"她说，三秒钟够了。",Vector2(1038,569),28,INK,d.hand,1)
 		d.print_ink(u,"河湾桥、老院、山坡上都能拍。",Vector2(1038,623),23,INK,d.hand,1)
+	notebooks(a,p)
 	ink("F    叠起来",1338,768,28,LIGHT if a.OUT.has_point(p) else CHALK,2)
+
+func notebooks(a,p):
+	var hover=(a.FLAP if a.letters else a.COVER).has_point(p)
+	var place=Vector2(104,745) if a.letters else Vector2(552,36)
+	for j in [1-a.cover,a.cover]:
+		var active=j==a.cover
+		var b=place+Vector2(0.,1.8*sin(t*2.11) if hover else .0) if active else place+Vector2(20.,-5.)
+		var hue=Color("618a8d") if j==0 else Color("af644b")
+		flat([-3,0,26,-3,32,37,1,41],DEEP,b+Vector2(2,2))
+		flat([-3,0,26,-3,32,37,1,41],PAPER,b)
+		flat([-4,-1,26,-4,31,35,0,39],hue,b)
+		line(b.x,b.y,b.x+4,b.y+38,Color(DEEP,.68))
+		flat([5,6,21,4,22,14,6,16],CHALK,b)
+		line(b.x+9,b.y+10,b.x+19,b.y+9,hue,1.1)
+	var x=place.x+66.
+	var y=place.y+27.
+	ink(a.BINDINGS[a.cover],x,y,26,CHALK)
+	var tag="新的一本" if a.last=="" else ("写到回程" if a.memory.get("lane_round",false) else "写到"+a.TITLE[a.stand])
+	if "village" in a.memory.get("lane_visits",[]):tag="七月廿九" if a.memory.has("north_shift") else "七月廿六"
+	ink(tag,x+92,y-1,21,BLUE)
+	ink("C   换本",x+230.,y,24,LIGHT if hover else PAPER)
+	if hover:line(x+229,y+9,x+307,y+7,LIGHT,1.9)
 
 func draw_map(a,p,can_return):
 	road_map()
+	if a.letters:return
 	for i in LOC.size():badge(i,a,p)
 	ink("回北巷",71,96,61,CHALK)
 	ink("除夕   ·   暑假",289,77,25,BLUE)
 	line(69,115,257,109,Color(PAPER,.64),1.769)
 	line(116,119,228,114,Color(PAPER,.39),1.41)
 	ink("F   看看带回来的",1355,75,27,LIGHT if a.PAGE.has_point(p) else PAPER,2)
-	var same=a.stand==a.idx and not a.tail
-	var lead="接着走" if same else "去这里"
+	notebooks(a,p)
+	var same=a.stand==a.idx and not (a.tail and a.using_current())
+	var lead="接着走" if same else ("再逛逛" if a.tail and a.using_current() and a.idx==a.stand else "去这里")
 	ink(a.CLUE[a.idx],81,694,29,CHALK,0,891)
 	ink("←  →   换地方       1 — 0   选一处",80,757,23,PAPER)
 	if a.last!="":ink("R   上回在"+a.TITLE[a.stand],535,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER)
-	ink(a.shadow if a.shadow!="" else ("退格回正篇" if can_return else "单独存档"),861,757,22,BLUE,1)
+	ink(a.shadow if a.shadow!="" else ("退格回正篇" if can_return else "两本分开记"),861,757,22,BLUE,1)
 	var bright=a.BUTTON.has_point(p)
 	var shift=4.*sin(t*2.916) if not bright else 9.
 	var x=1091.

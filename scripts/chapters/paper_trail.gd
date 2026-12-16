@@ -564,6 +564,16 @@ const FAMILY=[
 			"later":"老大夫、豆腐坊和陈小满小时候等妈妈的这间院子连在一起。你怎么叫她会带到毕业。"
 		},
 		{
+			"id":"tassel","entry":"longstreet","spot":"town_flags","where":"锦旗底下",
+			"by":"陈小满","title":"星期三休息",
+			"voice":["最低的那面，金穗子叫我编成麻花了。","你蹲下来，认得出我妈吗？"],
+			"find":"进诊所，绕到长凳后面，蹲到红锦旗下。",
+			"hands":["左右敲凳腿，听鞋底，一轻一重。","E 喊声妈，F 藏好。X 先站起来。"],
+			"when":"town_steps","echo":"两个人分了一双胶靴。",
+			"script":"play/pennants","qa":"flags",
+			"later":"从小满小时候的视角等三个人进来。喊错了也有人答应。回到这天选踩砖或跳水，老家门口和毕业那场雨还记得。"
+		},
+		{
 			"id":"soap","entry":"longstreet","spot":"longstreet","where":"三轮车",
 			"by":"陈小满","title":"借一阵风",
 			"voice":["我拿下头这个，绿的。","举到车篷外头，自己就能吹起来。"],

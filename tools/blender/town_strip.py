@@ -392,15 +392,20 @@ def clinic():
     # Pennants overlap, as gifts accumulated on the wall.
     for i in range(7):
         x=3.113+i*.56
-        h=u(2.242,2.786)
+        h=[2.48,2.62,2.13,2.33,2.47,2.51,2.74][i]
         z=-8.126+i*.068
-        p.box(x,h-.741,z,.686,1.478,.018,pick([red,"922f2a","993c2a"]),FABRIC)
+        height=1.781 if i==2 else 1.478
+        hue=pick([red,"922f2a","993c2a"])
+        p.box(x,h-height/2,z,.686,height,.018,hue,FABRIC)
         p.rod((x-.398,h,z),(x+.398,h,z),.017,gold,WOOD)
-        for j in [-1,1]:p.box(x+.31*j,h-.741,z+.015,.017,1.427,.01,gold,FABRIC)
-        for j in range(12):rod(p,x-.325+j*.052,h-1.58,z,.009,.104,gold,FABRIC,4)
-        for j in range(4):
-            for k in range(4):
-                p.box(x-.062+k*.041,h-.29-j*.261+u(-.068,.069),z+.014,.028,u(.062,.139),.011,"cbab61",FABRIC,(0,0,u(-.544,.284)))
+        for j in [-1,1]:p.box(x+.31*j,h-height/2,z+.015,.017,height-.024,.01,gold,FABRIC)
+        for j in range(2):p.box(x,h-height+.014+j*.056,z+.015,.622,.01,.01,gold,FABRIC)
+        for j in range(33):
+            a=x-.325+j*.02
+            b=h-height
+            if i==2 and 12<=j<=21:
+                p.pipe([(a,b,z),(x+.029*sin(j),b-.044,z+.013),(x+.021*cos(j),b-.063,z+.028),(x+.012*sin(j),b-.09,z+.057),(a-.021,b-.143,z+.072)],.006,gold,FABRIC,4)
+            else:p.rod((a,b,z),(a+.008*cos(j),b-u(.062,.096),z+.009*sin(j)),.006,gold,FABRIC,4,.009)
     table(p,6.558,-6.467,2.469,.856,.837,log,"7f4831")
     thermos(p,5.671,.84,-6.554,red)
     cup(p,6.017,.84,-6.223)
@@ -409,7 +414,7 @@ def clinic():
     for i in range(3):
         p.slab(7.274,.856+.043*i,-6.52,.337,.044,.211,"b28b55",PAPER,.021,.004)
     for j in range(2):p.box(7.194+j*.143,.968,-6.52,.005,.005,.213,red,FABRIC)
-    bench(p,4.25,-5.379,1.774)
+    bench(p,4.12,-5.137,1.774)
     bench(p,9.274,-4.979,1.857)
     table(p,8.97,-2.583,2.078,.827,.747)
     cactus(p,9.535,.749,-2.638,.942)

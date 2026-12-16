@@ -17,6 +17,12 @@ const CLUE=[
 	"一头笼着豆腐的热气，一头有人在等妈妈下班。",
 	"记得是十月。爸爸的三轮一颠，小时候的事全跑出来了。",
 	"再去院里坐一小会儿。回县城的班车停在桥对面。"]
+# Cover zero keeps the 0.8 preview prefix. Switching a cover only looks
+# at a different book. No page is opened for writing until the player goes.
+const SUFFIX=["bei_","bei_red_"]
+const BINDINGS=["蓝皮本","红皮本"]
+const COVER=Rect2(523.,14.,406.,76.)
+const FLAP=Rect2(69.,721.,438.,72.)
 const BUTTON=Rect2(1036.,632.,335.,83.)
 const AGAIN=Rect2(510.,719.,240.,65.)
 const OUT=Rect2(1151.,723.,254.,68.)
@@ -37,6 +43,10 @@ var resume={}
 var pages=[]
 var shadow=""
 var stock=""
+var binding=0
+var cover=0
+var stem=""
+var pile=[[],[]]
 
 static func parent(id):
 	return 1 if id in ["nightline","firelight"] else DAYS.find(id)
@@ -49,12 +59,36 @@ func visit(g,id):
 	if not g.read.has("lane_visits"):g.read.lane_visits=[]
 	if id not in g.read.lane_visits:g.read.lane_visits.append(id)
 
+func shelf(g):
+	stem=g.saves.prefix.trim_suffix(SUFFIX[binding]) if active else g.saves.prefix
+	pile=[[],[]]
+	for i in SUFFIX.size():
+		var book=Book.new()
+		book.prefix=stem+SUFFIX[i]
+		for id in Route.ENTRIES:
+			var brief=book.read_page(id,true)
+			if brief:pile[i].append({"time":brief.time,"id":id})
+		pile[i].sort_custom(func(a,b):return a.time>b.time)
+	if active:cover=binding
+	elif pile[1].is_empty():cover=0
+	elif pile[0].is_empty():cover=1
+	else:cover=1 if pile[1][0].time>pile[0][0].time else 0
+
+func using_current():
+	return active and cover==binding
+
+func change_cover(g):
+	cover=1-cover
+	collect(g)
+	sketch.load_notes(memory)
+	g.ui.journal.rustle()
+
 func collect(g):
 	pages.clear()
 	memory={}
 	resume={}
 	shadow=""
-	if active:
+	if using_current():
 		stock=g.saves.prefix
 		memory=g.read
 		last=g.phase
@@ -63,12 +97,9 @@ func collect(g):
 			if not pages.any(func(page):return page.id==id):pages.append({"id":id})
 	else:
 		var saved=Book.new()
-		stock=g.saves.prefix+"bei_"
+		stock=stem+SUFFIX[cover]
 		saved.prefix=stock
-		for id in Route.ENTRIES:
-			var brief=saved.read_page(id,true)
-			if brief:pages.append({"time":brief.time,"id":id})
-		pages.sort_custom(func(a,b):return a.time>b.time)
+		pages=pile[cover].duplicate(true)
 		last=""
 		for page in pages:
 			var data=saved.read_page(page.id)
@@ -80,7 +111,7 @@ func collect(g):
 			break
 	stand=parent(last)
 	idx=maxi(0,stand)
-	if tail or (not active and memory.has("lane_round") and last=="homebus"):
+	if (tail and using_current()) or (not using_current() and memory.get("lane_round",false) and last=="homebus"):
 		idx=DAYS.size()-1
 		for i in DAYS.size():
 			if not DAYS[i] in memory.get("lane_visits",[]):
@@ -92,6 +123,7 @@ func open(g,after=false):
 	tail=after
 	opened=true
 	letters=after
+	shelf(g)
 	collect(g)
 	swapped=false
 	t=.0
@@ -124,6 +156,9 @@ func input(g,ev,k,click):
 	var p=Vector2(-100,-100)
 	if ev is InputEventMouse:p=sketch.fit(g.ui).affine_inverse()*ev.position
 	var back=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT
+	if k==KEY_C or click and (FLAP if letters else COVER).has_point(p):
+		change_cover(g)
+		return
 	if k==KEY_F or click and PAGE.has_point(p):
 		letters=not letters
 		g.ui.journal.rustle()
@@ -172,15 +207,16 @@ func input(g,ev,k,click):
 
 func use(g,which):
 	if which<0 or swapped:return
-	if active and not tail and which==stand:
+	if using_current() and not tail and which==stand:
 		close(g)
 		return
 	swapped=true
 	g.locked=true
 	var id=last if which==stand else DAYS[which]
 	if active:
-		resume=g.saves.snapshot(g)
-		if not tail:g.saves.write_data(g,resume)
+		var now=g.saves.snapshot(g)
+		if not tail:g.saves.write_data(g,now)
+		if using_current():resume=now
 	travel.call_deferred(g,id)
 
 func travel(g,id):
@@ -205,6 +241,7 @@ func travel(g,id):
 	next.score.copy_preferences(g,next)
 	next.score.can_write=g.score.can_write
 	next.ui.home.active=true
+	next.ui.home.binding=cover
 	next.ui.can_return=next.origin!=null
 	next.saves.prefix=stock
 	next.saves.pages=pages.duplicate()
@@ -220,7 +257,7 @@ func travel(g,id):
 	else:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)
-		var hint="J   回北巷    ·    这一趟单独记" if not next.origin else "J   换地方    ·    退格回正篇"
+		var hint=BINDINGS[cover]+"    ·    "+("J   回北巷" if not next.origin else "J   换地方    ·    退格回正篇")
 		if shadow!="":hint=shadow+"    ·    "+hint
 		next.ui.tip(hint,5.5)
 	if back_to_play:

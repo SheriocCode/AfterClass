@@ -124,14 +124,16 @@ if ($Captures -or $ReviewOnly) {
         lamps='GLASS_PASS'
         cat='CAT_PASS'
         first_coach='FIRST_COACH_PASS'
-        town='LONGSTREET_PASS 14 points'
+        town='LONGSTREET_PASS 15 points'
         tailboard='TAILBOARD_PASS pair'
+        flags='PENNANTS_PASS brick mask 7'
         hilltop='HILLTOP_PASS 12 places'
         fair='FAIR_PASS 16 places, even sis 3'
         fair_views='FAIR_VIEWS_PASS'
         garden='GARDEN_PASS 10 places'
         sundown='SUNDOWN_PASS 10 places'
         byway='BYWAY_PASS true'
+        two_covers='COVERS_PASS'
         snowcheck='SNOW_PASS 20 places'
         ticket_book='TICKET_BOOK_PASS'
         noon='NOON_PASS'
@@ -201,14 +203,16 @@ Invoke-GodotCheck 'coach-rules' ($head + @('50','--script','res://tests/station_
 Invoke-GodotCheck 'ticket-book' ($head + @('2100','--script','res://tests/ticket_book.gd','--','--west')) @('TICKET_BOOK_PASS') -Source
 Invoke-GodotCheck 'receiver' ($head + @('3100','--script','res://tests/receivers.gd','--','--west')) @('PEACH_PASS') -Source
 Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd','--','--west')) @('GARDEN_PASS 10 places') -Source
+Invoke-GodotCheck 'two-books' ($head + @('1800','--script','res://tests/two_covers.gd','--','--west')) @('COVERS_PASS 07.26 / 07.29') -Source
 Invoke-GodotCheck 'byway' ($head + @('4400','--script','res://tests/byway.gd','--','--west')) @('BYWAY_PASS false') -Source
 Invoke-GodotCheck 'kitchen' ($head + @('5000','--script','res://tests/kitchen.gd','--','--west')) @('KITCHEN_PASS') -Source
 Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 20 places') -Source
 Invoke-GodotCheck 'fair' ($head + @('3200','--script','res://tests/fair.gd','--','--west','--second')) @('FAIR_PASS 16 places, two nap 1') -Source
 Invoke-GodotCheck 'hilltop' ($head + @('3300','--script','res://tests/hilltop.gd','--','--west')) @('HILLTOP_PASS 12 places') -Source
 Invoke-GodotCheck 'ride-with-dog' ($head + @('2400','--script','res://tests/tailboard.gd','--','--west')) @('TAILBOARD_PASS wake') -Source
+Invoke-GodotCheck 'wait-for-mum' ($head + @('2300','--script','res://tests/flags.gd','--','--west','--second')) @('PENNANTS_PASS water mask 0') -Source
 Invoke-GodotCheck 'ride-alone' ($head + @('2400','--script','res://tests/tailboard.gd','--','--west','--still')) @('TAILBOARD_PASS quiet') -Source
-Invoke-GodotCheck 'longstreet' ($head + @('3200','--script','res://tests/town.gd','--','--west')) @('LONGSTREET_PASS 14 points') -Source
+Invoke-GodotCheck 'longstreet' ($head + @('4400','--script','res://tests/town.gd','--','--west')) @('LONGSTREET_PASS 15 points') -Source
 Invoke-GodotCheck 'first-coach' ($head + @('2600','--script','res://tests/first_coach.gd','--','--west')) @('FIRST_COACH_PASS') -Source
 Invoke-GodotCheck 'cat-rules' ($head + @('50','--script','res://tests/grid_fish.gd')) @('BOXES_PASS') -Source
 Invoke-GodotCheck 'cat' ($head + @('7500','--script','res://tests/cat.gd','--','--west')) @('CAT_PASS') -Source

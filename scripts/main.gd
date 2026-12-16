@@ -446,7 +446,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==fair.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==fair.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -822,7 +822,7 @@ func cue(cmd):
 	if cmd.begins_with("eve_") and cmd!="eve_day":return eve.event(self,cmd)
 	if cmd in ["pass_rag","grow_forms","come_back","stand_again","chalk_echo"]:return june.event(self,cmd)
 	if cmd in ["dub_keys","dub_trial","dub_echo","dub_listen"]:return booth.event(self,cmd)
-	if cmd in ["town_day","town_cart","field_day","after_field","fair_day"]:transition(cmd);return true
+	if cmd in ["town_day","town_cart","town_low","town_now","field_day","after_field","fair_day"]:transition(cmd);return true
 	if cmd.begins_with("fair_"):return fair.event(self,cmd.trim_prefix("fair_"))
 	if cmd.begins_with("field_"):return field.event(self,cmd.trim_prefix("field_"))
 	if cmd.begins_with("town_"):return town.event(self,cmd.trim_prefix("town_"))
@@ -1146,7 +1146,7 @@ func transition(id):
 	stage_scene(id)
 	if id=="end": return
 	if not testing: await get_tree().create_timer(.32,false).timeout
-	eye.fov=66
+	if id not in ["town_low","town_now"]:eye.fov=66
 	anim=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	anim.tween_property(ui,"fade",0.,seconds)
 	await anim.finished
@@ -1171,6 +1171,8 @@ func stage_scene(id):
 			market.leave(self)
 			north.july(self)
 		"village_day":north.enter(self,"village")
+		"town_low":town.flags.land.enter(self)
+		"town_now":town.flags.land.leave(self)
 		"town_cart":town.ride.road.load_up(self)
 		"field_day":
 			town.leave(self)

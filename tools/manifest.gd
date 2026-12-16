@@ -5,6 +5,7 @@ static var VERSION:String:
 	get:return str(ProjectSettings.get_setting("application/config/version"))
 const Score=preload("res://scripts/audio/score.gd")
 const ROOMS={
+	"Tassels08":["wait_for_mum","诊所锦旗底下、雨后的院子、搪瓷桶、分开穿的胶靴","world/tassels"],
 	"Tailboard08":["three_wheels","三轮车斗、两把板凳、铁丝圈、沿街门面、玉米地、河湾桥与抄近道的黄黄","world/tailboard"],
 	"StoneFair08":["stone_fair","小时候过会，桥底大石、扁担和果篮、山门、树杈和供桌","world/stone_path"],
 	"October08":["october","小时候的十月，土豆地、沙棘、溪水、白鹅和火堆","world/terrace"],

@@ -76,6 +76,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/chapters/byway.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/slipstream.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/pennants.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
 		if not data.read.get("pouch_route") is bool or not data.read.pouch_route:return {}
@@ -218,6 +219,8 @@ func preview(g,id):
 
 func restore(g,id):
 	g.snd.silent=true
+	g.ui.date_card=""
+	g.ui.date_time=.0
 	if id=="bus":
 		g.term.scene(g,"bus")
 		g.place(Vector3(100.653,0,1.35),g.spots.bus[0])

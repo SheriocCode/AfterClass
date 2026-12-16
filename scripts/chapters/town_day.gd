@@ -16,7 +16,8 @@ const TARGETS={
 	"town_crate":[P+Vector3(3.681,.769,-1.71),"看看泡沫箱里结了什么","",2.313],
 	"town_doctor":[P+Vector3(6.546,1.022,-6.422),"和大夫打招呼","",2.647],
 	"town_drawers":[P+Vector3(8.38,1.485,-7.434),"沿着柜子念下去","",2.63],
-	"town_wait":[P+Vector3(4.244,.55,-5.444),"坐到那条长凳的最里面","",2.393]}
+	"town_flags":[P+Vector3(4.228,1.346,-7.924),"蹲到锦旗下面","",2.566],
+	"town_wait":[P+Vector3(4.122,.55,-5.156),"坐到那条长凳的最里面","",2.393]}
 const LINES={
 	"town_arrive":["!town_day","远然|下山碰上我姑父往镇上拉货。车斗里有两把小板凳。","陈小满|你还挺照顾我。给我挑了个高的。","远然|那你咋还站着？",
 		"陈小满|你回头看一眼。","远然|长街上有个小板凳，四条腿朝天。","姑父|丢不了。他们都认得。回去给我捎上啊。","!town_free"],
@@ -36,6 +37,11 @@ const LINES={
 	"town_wait":["远然|这条凳子从前不靠墙。坐到最里面，脚碰不着地。","陈小满|谁带你来的？",
 		"远然|奶奶。她说当时抱着我，挨家的借，凑足二百块钱才坐上车。说是有条狗追我。","陈小满|你还记得那条狗吗？",
 		"远然|一点都想不起来。我记得有只大白鹅，一路追到桥底下。我跑丢了一只凉鞋。","陈小满|那先记鹅。狗那一段，回去问问奶奶。"],
+	"town_flags":["远然|有一面比别的矮半截儿。金穗子，叫谁编成麻花了。","陈小满|你蹲下。还得再低点儿。","陈小满|二年级。有个礼拜三，我妈来接我。从这儿往外瞅，你看能不能认出来。","!town_low","!town_shoes","!town_now",
+		"远然|怎么一个人穿了两样鞋？","陈小满|后街积水，我妈跟她们车间的阿姨就一双胶靴。两个人分了。","远然|那还得湿一只。","陈小满|那边墙根儿有一溜砖。布鞋踩砖，胶靴踩水。",
+		"远然|你呢？","陈小满|我在当间。她俩一人拽我一只胳膊，数到三，嗖。","陈小满|我小时候，巴不得那条街再长一点儿。","远然|她把门槛底下几块砖指给我看。",["你踩砖。我从底下扶你。","咱俩也数到三，一起往下跳。","town_brick","town_water"]],
+	"town_brick":["!town_steady","陈小满|你扶着点儿。砖松了。","远然|我伸了一根指头过去。她攥着，倒着走。","远然|走完那几块儿，她蹲下来，把最远的那块往我跟前挪了挪。","陈小满|换你。"],
+	"town_water":["!town_wet","远然|一、二……","陈小满|三！","远然|她抢了半拍。我的裤子上多了个泥点儿。","陈小满|你给我也来一下。","远然|我在她鞋边上蹭了蹭。她说不行，要一样高。"],
 	"town_drawers":["远然|陈皮。桔梗。黄芪。","陈小满|陈皮，陈小满。","远然|哪格？","陈小满|不在了。她小时候老在这儿给人搭手，有一格专门放作业。","远然|你来过？","陈小满|我要说我见过你，你信不信？"],
 	"town_doctor":["老大夫|小满，抽屉拉不开了。","陈小满|您往上托着使劲儿。","!town_draw","远然|他从里头拈出一枚铁皮书签。上头写着陈小满，二年级。","老大夫|我说怎么老卡呢。","远然|你俩……",
 		"陈小满|我妈从前接活儿，来回得倒两趟车。下了学我就上这儿等。","远然|等到几点？","陈小满|没钟。等到这条街上隔着门喊，最后一锅豆腐啦。","远然|早知道我上里头来玩。","陈小满|你来过。你奶奶进来找你，你就蹲人家凳子底下。","!town_known"],
@@ -50,6 +56,7 @@ const LINES={
 		"陈小满|我小时候使劲儿吹，怎么也吹不出这么大。","远然|坐回来的时候，我姑父就逗我。他说我一吹，车就往前跑。","陈小满|你信啦？","远然|过了桥一直是上坡。回回吹得我眼前发黑。",
 		"姑父|前头有个坎儿，俩手扶好。","!town_then"]}
 var lane=Street.new()
+var flags=preload("res://scripts/play/pennants.gd").new()
 var ride=preload("res://scripts/play/slipstream.gd").new()
 var game=preload("res://scripts/play/shops.gd").new()
 var hinted={}
@@ -64,6 +71,7 @@ func enter(g):
 	g.ui.tip("顺着街走走。   N   看店面     东头有回去的三轮。",6.4)
 
 func leave(g):
+	flags.land.leave(g)
 	ride.road.put_down(g)
 	lane.leave(g)
 
@@ -77,7 +85,7 @@ func visible_from(g,key):
 	if not lane.entered or not TARGETS.has(key):return true
 	var p=g.player.position-P
 	if key in ["longstreet","town_bench"]:return p.z>.0
-	if key in ["town_doctor","town_wait","town_drawers"]:return p.z< -4.
+	if key in ["town_doctor","town_wait","town_drawers","town_flags"]:return p.z< -4.
 	if key in ["town_board","town_cactus","town_crate"]:return p.z<.13 and p.z> -4.04
 	return p.z<.01
 
@@ -109,6 +117,15 @@ func recall(g,id):
 		"husk_ledge":
 			if r.has("town_breeze"):
 				g.timeline+=["陈小满|刚才黄黄从哪儿上来的？","远然|我领你看。","陈小满|咱俩就别钻了。你看那一小块儿，玉米叶子还在动。"]
+		"rain_join":
+			if r.has("town_steps"):
+				var memory=["远然|她拿伞尖把水底下一块碎砖拨了拨。","陈小满|我先扶你。上回你答应的。"] if r.town_steps=="brick" else ["陈小满|先说好，这次谁也不许抢着数三。","远然|我把裤腿卷到膝盖。她也卷，非得比我高一指头。"]
+				g.timeline+=memory
+		"town_flags":
+			if r.has("town_doctor"):g.timeline[2]="陈小满|我把作业搁抽屉里那年。有个礼拜三，我妈来接我，你替我认认。"
+		"husk_step":
+			if r.has("town_steps"):
+				g.timeline.push_front("陈小满|慢点，门口有块砖会动。我扶你。" if r.town_steps=="brick" else "远然|她抬起裤腿。回来的时候，两个泥点儿已经是一个颜色了。")
 		"swipe":
 			if r.get("town_breeze")=="pair":g.timeline.insert(1,"陈小满|你妹妹那两个圈儿借我用两天。我妈说一个泡里头再装一个，得拿给她亲眼看看。")
 		"lastglass":
@@ -148,6 +165,15 @@ func event(g,id):
 		"again":
 			g.pending="longstreet"
 			g.read.erase("longstreet")
+		"shoes":
+			flags.begin(g)
+			return true
+		"steady":
+			g.read["town_steps"]="brick"
+			g.snd.fx("step",-15.,.772)
+		"wet":
+			g.read["town_steps"]="water"
+			g.snd.fx("paddle",-17.,1.12)
 		"bubbles":
 			ride.begin(g)
 			return true
@@ -159,7 +185,7 @@ func event(g,id):
 	return false
 
 func tick(g,dt):
-	if ride.road.on_road:return
+	if ride.road.on_road or flags.land.active:return
 	lane.tick(g,dt)
 	if g.ui.game or g.ui.caption!="" or g.focusing:return
 	delay=maxf(.0,delay-dt)
