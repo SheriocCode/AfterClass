@@ -384,6 +384,53 @@ func sheet(id):
 			ring(x,92,46,17,T,1.78)
 			line([x-55,91,x-53,112,x-40,123,x-13,128,x+24,128,x+46,118,x+55,106,x+55,92],T)
 			for j in 3:ring(x-19.+j*19.,92.+4.*sin(t+j*2.15),6.,3.76,R,3.2)
+		"airholes":
+			var z=156.+58.*sin(t*3.)
+			var y=69.+13.*cos(t*3.)
+			ring(166,71,116,31,I,3.2)
+			ring(166,76,103,22,P,2.1)
+			line([50,71,61,90,89,114,128,132,199,134,242,120,271,94,282,72])
+			line([53,81,94,105,166,111,222,108,278,85],T)
+			for j in 3:
+				var c=Vector2(167.,70.)+Vector2.from_angle(2.11*j-t)*Vector2(72.,14.)
+				ring(c.x,c.y,16.,6.,L,1.9)
+			for j in 8:ring(96+19*j,78.+7.*sin(j*1.5-t),3.31,1.71,T)
+			for j in 2:line([270.+j*31.,6.,z+j*13.,y],R,4.3)
+			arc(168,61,31,.39,2.444,L,1.6)
+		"change":
+			ring(183,68,85,58,I,3.1)
+			ring(183,68,73,49,T,1.8)
+			for j in 6:
+				var p=Vector2(183.,68.)+Vector2.from_angle(j*TAU/6.+.16)*Vector2(44.,27.)
+				ring(p.x,p.y,6.81,4.26,R if j in [0,2,3] else I,2.6)
+			for j in 3:
+				var x=fposmod(12.2*j+t*23.,36.)
+				ring(154,69,8.+x,3.+.59*x,L,1.31)
+			line([242,34,268,19,294,26,301,45,290,68,271,74],T)
+			line([114,34,86,25,67,29,61,47,66,64,85,69],I)
+			for j in 4:line([125+j*8,113+j*3,108+j*10,86+j*6],P)
+		"summerair":
+			var x=165.+21.*sin(t*1.56)
+			var yaw=sin(t*1.56)*.39
+			line([156,88,146,114,109,127,102,138,232,137,217,124,182,115,178,88],T,3.)
+			for k in 3:line([138+k*25,128,149+k*25,128],R if k==0 else T,4.)
+			for j in 3:
+				var phi=t*4.1+TAU*j/3.
+				var p=Vector2(x,56)
+				var v=Vector2.from_angle(phi)
+				var a=p+v*14.+v.orthogonal()*8.
+				var b=p+v*35.+v.orthogonal()*13.
+				var c=p+v*41.-v.orthogonal()*3.
+				line([x,56,a.x,a.y,b.x,b.y,c.x,c.y,x,56],R)
+			for j in 10:
+				var dir=Vector2.from_angle(.628*j)
+				line([x+dir.x*9.+yaw*8.,56+dir.y*9.,x+47.*dir.x,56.+dir.y*49.],L,1.72)
+			ring(x,56,47.-yaw*yaw*47.,49,I,3.)
+			ring(x+8.*yaw,56,9.,9.,T,3.)
+			for j in 3:
+				var h=34+j*18
+				var drift=11.*sin(t*4.+j*2.)
+				line([245+drift,h,266+drift,h-3,312+drift,h+3,330+drift,h],P)
 		"marble":
 			for i in 4:
 				for j in 3:

@@ -29,13 +29,15 @@ var dog_speed=.0
 var dog_steps=.0
 var destination_labels=[]
 var supper=preload("res://scripts/world/after_sun.gd").new()
+const Blue=preload("res://scripts/world/blue_room.gd")
+var blue=Blue.new()
 var beds=preload("res://scripts/world/bean_walk.gd").new()
 var blessing
 var companion=preload("res://scripts/world/footpath.gd").new()
 var rng=RandomNumberGenerator.new()
 
-static func height(z):
-	return clampf((-17.-z)*.45,.0,9.9)
+static func height(z,x=.0):
+	return maxf(clampf((-17.-z)*.45,.0,9.9),Blue.rise(x,z))
 
 func wall(w,x,z,width,depth,h=.94):
 	return w.solid(P.x+x,2.41,z,width,5.24+h*2,depth)
@@ -66,7 +68,8 @@ func roads(w):
 	for side in [-1,1]:wall(w,-3.016,-5.39+side*.982,1.12,.119)
 	wall(w,-9.604,-.535,5.038,.303)
 	wall(w,-3.932,-.535,3.218,.303)
-	wall(w,-7.05,-8.943,10.173,.298)
+	wall(w,-10.037,-8.943,1.557,.298)
+	wall(w,-4.989,-8.943,6.278,.298)
 	wall(w,-10.784,-5.201,.442,7.667)
 	wall(w,-4.575,-2.491,.441,.519)
 	wall(w,-9.562,-1.276,1.023,1.343)
@@ -283,6 +286,7 @@ func hinge(t):
 func enter(g,id):
 	build(g)
 	beds.enter(g,self)
+	blue.enter(g,self)
 	blessing.text="阖    家    欢    乐" if g.read.get("yard_word","peace")=="family" else "出    入    平    安"
 	g.last_bus.off()
 	g.term.street.hide()
@@ -336,6 +340,7 @@ func enter(g,id):
 	schooling(0.)
 
 func leave(g):
+	blue.leave()
 	supper.leave()
 	root.hide()
 	g.girl.hide()
@@ -394,8 +399,9 @@ func tick(g,dt,play=""):
 	turn_flowers(g,dt)
 	if supper.root and supper.root.visible:supper.tick(dt,time)
 	var foot=g.player.position-P
+	blue.move(g,time,dt,dusk)
 	if play=="" and not g.focusing:
-		g.player.position.y=height(foot.z)
+		g.player.position.y=height(foot.z,foot.x)
 		companion.walk(g,P,dt)
 	if play!="beans":
 		var wait=Vector3(-4.553,0,-5.328) if unlocked else Vector3(-4.169,0,-5.266)

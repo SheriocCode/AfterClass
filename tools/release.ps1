@@ -85,12 +85,12 @@ if ($UpdateDocs -or $CheckDocs) { return }
 function Invoke-StoryRoutes {
     param([switch] $FromSource)
     $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','FAIR_WALK_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','ROUTE_PASS choices=\d+')
-    $story = $head + @('40000','--','--route','--read-through')
+    $story = $head + @('47000','--','--route','--read-through')
     Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay')) -Source:$FromSource
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
     Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','COACH_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0')) -Source:$FromSource
     Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','COACH_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
-    $family = $head + @('21000','--script','res://tests/river_story.gd','--','--west','--read-through')
+    $family = $head + @('27000','--script','res://tests/river_story.gd','--','--west','--read-through')
     Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     $job = Split-Path -Path $run -Leaf
@@ -106,7 +106,7 @@ if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
     # The photo walk sees Xiaoman off. Populate the other July bookmark on
     # this checkout as well, before reloading the captured class photo.
-    Invoke-GodotCheck 'other-july' ($head + @('40000','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
+    Invoke-GodotCheck 'other-july' ($head + @('47000','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
     Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','CHAPTER lastglass / lastglass','STORY_OK reopen meet') -Source
     Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) (@('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200') + $restoreCheck) -Source
     $checks = [ordered]@{
@@ -131,6 +131,7 @@ if ($Captures -or $ReviewOnly) {
         fair='FAIR_PASS 16 places, even sis 3'
         fair_views='FAIR_VIEWS_PASS'
         garden='GARDEN_PASS 10 places'
+        blue='BLUE_ROOM_PASS 11 items, sister and white'
         sundown='SUNDOWN_PASS 10 places'
         byway='BYWAY_PASS true'
         two_covers='COVERS_PASS'
@@ -212,6 +213,8 @@ Invoke-GodotCheck 'hilltop' ($head + @('3300','--script','res://tests/hilltop.gd
 Invoke-GodotCheck 'ride-with-dog' ($head + @('2400','--script','res://tests/tailboard.gd','--','--west')) @('TAILBOARD_PASS wake') -Source
 Invoke-GodotCheck 'wait-for-mum' ($head + @('2300','--script','res://tests/flags.gd','--','--west','--second')) @('PENNANTS_PASS water mask 0') -Source
 Invoke-GodotCheck 'ride-alone' ($head + @('2400','--script','res://tests/tailboard.gd','--','--west','--still')) @('TAILBOARD_PASS quiet') -Source
+Invoke-GodotCheck 'blue' ($head + @('2600','--script','res://tests/blue.gd','--','--west')) @('BLUE_ROOM_PASS 11 items, rim and gold') -Source
+Invoke-GodotCheck 'blue-evening' ($head + @('4800','--script','res://tests/blue_walk.gd','--','--west','--second')) @('THRESHOLD_PASS middle white') -Source
 Invoke-GodotCheck 'longstreet' ($head + @('4400','--script','res://tests/town.gd','--','--west')) @('LONGSTREET_PASS 15 points') -Source
 Invoke-GodotCheck 'first-coach' ($head + @('2600','--script','res://tests/first_coach.gd','--','--west')) @('FIRST_COACH_PASS') -Source
 Invoke-GodotCheck 'cat-rules' ($head + @('50','--script','res://tests/grid_fish.gd')) @('BOXES_PASS') -Source

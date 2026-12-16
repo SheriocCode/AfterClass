@@ -27,6 +27,8 @@ const TITLES={
 	"study":"小满对面的画架","extension":"绿电话","slip":"桌上的便签","tin":"铁盒","father":"等在车棚的人",
 	"invite":"栏杆边的小满","theatre":"床单后面的电影","griddle":"左边窗口","millet":"右边窗口","tofu":"中间窗口",
 	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
+	"tile_bowl":"蒸蛋碗","tile_crock":"缸底","tile_tv":"电视机","tile_fan":"摇头扇","tile_jar":"酱菜瓶子","tile_bed":"炕上的凉席",
+	"tile_seeds":"南瓜籽","tile_noodles":"纸箱","tile_clock":"挂历","tile_hat":"草帽","tile_elbow":"炉筒子",
 	"patch_glory":"牵牛花","patch_crate":"黄黄的窝","patch_sack":"旧面口袋","patch_vine":"黄瓜架","patch_tomatoes":"西红柿","patch_cabbage":"卷心菜",
 	"patch_tins":"土电话","patch_basket":"柳条篮子","patch_current":"水边的篱笆","patch_knot":"桥栏上的线",
 	"northyard":"进堂屋","yardmeal":"回屋守岁","yard_again":"回院里","yard_gate":"门上的对联","yard_pot":"糨糊锅","yard_mittens":"冻手套",
@@ -413,7 +415,8 @@ func room_plan(g):
 			longstreet()
 		"village","hill","apricot","homebus":
 			anchor=Vector2(g.north.P.x,g.north.P.z)
-			village(g)
+			if g.north.land.Blue.inside(g.player.position):indoors(g)
+			else:village(g)
 		"roll","receipt","rewind":
 			anchor=Vector2(60,0)
 			paper(-10.5,-12.,21.,20.)
@@ -451,6 +454,31 @@ func longstreet():
 	text("来 时 的 路",-9.293,6.588)
 	text("三 轮",11.613,6.588)
 
+func indoors(g):
+	var house=g.north.land.blue
+	room_name="北巷    奶奶家"
+	anchor=Vector2(house.ORIGIN.x,house.ORIGIN.z)
+	paper(-5.31,-5.117,11.862,6.514)
+	box(.542,-2.388,11.149,4.776,Wall,.044)
+	for x in [-.637,.64]:stroke(x,.214,x,-.079,Wall,2.38)
+	stroke(-.608,0.,.608,0.,Back,4.37)
+	stroke(-1.079,.0,-1.079,-1.36,Wall,2.6)
+	stroke(-1.079,-4.78,-1.079,-2.86,Wall,2.6)
+	text("西 间",-3.208,-3.366)
+	text("炕",5.049,-3.473)
+	text("北 屋",1.192,-1.242)
+	text("掀 帘 回 院 里",.0,.875)
+	box(4.626,-3.522,2.314,2.418,Graphite,.121)
+	for j in 13:stroke(3.681+.146*j,-4.615,3.681+.146*j,-2.481,Graphite,.72)
+	for item in [[2.613,-2.461,1.647,.982],[4.492,-1.018,1.357,1.226],[-2.986,-4.287,3.524,.973],[-2.56,-.608,1.984,.779],[-.356,-4.315,.736,.554],[1.962,-4.371,2.012,.692]]:
+		box(item[0],item[1],item[2],item[3],Wall,.112)
+	for v in [Vector3(-4.228,.493,-1.711),Vector3(-4.336,.361,-2.876),Vector3(4.492,.466,-1.018),Vector3(4.492,.357,-1.018)]:
+		for j in 18:
+			var p=Vector2.from_angle(j*TAU/18.)*v.y
+			var q=Vector2.from_angle((j+1)*TAU/18.)*v.y
+			stroke(v.x+p.x,v.z+p.y,v.x+q.x,v.z+q.y,Wall)
+	for x in [-3.162,2.401,4.775]:stroke(x-.862,-.031,x+.862,-.031,Sage,2.91)
+
 func village(g):
 	paper(-14.,-49.1 if g.phase in ["hill","homebus"] else -17.74,27.,66.5 if g.phase in ["hill","homebus"] else 35.2,PI*.5)
 	box(-7.296,-5.32,10.01,9.58,Wall,.065)
@@ -462,7 +490,10 @@ func village(g):
 		var bed=-10.953+2.677*k
 		for idx in 5:stroke(bed+idx*.381,1.31,bed+.319+idx*.381,.891,Sage)
 	text("小 菜 园",-8.49,2.644)
-	box(-7.611,-8.986,6.991,2.631,Wall,.112)
+	box(-8.179,-12.221,11.059,4.771,Wall,.092)
+	stroke(-9.399,-9.835,-8.122,-9.835,Back,4.37)
+	stroke(-9.831,-9.921,-9.831,-14.518,Graphite)
+	text("北 屋",-8.584,-12.584)
 	stroke(-2.29,-6.43,-2.29,-4.231,Back,4.9)
 	for side in [-1.,1.]:
 		for j in 12:
@@ -477,7 +508,7 @@ func village(g):
 	for x in [-1,1]:
 		for j in [1.19,4.59,7.41]:
 			stroke(j,5.34+.641*x,j+1.089,5.271+.641*x,Fog)
-	for pos in [Vector2(-4.41,-10.244),Vector2(-7.23,-2.906),Vector2(-12.,-3.682),Vector2(3.676,-11.934),Vector2(3.258,14.21)]:
+	for pos in [Vector2(-4.41,-8.714),Vector2(-7.23,-2.906),Vector2(-12.,-3.682),Vector2(3.676,-11.934),Vector2(3.258,14.21)]:
 		var x=pos.x
 		var z=pos.y
 		stroke(x-.58,z+.873,x+.04,z+.567)
@@ -539,6 +570,7 @@ func enter(g):
 		else:
 			for id in g.offered():
 				if id=="walkform" or not g.spots.has(id):continue
+				if g.north.running and not g.west.active and g.north.land.Blue.inside(g.player.position) and not id.begins_with("tile_") and id!="screen_door":continue
 				var obj=g.spots[id]
 				if obj[1]=="":continue
 				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",obj[1])

@@ -101,10 +101,11 @@ func tick(g,land,dt):
 	var crossing=1.-smoothstep(1.44,12.17,absf(pos.z-4.46))
 	var distance=smoothstep(14.,32.,-pos.z)
 	var levels=[-41.+26.*crossing,-25.+4.*distance,-69.+52.*mist]
+	var inside=land.Blue.inside(g.player.position)
 	for i in 3:
-		running[i].volume_db=lerpf(running[i].volume_db,levels[i]-10.*reel,1.-exp(-dt*3.412))
+		running[i].volume_db=lerpf(running[i].volume_db,levels[i]-10.*reel-(13. if inside else .0),1.-exp(-dt*3.412))
 	next-=dt
-	if next<.0 and not g.ui.game:
+	if next<.0 and not g.ui.game and not inside:
 		next=rng.randf_range(11.,22.)
 		g.snd.fx("sparrow",-19.,rng.randf_range(.841,1.082),g.player.position+Vector3(rng.randf_range(-4.,4.),3.1,-.649))
 

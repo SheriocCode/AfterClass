@@ -145,6 +145,39 @@ func garden_walk():
 	await walk(base-6.271,-5.421)
 	print("BASKET_PASS ",g.read.patch_note)
 
+func across_threshold():
+	var base=g.north.P.x
+	await walk(base-8.78,-6.32)
+	await walk(base-8.767,-8.53)
+	await walk(base-8.759,-11.873)
+	assert(g.north.land.Blue.inside(g.player.position))
+	await walk(base-11.667,-11.86)
+	await interact("tile_crock")
+	await interact("tile_hat")
+	await walk(base-11.491,-11.471)
+	await interact("tile_noodles")
+	await walk(base-11.333,-12.937)
+	await interact("tile_jar")
+	await walk(base-11.238,-11.87)
+	await walk(base-8.769,-11.871)
+	await walk(base-8.447,-12.99)
+	await interact("tile_clock")
+	await interact("tile_fan")
+	await walk(base-7.624,-11.652)
+	await walk(base-7.24,-10.988)
+	await walk(base-5.575,-10.976)
+	await interact("tile_seeds")
+	await interact("tile_elbow")
+	await interact("tile_bowl")
+	assert(g.read.tile_first==("middle" if second else "rim") and g.read.tile_coin==("white" if second else "gold"))
+	await walk(base-7.563,-10.971)
+	await walk(base-8.762,-11.114)
+	await walk(base-8.763,-8.311)
+	await walk(base-8.46,-6.225)
+	assert(not g.north.land.Blue.inside(g.player.position))
+	await walk(base-6.271,-5.421)
+	print("THRESHOLD_PASS ",g.read.tile_first," ",g.read.tile_coin)
+
 func summer():
 	assert(g.north.running and g.phase=="village")
 	var base=g.north.land.P.x
@@ -171,6 +204,7 @@ func summer():
 			await walk(base-7.179,-5.421)
 		assert(g.read.north_bow and g.read.north_water==7)
 		await garden_walk()
+		await across_threshold()
 		await walk(base-3.71,-5.447)
 		await walk(base-.069,-5.453)
 	await walk(base-.358,-14.414)
@@ -440,7 +474,7 @@ func draw_test():
 
 func walk(x,z):
 	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight","stand"] else 0.,z)
-	if g.north.running:target.y=g.north.land.height(z)
+	if g.north.running:target.y=g.north.land.height(z,x-g.north.P.x)
 	if g.fair.land.running:target.y=g.fair.land.height(z)
 	var frames=0
 	key(KEY_W)
@@ -689,6 +723,28 @@ func small_game():
 		tap(KEY_F)
 		tap(KEY_E)
 		assert(not g.ui.game and g.read.husk_trace.count(1)>0)
+		return
+	if v==g.pantry.game:
+		if v.mode=="water":
+			if second:tap(KEY_RIGHT)
+			tap(KEY_F)
+			for i in 88:await tree.physics_frame
+		else:
+			key(KEY_E if second else KEY_A)
+			for i in 182:
+				if v.mode=="cover":break
+				await tree.physics_frame
+			key(KEY_E if second else KEY_A,false)
+			assert(v.mode=="cover")
+			tap(KEY_F)
+			for i in 9:await tree.physics_frame
+			tap(KEY_E)
+			for i in 42:await tree.physics_frame
+			assert(v.mode=="choose")
+			if not second:tap(KEY_LEFT)
+			tap(KEY_E)
+			for i in 76:await tree.physics_frame
+		assert(not g.ui.game)
 		return
 	if v==g.garden.phone:
 		key(KEY_RIGHT)

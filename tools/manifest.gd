@@ -25,6 +25,7 @@ const ROOMS={
 	"Line7":["lastbus","七路车厢、车内扶手和后门","chapters/line_7"],
 	"Bleachers06":["sports","西看台、跑道、铁路线和两架纸飞机","world/sports_day"],
 	"Husk08":["sunflower_supper","赶车前的院子、葵花盘、黑炉灶、搪瓷盆与一筐杏","world/after_sun"],
+	"BlueRoom08":["blue_kitchen","北屋和西间、炕、蒸碗、缸底钢镚儿、门帘和风扇","world/blue_room"],
 	"Garden08":["riverside_beds","河岸菜畦、三行蔬菜、牵牛花、果篮和狗窝","world/bean_walk"],
 	"NorthLane06":["north_lane","暑假北巷、河湾、十二号院、黄黄与社庙","world/village"],
 	"BusWindow06":["passing","县中站、隔离栏和修车摊","world/conductor"],

@@ -132,7 +132,7 @@ def house():
     p=Part("YardWalls")
     p.box(-8.27,-.105,-5.227,11.87,.204,9.504,'b1a18a',ROAD)
     # Break the south wall at the old sunflower path, facing the river.
-    for x,z,w in [(-8.173,-10.18,12.05),(-10.67,-.494,7.056),(-3.788,-.494,3.298)]:
+    for x,z,w in [(-10.67,-.494,7.056),(-3.788,-.494,3.298)]:
         p.start((x,0,z),pi if z> -1 else 0)
         brick(p,0,0,0,w,2.243,.258)
         p.box(0,2.26,0,w+.018,.082,.328,'676157',WALL)
@@ -143,19 +143,39 @@ def house():
         if s==-1:p.box(0,1.285,-.162,w,1.175,.061,'baae94',WALL)
     # Window glass, the half-open screen door and a crooked aerial.
     p.start((-8.212,0,-9.83))
-    p.box(0,1.613,-2.514,11.606,3.32,5.026,'b79e84',WALL)
-    brick(p,0,.0,.089,11.522,.679,.217)
-    for k in range(5):p.box(0,.777+k*.528,.057,11.515,.512,.126,'d0c4a9',WALL)
+    # The front room is entered without a cut. Frames and fanlights
+    # remain at the original coordinates, including the paper fish.
+    for sign in [-1,1]:
+        p.box(sign*5.71,1.613,-2.514,.178,3.32,5.038,'ad997a',WALL)
+    p.box(0,1.613,-4.931,11.606,3.32,.193,'b79e84',WALL)
+    p.box(0,2.983,.0,11.606,.611,.195,'c3b696',WALL)
+    for l,r in [(-5.8,-1.228),(.122,5.8)]:
+        brick(p,(l+r)/2,0,.089,r-l,.679,.217)
+        p.box((l+r)/2,.842,.034,r-l,.321,.157,'cfc0a6',WALL)
+    for l,r in [(-5.8,-5.084),(-2.29,-1.228),(.122,.731),(2.98,3.506),(4.951,5.8)]:
+        p.box((l+r)/2,1.839,.048,r-l,1.726,.175,'cfc0a6',WALL)
     p.box(0,.088,.432,11.37,.172,.983,'a3a193',ROAD)
     p.box(0,.198,.42,11.39,.074,.961,'c6ba9e',ROAD)
     p.box(-.528,.066,1.108,2.588,.137,.419,'948873',ROAD)
-    for x,w in [(-3.687,2.808),(1.848,2.31),(4.228,1.507)]:pane(p,x,1.824,.144,w,1.685,2 if w<1.6 else 4)
-    p.box(-.564,1.513,.119,1.676,2.54,.21,'4e3f37',WOOD)
-    p.box(-.563,1.415,.232,1.332,2.341,.019,'212829',FABRIC)
+    for x,w in [(-3.687,2.808),(1.848,2.31),(4.228,1.507)]:
+        n=2 if w<1.6 else 4
+        for j in range(n+1):
+            p.box(x-w*.5+w*j/n,1.824,.07,.051,1.716,.262,'bfbcb0',METAL)
+        for y in [.997,2.246,2.65]:p.box(x,y,.075,w+.062,.057,.29,'cfc7b7',METAL)
+        for i in range(n):
+            a=x-w*.5+w*(i+.5)/n
+            p.box(a,2.454,.072,w/n-.035,.36,.029,'667984',METAL)
+        p.box(x,.939,.052,w+.139,.097,.473,'b6b3a5',WALL)
+    p.box(-.553,2.671,.144,1.578,.187,.237,'65402d',WOOD)
     for s in [-1,1]:
-        p.box(-.553+s*.72,1.413,.276,.093,2.335,.087,'964735',WOOD)
+        p.box(-.553+s*.721,1.413,.048,.094,2.335,.576,'864c37',WOOD)
         p.box(-.562+s*.911,1.508,.153,.137,1.945,.015,'b54934',PAPER)
-        p.box(-.551+s*.295,1.439,.294,.501,2.209,.044,'766c5c',FABRIC,(0,.224*s,.052*s))
+        # The mesh screen is tied back against the jambs. The thread
+        # curtain in BlueRoom08 parts as either walker crosses.
+        p.box(-.553+s*.737,1.412,-.349,.749,2.291,.046,'403d33',FABRIC,s*1.701)
+        p.box(-.553+s*.796,1.352,-.712,.056,2.266,.065,'73543b',WOOD)
+        for y in [.293,1.226,2.541]:
+            p.box(-.553+s*.743,y,-.34,.748,.055,.067,'765741',WOOD,s*1.706)
     p.box(-.552,2.835,.159,1.671,.179,.026,'bd4932',PAPER)
     p.box(0,3.095,.256,11.948,.187,.743,'67483a',WOOD)
     ridges(p,11.787,2.95,3.239,'a18770','595854')
@@ -167,7 +187,7 @@ def house():
     granny_phone(p)
     # Loose fabric shoes, preserves in jars and an enamel washbasin.
     for s in [-1,1]:
-        p.slab(-.817+.12*s,.269,.612,.112,.075,.273,'353640',FABRIC,.05,.02,.122*s)
+        p.slab(-1.537+.12*s,.269,.612,.112,.075,.273,'353640',FABRIC,.05,.02,.122*s)
     for i in range(4):
         a=-4.65+.315*i
         p.rod((a,.239,.586),(a,.511,.586),.124,'855530',PAINT,10,.089)

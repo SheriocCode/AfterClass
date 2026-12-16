@@ -102,7 +102,15 @@ func point(g):
 	if pin.day!=Notes.day(g):
 		pin.clear()
 		return
-	var d=pin.at-g.eye.global_position
+	var destination=pin.at
+	if g.north.running and pin.tag.begins_with("tile_"):
+		var entry=g.north.land.Blue.ORIGIN
+		var here=g.player.position-entry
+		if here.z>1.31 and here.x>5.442:destination=g.north.P+Vector3(-3.673,1.4,-5.375)
+		elif here.z>1.242 and absf(here.x)>.444:destination=entry+Vector3(.0,1.43,2.364)
+		elif here.z>-.56:destination=entry+Vector3(.0,1.43,-.879)
+		elif (here.x+1.079)*(pin.at.x-entry.x+1.079)<.0:destination=entry+Vector3(-1.079,1.43,-2.131)
+	var d=destination-g.eye.global_position
 	aim=wrapf(atan2(-d.x,-d.z)-g.player.rotation.y,-PI,PI)
 	var end=pin.tag
 	near_ink=(pin.use==hot if pin.use!="" else (g.west.station if g.west.active else g.active)==end)

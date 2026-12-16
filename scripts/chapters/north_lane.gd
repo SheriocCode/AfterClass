@@ -6,7 +6,7 @@ const Reel=preload("res://scripts/play/three_seconds.gd")
 const P=Street.P
 const TARGETS={
 	"village":[P+Vector3(-2.197,1.214,-5.39),"试试奶奶家的锁","过小铁桥，找左手那扇木门。钥匙挂在门檐下。",2.687],
-	"apricot":[P+Vector3(-1.609,1.57,-15.833),"问小满要不要上坡","巷子最里头有块木牌。去坡上之前，也可以到院里和黄黄玩。",2.767],
+	"apricot":[P+Vector3(-1.609,1.57,-15.833),"问小满要不要上坡","巷子最里头有块木牌。先上坡也行。赶车前还能回来，掀帘进北屋。",2.767],
 	"hill":[P+Street.VIEW+Vector3(.112,.646,.063),"挨着她坐一会儿","上完石阶朝右拐。长凳上放着两瓶沙棘汁。",2.45],
 	"noon_bus":[P+Vector3(-2.87,2.898,9.535),"看看几点往回走","",3.44],
 	"parcel_shop":[P+Vector3(6.708,1.279,15.272),"替奶奶捎个包袱","",2.902],
@@ -367,6 +367,13 @@ func tick(g,dt):
 		zone="creek";note="陈小满    这么窄啊。我还认真带了双拖鞋。"
 	elif here.x< -3.12 and here.z> -.687:
 		zone="beds";note="陈小满    远然，谁把俩罐头盒子拴一块儿了？"
+	elif land.Blue.inside(g.player.position):
+		if here.x< -10.058:
+			zone="side_room";note="陈小满    你过来瞅瞅，缸底下有东西。"
+		else:
+			zone="blue";note="奶奶    想吃蛋羹就往东头来，火还没灭。"
+	elif here.x< -3.12 and here.z< -7.36:
+		zone="screen";note="陈小满    帘子我给你撩着，你先进。"
 	elif here.x< -3.12:
 		zone="garden";note="陈小满    低头。你脚底下都响了。"
 	elif here.z< -23.412 and here.z> -31.531:

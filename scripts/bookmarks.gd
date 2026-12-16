@@ -71,6 +71,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/winter_hands.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/sun_basket.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/custard.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pick.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/byway.gd").valid(data.read):return {}

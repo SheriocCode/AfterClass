@@ -70,6 +70,7 @@ func reachable(g,p,offered):
 	if not g.spots.has(p.spot):return false
 	if p.spot=="walkform":return "route" in g.ui.pocket.actions.values()
 	if p.spot=="shoal":return g.north.running
+	if p.spot.begins_with("tile_"):return g.north.running and g.north.land.unlocked and (p.spot=="tile_fan" or not g.read.has(p.spot))
 	if p.spot.begins_with("patch_"):return g.north.running and g.north.land.unlocked and not g.read.has(p.spot)
 	if p.spot=="husk_seeds":return g.phase=="homebus" and not g.read.has(p.spot)
 	if p.spot in ["sunshower","shells"]:return g.north.running and g.north.land.unlocked

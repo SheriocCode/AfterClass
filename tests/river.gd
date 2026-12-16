@@ -228,7 +228,8 @@ func run():
 	assert(not g.fair.land.running and g.phase=="longstreet")
 	assert(g.read.north_cut=="rainbow" and g.read.north_muted)
 	tap(KEY_B)
-	assert(g.ui.journal.clippings.size()==5)
+	# Headless runs keep timing samples but cannot develop real film.
+	assert(g.ui.journal.clippings.size()==(5 if camera else 0))
 	for i in g.ui.journal.entries.size():
 		if g.ui.journal.entries[i][5]=="clip_rainbow":
 			g.ui.journal.select(i)

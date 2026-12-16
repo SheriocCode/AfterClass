@@ -625,6 +625,38 @@ const FAMILY=[
 			"script":"play/field_play","qa":"hilltop",
 			"later":"给爸爸尝第一口，或给妹妹包起来。后面有人记得那口土豆。"
 		}
+	]},
+	{"name":"奶奶的北屋","notes":[
+		{
+			"id":"airholes","entry":"apricot","spot":"tile_bowl","where":"灶台",
+			"by":"奶奶","title":"半碗蒸一碗",
+			"voice":["饭桌底下还有个小板凳。","把你妹妹也叫过来。"],
+			"find":"过院门往右，掀帘进北屋。灶台在右手边。",
+			"hands":["拖着筷子转，按住 E 慢打，方向键快打。","F 帮着盖锅。左右挑第一勺，E 舀。"],
+			"when":"tile_first","echo":"醋搁在碗边儿，往孔里钻。",
+			"script":"play/custard","qa":"blue",
+			"later":"快打多孔，慢打光滑。第一勺给小满吃碗边或中间，送行时她讲妈妈的做法。留给妹妹，几年后她把小勺递回来。"
+		},
+		{
+			"id":"change","entry":"apricot","spot":"tile_crock","where":"西间",
+			"by":"陈小满","title":"水底两扇窗",
+			"voice":["我把眉毛抬起来，它还在底下。","这回我闭上眼，你替我吹。"],
+			"find":"从珠帘进门拐到左边。草帽下面有两口缸。",
+			"hands":["方向键或鼠标找一枚钢镚儿，按住 E 吹。","也能按住左键，F 一起吹，X 起身。"],
+			"when":"tile_coin","echo":"刚吹散，两扇窗户又合上了。",
+			"script":"play/custard","qa":"blue",
+			"later":"缸底有六枚钱。黄色牵出兄妹的小算盘，白色牵出父亲欠下的一趟车。豆腐作坊还有一口黑缸。"
+		},
+		{
+			"id":"summerair","entry":"apricot","spot":"tile_fan","where":"挂历旁边",
+			"by":"陈小满","title":"等它转过来",
+			"voice":["咱俩一人站一边儿。","你听，我唱的是不是比刚才抖？"],
+			"find":"掀开北屋的帘子，往挂历左边找。",
+			"hands":["对准电扇，按 E 换挡，再按一次开大。","第三次关上，听听它停在谁跟前。"],
+			"when":"tile_speed","echo":"奶奶用手绢挡着，以为我俩怕凉。",
+			"script":"world/blue_room","qa":"blue",
+			"later":"两档风力和关机都有各自的声音、惯性和对话。让电扇开着，再去看桌上粘了籽的报纸。"
+		}
 	]}
 ]
 
