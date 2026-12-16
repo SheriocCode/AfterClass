@@ -190,6 +190,13 @@ func playground(g):
 	await campaign(g,[["answer",306.661,-7.414]])
 func paper_and_cap(g):
 	var v=g.ui.game
+	if v==g.town.ride:
+		v.input(g,null,KEY_F,false)
+		for j in 343:await g.get_tree().physics_frame
+		await shot(g,"soap")
+		v.input(g,null,KEY_X,false)
+		assert(not g.ui.game and g.read.town_breeze=="pair")
+		return
 	if v==g.supper.window:
 		await shot(g,"from_bus" if not v.sailing else "on_our_way")
 		if not v.sailing:v.input(g,null,KEY_F,false)

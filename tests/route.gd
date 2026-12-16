@@ -37,7 +37,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_breeze","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -641,6 +641,19 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.town.ride:
+		var short="--reverse-tape" in OS.get_cmdline_user_args()
+		if short:
+			if not second:key(KEY_D)
+		elif second:tap(KEY_F)
+		if not (second and short):
+			key(KEY_E)
+			for j in 147:await tree.physics_frame
+			key(KEY_E,false)
+			key(KEY_D,false)
+		tap(KEY_X)
+		assert(not g.ui.game and g.read.town_breeze==(("quiet" if second else "wake") if short else ("pair" if second else "canopy")))
+		return
 	if v==g.supper.window:
 		if not v.sailing:
 			if second:tap(KEY_X)

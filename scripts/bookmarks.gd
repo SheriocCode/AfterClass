@@ -75,6 +75,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/byway.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/slipstream.gd").valid(data.read):return {}
 	if data.read.has("pouch_way"):
 		if not preload("res://scripts/play/waybill.gd").valid(data.read.pouch_way):return {}
 		if not data.read.get("pouch_route") is bool or not data.read.pouch_route:return {}

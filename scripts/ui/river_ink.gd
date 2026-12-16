@@ -477,6 +477,7 @@ func memento(memory):
 	if memory.has("fair_load"):bits.append("柱叔捏着两根手指头。我勾了一下。" if memory.fair_load=="even" else "柱叔回来了。我手里还有半个苹果。")
 	if memory.has("fair_keep"):bits.append("把手给妹妹。她分给我一小块太阳。" if memory.fair_keep=="sis" else "有人在树杈上睡着了。给他留着。")
 	if memory.has("town_reply"):bits.append("隔院喊小满。隔壁蒜铺也有人答应。" if memory.town_reply=="call" else "小满把那一瓣掀开，我看见了针脚。")
+	if memory.has("town_breeze"):bits.append(preload("res://scripts/play/slipstream.gd").KEEP[memory.town_breeze])
 	if memory.has("field_half"):bits.append("烫的那一口，吹了吹给爸爸了。" if memory.field_half=="him" else "包给妹妹的半个土豆，捂在衣裳里。")
 	if memory.has("husk_to"):bits.append("铅笔蹭下的那张，进了小满的画夹。" if memory.husk_to=="her" else "相框里有一张比我年纪大的拓印。")
 	if memory.has("husk_wave"):bits.append({"me":"我在第二排，自己推开了一扇窗。","both":"这扇窗涩。两个人推就开了。","shut":"玻璃起了雾。她给奶奶擦了一个小圆圈。"}[memory.husk_wave])

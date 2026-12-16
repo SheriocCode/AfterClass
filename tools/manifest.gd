@@ -5,9 +5,10 @@ static var VERSION:String:
 	get:return str(ProjectSettings.get_setting("application/config/version"))
 const Score=preload("res://scripts/audio/score.gd")
 const ROOMS={
+	"Tailboard08":["three_wheels","三轮车斗、两把板凳、铁丝圈、沿街门面、玉米地、河湾桥与抄近道的黄黄","world/tailboard"],
 	"StoneFair08":["stone_fair","小时候过会，桥底大石、扁担和果篮、山门、树杈和供桌","world/stone_path"],
 	"October08":["october","小时候的十月，土豆地、沙棘、溪水、白鹅和火堆","world/terrace"],
-	"TownStrip08":["town_strip","河湾长街、豆腐坊、月饼铺、诊所与过桥的三轮车","world/town_lane"],
+	"TownStrip08":["town_strip","河湾长街、豆腐坊、月饼铺、诊所与等在街口的三轮车","world/town_lane"],
 	"TerminalRoom07":["terminal_room","微机室、十七号机、演示台、软盘和后排鞋架","world/terminal_room"],
 	"BlueBowl07":["blue_bowl","小满的搪瓷碗，豁口、胶布和半截粉笔","world/borrowed_bowl"],
 	"MealCat07":["meal_cat","旧木箱里的食堂猫、折纸鱼、领条和活动前爪","world/canteen_cat"],

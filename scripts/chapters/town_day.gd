@@ -1,5 +1,5 @@
 extends RefCounted
-# The bus waits. Nothing on the street is a prerequisite for catching it.
+# The three-wheeler waits. Nothing on the street is a prerequisite for catching it.
 const Street=preload("res://scripts/world/town_lane.gd")
 const P=Street.P
 const TARGETS={
@@ -45,8 +45,12 @@ const LINES={
 	"town_pin":["!town_quiet","远然|别针锈住了，我拿指甲拨了半天。","陈小满|别动。","远然|她伸手，在我拇指上轻轻一弹。一根黄色的小刺落到鞋面上。","陈小满|你看，底下是我妈给锁的边。","远然|线头在里面，掀开那一瓣才看得见。","!town_return"],
 	"longstreet":["姑父|凳子给送回来了。走不走？",["往回走吧。","再等我俩一会儿。","town_leave","town_stroll"]],
 	"town_stroll":["!town_again","姑父|不急，我去给三轮灌口气。","陈小满|刚才咱们走哪边儿了？"],
-	"town_leave":["!town_home","陈小满|等下，你别坐那把。","远然|我刚才看了，没摔坏。","陈小满|我想坐那把。颠过那道沟的时候，看得见院儿里。","!town_then"]}
+	"town_leave":["!town_home","陈小满|等下，你别坐那把。","远然|我刚才看了，没摔坏。","陈小满|我想坐那把。颠过那道沟的时候，看得见院儿里。",
+		"远然|车斗里多了个搪瓷缸子，满满一缸肥皂沫。","姑父|你妹妹交待的。铁丝给你拧好了，一人一个。","!town_cart","!town_bubbles",
+		"陈小满|我小时候使劲儿吹，怎么也吹不出这么大。","远然|坐回来的时候，我姑父就逗我。他说我一吹，车就往前跑。","陈小满|你信啦？","远然|过了桥一直是上坡。回回吹得我眼前发黑。",
+		"姑父|前头有个坎儿，俩手扶好。","!town_then"]}
 var lane=Street.new()
+var ride=preload("res://scripts/play/slipstream.gd").new()
 var game=preload("res://scripts/play/shops.gd").new()
 var hinted={}
 var pose=[]
@@ -60,6 +64,7 @@ func enter(g):
 	g.ui.tip("顺着街走走。   N   看店面     东头有回去的三轮。",6.4)
 
 func leave(g):
+	ride.road.put_down(g)
 	lane.leave(g)
 
 func offer(g,ids):
@@ -101,6 +106,11 @@ func recall(g,id):
 				if idx<0:return
 				var echo=["远然|我站到门对面。小满！","陈小满|哎！","远然|这回答应得正好。"] if r.town_reply=="call" else ["远然|书摊上那朵布花，线头也藏在最底下。","陈小满|过几天你还去镇上吗？给我带个话。花我看了，开得挺好。"]
 				g.timeline=g.timeline.slice(0,idx)+echo+g.timeline.slice(idx)
+		"husk_ledge":
+			if r.has("town_breeze"):
+				g.timeline+=["陈小满|刚才黄黄从哪儿上来的？","远然|我领你看。","陈小满|咱俩就别钻了。你看那一小块儿，玉米叶子还在动。"]
+		"swipe":
+			if r.get("town_breeze")=="pair":g.timeline.insert(1,"陈小满|你妹妹那两个圈儿借我用两天。我妈说一个泡里头再装一个，得拿给她亲眼看看。")
 		"lastglass":
 			if r.has("town_cake"):
 				var i=g.timeline.find("!answer_group")
@@ -138,14 +148,18 @@ func event(g,id):
 		"again":
 			g.pending="longstreet"
 			g.read.erase("longstreet")
+		"bubbles":
+			ride.begin(g)
+			return true
 		"then":g.timeline=g.story.field_jump.duplicate(true)
 		"home":
 			g.snd.fx("chain",-21.,.773)
-			if g.read.has("town_cake"):g.timeline.insert(g.timeline.size()-1,game.LEAVING[g.read.town_cake])
-			if g.read.has("town_wait"):g.timeline.insert(g.timeline.size()-1,"远然|那会儿我还在想那只鹅。到底是左脚的鞋，还是右脚的？")
+			if g.read.has("town_cake"):g.timeline.insert(g.timeline.find("!town_cart"),game.LEAVING[g.read.town_cake])
+			if g.read.has("town_wait"):g.timeline.insert(g.timeline.find("!town_cart"),"远然|那会儿我还在想那只鹅。到底是左脚的鞋，还是右脚的？")
 	return false
 
 func tick(g,dt):
+	if ride.road.on_road:return
 	lane.tick(g,dt)
 	if g.ui.game or g.ui.caption!="" or g.focusing:return
 	delay=maxf(.0,delay-dt)

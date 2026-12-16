@@ -579,7 +579,7 @@ func check_lane(s):
 	for pair in [["summer_text","same_bus","at_work"],["lane_line","lane_ladle","lane_knock"]]:
 		var last=s.lines.get(pair[0],[])
 		require(not last.is_empty() and last.back() is Array and last.back().slice(2)==pair.slice(1),"Missing July or winter choice "+pair[0])
-	for item in [["lane_ladle","!lane_give","!eve_fire"],["lane_knock","!lane_wait","!lane_tap","!eve_fire"],["fair_arrive","!fair_day","!fair_hello"],["oldfair","!fair_later","!fair_town"],["lane_supper","!lane_time","!july_day","!north_summer"],["homebus","!husk_board","!husk_window","!husk_roll","!north_september"],["lane_end","!lane_put"]]:
+	for item in [["lane_ladle","!lane_give","!eve_fire"],["lane_knock","!lane_wait","!lane_tap","!eve_fire"],["fair_arrive","!fair_day","!fair_hello"],["oldfair","!fair_later","!fair_town"],["town_leave","!town_home","!town_cart","!town_bubbles","!town_then"],["lane_supper","!lane_time","!july_day","!north_summer"],["homebus","!husk_board","!husk_window","!husk_roll","!north_september"],["lane_end","!lane_put"]]:
 		var steps=s.lines.get(item[0],[])
 		var prev=-1
 		for key in item.slice(1):

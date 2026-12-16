@@ -562,6 +562,16 @@ const FAMILY=[
 			"when":"town_reply","echo":"我记得那朵花的颜色。",
 			"script":"chapters/town_day","qa":"town",
 			"later":"老大夫、豆腐坊和陈小满小时候等妈妈的这间院子连在一起。你怎么叫她会带到毕业。"
+		},
+		{
+			"id":"soap","entry":"longstreet","spot":"longstreet","where":"三轮车",
+			"by":"陈小满","title":"借一阵风",
+			"voice":["我拿下头这个，绿的。","举到车篷外头，自己就能吹起来。"],
+			"find":"逛完街再到车边，跟姑父说往回走。",
+			"hands":["按住 E 或左键，往两边挪，试试风。","F 递一个给小满，X 先到桥那头。"],
+			"when":"town_breeze","echo":"黄黄等在了桥那头。",
+			"script":"play/slipstream","qa":"tailboard",
+			"later":"自己举着，递一只给小满，或只坐车。回到村里看桥，返校后她还会借那两个圈。"
 		}
 	]},
 	{"name":"桥底下","notes":[
