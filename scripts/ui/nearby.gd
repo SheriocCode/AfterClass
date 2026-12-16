@@ -39,6 +39,7 @@ const TITLES={
 	"homebus":"回县城的班车","husk_seeds":"葵花盘","husk_pipe":"黑烟囱","husk_grate":"八宝粥","husk_sheet":"旧报纸","husk_dial":"拨盘电话","husk_heads":"向日葵","husk_step":"门口","husk_crate":"一筐杏","husk_ledge":"桥下的石头",
 	"oldfair":"红提篮","fair_rope":"半截绳","fair_hang":"桥沿儿","fair_sugar":"罐头","fair_buns":"馍馍","fair_red":"黄布条","fair_shoes":"布鞋","fair_cane":"拐棍","fair_kite":"风筝","fair_pole":"扁担","fair_gate":"灯笼","fair_sand":"沙鼎","fair_tree":"树杈","fair_light":"盒盖","fair_millet":"小米","fair_seat":"垫子",
 	"backhill":"爸爸的外套","field_furrow":"土豆秧","field_coals":"灰堆","field_berry":"沙棘","field_shoe":"一只凉鞋","field_corn":"玉米秆","field_bag":"麻袋","field_cycle":"旧自行车","field_dad":"爸爸","field_paper":"纸包","field_cup":"壶盖","field_hamlet":"哪家是我家",
+	"field_gap":"墙上的豁口","field_wind":"风过山坡","field_roofs":"看一眼山下","field_moss":"绿苔","field_glass":"玻璃杯","field_fruit":"爸爸的橘子","field_bough":"老树",
 	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳","town_flags":"旧锦旗",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
 	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
@@ -395,7 +396,7 @@ func room_plan(g):
 			text("旧 桥",6.69,5.063)
 		"backhill":
 			anchor=Vector2(g.field.P.x,g.field.P.z)
-			paper(-11.08,-10.76,23.42,21.678)
+			base_hill(g)
 			for i in 9:stroke(-9.756,4.648+.486*i,-.228,4.655+.497*i,Sage,1.35)
 			for j in 6:stroke(3.636+j*.586,4.563,3.732+j*.581,9.435,Graphite)
 			for j in 20:
@@ -433,6 +434,35 @@ func room_plan(g):
 			if phase in ["lastdesk","lastglass"]:anchor=Vector2(150,0)
 			if phase in ["blackrag","raincheck"]:anchor=Vector2(g.june.Here.x,0)
 			draw_room(g,phase in ["lastdesk","lastglass"])
+func base_hill(g):
+	paper(-42.51,-11.18,55.772,22.41)
+	var points=g.field.land.up.NODES
+	for i in range(1,points.size()):
+		var a=points[i-1]
+		var b=points[i]
+		for sign_ in [-1,1]:
+			stroke(a.x,a.z+sign_*1.51,b.x,b.z+sign_*1.51,Wall,1.84)
+		for k in 4:
+			var m=a.lerp(b,k*.25)
+			var n=a.lerp(b,k*.25+.114)
+			stroke(m.x,m.z,n.x,n.z,Sage,1.47)
+	var poly=[[-32.,1.31],[-32.,-4.],[-41.,-4.],[-41.,7.824],[-32.,7.824],[-32.,4.331]]
+	for i in range(1,poly.size()):stroke(poly[i-1][0],poly[i-1][1],poly[i][0],poly[i][1],Wall,1.926)
+	for q in [[-10.828,-9.989,-10.828,1.362],[-10.828,4.381,-10.828,9.847],[-10.851,9.847,8.722,9.847],[-10.828,-9.989,8.722,-9.989]]:
+		stroke(q[0],q[1],q[2],q[3],Wall,1.78)
+	for j in 3:
+		for k in 33:
+			var x=-31.846+.598*k
+			var a=x*.578+.35*j
+			stroke(x,-3.3-j*1.656+sin(a)*.883,x+.598,-3.3-j*1.656+sin(a+.346)*.883,Color(Sage,.33),1.35)
+	box(-38.,.696,1.45,1.052,Wall,.28)
+	stroke(-39.67,-1.54,-39.09,-3.594,Wall,3.4)
+	stroke(-39.464,-2.091,-38.48,-2.584,Wall,1.88)
+	text("太奶奶" if g.read.has("field_name") or g.read.has("field_glass") else "树  下",-36.073,-2.917)
+	text("两道弯",-23.16,-1.631)
+	text("下 山",-15.821,7.861)
+	text("石头墙",-14.437,-.415)
+
 func longstreet():
 	paper(-15.2,-10.1,30.4,18.27)
 	for x in [-9.38,-2.596,6.726]:

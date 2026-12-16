@@ -37,7 +37,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
@@ -339,6 +339,44 @@ func eat_in_yard(quick):
 	assert(not g.eve.running and not g.yard.land.outdoors and g.phase==("village" if g.ui.home.active else "exhibit"))
 	print("YARD_ROUTE_PASS ",quick," ",g.read.get("yard_hat","no hat"))
 
+func upper_walk():
+	var x=g.field.P.x
+	var nodes=g.field.land.up.NODES
+	await walk(x-9.166,2.771)
+	await interact("field_gap")
+	for i in nodes.size():
+		var pt=nodes[i]
+		await walk(x+pt.x,pt.z)
+		if i==2:await interact("field_wind")
+	assert(absf(g.player.position.y-6.24)<.03)
+	await walk(x-34.006,3.023)
+	await walk(x-34.003,4.618)
+	await interact("field_roofs")
+	await walk(x-35.979,2.424)
+	await interact("field_moss")
+	await walk(x-36.529,1.667)
+	if not second:await interact("field_glass")
+	await walk(x-37.927,2.358)
+	await interact("field_fruit")
+	assert(g.read.field_name==("pocket" if second else "call") and g.read.field_petals==255)
+	assert(g.dad.position.distance_to(g.field.P+g.field.land.up.DAD_UP)<.12)
+	await walk(x-39.894,2.146)
+	await walk(x-39.881,-.624)
+	await interact("field_bough")
+	await walk(x-39.912,2.405)
+	await walk(x-36.515,2.434)
+	if second:
+		await walk(x-36.428,1.889)
+		await interact("field_glass")
+		await walk(x-36.515,2.434)
+	for i in range(nodes.size()-1,-1,-1):
+		var pt=nodes[i]
+		await walk(x+pt.x,pt.z)
+	await walk(x-9.046,2.771)
+	await walk(x-3.243,3.043)
+	assert(absf(g.player.position.y)<.014 and not g.field.land.up.over)
+	print("UPPER_WALK_PASS ",g.read.field_name)
+
 func autumn_field(short):
 	assert(g.phase=="backhill" and g.field.land.running)
 	var x=g.field.P.x
@@ -346,6 +384,7 @@ func autumn_field(short):
 		await walk(x-3.24,3.023)
 		await interact("field_furrow")
 		assert(g.read.field_loam&g.field.game.MARBLE)
+		await upper_walk()
 		await walk(x-1.67,2.235)
 		await walk(x-1.712,-2.23)
 		await walk(x-7.23,-3.107)
@@ -394,6 +433,9 @@ func autumn_field(short):
 	else:assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered)
 	assert(g.supper.window.in_seat==g.ui.home.active and g.read.husk_wave==("shut" if second else "both" if short else "me"))
 	if not short:assert(g.ui.history.any(func(row):return row[1].begins_with("你兜漏了。")))
+	if not short:
+		assert(g.read.field_shared and g.read.has("field_whisper")==(not second))
+		assert(g.ui.history.any(func(row):return row[1].contains("小板凳？"))==(not second))
 	print("FIELD_WALK_PASS short=",short," shared=",g.read.get("field_half","-"))
 
 func cycling(returning):
@@ -476,6 +518,7 @@ func walk(x,z):
 	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight","stand"] else 0.,z)
 	if g.north.running:target.y=g.north.land.height(z,x-g.north.P.x)
 	if g.fair.land.running:target.y=g.fair.land.height(z)
+	if g.field.land.running:target.y=g.field.land.up.height(x-g.field.P.x)
 	var frames=0
 	key(KEY_W)
 	while g.player.position.distance_to(target)>.144:
@@ -779,6 +822,19 @@ func small_game():
 			for i in 147:
 				if not g.ui.game:break
 				await tree.physics_frame
+		assert(not g.ui.game)
+		return
+	if v==g.field.upper.game:
+		if second:tap(KEY_F)
+		else:
+			for j in 8:
+				tap(KEY_E)
+				for k in 12:await tree.physics_frame
+		for i in 306:
+			if v.opened and v.done>.388:break
+			await tree.physics_frame
+		assert(v.opened and v.mask==255)
+		tap(KEY_E)
 		assert(not g.ui.game)
 		return
 	if v==g.field.game:
@@ -1820,8 +1876,8 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
-	# All routes visit the pennants. Long walks also examine the cloth flower.
-	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+int(not extra)+1
+	# All routes visit the pennants. Longer walks examine the cloth flower and walk uphill with Dad.
+	var total=15+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+2*int(not extra)+1
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("空相框"))==second)
 		assert(g.ui.history.any(func(r):return r[1].contains("六个蛋"))==(not second))

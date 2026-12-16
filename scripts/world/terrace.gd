@@ -9,6 +9,7 @@ const DAD=Vector3(-7.599,.0,-6.548)
 const WATER=Vector3(7.54,.0,.219)
 const HEIGHT=1.183
 const Sound=preload("res://scripts/audio/stubble.gd")
+var up=preload("res://scripts/world/upland.gd").new()
 var root
 var parts={}
 var running=false
@@ -49,7 +50,8 @@ func build(g):
 		heap.append(a.transform)
 		stones.append(b)
 	w.solid(P.x-.69,-.123,.0,20.38,.246,20.541)
-	for q in [[-10.753,.0,.513,20.812],[9.337,.0,.387,20.918],[-.771,-9.84,20.774,.524],[-.709,9.914,20.826,.586],
+	up.build(g,self)
+	for q in [[9.337,.0,.387,20.918],[-.771,-9.84,20.774,.524],[-.709,9.914,20.826,.586],
 			[4.467,-3.28,1.174,1.113],[5.223,-4.991,1.48,2.194],[6.049,-6.488,1.311,2.003],
 			[-7.511,-4.627,1.488,1.386],[-7.211,-6.561,1.994,.587],[-8.868,-4.659,1.154,.863],
 			[-7.024,.643,1.569,1.062],[-5.074,.965,.864,.739],[-3.61,1.643,1.235,.912],
@@ -130,6 +132,7 @@ func enter(g):
 	stepping=.0
 	return_time=.0
 	goose_track=false
+	up.reset(g)
 	update_objects(g.read)
 	tick(g,.0)
 
@@ -154,6 +157,7 @@ func leave(g):
 	running=false
 	for source in [rustle,stream,glow]:source.stop()
 	root.hide()
+	g.dad.stride=.0
 	g.dad.hide()
 	g.dad.following=false
 	g.eye.far=keep[0]
@@ -196,6 +200,7 @@ func gander(g,dt,foot):
 
 func tick(g,dt):
 	time+=dt
+	up.tick(g,dt)
 	var foot=g.player.position-P
 	gander(g,dt,foot)
 	light.light_energy=.815+.086*sin(27.932*time)+.13*sin(13.967*time)

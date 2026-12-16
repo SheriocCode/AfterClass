@@ -103,6 +103,7 @@ func point(g):
 		pin.clear()
 		return
 	var destination=pin.at
+	if g.field.land.running and not g.west.active:destination=g.field.land.up.waypoint(g.player.position,pin.at)
 	if g.north.running and pin.tag.begins_with("tile_"):
 		var entry=g.north.land.Blue.ORIGIN
 		var here=g.player.position-entry

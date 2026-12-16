@@ -2,7 +2,7 @@ extends RefCounted
 # A path through stalks, water over small stones and an impatient goose.
 # All clips are generated once, in the project's mono sound bank.
 const RATE=22050
-const SIZES={"gander":.887,"stubble":3.68,"brook":3.27,"fieldfire":2.95,"turnsoil":.499,"lit":.475}
+const SIZES={"gander":.887,"stubble":3.68,"brook":3.27,"fieldfire":2.95,"turnsoil":.499,"lit":.475,"rind":.314}
 
 static func load_field(snd):
 	if snd.bank.has("gander"):return
@@ -55,6 +55,11 @@ static func clip(name,span,rng):
 			"turnsoil":
 				var w=1.-smoothstep(.061,.447,t)
 				v=w*(low*1.714+middle*.467+grain*.725*n)*(.586+.412*absf(sin(t*27.9)))
+			"rind":
+				if rng.randf()<.009:pop=rng.randf_range(.07,.35)
+				pop*=.851
+				var w=sin(PI*t/span)
+				v=w*(.291*low+(.109+pop)*(n-.692*middle)+.343*(middle-low))*(.62+.38*sin(t*128.))
 			"lit":
 				v=(.524*sin(TAU*t*719.)+.318*sin(TAU*t*1702.))*exp(-12.84*t)
 		data.encode_s16(j*2,int(32760.*clampf(v,-1.,1.)*minf(1.,t*249.)*minf(1.,(span-t)*157.)))

@@ -72,6 +72,18 @@ static func make(r):
 	if r.has("field_half"):lines.append("烫的那一口，吹了吹给爸爸了。" if r.field_half=="him" else "包给妹妹的半个土豆，捂在衣裳里。")
 	spread(out,"hill","小时候的路","过会　后山",lines,"glints" if r.has("fair_keep") else "split","桥下有人喊奶奶，好几个人回头。")
 	lines=[]
+	if r.has("field_gap"):lines.append("石头墙空出一截，挨着两棵杨树。")
+	if r.has("field_wind"):lines.append("顺风喊，听得见。顶风喊，白费力。")
+	if r.has("field_glass"):lines.append("一只小玻璃杯。爸爸伸进去两根指头。")
+	if r.has("field_bough"):lines.append("他说小时候耍赖不肯走，原来是他自己。")
+	if r.has("field_petals"):
+		if r.field_petals<255:lines.append("皮还连着。回去我还接着剥。")
+		else:lines.append("橘子皮摊在手绢上，开了朵花。")
+	if r.get("field_name")=="call":lines.append("我刚开口，树那头就答应了一声。")
+	elif r.get("field_name")=="pocket":lines.append("小卖部赊给我九十九块。明儿还。")
+	if r.has("field_whisper"):lines.append("小满也告诉我一个。答应她，不写下来。")
+	spread(out,"ridge","两道弯","树下",lines,"petals","平儿。　哎。" if r.get("field_name")=="call" else "爸爸小时候也走过这两道弯。")
+	lines=[]
 	if r.has("town_vat"):lines.append("豆腐上头，印着秋衣一样的格子。")
 	if r.get("town_music","")!="":lines.append({"two":"最后几滴豆浆，她托着我的手接住了。","sleeve":"袖口有股豆浆味。","clear":"那只碗还在晃，手上倒是一点儿没洒。"}[r.town_music])
 	if r.has("town_cake"):lines.append("月饼上印着"+Shops.MOTIF[r.town_cake]+"，还有"+Shops.MOTIF[Shops.PAIR[r.town_cake]]+"。")

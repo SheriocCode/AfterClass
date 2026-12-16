@@ -130,10 +130,15 @@ func walk():
 	choose(3,3,false)
 	key(KEY_TAB)
 	assert(Trail.family(v.group))
-	choose(Trail.PILES.size()-1,1,true)
+	var last=Trail.PILES.size()-1
+	choose(last,1,true)
+	var in_other=v.note().id
+	assert(in_other==Trail.PILES[last].notes[1].id)
 	press(v.OTHER.get_center())
 	assert(v.group==3 and v.leaf==3)
 	key(KEY_TAB)
+	assert(v.note().id==in_other)
+	choose(Trail.SCHOOL.size()+3,1,true)
 	assert(v.note().id=="glints")
 	key(KEY_TAB)
 	assert(v.note().id=="beads")
@@ -186,7 +191,7 @@ func walk():
 
 func run():
 	photos=DisplayServer.get_name()!="headless"
-	await try_all()
+	if "--turn-page" not in OS.get_cmdline_user_args():await try_all()
 	await walk()
 	await frames(3)
 	print("INVITATIONS_PASS ",count," notes, ",pins," spots")

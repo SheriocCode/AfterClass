@@ -442,6 +442,23 @@ func sheet(id):
 						ring(x-5,y-5,3.,2.)
 					else:line([x-29,y+5,x-15,y-7,x+4,y-14,x+27,y+4,x+14,y+14,x-27,y+6],T)
 			arc(217,69,28,t,t+4.83,L)
+		"petals":
+			var a=TAU/8.
+			for i in 8:
+				var rad=sin(t*1.23-i*.534)
+				var reach=64.+31.*rad
+				var centre=a*i+.18
+				var pts=[]
+				for pt in [[22.,.28],[reach*.63,.328],[reach*.91,.214],[reach,.057],[reach*.928,-.203],[reach*.65,-.318],[21.,-.26]]:
+					pts.append(184.+pt[0]*cos(centre+pt[1])*1.34)
+					pts.append(85.+pt[0]*sin(centre+pt[1])*.592)
+				line(pts,R if i==1 or i==2 else T,2.12)
+			ring(184.,64.,51.,42.,I,2.71)
+			for k in [-2,-1,0,1,2]:
+				var x=184.+k*19.
+				line([181.,31.,x,41.,x+k*3.,68.,x,89.,184.,103.],L,2.31)
+			ring(184.,34.,6.,3.,I)
+			line([183,32,196+lean*14.,16,222+lean*6.,12],R)
 		"split":
 			var gap=18+12*lean
 			for i in [-1,1]:

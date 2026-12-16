@@ -39,6 +39,7 @@ const LINES={
 	"field_sister":["!field_last","远然|够她吃了。","父亲|搁这儿。","远然|他摘下帽子，倒过来，兜住我包的这半个。","远然|结果太阳落下去以前，我自己就给吃了。","父亲|我看见了。","远然|爸爸把帽子给我看。里头又放了半个。"],
 	"backhill":["远然|袖口有两个扣眼。一边一个，偏偏只剩下一粒扣子。","!field_later","!after_field",
 		"远然|汽车一直没颠。","陈小满|你快把脚放下来，悬半天了。","远然|我还以为后轱辘没过沟。","陈小满|过了。都到桥上了。","!field_letter","姑父|我去还车。你俩过了桥，才是回县的车。","陈小满|还有会儿。你家那几棵向日葵，我想再去看看。"]}
+var upper=preload("res://scripts/chapters/upper_path.gd").new()
 var land=Hill.new()
 var game=preload("res://scripts/play/field_play.gd").new()
 var zone=""
@@ -46,6 +47,7 @@ var ttl=0.
 
 func enter(g):
 	land.enter(g)
+	upper.enter()
 	zone=""
 	ttl=4.8
 
@@ -58,8 +60,10 @@ func offer(g,ids):
 		if key=="field_furrow" and g.read.get("field_loam",0)!=4095:ids.append(key)
 		elif key=="field_coals" and not g.read.has("field_hot"):ids.append(key)
 		elif not g.read.has(key):ids.append(key)
+	upper.offer(g,ids)
 
 func recall(g,id):
+	upper.recall(g,id)
 	var r=g.read
 	match id:
 		"field_furrow":
@@ -83,7 +87,8 @@ func recall(g,id):
 
 func event(g,id):
 	match id:
-		"start":g.ui.tip("爸爸在火堆边。水声从右边来。   N   看看附近",5.)
+		"peel","soft","whole","told":return upper.event(g,id)
+		"start":g.ui.tip("爸爸在火堆边。过了两棵杨树，还能往山上走。   N   看看附近",5.)
 		"dig","bake":
 			game.begin(g,id)
 			return true
@@ -96,7 +101,7 @@ func event(g,id):
 				g.timeline.push_front("远然|我拿那颗玻璃球往里一塞。口袋底下还有一个洞。")
 			if g.read.has("field_corn"):g.timeline.push_front("妹妹|恐龙！你尾巴呢？")
 		"letter":
-			var answer=[]
+			var answer=upper.after(g.read)
 			if g.read.has("field_dad"):
 				answer+=["远然|你晓不晓得你妈多大？","陈小满|十七。","远然|跟你一样大？","陈小满|她有张照片梳两根辫子，后头写着十七。我一想她，我就想到那张。"]
 			if g.read.get("field_loam",0)&game.MARBLE:
@@ -108,6 +113,7 @@ func event(g,id):
 
 func tick(g,dt):
 	land.tick(g,dt)
+	upper.tick(g)
 	if g.focusing or g.ui.caption!="" or g.ui.game:return
 	ttl=maxf(.0,ttl-dt)
 	if ttl>.0:return

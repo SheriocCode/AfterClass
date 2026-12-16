@@ -110,6 +110,7 @@ def horizon():
 def wall(p,x,y,z,n,step,turn=0.):
     p.start((x,y,z),turn)
     for j in range(n):
+        if x==-10.773 and 20<=j<=24:continue  # Gap below the hill path.
         d=u(.238,.513)
         for k in range(2):
             oval(p,(j*step+k*.113,d*(.7+k*1.19)-.126,u(-.16,.16)),(step*.721,d*.831,d*1.07),pick(stone),ROAD,rot=(u(-.18,.18),u(-.22,.22),u(-.13,.13)),n=6,h=4,rough=.24,smooth=False)
@@ -159,6 +160,7 @@ def ground():
         poplar(p,x,.0,z,s)
     for j in range(41):
         x,z=(-14.-u(.0,7.91),u(-13.,15.)) if j%2 else (u(-12.69,16.81),u(12.,24.))
+        if x<=-14. and abs(z-2.8)<6.8:z=-7.8 if z<2.8 else 13.2
         oval(p,(x,-1.549,z),(u(2.89,5.31),u(2.1,4.83),u(2.333,4.266)),pick(leaf+hay),ROAD,n=9,h=5,rough=.117)
     p.finish()
 

@@ -447,7 +447,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==fair.game or ui.game==field.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -564,6 +564,7 @@ func guide():
 	ui.tip(current_clue(),6.)
 
 func current_clue():
+	if field.land.running and player.position.x<field.P.x-10.64:return "石头墙那头是土豆地。顺着两道弯下去，车还停在地头。"
 	if north.running and north.land.Blue.inside(player.position):return "从珠帘回院里，顺着巷子往坡上走。" if phase=="apricot" else "珠帘外面是院子，沿原路回木桥。"
 	if phase in ["lastdesk","lastglass"] and not read.has("recent_to"):return spots[phase][2]+"   ·   F 举起相机"
 	if phase=="sendoff" and read.has("coach_case"):return "箱子扣好了。把照片送到二号站台的车门边。"
@@ -650,6 +651,7 @@ func update_target():
 		if (phase=="satchel" and park.band==0) or (phase=="answer" and (park.band==0 or park.can_answer(self))):return
 		var dest=park.START+Vector3.UP*.082 if phase=="answer" else spots[phase][0]
 		if north.running and north.land.Blue.inside(player.position):dest=north.land.Blue.ORIGIN+Vector3(.0,1.442,.336)
+		if field.land.running:dest=field.land.up.waypoint(player.position,dest)
 		var local=eye.to_local(dest)
 		ui.guide=Vector2(local.x,-local.y) if local.z<0 else Vector2(signf(local.x) if local.x!=0 else 1.,0)
 

@@ -584,7 +584,7 @@ const FAMILY=[
 			"later":"自己举着，递一只给小满，或只坐车。回到村里看桥，返校后她还会借那两个圈。"
 		}
 	]},
-	{"name":"桥底下","notes":[
+	{"name":"桥下与坡上","notes":[
 		{
 			"id":"balance","entry":"oldfair","spot":"fair_pole","where":"桥洞里",
 			"by":"奶奶","title":"一根扁担挑两头",
@@ -624,6 +624,16 @@ const FAMILY=[
 			"when":"field_half","echo":"指头尖上还是黑的。",
 			"script":"play/field_play","qa":"hilltop",
 			"later":"给爸爸尝第一口，或给妹妹包起来。后面有人记得那口土豆。"
+		},
+		{
+			"id":"petals","entry":"backhill","spot":"field_fruit","where":"石墙外",
+			"by":"父亲","title":"底下连着",
+			"voice":["先洗洗手，再给你一个。","别管我。你看脚底下，苔滑。"],
+			"find":"沿地头两棵杨树间的小路上山，过两道弯。",
+			"hands":["按住左键往下拖，或 E 剥。左右换一片。","F 让爸爸帮忙。X 先收手，回来接着剥。"],
+			"when":"field_name","echo":"树后头有人答应了一声。",
+			"script":"play/petals","qa":"petals",
+			"later":"皮儿留在橘子底下，开成八瓣花。树的一边是爸爸，另一边可以换种叫法。回到桥上，小满也有一句悄悄话。"
 		}
 	]},
 	{"name":"奶奶的北屋","notes":[
