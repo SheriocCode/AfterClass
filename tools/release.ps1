@@ -203,7 +203,7 @@ if ($Captures -or $ReviewOnly) {
         if ($label -in @('byway','tailboard')) { $opt += '--second' }
         Invoke-GodotCheck "view-$label" $opt @($check.Value) -Source
     }
-    Invoke-GodotCheck 'meter' @('--disable-vsync','--max-fps','90','--quit-after','3400','--script','res://tests/continuity.gd','--','--sound-check') @('CONTINUITY_PASS') -Source
+    Invoke-GodotCheck 'meter' @('--disable-vsync','--max-fps','90','--quit-after','6100','--script','res://tests/continuity.gd','--','--sound-check') @('CONTINUITY_PASS') -Source
     Write-Host "REVIEW_OK $($checks.Count) scenes, full walk, saves and images in .test"
     if ($ReviewOnly) { return }
 }

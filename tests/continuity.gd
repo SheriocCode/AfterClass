@@ -49,6 +49,72 @@ func part(label,seconds=.381,continuity=true):
 	minimum=minf(minimum,rms)
 	sections+=1
 
+func read_to_gap(app):
+	for i in 21:
+		while app.locked:await physics_frame
+		if app.ui.caption=="" or app.ui.game:return
+		assert(app.ui.options.is_empty())
+		key(KEY_E)
+		await frames(1)
+	assert(false,"No more pages expected")
+
+func try_album():
+	var carried=s.deck.duplicate()
+	key(KEY_J)
+	assert(paused and g.ui.home.opened)
+	await part("river_map")
+	key(KEY_8)
+	key(KEY_E)
+	await frames(168)
+	var visit=current_scene
+	s=visit.score
+	assert(visit!=g and visit.origin==g and visit.phase=="longstreet" and visit.saves.prefix==g.saves.prefix+"bei_")
+	assert(s.deck==carried and s.last=="village7" and not s.can_write)
+	var mark=s.deck[s.slot]
+	mark.seek(7.)
+	await frames(8)
+	await part("street")
+	visit.place(visit.beans.TOWN+Vector3(-8.216,0.,-3.736),visit.spots.town_alarm[0])
+	await frames(6)
+	assert(visit.active=="town_alarm")
+	key(KEY_E)
+	await read_to_gap(visit)
+	assert(visit.phase=="beanmorning")
+	await part("alarm")
+	visit.place(visit.beans.P+Vector3(1.819,.0,-1.36),visit.spots.bean_songbook[0]+Vector3.UP*(1.58-visit.beans.land.EYE))
+	visit.eye.position.y=visit.beans.land.EYE
+	await frames(5)
+	assert(visit.active=="bean_songbook")
+	key(KEY_E)
+	await read_to_gap(visit)
+	assert(visit.ui.game==visit.beans.leaves)
+	key(KEY_1)
+	key(KEY_5)
+	key(KEY_ESCAPE)
+	assert(paused and visit.ui.paused)
+	await part("paused_whistle")
+	key(KEY_ESCAPE)
+	key(KEY_E)
+	await part("two_leaves")
+	for i in 365:
+		if not visit.ui.game:break
+		await physics_frame
+	await read_to_gap(visit)
+	assert(not visit.ui.game and visit.read.bean_song.size()==2)
+	key(KEY_J)
+	key(KEY_F)
+	assert(visit.ui.home.letters and visit.ui.home.sketch.current_leaf()=="dawn")
+	key(KEY_X)
+	await part("mothers_answer")
+	assert(s.deck[s.slot]==mark)
+	key(KEY_ESCAPE)
+	key(KEY_BACKSPACE)
+	await frames(176)
+	assert(current_scene==g and g.phase=="girl" and not paused)
+	s=g.score
+	assert(s.deck==carried and s.track==3)
+	await part("back_from_town")
+
 func run():
 	g=App.new()
 	g.preview_save=true
@@ -57,7 +123,7 @@ func run():
 	g.testing=true
 	g.saves.preview(g,"duty")
 	g.ui.side_trip=false
-	g.saves.prefix="user://afterclass06_test_listen_"
+	g.saves.prefix="user://afterclass06_test_listen_%s_%s_"%[OS.get_process_id(),Time.get_ticks_usec()]
 	s=g.score
 	assert(s.allowed and not s.can_write)
 	index=AudioServer.bus_count
@@ -146,6 +212,7 @@ func run():
 	s.score_on=true
 	await frames(62)
 	assert(s.track==3)
+	await try_album()
 	print("CONTINUITY_PASS ",count," phases ",sections," sections ",frames_seen," samples ",minimum," to ",highest)
 	s.stop()
 	AudioServer.remove_bus(index)

@@ -154,7 +154,9 @@ func expose(g):
 	pushing=false
 	frozen=true
 	confirm=0
-	if not g.testing and not g.ui.paused:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	# The exposure can finish one frame after Esc.
+	if g.ui.paused:g.activity_cursor=Input.MOUSE_MODE_VISIBLE
+	elif not g.testing:Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
 func again(g):
 	frozen=false

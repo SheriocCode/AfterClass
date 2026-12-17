@@ -78,6 +78,7 @@ var foot=0.
 var ticks=0.
 var idle=0.
 var testing=false
+var activity_cursor=Input.MOUSE_MODE_CAPTURED
 var preview_save=false
 var read={}
 var late=false
@@ -456,10 +457,21 @@ func _input(ev):
 func pause_game(on):
 	if not on and ui.pass_card.tuner.active:ui.pass_card.tuner.close(self)
 	if on and ui.paused:ui.pass_card.tuner.velocity=0
-	if on and not ui.paused:ui.pass_card.open(self)
+	if on and not ui.paused:
+		# A game may use both modes, e.g. aiming the camera then examining
+		# the picture. Keep the mode it actually chose when interrupted.
+		activity_cursor=Input.mouse_mode
+		ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==loft.tale or ui.game==loft.pear or ui.game==beans.peel or ui.game==beans.leaves or ui.game==creek.hands or ui.game==creek.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==reunion.game or ui.game==porter.hands or ui.game==porter.wool or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	if on or ui.title or testing:
+		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	elif ui.game:
+		Input.mouse_mode=activity_cursor
+	elif report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or not ui.options.is_empty():
+		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
+	else:
+		Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.

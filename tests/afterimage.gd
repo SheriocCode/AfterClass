@@ -59,6 +59,15 @@ func run():
 	if photos:assert(a!=f.feed.get_texture().get_image().get_data())
 	assert(not f.old)
 	tap(KEY_E)
+	if photos:
+		# Interrupt before RenderingServer publishes the new picture.
+		assert(f.pushing and not f.frozen)
+		tap(KEY_ESCAPE)
+		g.activity_cursor=Input.MOUSE_MODE_CAPTURED
+		await RenderingServer.frame_post_draw
+		await wait_frames(2)
+		assert(u.paused and f.frozen and g.activity_cursor==Input.MOUSE_MODE_VISIBLE)
+		tap(KEY_ESCAPE)
 	await wait_frames(33)
 	assert(f.frozen and f.place=="desk")
 	await snap("phone_save")
