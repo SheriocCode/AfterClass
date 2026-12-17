@@ -146,9 +146,6 @@ func recall(g,id):
 		"her_hands":
 			if spare=="bag":g.timeline.push_front("陈小满|我妈那天一口也没喝。半夜我起来找水，杯底下的红手套，叫她补得严严实实的。")
 			elif spare=="nail":g.timeline.push_front("陈小满|我妈那杆秤，到了夏天还长一只红手套呢。")
-		"lastglass":
-			var k=g.timeline.find("!answer_group")
-			if k>=0 and r.has("porter_signed"):g.timeline.insert(k,"远然|后来我也去学校给人送过东西。笔一落到纸上，就去找那本子上的第七排。")
 
 static func valid(r):
 	for key in TARGETS:

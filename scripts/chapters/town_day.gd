@@ -133,10 +133,6 @@ func recall(g,id):
 				g.timeline.push_front("陈小满|慢点，门口有块砖会动。我扶你。" if r.town_steps=="brick" else "远然|她抬起裤腿。回来的时候，两个泥点儿已经是一个颜色了。")
 		"swipe":
 			if r.get("town_breeze")=="pair":g.timeline.insert(1,"陈小满|你妹妹那两个圈儿借我用两天。我妈说一个泡里头再装一个，得拿给她亲眼看看。")
-		"lastglass":
-			if r.has("town_cake"):
-				var i=g.timeline.find("!answer_group")
-				if i>=0:g.timeline.insert(i,game.LATER[r.town_cake])
 
 func event(g,id):
 	match id:

@@ -61,7 +61,7 @@ const LINES={
  "camera":["王杰|拍完了！远然，帮我给空台子也拍一张，校刊要用。","远然|取景框左边，还有个人在等。","!countdown",
  "王杰|你按的哪个？怎么灯还在闪？","远然|坏了。连着按了个延时的。","陈小满|远然，你的相机带还绕我手腕上呢。过来一下。"],
  "goodbye":["陈小满|毕业照发下来，你帮我留一张。七月一考完，我就走了。",
- "远然|去哪儿？","陈小满|去省城。考完跟我妈去趟画室，把落下的东西搬回来。",
+ "远然|去哪儿？",{"after_exams":"陈小满|去省城。考完跟我妈去趟画室，把落下的东西搬回来。"},
  {"still_drawing":"远然|你还画画吗？"},"陈小满|画啊。我妈现在逢人就把我那张分数条拿出来。说美术也算分的。",
  "!photo_reply","!shutter","陈小满|……刚才是不是又拍了一张？",
  "远然|嗯。","陈小满|那张也给我留着。","远然|我们都没问，该寄到哪里。","!june_day",
@@ -360,6 +360,7 @@ func event(g,cmd):
 		"corner","drop","inspect_drawing","taller","pass_back","beside":
 			return autumn.event(g,cmd)
 		"knock_twice":
+			if g.phase=="lastglass" and not g.mist.open and g.mist.sill.paired:return false
 			var location=g.girl.position+Vector3.UP if g.girl.visible else (g.spots.findname[0] if g.phase in ["rank","findname"] else g.player.position+Vector3(1,1,0))
 			g.snd.fx("knock",-11,1.78,location)
 			var anim=g.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)

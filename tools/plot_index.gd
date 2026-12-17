@@ -500,6 +500,8 @@ func ticket_report():
 	outputs.append("")
 	outputs.append("## 借你一格")
 	outputs.append("")
+	outputs.append("[窗户两边](../scripts/chapters/steam_traces.gd)各记一件做过的事。← 翻家里的，→ 翻同桌的。F 敲两下，在车票前一张留印。直接 E 离开照常接上正篇。片尾拿近按 ↑ 或 ↓ 读其余的。没有经历过的地方不补写。")
+	outputs.append("")
 	outputs.append("在最后一张双人桌，摸桌缝前后都能翻[小满的车票](../scripts/chapters/students_ticket.gd)。[铅笔线](../scripts/play/rail_lines.gd)两头归到钉子上，中间九个落脚点的平均高度决定她看见什么。远然站在断口前、中间或后面，影响窗前的一句话和片尾的背面。纸上存 %d 个落脚高度和一处会合位置，能重放 %d 页。按 X 先放回，走到窗边之前还可以再来。"%[Ticket.Road.N,Ticket.Road.LAST+1])
 	outputs.append("")
 	outputs.append("| 笔迹 | 站在 | 小满想起 | 玻璃上的回话 | 翻面 |")

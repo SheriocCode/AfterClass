@@ -107,7 +107,4 @@ func recall(g,id):
 		"sendoff":
 			if first=="rim":g.timeline.insert(1,"陈小满|我妈问过几回，你们家蛋羹上那些小洞到底怎么蒸的。我给她搅了半小时，胳膊都快掉了。")
 			elif first=="middle":g.timeline.insert(1,"陈小满|昨天我给我妈蒸了碗鸡蛋，偷吃了中间那一勺。她看见了，就说我最近胃口好。")
-		"lastglass":
-			var k=g.timeline.find("!answer_group")
-			if k>=0 and first=="sister":g.timeline.insert(k,"远然|妹妹还拿那只缺口的小勺。这回先给我舀了一勺。她说哥，我一直知道你也爱吃中间的。")
 	if id in ["tile_bowl","tile_jar","tile_clock"]:come_in(g)

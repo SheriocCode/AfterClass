@@ -76,10 +76,6 @@ func recall(g,id):
 			if r.has("husk_wave"):
 				var lines={"both":"陈小满|等会儿我自己能推得动。你就在那儿。两只手都给我空着啊。","me":"陈小满|哎，刚才抱箱子的时候还没看见。你一着急，手就攥紧了。","shut":"陈小满|要是看不清，你还擦个圆的。我在这边也擦一个。"}
 				g.timeline.insert(g.timeline.find("!coach_roll"),lines[r.husk_wave])
-		"lastglass":
-			var at=g.timeline.find("!answer_group")
-			if at>=0 and r.has("husk_to"):
-				g.timeline.insert(at,"远然|她搬家那天两盆花没请我抬。照片里，黄桃罐头坐在她妈自行车的大梁上。" if r.husk_to=="her" else "远然|奶奶把相框擦得透亮。看得见玻璃底下叠了三张纸，打头的是我爸那只笊篱。")
 
 func focus(g,at,look,fov):
 	pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible,g.north.land.dog.visible]

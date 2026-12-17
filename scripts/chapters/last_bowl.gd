@@ -113,6 +113,3 @@ func recall(g,id):
 			if tin.has("me"):g.timeline+=[LINE_VARIANTS.swap[0]%Sugar.NAMES[tin.me],"陈小满|上面写着初四见。我看见那张纸的时候都初五了。"]
 		"south_bench":
 			if tin.has("aunt"):g.timeline+=[LINE_VARIANTS.save[0]%Sugar.NAMES[tin.aunt],"陈小满|拿回来，糖纸摊平了，贴信封里。"]
-		"lastglass":
-			var k=g.timeline.find("!answer_group")
-			if k>=0 and lunch=="note":g.timeline.insert(k,"远然|后来有一回我姑真回来了。吃完饭，拿着那个铝饭盒，站在灶间问，你俩谁写的那个也。")

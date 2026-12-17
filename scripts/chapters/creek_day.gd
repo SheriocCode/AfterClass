@@ -153,10 +153,6 @@ func recall(g,id):
 				g.timeline+=["陈小满|特长。我替你填？","远然|写放鱼吧。","陈小满|我知道。","远然|她在两个字当间挤了个小小的「学」，变成了放学鱼。","陈小满|那条鱼也得上学。"]
 			if r.get("creek_touch")=="sleeve":
 				g.timeline+=["陈小满|特长，捞鱼。","远然|你还记得。","陈小满|你自己讲的。怎么把它请出来的？","远然|我把袖子一甩，掉下去一串水珠。","陈小满|那我加一句，擅长空手洗衣服。"]
-		"lastglass":
-			if r.get("creek_leaf")=="keep":
-				var at=g.timeline.find("!answer_group")
-				if at>=0:g.timeline.insert(at,"远然|她给我画过一本小人书。最末一页，那人把龙袍一脱，洗了两下，晾在我家巷子里。")
 
 func focus(g,from,at,fov):
 	pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible]

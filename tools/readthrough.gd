@@ -116,6 +116,7 @@ func unpack_log(file,name):
 	else:
 		require(meta.get("family",false)==false and meta.get("title")==Ending.ending(meta.heard,meta.truth),"wrong title in "+file)
 		require(meta.flags.get("loft_exit") in ["alone","pair"],"Missing stairway choice "+file)
+		require(meta.flags.get("sill_pair",[]).size()==(0 if name=="second-back" else 2),"Glass pairing lost "+file)
 		var alone=meta.flags.get("loft_exit")=="alone"
 		require(meta.flags.get("loft_page")==([0.,1.,0.] if alone else [1.,0.,1.]),"Lost the three pictures "+file)
 		require(meta.flags.has("loft_ate")==alone,"Unexpected pear "+file)

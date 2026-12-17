@@ -143,13 +143,6 @@ func recall(g,id):
 		"sendoff":
 			if r.get("loft_exit")=="pair":g.timeline.insert(g.timeline.find("!coach_roll"),"陈小满|停，你把手往我这头挪一点儿。嗯。这样看得见。")
 			elif r.get("loft_exit")=="alone":g.timeline.insert(g.timeline.find("!coach_roll"),"陈小满|还记得你从三楼冲我招手吗？这回我站远点儿了。")
-		"lastglass":
-			var cut=g.timeline.find("!answer_group")
-			if cut<0:return
-			if r.has("loft_page") and r.get("creek_leaf")!="keep":
-				g.timeline.insert(cut,"远然|我把手指贴在玻璃上。那本小人书里，他在二楼半等到一盏灯亮。" if r.loft_page[1] else "远然|我翻了翻那本小人书。最中间的两个馒头，鼻尖碰着鼻尖，谁也不肯让路。")
-			if r.get("loft_exit")=="pair":g.timeline.insert(cut,"远然|一块砖，从三楼到一楼，抬了二十多分钟。")
-			elif r.get("loft_exit")=="alone":g.timeline.insert(cut,"远然|她在下面仰着脸，嘴一动，一团白气。第三回我才听清。再不下来，梨又冻上了。")
 
 func focus(g,cam,at,fov):
 	pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible]

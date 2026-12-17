@@ -104,9 +104,3 @@ func recall(g,id):
 		"mailbox":
 			if post:g.timeline.insert(1,"远然|我又在背面抄了一遍家里的门牌。四个点，妹妹描了一遍。")
 			elif tied:g.timeline.insert(1,"远然|我在信封背面画了道栏杆。蓝线底下加两个结，她应该看得懂。")
-		"lastglass":
-			var cut=g.timeline.find("!answer_group")
-			if cut<0:return
-			if post:g.timeline.insert(cut,"远然|妹妹暑假回家要了个抽屉，专放小满寄来的信。我的那几封她说算了，给我本书夹夹吧。")
-			elif tied:g.timeline.insert(cut,"远然|村里刷了一回桥。我以为线早没了。上回一摸，油漆底下还硌着个结。")
-			elif r.has("patch_note"):g.timeline.insert(cut,"远然|手绢还在老摄像机底下垫着。那天顾着往坡上走，两根线谁都没系。")

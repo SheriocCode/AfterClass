@@ -38,7 +38,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -1783,6 +1783,19 @@ func interact(id):
 			button.position=g.get_viewport().get_visible_rect().size*.5
 			if g.mist.late_visit:
 				assert(first_marks==hash(g.mist.marks.get_data()))
+				if id=="lastglass":
+					var sill=g.mist.sill
+					assert(sill.open and sill.rows.size()==2)
+					# One reader walks past. Everyone else opens each memory,
+					# then taps the pair they have actually left on the pane.
+					if "--reverse-tape" not in OS.get_cmdline_user_args() or not second:
+						for side in 2:
+							for j in sill.rows[side].size():
+								tap(KEY_LEFT if side==0 else KEY_RIGHT)
+							assert(sill.chosen(side)==sill.rows[side][-1])
+						tap(KEY_F)
+						assert(g.read.has("sill_pair"))
+					assert(hash(g.mist.marks.get_data())==first_marks)
 			else:
 				var original=hash(g.mist.marks.get_data())
 				g._input(button)
@@ -2246,7 +2259,12 @@ func run(game):
 	await interact("camera")
 	await walk(102.09,3.39)
 	await walk(102.09,.71)
+	var photo_at=g.ui.history.size()
 	await interact("goodbye")
+	var voices=g.ui.history.slice(photo_at).map(func(row):return row[1])
+	for line in ["上次你说寝室的座儿满了。王杰说，其实一共就俩人。","那条鱼，你后来还演过吗？","去哪儿？"]:
+		var answer_index=voices.find(line)
+		if answer_index>=0:assert(voices[answer_index+1] in ["他光数了下铺，上铺还有俩。","就一场。下雨那天。","去省城。考完跟我妈去趟画室，把落下的东西搬回来。"])
 	assert(g.june.running and g.phase=="blackrag")
 	await walk(2100.676,-3.331)
 	await walk(2100.08,-3.531)
@@ -2312,6 +2330,7 @@ func run(game):
 	await walk(146.47,1.79)
 	await interact("lastglass")
 	await return_to_market()
+	assert(g.ui.stack.pages.any(func(p):return p.key=="sill"))
 	assert(g.ui.stack.pages.any(func(p):return p.key=="leaves")==(stamp>=0))
 	if stamp>=0:assert(g.ui.history.any(func(a):return a[1]==g.folio.later(g.read)[0].get_slice("|",1)))
 	var held="--reverse-tape" in OS.get_cmdline_user_args()

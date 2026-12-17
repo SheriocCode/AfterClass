@@ -20,6 +20,7 @@ const PAIR={
 	"后座":["气打得太足了。","过了两天，爸给放掉一点。"]}
 const AlbumPrint=preload("res://scripts/ui/album_print.gd")
 var still
+var panes=preload("res://scripts/ui/sill_print.gd").new()
 var pages=[]
 var slide=0.
 var spin=0.
@@ -161,6 +162,7 @@ func collect(g,reset=true):
 		county.inked.fill(true)
 		var note=ink.on_back(county) if not ink.marks.is_empty() else ["县中站。她在我的线边上描了一趟。","我上了车，才想起来该往后窗看。"]
 		add("county","同学录的最后一页","2000 — 2006",note)
+	if panes.load_print(g):add("sill","敲两下，等一等" if panes.pinned else "起雾的玻璃","2006.06",panes.reverse())
 	add("ticket","夹在桌缝里的车票","伍角",["她画的坡就这么一点儿长。","推着车走，得走二十分钟。"])
 	if reset:
 		front=true
@@ -213,10 +215,13 @@ func command(u,i):
 	if i==8:return Rect2(at+Vector2(-652.,-374.),Vector2(331.,58.))
 	return Rect2(at+Vector2(left[i],300.),Vector2([158.,158.,158.,89.][i],62.))
 
+func mist_open():return close_up and front and not pages.is_empty() and pages[focus].key=="sill"
+
 func leaf_open():return close_up and front and not pages.is_empty() and pages[focus].key=="leaves"
 
 func toggle(g):
 	if pages.is_empty():return
+	panes.restore()
 	close_up=not close_up
 	runner.reset()
 	frame_age=.0
@@ -228,6 +233,7 @@ func behind(g):
 	frame_age=.0
 	spin=1.
 	slide=0.
+	panes.restore()
 	g.snd.fx("paper",-13,1.19 if front else .935)
 
 func turn(g,by):
@@ -236,6 +242,7 @@ func turn(g,by):
 	prev=by
 	slide=1.
 	frame_age=.0
+	panes.restore()
 	focus=posmod(focus+by,pages.size())
 	runner.reset()
 	g.snd.fx("paper",-12,1.14 if by>0 else .84)
@@ -252,6 +259,9 @@ func event(g,e,k,click):
 			if command(u,i).has_point(e.position):
 				if i<4:return KEYS[i]
 				k=[KEY_LEFT,KEY_RIGHT,KEY_F,KEY_P,KEY_BACKSPACE][i-4]
+		if k==0 and mist_open():
+			var at=panes.click(card_pose(u).affine_inverse()*e.position)
+			if at>=0:k=KEY_UP if at==0 else KEY_DOWN
 		if k==0 and Rect2(-SIZE*.5,SIZE).has_point(card_pose(u).affine_inverse()*e.position):k=KEY_F
 	if k==KEY_Z or (close_up and k==KEY_ESCAPE):
 		toggle(g)
@@ -261,6 +271,9 @@ func event(g,e,k,click):
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:k=KEY_LEFT
 		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:k=KEY_RIGHT
 		if e.button_index==MOUSE_BUTTON_RIGHT:k=KEY_F
+	if mist_open() and k in [KEY_SPACE,KEY_UP,KEY_DOWN]:
+		panes.turn(g,k)
+		return -1
 	if leaf_open() and k in [KEY_SPACE,KEY_UP,KEY_DOWN]:
 		runner.adjust(k)
 		return -1
@@ -382,6 +395,7 @@ func front_side(u,page):
 		d.print_ink(u,"满",Vector2(232,161),28,Blue,d.hand)
 		d.rule(u,Vector2(216,75),Vector2(215,162),Color(Blue,.235),1.27)
 	elif page.key=="county":foldout(u)
+	elif page.key=="sill":panes.draw(u)
 	elif page.key=="quote":
 		u.replay.ticket(u,page.texture,597.)
 	elif page.key in ["rail","ticket"]:draw_art(u,page)
@@ -538,6 +552,7 @@ func commands(u):
 	var gold=Color("ffdfa7",intensity)
 	if notice>0.:d.print_ink(u,hint,m+Vector2(-580,67) if close_up else m+Vector2(356,-341),23,d.CHALK,d.hand,1,2,334 if close_up else 605)
 	if intensity<=.0:return
+	if mist_open():d.print_ink(u,"↑   家那边        ↓   同桌        空格   回到原来那一张",m+Vector2(0,-398),23,milk,d.hand,1,2)
 	if leaf_open():d.print_ink(u,("空格  停一停" if runner.playing else "空格  接着翻")+"       ↑ ↓  一张张看",m+Vector2(0,-398),23,milk,d.hand,1,2)
 	if not close_up:
 		if u.can_return:

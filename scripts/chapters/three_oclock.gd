@@ -109,10 +109,6 @@ func recall(g,id):
 			elif r.get("town_delivery")=="wait":g.timeline.push_front("远然|四个轱辘的馒头车，我们一笔一笔画到这一站。")
 		"mailbox":
 			if r.has("town_hop"):g.timeline.push_front("远然|信末又加了一行。放假了回来跳一回，我家还给你空着半间。")
-		"lastglass":
-			if r.has("town_delivery"):
-				var cut=g.timeline.find("!answer_group")
-				if cut>=0:g.timeline.insert(cut,"远然|从门口跑到二楼，我手还圈着一个馒头那么大。" if r.town_delivery=="ahead" else "远然|车库前头有人吆喝。我在二楼看了好一会儿。是个卖凉粉的。")
 
 func event(g,id):
 	match id:

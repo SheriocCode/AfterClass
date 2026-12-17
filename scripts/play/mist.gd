@@ -11,6 +11,7 @@ var saved_pitch:float
 var open=false
 var game
 var late_visit=false
+var sill=preload("res://scripts/play/breath.gd").new()
 
 func prep(g):
 	game=g
@@ -82,9 +83,11 @@ func enter(revisit):
 	game.eye.fov=57
 	game.ui.drawing=true
 	game.ui.revisit=revisit
+	if revisit and game.phase=="lastglass":sill.begin(game)
 	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 
 func leave():
+	sill.close(game)
 	open=false
 	held=false
 	game.player.position=origin
@@ -97,6 +100,7 @@ func leave():
 	game.advance()
 
 func event(ev,key):
+	if sill.open and sill.input(game,ev,key):return
 	if key in [KEY_E,KEY_ENTER,KEY_SPACE]:
 		leave()
 		return

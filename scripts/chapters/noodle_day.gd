@@ -129,7 +129,3 @@ func recall(g,id):
 			if seen=="run":g.timeline.append("陈小满|你过来，我把线头打个结。就这么弯着腰，别直起来。")
 		"sendoff":
 			if seen=="hold":g.timeline.insert(1,"陈小满|我那镯子，到现在你也没给我补上。")
-		"lastglass":
-			var k=g.timeline.find("!answer_group")
-			if k>=0 and share=="two":g.timeline.insert(k,"远然|我伸手去收柜子顶上的面板。没人喊三，我还在底下托了好一会儿。")
-			elif k>=0 and share=="kid":g.timeline.insert(k,"远然|我妹来电话问，要长的还是短的。她说短的得自己切，压面机早就搬走了。")

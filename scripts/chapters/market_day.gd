@@ -320,7 +320,7 @@ func recall(g,id):
 				"carry":"陈小满|那一摞饭票我钉成一本了。你那几句吆喝，等我回来看还听不听得见。",
 				"post":"陈小满|照完了放进老地方，左边那个兜。咱俩一人一张。",
 				"nap":"陈小满|中午有一刻钟我谁也没喊，就在里屋坐着看她睡。"}[how]
-			g.timeline.insert(1,end)
+			g.timeline.insert(g.scenario.anchor(g.timeline,"after_exams")+1,end)
 		"blackrag":g.timeline=LINES.hold_chalk+g.timeline
 		"june_window":
 			var pos=g.scenario.anchor(g.timeline,"plan")

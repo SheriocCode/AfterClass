@@ -75,13 +75,6 @@ func recall(g,id):
 			if r.has("town_wait"):g.timeline.push_front("远然|记起来了，就是这双。脚后跟画了个小鸭子。")
 		"field_cup":
 			if r.has("field_sour"):g.timeline.insert(1,"远然|爸爸，你也吃一颗。吃完再喝，水都是甜的。")
-		"lastglass":
-			var i=g.timeline.find("!answer_group")
-			if i<0:return
-			if r.get("field_half")=="him":g.timeline.insert(i,"远然|来以前爸爸给我剥了个土豆。眼多的那一面，他还是自己咬走。")
-			if r.get("field_half")=="her":g.timeline.insert(i,"远然|我妹问我记不记得，回回带土豆给她，回回都只有半个。")
-			if r.has("field_dad"):g.timeline.insert(i,"远然|这一次我问了。爸，咱俩在山上烤山药蛋那年，你多大？他说，你现在多大？")
-			if r.get("field_loam",0)&game.MARBLE:g.timeline.insert(i,"远然|窗台上，玻璃球从这头慢慢滚到那头。还是爷爷教我的法子，这窗台是斜的。")
 
 func event(g,id):
 	match id:

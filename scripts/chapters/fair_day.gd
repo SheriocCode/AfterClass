@@ -82,11 +82,6 @@ func recall(g,id):
 			if r.get("fair_keep")=="sis":g.timeline=["妹妹|哥，把手给我。","远然|她把两只手扣在我手背上。","妹妹|好了，上车再看。","陈小满|怎么什么也没有？","远然|你得等树从车窗外头过去。"]+g.timeline
 		"sendoff":
 			if r.get("fair_keep")=="nap":g.timeline.push_front("远然|小满说，车开起来，她就能像小时候那样睡一下午。")
-		"lastglass":
-			var pos=g.timeline.find("!answer_group")
-			if pos<0:return
-			if r.has("fair_spots"):g.timeline.insert(pos,"远然|教室里一桌子的小圆点儿。我朝上摊开手，等风把它们吹到我手里。")
-			if r.has("fair_load"):g.timeline.insert(pos,"远然|后来我问过柱叔。那两根手指，是要我帮他把袖子往上卷两道。")
 
 func event(g,id):
 	match id:

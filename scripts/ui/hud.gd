@@ -25,6 +25,7 @@ var title = true
 var paused = false
 var pass_card=preload("res://scripts/ui/gate_pass.gd").new()
 var drawing=false
+var steam
 var hands=false
 var touch_time=0.
 var touch_line=""
@@ -156,6 +157,7 @@ func _process(dt):
 	elif log_open:replay.step(dt)
 	elif paused:pass_card.advance(dt)
 	if not paused and not album:
+		if steam:steam.step(self,dt)
 		if not log_open and not journal.opened:reply.advance(dt)
 		if final and not journal.opened:stack.step(dt)
 		if bike_talk<=0. or riding or action!="":hint_time-=dt
@@ -251,6 +253,9 @@ func _draw():
 		say("左键  画画     右键  撤一笔     空格  让小满起稿     E  递给她",Vector2(x,h-52),22,white)
 		return
 	if drawing:
+		if steam:
+			steam.draw(self)
+			return
 		draw_texture_rect(grad,Rect2(0,h-146,size.x,146),false)
 		say("左键  画几笔        右键  擦去        E  "+("离开窗边" if revisit else "收回手"),Vector2(x,h-54),23,white)
 		return

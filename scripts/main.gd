@@ -465,6 +465,7 @@ func pause_game(on):
 		ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
+	if on and mist.open:mist.held=false
 	if on or ui.title or testing:
 		Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 	elif ui.game:

@@ -86,6 +86,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/byway.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}
+	if not preload("res://scripts/chapters/steam_traces.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/slipstream.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pennants.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/three_oclock.gd").valid(data.read):return {}
@@ -165,12 +166,15 @@ func save(g):
 
 # Optional scenes may finish between two full story checkpoints.
 const MARGINS=["bean_","loft_","creek_","fair_","feast_","field_","grove_","husk_","lane_","mill_","noon_","north_","paper_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
-func remember_walk(g):
+func remember_walk(g,window=false):
 	# Update only the margin notes of this run's last committed page. Never
 	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
 	if g.ui.side_trip or last_page=="" or not PAGES.has(last_page):return
 	var data=read_page(last_page)
 	if data.is_empty():return
+	if window and g.phase=="lastglass" and g.read.has("sill_pair"):
+		data.marks=g.mist.marks.get_data()
+		data.read["sill_pair"]=g.read.sill_pair
 	if g.read.has("frequency"):data.read.frequency=g.read.frequency
 	else:data.read.erase("frequency")
 	if g.read.has("underline"):data.read.underline=g.read.underline
