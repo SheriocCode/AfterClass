@@ -788,6 +788,48 @@ const FAMILY=[
 			"script":"play/night_table","qa":"third_pot",
 			"later":"把五毛钱悄悄塞给妹妹，或给爷爷一份压岁钱。再出门、挤在炕上睡觉，或夏天去隔壁串门都能碰到后话。"
 		}
+	]},
+	{"name":"躲鹅那条巷","notes":[
+		{
+			"id":"ducklings","entry":"longstreet","spot":"town_sandal","where":"诊所的长凳",
+			"by":"远然","title":"三双小脚",
+			"voice":["有一年我奶奶抱着我四处借钱。","我就记得有只鹅。"],
+			"find":"诊所进里屋。左手边长凳下有只小绿鞋。",
+			"hands":["找床单后的小路，或把菜叶扔进槽里。","停一停也行。过了这儿就是小溪。"],
+			"when":"creek_way","echo":"床单上有个新补丁。",
+			"script":"world/water_lane","qa":"creek",
+			"later":"四种走法都到水边。回到诊所，小满会留意右脚、手心或肩膀。后山找鞋的时候能对上另一半。"
+		},
+		{
+			"id":"palms","entry":"waterlane","spot":"creek_fish","where":"两块青石中间",
+			"by":"远然","title":"特长一栏",
+			"voice":["我记着手心儿里头痒了一下。","那会儿我打算长大当个渔民。"],
+			"find":"在溪边往左走。蹲下来，别惊动那几条鱼。",
+			"hands":["空格或鼠标按住等它来。松开手，或再等等。","F 搁稳双手。X 上岸，还能再来。"],
+			"when":"creek_touch","echo":"她在两字当中挤了个「学」。",
+			"script":"play/cupped","qa":"creek",
+			"later":"它从手指缝里溜走，或是一头钻进了袖筒。头一次相遇，会变成同学录里小满替你填的那一栏。"
+		},
+		{
+			"id":"willow","entry":"waterlane","spot":"creek_leafboat","where":"上游的石头",
+			"by":"远然","title":"给柳叶借条路",
+			"voice":["过了大河浦，水往哪儿走？","我正好也想知道。"],
+			"find":"看见溪水往右，找三条细长的石头。",
+			"hands":["空格放叶子，按 1、2、3 或点石头转动。","卡住就地解。F 搭手，X 随时离开。"],
+			"when":"creek_leaf","echo":"她在桥上飞跑。",
+			"script":"play/willow_leaf","qa":"creek",
+			"later":"拨到芦苇根下，放它去下游，或捞出来夹在小人书里。回村站到桥边，小满会陪你追赶一片叶子，或补上那几页故事。"
+		},
+		{
+			"id":"whitepaw","entry":"waterlane","spot":"creek_white","where":"过溪的树下",
+			"by":"远然","title":"一只耳朵立着",
+			"voice":["喊它，还是让我跟它一块儿趴一会儿。","我主意还没拿定，脚先麻了。"],
+			"find":"踩着青石过水。沿着右边树荫，听铃铛声。",
+			"hands":["走到跟前，E 蹲下。两种想法自己选。","赶车之前，门牌底下喊声奶奶。"],
+			"when":"creek_dog","echo":"第二天还剩两小排。",
+			"script":"chapters/creek_day","qa":"creek",
+			"later":"可以问奶奶借钱那晚，或白白走的那一天。再喊一次，另一件也能问。先问的会被小满记到车上。"
+		}
 	]}
 ]
 

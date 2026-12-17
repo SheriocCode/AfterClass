@@ -46,6 +46,7 @@ const TITLES={
 	"field_gap":"墙上的豁口","field_wind":"风过山坡","field_roofs":"看一眼山下","field_moss":"绿苔","field_glass":"玻璃杯","field_fruit":"爸爸的橘子","field_bough":"老树",
 	"south_shutter":"蓝卷帘门","south_times":"出锅时辰","south_stamp":"粮袋上的戳","south_wall":"门洞里半张纸","south_buns":"笼屉","south_rabbit":"面兔子","south_flour":"白面袋","south_bench":"后门的木凳",
 	"south_tree":"老槐树","south_chalk":"粉笔房子","south_basket":"楼上放下来的篮子","south_basin":"水泥池","south_bike":"旧后架","south_pocket":"窗沿上的粉笔",
+	"town_sandal":"长凳下的凉鞋","creek_gran":"门牌下喊奶奶","waterlane":"回诊所","creek_brick":"一块方砖","creek_feed":"一把菜叶","creek_blue":"蓝床单","creek_earth":"土坷垃房","creek_fish":"青石缝","creek_leafboat":"三块石头","creek_pump":"压水井","creek_linen":"洗衣盆","creek_white":"树下的白狗","creek_bell":"铃铛","creek_trees":"树梢","creek_hill":"上山的台阶",
 	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳","town_flags":"旧锦旗",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
 	"pass_backwards":"隔壁那张成绩条","dub":"琴键","dub_gate":"音像店的门","proof":"等着发下来的卷子","bags":"楼梯口的桌子",
@@ -423,6 +424,9 @@ func room_plan(g):
 			text("玉 米",4.873,3.628)
 			text("溪 水",10.727,-4.275)
 			text("回 家",1.248,-9.941)
+		"waterlane":
+			anchor=Vector2(g.creek.P.x,.0)
+			stream_lane(g)
 		"longstreet":
 			anchor=Vector2(g.town.P.x,g.town.P.z)
 			longstreet()
@@ -496,6 +500,53 @@ func base_hill(g):
 	text("下 山",-15.821,7.861)
 	text("石头墙",-14.437,-.415)
 
+func stream_lane(g):
+	paper(-20.787,-12.72,41.426,25.771)
+	for s in [-1.,1.]:
+		for i in 23:
+			var x=-10.57+i*.934
+			var h=-4.735+s*1.681
+			stroke(x,h+.133*sin(x),x+.934,h+.133*sin(x+.934),Sage,1.594)
+			if i%3==0:
+				stroke(x,h-.53*s,x+.472,h-.509*s,Color(Sage,.473),1.177)
+		for j in 4:
+			var x=3.775+1.425*j
+			stroke(s*x,.89,s*(x+.412),1.529,Graphite)
+			stroke(s*x,.89,s*(x-.324),1.195,Graphite)
+		stroke(-9.741*s,-10.54,-9.792*s,-7.205)
+	for i in 6:box(.941+.185*sin(i*1.873),-3.236-.611*i,.851,.532,Sage,.403)
+	for i in 4:stroke(-.797,-10.486-.387*i,1.413,-10.548-.38*i,Wall)
+	for pair in [[-8.71,-7.086],[-3.97,-9.097],[-1.424,-7.849],[2.95,-10.781],[5.292,-9.784],[8.57,-7.65],[-6.61,-1.63],[4.,-.52],[7.73,-1.92]]:
+		var x=pair[0]
+		var y=pair[1]
+		stroke(x,y-1.34,x,y,Graphite)
+		for j in 2:
+			stroke(x-.34-j*.1,y-.347-j*.449,x,y-1.102-j*.459,Wall)
+			stroke(x,y-1.102-j*.459,x+.31+j*.11,y-.347-j*.449,Wall)
+	# The gap west of the laundry is just as walkable as the main alley.
+	box(-5.626,4.015,4.918,6.939,Wall,.134)
+	box(-5.307,9.6,5.733,4.257,Wall,.143)
+	box(5.589,4.321,5.798,7.518,Wall,.184)
+	box(5.641,9.952,6.146,3.65,Wall,.145)
+	for j in 4:
+		box(-1.209,2.92+j*1.021,.214,.915,Sage,.77)
+		stroke(-1.37,2.67+j*1.021,-1.368,2.953+j*1.021,Sage)
+	stroke(-2.354,11.746,-.375,11.746)
+	stroke(1.37,11.746,2.619,11.746)
+	if g.read.has("creek_way"):
+		var x=-2.118 if g.read.creek_way=="cloth" else .413
+		for i in 7:stroke(x,1.114+i*.91,x+.058,1.553+i*.91,Color(Gold,.64),1.807)
+	for j in range(3):
+		var x=5.521-1.112*j
+		var d=g.read.get("creek_slats",[0,0,0])[j]*.327
+		stroke(x-.336,-4.725+d,x+.336,-4.725-d,Gold,1.537)
+	for spec in [["洗 衣 盆",-13.877,-8.011,-7.949,-7.317],["往 山 上",-6.587,-11.464,-1.263,-11.387],["白 白 ？",13.669,-9.297,6.387,-8.884],["放 柳 叶",14.235,-5.011,6.217,-4.098],["捞 鱼",-12.769,-4.319,-4.057,-4.161],["床单背后",-13.681,4.383,-2.158,4.204],["料 槽",12.746,4.336,2.446,4.568],["回到长凳边",13.877,11.526,1.652,11.644]]:
+		var sign_x=signf(spec[1]-spec[3])
+		text(spec[0],spec[1],spec[2])
+		stroke(spec[1]-sign_x*3.322,spec[2],spec[3],spec[4],Fog,1.045)
+	text("老 屋",5.496,2.898)
+	text("过 水 石",.09,-1.286)
+
 func longstreet():
 	paper(-25.2,-10.51,50.4,33.19)
 	for x in [-9.38,-2.596,6.726]:
@@ -539,7 +590,7 @@ func longstreet():
 		stroke(x,16.769,x+.343,16.119,Sage)
 	# Captions in the margin leave space between nearby pins.
 	for d in [["豆腐坊",-19.415,-6.284,-13.385,-5.449],["月饼铺",-10.419,-9.304,-3.015,-7.209],
-			["老大夫",18.754,-5.53,11.716,-5.177],["三轮在这头",21.377,3.656,13.214,3.282],
+			["凳子底下",12.89,-9.277,4.689,-5.601],["老大夫",18.754,-5.53,11.716,-5.177],["三轮在这头",21.377,3.656,13.214,3.282],
 			["门洞",-14.582,8.336,-.061,8.558],["馍房",15.924,12.929,10.155,13.019],
 			["跳房子",-14.892,19.451,-6.211,19.297],["送到窗口",16.372,20.823,7.455,20.307]]:
 		var sign_x=signf(d[1]-d[3])

@@ -23,7 +23,8 @@ const CLUE={"oldfair":"供桌上有个红提篮。提起来，又回到桥头。
 
 static func valid(r,id):
 	if not r.get("husk_checked",false) is bool:return false
-	if r.has("husk_again") and (r.husk_again!=id or id not in Parcel.PLACES):return false
+	var home="longstreet" if id=="waterlane" else id
+	if r.has("husk_again") and (r.husk_again!=home or home not in Parcel.PLACES):return false
 	var got=r.get("husk_stories",[])
 	if not got is Array or got.size()>3:return false
 	for where in got:
@@ -37,6 +38,8 @@ static func glance(r,i):
 			if not r.has("fair_load"):return "扁担一头沉，搁肩上直打转。"
 			return "那块红布，边儿上少了个角。"
 		1:
+			if r.has("creek_slats") and not r.has("creek_leaf"):return "那片柳叶还绊在石头中间。"
+			if r.has("town_wait") and not r.has("town_sandal"):return "长凳底下，谁丢了只鞋？"
 			if r.has("town_stone"):return "她还记得你跳到哪儿了。"
 			if r.get("town_baskets",[]).size()==1:return "还有一扇窗在等。"
 			if not r.has("town_delivery"):return "对街馍房后面还有个院子。"

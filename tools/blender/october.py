@@ -12,7 +12,7 @@ from seeds import blade,oval
 from hillside import quilt
 from north_window import thermos
 from lanes import road_bike,tricycle
-from town_strip import sack,bench,bowl
+from town_strip import sack,bench,bowl,sandal
 rng=Random(19941009)
 u=rng.uniform
 pick=rng.choice
@@ -373,14 +373,7 @@ def water():
         oval(p,(x,-.113,z),(.419,.2,.331),pick(stone),ROAD,n=8,h=4,rough=.138,smooth=False)
     for j in range(18):oval(p,(14.837,-.349,-12.+1.46*j),(2.2,1.863,2.182),pick(leaf+hay),ROAD,n=7,h=5,rough=.129)
     # A single child's sandal. No matching shoe on this bank.
-    p.start((8.712,.065,2.477),-.61)
-    p.slab(.0,.0,.0,.116,.046,.236,"897453",PAINT,.053,.011)
-    p.slab(.0,.017,.0,.117,.021,.234,"739681",PAINT,.051,.009)
-    for z in [-.038,.018,.068]:
-        p.pipe([(-.054,.023,z),(-.048,.067,z),(.0,.083,z),(.044,.071,z),(.058,.021,z)],.012,"aac096",PAINT,6)
-    p.pipe([(-.043,.051,-.041),(-.047,.073,-.092),(.0,.079,-.108),(.044,.075,-.101),(.037,.07,-.035)],.012,"779987",PAINT,6)
-    p.box(-.049,.068,-.043,.014,.022,.036,"b57537",METAL)
-    p.start()
+    sandal(p,(8.712,.065,2.477),-.61)
     p.finish()
 
 def goose():

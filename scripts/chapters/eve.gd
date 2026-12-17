@@ -326,8 +326,6 @@ func event(g,cmd):
 func recall(g,id):
 	var r=g.read
 	if id=="eve_glue":g.snd.fx("paste",-9.,1.122,TARGETS.eve_glue[0])
-	if id=="theatre" and r.has("summer_window"):
-		g.timeline.insert(1,"远然|鱼肚子底下，还留着半个跟我们家窗花一样的口子。")
 	if id=="dorm" and r.has("eve_message"):
 		var words=["王杰|我过年那会儿给你打电话，在小卖部门口练了好几遍。","远然|练什么？","王杰|我以为你要说分班了。练怎么跟人打听，你分哪班去了。"]
 		if r.eve_message=="note":

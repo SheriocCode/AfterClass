@@ -38,7 +38,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","porter_asked","porter_thread","porter_spare","porter_signed"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -289,6 +289,59 @@ func walk_south(base,quick):
 	await walk(base+4.061,5.555)
 	print("FLOUR_WALK_PASS ",g.read.town_delivery)
 
+func follow_stream():
+	await interact("town_wait")
+	await interact("town_sandal")
+	assert(g.phase=="waterlane" and g.creek.land.running)
+	var a=g.creek.P.x
+	await walk(a+.14,8.675)
+	await interact("creek_brick")
+	if second:
+		await walk(a+.69,7.724)
+		await interact("creek_feed")
+		await walk(a-.18,5.071)
+		await walk(a-.133,1.553)
+	else:
+		await walk(a-1.388,7.311)
+		await walk(a-1.795,6.809)
+		await walk(a-1.884,4.187)
+		await interact("creek_blue")
+		await walk(a-1.79,1.556)
+	await walk(a+.967,1.931)
+	assert(g.read.creek_way==("food" if second else "cloth"))
+	await interact("creek_earth")
+	await walk(a-.513,-1.793)
+	await walk(a-2.882,-2.444)
+	await interact("creek_fish")
+	assert(g.read.creek_touch==("sleeve" if second else "through"))
+	await walk(a+4.353,-2.447)
+	await interact("creek_leafboat")
+	assert(g.read.creek_leaf==("keep" if second else "send"))
+	await walk(a+6.877,-2.493)
+	await interact("creek_pump")
+	var ford=2.818 if second else .96
+	await walk(a+ford,-2.536)
+	await walk(a+ford,-7.146)
+	assert(g.read.creek_cross==("wet" if second else "dry"))
+	await walk(a+4.424,-7.682)
+	await interact("creek_white")
+	assert(g.read.creek_dog==("wait" if second else "call"))
+	if second:
+		await walk(a+4.282,-8.727)
+		await interact("creek_bell")
+		await walk(a+1.046,-8.846)
+		await walk(a+.616,-10.513)
+		await interact("creek_hill")
+		await walk(a-.581,-8.956)
+		await interact("creek_trees")
+	await walk(a+.954,-7.149)
+	await walk(a+.713,-1.041)
+	await walk(a-.24,5.807)
+	await walk(a+.554,10.399)
+	await interact("waterlane")
+	assert(g.phase=="longstreet" and g.town.lane.entered and g.girl.visible and not g.creek.land.running)
+	print("CREEK_ROUTE_PASS ",g.read.creek_way," ",g.read.creek_leaf," ",g.read.creek_dog)
+
 func town_walk(short):
 	assert(g.phase=="longstreet" and g.town.lane.entered)
 	var base=g.town.P.x
@@ -325,6 +378,7 @@ func town_walk(short):
 	await walk(base+4.231,-6.692)
 	await interact("town_flags")
 	assert(g.read.town_steps==("water" if second else "brick"))
+	if not short:await follow_stream()
 	await walk(base+4.733,-5.661)
 	await walk(base+5.671,-5.654)
 	await walk(base+6.641,-5.028)
@@ -501,10 +555,18 @@ func autumn_field(short):
 			await interact("husk_dial")
 			await walk(x-7.79,-5.367)
 		await yard_night(x)
+		await walk(x-.779,-5.418)
+		await interact("creek_gran")
+		assert(g.read.creek_first==("sold" if second else "borrow"))
+		await interact("creek_gran")
+		assert(g.read.creek_sold and g.read.creek_borrow and "creek_gran" not in g.offered())
 		if g.ui.home.active:
 			await walk(x-.772,-5.336)
 			await interact("husk_step")
 		await walk(x-.438,-5.353)
+	if not short:
+		await walk(x-.687,2.799)
+		await interact("husk_ledge")
 	await walk(x-.846,8.861)
 	await walk(x-.273,12.536)
 	await walk(x-1.013,14.806)
@@ -812,6 +874,27 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.creek.hands:
+		if second:tap(KEY_F)
+		else:
+			key(KEY_SPACE)
+			for k in 207:
+				if v.state=="here":break
+				await tree.physics_frame
+			assert(v.state=="here")
+			key(KEY_SPACE,false)
+		for k in 366:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.creek_touch==("sleeve" if second else "through"))
+		return
+	if v==g.creek.game:
+		tap(KEY_F)
+		for j in 427:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.creek_boat)
+		return
 	if v==g.porter.hands:
 		tap(KEY_SPACE)
 		for i in 535:
@@ -2011,11 +2094,15 @@ func run(game):
 	await interact("blackrag")
 	assert(g.ui.history.any(func(r):return r[1].contains("白粉笔拣出来")))
 	assert(g.read.slate_keep==3)
-	if not second:
+	if not second or g.read.has("creek_touch"):
 		await walk(2097.99,-3.542)
 		await walk(2097.99,.422)
-		await interact("june_window")
-		assert(not g.june.family)
+		if g.read.has("creek_touch"):
+			await interact("june_cards")
+			assert(g.ui.history.any(func(row):return ("空手洗衣服" if second else "放学鱼") in row[1]))
+		if not second:
+			await interact("june_window")
+			assert(not g.june.family)
 		await walk(2097.99,-3.542)
 	if "--reverse-tape" in OS.get_cmdline_user_args():
 		await walk(2101.854,-3.579)
@@ -2085,7 +2172,7 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# All routes visit the pennants. Longer walks examine the cloth flower, walk uphill with Dad and record a private night.
-	var total=16+3*int(downstairs)+2*int(not held)+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
+	var total=16+3*int(not held)+3*int(downstairs)+2*int(not held)+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
 	assert(g.ui.history.any(func(r):return r[1].contains("车库前头有人吆喝" if second else "从门口跑到二楼"))==(not extra or not second))
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("我家还给你空着半间" if second else "刚买的馒头")))

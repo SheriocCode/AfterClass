@@ -232,6 +232,8 @@ func finish(g,complete):
 		g.read["ferry_port"]=port
 		g.read["ferry_hidden"]=not uncovered
 		g.dorm.after=true
+		if g.read.has("field_cup"):
+			g.timeline+=["远然|我朝床单吹了一口气。","田昊|你干啥呢？","远然|让它靠岸。"]
 		if uncovered:
 			g.timeline+=["宿管阿姨|三〇六！接着放呀。","田昊|咱俩都没动。她跟隔壁宿舍站门外就快看完了。","宿管阿姨|手伸出来。","远然|她给我一块桔子糖。糖纸是蓝的。"]
 		else:g.timeline+=["田昊|你关灯的时候，我看见底下游出来三条。","远然|就剪了一条。","田昊|那你再关一次。","远然|这回黑着，什么也没出来。"]

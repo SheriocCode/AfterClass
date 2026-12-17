@@ -14,7 +14,7 @@ const CLUE=[
 	"穿过牵牛花遮着的小门。两只桃罐头的盖儿都叫人拆了。",
 	"坐在长凳上，挑三秒给别人看。也可以谁都不给。",
 	"桥洞里喊奶奶。猜猜看，有几个人要答应你。",
-	"一头笼着豆腐的热气，一头有人在等妈妈下班。",
+	"长凳下有只小凉鞋。从那儿出溜下去，能到溪边。",
 	"记得是十月。爸爸的三轮一颠，小时候的事全跑出来了。",
 	"再去院里坐一小会儿。回县城的班车停在桥对面。"]
 # Cover zero keeps the 0.8 preview prefix. Switching a cover only looks
@@ -49,6 +49,7 @@ var stem=""
 var pile=[[],[]]
 
 static func parent(id):
+	if id=="waterlane":return DAYS.find("longstreet")
 	if id=="midnight":return DAYS.find("yardmeal")
 	return 1 if id in ["nightline","firelight"] else DAYS.find(id)
 

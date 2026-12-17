@@ -88,6 +88,7 @@ func offer(g,ids):
 
 func visible_from(g,key):
 	if key in south.TARGETS:return south.visible_from(g,key)
+	if key=="town_sandal":return lane.entered and g.player.position.z< -4.679
 	if not lane.entered or not TARGETS.has(key):return true
 	var p=g.player.position-P
 	if key in ["longstreet","town_bench"]:return p.z>.0
@@ -111,9 +112,6 @@ func recall(g,id):
 			if r.has("town_bench"):g.timeline.insert(g.timeline.size()-1,"陈小满|我低头一瞧，左脚第八，右脚第九。你说我两只鞋不是一家的。")
 		"town_bench":
 			if r.has("town_doctor"):g.timeline+=["陈小满|两张纸我拿回去都洗烂了。八跟九，分给我俩脚丫的。","远然|……你真排过？"]
-		"theatre":
-			if r.has("town_reply"):
-				g.timeline.push_front("陈小满|小满，你看，开了吧。你学我妈那句，怎么连口音都像。" if r.town_reply=="call" else "陈小满|你别动，袖口又扎线头了。比那盆仙人掌还扎人。")
 		"goodbye":
 			if r.has("town_reply"):
 				var idx=g.timeline.find("!photo_reply")
@@ -187,7 +185,7 @@ func event(g,id):
 		"home":
 			g.snd.fx("chain",-21.,.773)
 			if g.read.has("town_cake"):g.timeline.insert(g.timeline.find("!town_cart"),game.LEAVING[g.read.town_cake])
-			if g.read.has("town_wait"):g.timeline.insert(g.timeline.find("!town_cart"),"远然|那会儿我还在想那只鹅。到底是左脚的鞋，还是右脚的？")
+			if g.read.has("town_wait") and not g.read.has("creek_way"):g.timeline.insert(g.timeline.find("!town_cart"),"远然|那会儿我还在想那只鹅。到底是左脚的鞋，还是右脚的？")
 	return false
 
 func tick(g,dt):
@@ -199,7 +197,8 @@ func tick(g,dt):
 	if delay>.0:return
 	var pos=g.player.position-P
 	var s=""
-	if pos.x< -5.48 and pos.z<.0:s="陈小满    门口那只碗，你替他接一下。"
+	if pos.z< -4.97 and pos.x>3.0 and pos.x<6.8 and not g.read.has("town_sandal"):s="陈小满    左边长凳底下还拴了个什么，你低头。"
+	elif pos.x< -5.48 and pos.z<.0:s="陈小满    门口那只碗，你替他接一下。"
 	elif pos.x> -5.48 and pos.x<2.4 and pos.z<.2:s="陈小满    你挑一个。下一个我来。"
 	elif pos.x>5.4 and pos.z<.34:s="陈小满    还在呀……我还以为冻死了。"
 	elif pos.x>9.8 and pos.z>1. and pos.z<6.:s="姑父    凳子我收着了，你俩还逛不逛？"

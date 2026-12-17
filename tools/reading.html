@@ -499,6 +499,10 @@ function info(){
   $('detail').close();[a,b]=runs.map((r,i)=>r.flags.porter_asked?i:-1).filter(i=>i>=0);
   scoped='';mode='full';openPage(locate('gatehouse'))
  }).id='join-porter';
+ button(host,'mark','从鹅巷看到上车',()=>{
+  $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
+  scoped='';mode='full';openPage(locate('waterlane'))
+ }).id='join-creek';
  button(host,'mark','查看分歧表',()=>{$('detail').close();decisions()});
  put(host,'p','k','展开记录名，能看到游戏留下的部分记号。');
  runs.forEach(r=>{

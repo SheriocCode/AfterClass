@@ -81,6 +81,7 @@ func register_events():
 	cues_for("chapters/byway","event","lane_")
 	cues_for("chapters/fair_day","event","fair_")
 	cues_for("chapters/town_day","event","town_")
+	cues_for("chapters/creek_day","event","creek_")
 	cues_for("chapters/three_oclock","event","south_")
 	cues_for("chapters/field_day","event","field_")
 	cues_for("chapters/upper_path","event","field_")
@@ -599,7 +600,11 @@ func check_lane(s):
 	for id in ["lane_ring","lane_line","lane_ladle","lane_knock","lane_open","lane_supper","lane_end"]:
 		for key in ["!eve_tv_on","!eve_dial","!north_eaves","!spring_day","!north_september"]:
 			require(key not in s.lines.get(id,[]),"Unexpected school cut in "+id)
-	var joins=Valley.Route.ENTRIES
+	require(destinations.get("longstreet")==["backhill","waterlane"] and s.next.get("town_sandal")=="waterlane" and s.next.get("waterlane")=="longstreet","Goose lane must return to the bench")
+	require(s.lines.get("town_sandal",[]).count("!creek_day")==1 and s.lines.get("waterlane",[]).count("!creek_back")==1,"Broken creek crossing")
+	require(s.lines.get("creek_leafboat",[]).count("!creek_float")==1,"No current under leaf")
+	var joins=Valley.Route.ENTRIES.duplicate()
+	joins.erase("waterlane")
 	for i in joins.size()-1:
 		if joins[i]!="midnight":require(s.next.get(joins[i])==joins[i+1],"Broken north lane path after "+joins[i])
 

@@ -269,8 +269,25 @@ func event(g,cmd):
 	return false
 
 func recall(g,id):
-	if id=="theatre" and g.read.has("film_paused"):
-		g.timeline=["田昊|再给他们来一遍？","!film306"]
+	if id=="theatre":
+		var r=g.read
+		if r.has("film_paused"):
+			g.timeline=["田昊|再给他们来一遍？","!film306"]
+			return
+		# Keep the two boys' question and answer together, even with a full
+		# summer. The room is empty of classmates from the girls' dorm.
+		var marks=[]
+		if r.get("north_fish",0)>0:
+			marks.append("远然|她把鱼尾巴剪了个小豁口。桥底那条小的，就缺这么一块。")
+		elif r.has("north_shift"):
+			marks.append("远然|鱼后头是那扇卷帘门。她把车库那张样片给剪了。")
+		if r.has("summer_window"):
+			marks.append("远然|鱼肚子底下，还留着半个跟我们家窗花一样的口子。")
+		if r.has("patch_sound"):
+			marks+=["田昊|底下还有字。道具，要一颗卷心菜。","远然|……拿搪瓷缸子敲三下吧。轻点儿。"]
+		if r.has("creek_touch"):
+			marks.append("远然|我拿两个小拇指头一碰，灯前面就有了两块青石。")
+		g.timeline=g.timeline.slice(0,3)+marks+g.timeline.slice(3)
 	if id=="bags" and g.read.has("ferry_port"):
 		var end=PORT[0] if g.read.ferry_port=="bridge" else PORT[1]
 		g.timeline.insert(2,LINE_VARIANTS.ticket[0]%end)

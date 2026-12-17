@@ -139,6 +139,27 @@ static func make(r):
 	if r.has("town_delivery"):lines.append("我下楼买。篮子还没我俩的拳头大。" if r.town_delivery=="ahead" else "我画了卷帘门。她画了一辆四个轮子的车。")
 	spread(out,"mill","三点出锅","门洞",lines,"hoist" if r.has("town_baskets") else "houses","粉笔头揣兜里，洗了三遍还有一块白。")
 	lines=[]
+	if r.has("creek_way"):
+		lines.append({"cloth":"躲在床单后头，看见几双小脚。","food":"它们还够不着槽沿儿。","wait":"第三只慢，得等它过去。","hurry":"跑到桥底下，右脚就光了。"}[r.creek_way])
+	elif r.has("town_sandal"):lines.append("诊所的长凳腿上，系了只绿鞋。")
+	if r.has("creek_brick"):lines.append("那块砖上好多小短棍。我奶奶也绕着走。")
+	if r.has("creek_touch"):lines.append("两道也没用。特长，捞鱼。" if r.creek_touch=="sleeve" else "松手，等它游过来。特长，放鱼。")
+	if r.has("creek_pump"):lines.append("河水从哪儿来的？奶奶也在想。")
+	if r.has("creek_cross"):lines.append("蹦了最后一下，没湿。" if r.creek_cross=="dry" else "两边裤腿都湿了。")
+	if r.has("creek_leaf"):
+		lines.append("下头是大河浦。大河浦下面呢？" if r.creek_leaf=="send" else "缺了那两页。小满说她能画上。")
+	elif r.has("creek_slats"):lines.append("黄的还绊在石头中间。")
+	if r.has("creek_trees"):lines.append("我听见两声。没看见鸟。")
+	spread(out,"creek","水从哪里来","过水",lines,"willow" if r.has("creek_slats") else "ducklings","低头，热气就留在树外头了。")
+	lines=[]
+	if r.has("creek_dog"):lines.append("头一声它抬了头。再叫就不动了。" if r.creek_dog=="call" else "脚蹲麻了。它还睡着。")
+	if r.has("creek_bell"):lines.append("铃铛是挂在树上的。")
+	for event in (["sold","borrow"] if r.get("creek_first")=="sold" else ["borrow","sold"]):
+		if event=="sold" and r.has("creek_sold"):lines.append("奶奶拿扫帚跟了我两条巷子。")
+		if event=="borrow" and r.has("creek_borrow"):lines.append("奶奶敲了两回五婶家的门。")
+	if r.has("creek_first") and r.has("husk_wave"):lines.append("墙根儿底下还有两小排。" if r.creek_first=="sold" else "她俩穿了一夏天的鞋。")
+	spread(out,"white","你走那天","门口",lines,"whitepaw","左耳朵立着。右耳朵呢？")
+	lines=[]
 	if r.has("husk_evening") or r.get("husk_dark",false):lines.append("她把院门一关。咱俩就这么错过了一趟车。")
 	if r.has("shade_bean"):lines.append("她妈妈用炒大豆教她算数。算不了一会儿就吃光了。")
 	if r.has("shade_tile"):lines.append("挂历翻到明年七月，有个一模一样的指甲印。")

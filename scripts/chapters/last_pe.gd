@@ -78,6 +78,13 @@ func recall(g,id):
 	match id:
 		"folding":
 			if g.read.has("flight"):g.timeline=["陈小满|再来。谁捡着谁的，谁拿回去。","!throw"]
+		"racquet":
+			match g.read.get("town_reply",""):
+				"pin":g.timeline+=["陈小满|你别动，袖口又扎线头了。比那盆仙人掌还扎人。","远然|她低着头，借我的拍子缠走了那根线。"]
+				"call":g.timeline+=["远然|小满，你看，开了吧。","陈小满|你学我妈那句，怎么连口音都像。","远然|我是说胶布又开了。"]
+		"shuttle":
+			if g.read.get("husk_to")=="her":
+				g.timeline+=["陈小满|我跟李佳打了个赌。那俩球掉下来以前，你家的向日葵就能长到这么高。","远然|出了？","陈小满|两盆全出了。我妈说搬家的时候，请你来抬上车。"]
 		"oldbib":field.pieces.OldNumber.hide()
 		"bib":
 			if g.read.has("oldbib"):g.timeline.push_front("远然|西看台那张号码布上，果然只剩仨别针。")

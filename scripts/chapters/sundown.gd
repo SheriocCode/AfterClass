@@ -65,8 +65,6 @@ func recall(g,id):
 			if r.has("noon_bus"):g.timeline.push_front("陈小满|你看，我早说那是你奶奶家。")
 		"husk_crate":
 			if r.has("fruit"):g.timeline.insert(3,"陈小满|这个熟透了的，咱俩一人一半。核带给你妹妹。")
-		"theatre":
-			if r.get("husk_to","")=="her":g.timeline.insert(1,"陈小满|那两盆都出了。我妈说等要搬家的时候，请你来抬上车。")
 		"sendoff":
 			if r.has("husk_wave"):
 				var lines={"both":"陈小满|等会儿我自己能推得动。你就在那儿。两只手都给我空着啊。","me":"陈小满|哎，刚才抱箱子的时候还没看见。你一着急，手就攥紧了。","shut":"陈小满|要是看不清，你还擦个圆的。我在这边也擦一个。"}

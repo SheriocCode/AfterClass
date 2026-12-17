@@ -219,9 +219,6 @@ func recall(g,id):
 		"river_rail":
 			if g.read.has("north_shift"):
 				g.timeline+=["陈小满|你爸把桥画得这么窄，我还以为得挨着过。","远然|……咱俩怎么还挨着？","陈小满|你往那头走走。别走那么远。"]
-		"theatre":
-			if g.read.get("north_fish",0)>0:g.timeline.insert(2,"远然|她把鱼尾巴剪了个小豁口。桥底那条小的，就缺这么一块。")
-			elif g.read.has("north_shift"):g.timeline.insert(2,"远然|那扇卷帘门我也见过。她后来把车库那张样片给我了。")
 		"invite":
 			if g.read.has("north_hand"):g.timeline+=["远然|上车前你说一声等一下。","陈小满|你还真记得。","远然|这一回我来叫你。"]
 		"swipe":

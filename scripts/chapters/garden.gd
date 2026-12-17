@@ -98,8 +98,6 @@ func recall(g,id):
 				1:g.timeline.append("远然|我在掌心里轻轻敲了一下。知道了。")
 				2:g.timeline.append("远然|还有半句话。出来玩。咱俩往中间走。")
 				3:g.timeline.append("远然|两下是我的名字。我把指头搁到玻璃上，想好了她的那三下。")
-		"theatre":
-			if r.has("patch_sound"):g.timeline.push_front("陈小满|开头响那三下，我拿宿舍的搪瓷缸子试了一个礼拜，也没那棵菜好听。")
 		"sendoff":
 			if post:g.timeline.insert(1,"陈小满|上回你妹妹给我写信，开头一句，陈小满，你好，我哥也好。")
 			elif tied:g.timeline.insert(1,"陈小满|过桥的时候替我数数。我比你多回去了两趟，都是我妈捎我去的。")

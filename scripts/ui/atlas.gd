@@ -529,6 +529,10 @@ func detail(u,id,n):
 		if now.has("fair_spots"):parts=["铁盒盖儿里，有"+["","一","两","三"][now.fair_spots]+"粒太阳。"]
 	if id=="backhill":
 		parts=["去年埋的玻璃球，长成了两个。"] if now.get("field_loam",0)&4 else []
+	if id=="waterlane":
+		parts=[]
+		if now.has("creek_way"):parts.append("三只小的都过去了。")
+		if now.has("creek_leaf"):parts.append("它往下游去了。" if now.creek_leaf=="send" else "小人书里还夹着片叶子。")
 	if id=="longstreet":
 		parts=[]
 		if now.has("town_cake"):parts=["月饼上是"+preload("res://scripts/play/shops.gd").MOTIF[now.town_cake]+"。"]

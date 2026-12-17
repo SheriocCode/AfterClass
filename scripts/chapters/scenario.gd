@@ -32,6 +32,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/noodle_day.gd"),
 	preload("res://scripts/chapters/fair_day.gd"),
 	preload("res://scripts/chapters/town_day.gd"),
+	preload("res://scripts/chapters/creek_day.gd"),
 	preload("res://scripts/chapters/three_oclock.gd"),
 	preload("res://scripts/chapters/field_day.gd"),
 	preload("res://scripts/chapters/upper_path.gd"),

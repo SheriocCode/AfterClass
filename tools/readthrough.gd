@@ -96,6 +96,9 @@ func unpack_log(file,name):
 		var answer=name.trim_prefix("river-")
 		require(meta.get("family")==true and meta.flags.get("lane_reply")==answer and meta.flags.get("lane_round")==true,"wrong trip "+file)
 		require(meta.get("title")==("敲糖盘" if answer=="wait" else "举听筒"),"wrong family title "+file)
+		require(meta.flags.get("creek_leaf")==("keep" if answer=="wait" else "send"),"Lost leaf "+file)
+		require(meta.flags.get("creek_touch")==("sleeve" if answer=="wait" else "through"),"Lost minnow "+file)
+		require(meta.flags.get("creek_first")==("sold" if answer=="wait" else "borrow"),"Lost second question "+file)
 		require(meta.pages==FAMILY.ENTRIES,"lost a family stop in "+file)
 		require(not people.has("校内广播"),"school announcement escaped into family route "+file)
 	else:

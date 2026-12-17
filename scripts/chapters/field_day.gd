@@ -75,8 +75,6 @@ func recall(g,id):
 			if r.has("town_wait"):g.timeline.push_front("远然|记起来了，就是这双。脚后跟画了个小鸭子。")
 		"field_cup":
 			if r.has("field_sour"):g.timeline.insert(1,"远然|爸爸，你也吃一颗。吃完再喝，水都是甜的。")
-		"theatre":
-			if r.has("field_cup"):g.timeline+=["远然|我朝床单吹了一口气。","田昊|你干啥呢？","远然|让它靠岸。"]
 		"lastglass":
 			var i=g.timeline.find("!answer_group")
 			if i<0:return

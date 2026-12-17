@@ -55,6 +55,10 @@ func _initialize():
 	rejected(func(b):b.lines.lane_knock.erase("!lane_tap"),"Missing family action")
 	rejected(func(b):b.lines.lane_line.append("姑姑|等一下。"),"Choice discards the lines after")
 	rejected(func(b):b.lines.lane_end.append("远然|等一下。"),"Stray dialogue after")
+	rejected(func(b):b.lines.town_sandal.erase("!creek_day"),"Broken creek crossing")
+	rejected(func(b):b.lines.waterlane.erase("!creek_back"),"Broken creek crossing")
+	rejected(func(b):b.next.waterlane="backhill","Goose lane must return to the bench")
+	rejected(func(b):b.lines.creek_leafboat.erase("!creek_float"),"No current under leaf")
 	var clean=Audit.Scenario.new()
 	clean.load_chapters()
 	s.points["girl"][0]=Vector3.ZERO

@@ -85,16 +85,16 @@ if ($UpdateDocs -or $CheckDocs) { return }
 function Invoke-StoryRoutes {
     param([switch] $FromSource)
     $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','FAIR_WALK_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','ROUTE_PASS choices=\d+')
-    $story = $head + @('56000','--','--route','--read-through')
+    $story = $head + @('61500','--','--route','--read-through')
     Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay')) -Source:$FromSource
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
     Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','COACH_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0')) -Source:$FromSource
     Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','COACH_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
-    Invoke-GodotCheck 'porter' ($story + '--porter') ($required + @('WAIT_ROUTE_PASS hear','truth=true heard=true','MAY_ROUTE_PASS carry')) -Source:$FromSource
-    Invoke-GodotCheck 'porter-second' ($story + @('--second','--porter')) ($required + @('WAIT_ROUTE_PASS hush','truth=false heard=false','MAY_ROUTE_PASS nap')) -Source:$FromSource
-    $family = $head + @('34700','--script','res://tests/river_story.gd','--','--west','--read-through')
-    Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
-    Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
+    Invoke-GodotCheck 'porter' ($story + '--porter') ($required + @('CREEK_ROUTE_PASS cloth send call','WAIT_ROUTE_PASS hear','truth=true heard=true','MAY_ROUTE_PASS carry')) -Source:$FromSource
+    Invoke-GodotCheck 'porter-second' ($story + @('--second','--porter')) ($required + @('CREEK_ROUTE_PASS food keep wait','WAIT_ROUTE_PASS hush','truth=false heard=false','MAY_ROUTE_PASS nap')) -Source:$FromSource
+    $family = $head + @('39500','--script','res://tests/river_story.gd','--','--west','--read-through')
+    Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','CREEK_ROUTE_PASS cloth send call','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
+    Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','CREEK_ROUTE_PASS food keep wait','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     $job = Split-Path -Path $run -Leaf
     Invoke-GodotCheck 'read-through' ($head + @('200','--script','res://tools/readthrough.gd','--', $job)) @('READ_THROUGH_OK') -Source
 }
@@ -106,10 +106,10 @@ Test-ReleaseFolder
 Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.gd') @('EIGHTHS_PASS 262144') -Source
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
-    Invoke-GodotCheck 'other-meeting' ($head + @('56000','--','--route','--porter')) @('WAIT_ROUTE_PASS hear','ROUTE_PASS') -Source
+    Invoke-GodotCheck 'other-meeting' ($head + @('61500','--','--route','--porter')) @('WAIT_ROUTE_PASS hear','ROUTE_PASS') -Source
     # The photo walk sees Xiaoman off. Populate the other July bookmark on
     # this checkout as well, before reloading the captured class photo.
-    Invoke-GodotCheck 'other-july' ($head + @('56000','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
+    Invoke-GodotCheck 'other-july' ($head + @('61500','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
     Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','CHAPTER lastglass / lastglass','STORY_OK reopen meet') -Source
     Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) (@('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200') + $restoreCheck) -Source
     $checks = [ordered]@{
@@ -132,6 +132,8 @@ if ($Captures -or $ReviewOnly) {
         parcels='PARCEL_PASS false'
         noodles='MILL_PASS false two hold 11 spots'
         porter_views='PORTER_VIEWS_PASS'
+        creek_views='CREEK_VIEWS_PASS'
+        creek='CREEK_PASS false dorm'
         waiting='WAIT_PASS false 17 places'
         third_pot='TABLE_PASS false hide note 12 spots'
         tailboard='TAILBOARD_PASS pair'
@@ -237,6 +239,8 @@ Invoke-GodotCheck 'third_pot' ($head + @('3400','--script','res://tests/third_po
 Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second')) @('TABLE_PASS true return join 12 spots') -Source
 Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source
 Invoke-GodotCheck 'shrimp' ($head + @('5100','--script','res://tests/noodles.gd','--','--west','--second')) @('MILL_PASS true kid run 11 spots') -Source
+Invoke-GodotCheck 'creek' ($head + @('9800','--script','res://tests/creek.gd','--','--west')) @('CREEK_PASS false dorm hurry borrow') -Source
+Invoke-GodotCheck 'creek2' ($head + @('9800','--script','res://tests/creek.gd','--','--west','--second')) @('CREEK_PASS true homebus wait sold') -Source
 Invoke-GodotCheck 'luggage' ($head + @('9100','--script','res://tests/parcels.gd','--','--west')) @('PARCEL_PASS false at dorm') -Source
 Invoke-GodotCheck 'luggage-books' ($head + @('3200','--script','res://tests/parcels.gd','--','--west','--second')) @('PARCEL_PASS true at longstreet') -Source
 Invoke-GodotCheck 'flour-yard' ($head + @('4900','--script','res://tests/flour.gd','--','--west')) @('FLOUR_PASS 14 places') -Source

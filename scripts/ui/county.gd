@@ -225,7 +225,7 @@ const KEEPS={
 	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
 	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","gatehouse":"Pen","player":"Tape","roll":"Tape",
-	"return":"Tape","father":"Sugar","monday":"Rubber","northyard":"Sugar","snowcut":"Note","yardmeal":"Sugar","midnight":"Sugar","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","terminal":"Pen","send_17":"Daily","noontable":"Rubber","watchdesk":"Pen","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key","oldfair":"Sugar","longstreet":"Pen","backhill":"Rubber","homebus":"Ride",
+	"return":"Tape","father":"Sugar","monday":"Rubber","northyard":"Sugar","snowcut":"Note","yardmeal":"Sugar","midnight":"Sugar","nightline":"Pen","firelight":"Sugar","exhibit":"Stub","terminal":"Pen","send_17":"Daily","noontable":"Rubber","watchdesk":"Pen","reopen":"Note","village":"Ride","apricot":"Key","hill":"Key","oldfair":"Sugar","longstreet":"Pen","waterlane":"Rubber","backhill":"Rubber","homebus":"Ride",
 	"dorm":"Sugar","stand":"Plane","bags":"Daily","swipe":"Daily","walkout":"Note","camera":"Film","goodbye":"Film",
 	"sendoff":"Film","mailbox":"Pen","eaves":"Umbrella","blackrag":"Chalk","raincheck":"Umbrella","lastdesk":"Ride","west":"Umbrella"}
 func keepsake(id):

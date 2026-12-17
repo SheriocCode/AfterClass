@@ -623,7 +623,7 @@ func letter_page(a,p):
 	d.print_ink(u,"远然　·　"+a.BINDINGS[a.cover],Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="bus" and print_card:
 		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
@@ -664,6 +664,12 @@ func letter_page(a,p):
 	else:
 		line(841,504,1217,509,Color(INK,.34),1.671)
 		match section.key:
+			"creek":
+				d.print_ink(u,"再往下，水流到哪里去？",Vector2(1032,559),27,INK,d.hand,1)
+				d.print_ink(u,"我也想知道。",Vector2(1203,625),24,dye,d.hand,2)
+			"white":
+				d.print_ink(u,"我只记得门口有条狗。",Vector2(1032,559),27,INK,d.hand,1)
+				d.print_ink(u,"我记得一只鹅。",Vector2(1203,625),24,dye,d.hand,2)
 			"empty":
 				d.print_ink(u,"我把手绢放在靠窗的座上了。",Vector2(1005,562),26,INK,d.hand,1)
 				d.print_ink(u,"小满",Vector2(1225,627),31,dye,d.hand,2)
