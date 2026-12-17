@@ -149,7 +149,10 @@ func open(g):
 		admission="灯底下那个，能不能别动？"
 		if u.caption=="":note="试光"
 		if u.game==g.studio.paste:margin="空格揭，F 帮忙。E 粘好，X 歇会儿。"
-		elif u.game==g.studio.camera:margin="空格拍，X 放下。F 再挤一个人。"
+		elif u.game==g.studio.camera:
+			margin="F 挤一挤，空格拍。H 看怎么摆。"
+			if u.game.album.size()==u.game.MAXIMUM:
+				margin="王杰想给咱俩拍一张。可卷儿已经用完了。" if u.game.spare else "卷儿到头了。X 放下，去挂历后边。"
 		elif u.game==g.studio.wet:margin="晃到两边都有影儿。空格两个人一起。"
 		elif g.read.has("photo_given"):admission="我替它坐了十七年。今儿我下班了。"
 		elif g.read.has("photo_roll"):admission="片号抄好了，搁我这儿丢不了。"

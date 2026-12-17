@@ -50,7 +50,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","patch_rice","patch_light","patch_warm","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair","photo_for","photo_turn","photo_tabs","photo_pasted","peach_name","peach_served","peach_jar","peach_out","jar_mask","jar_seen"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","patch_rice","patch_light","patch_warm","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair","photo_for","photo_spoken","photo_turn","photo_tabs","photo_pasted","peach_name","peach_served","peach_jar","peach_out","jar_mask","jar_seen"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -218,6 +218,9 @@ func via_shop(quick):
 		await walk(x-.277,.635)
 		await interact("photo_camera")
 		assert(g.read.photo_roll.size()==1)
+		if downstairs and not second and not g.ui.home.active:
+			for j in 3:await interact("photo_camera")
+			assert(g.read.photo_roll.size()==3 and g.read.photo_spoken)
 		for p in [[.04,2.873],[2.664,2.627],[4.41,1.914],[4.41,.301],[2.461,.311],[2.464,-1.724],[3.112,-2.625],[3.878,-2.611]]:await walk(x+p[0],p[1])
 		await interact("photo_tray")
 		await walk(x+4.116,-2.411)
@@ -1009,8 +1012,10 @@ func small_game():
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
 	if v==g.studio.camera:
-		if not second:tap(KEY_F)
-		elif downstairs:tap(KEY_TAB)
+		if not second and not v.spare:
+			tap(KEY_F)
+			if v.album.size()==2:tap(KEY_TAB)
+		elif downstairs and not v.spare:tap(KEY_TAB)
 		tap(KEY_SPACE)
 		for j in 96:
 			if not g.ui.game:break
@@ -1018,6 +1023,7 @@ func small_game():
 		assert(not g.ui.game)
 		return
 	if v==g.studio.wet:
+		if v.roll.size()==3:tap(KEY_TAB)
 		tap(KEY_SPACE)
 		for j in 827:
 			if v.visible():break
@@ -2542,6 +2548,11 @@ func run(game):
 	var photo_at=g.ui.history.size()
 	await interact("goodbye")
 	var voices=g.ui.history.slice(photo_at).map(func(row):return row[1])
+	if g.read.has("photo_spoken"):
+		var again=voices.find("……这声咔嚓，是相机自己响的？")
+		assert(again>=0 and voices.slice(again+1,again+3)==["嗯。","那给我洗两张。"])
+		print("TWO_COPIES_PASS 3 negatives, the same words twice")
+	else:assert(not voices.has("那给我洗两张。"))
 	for line in ["上次你说寝室的座儿满了。王杰说，其实一共就俩人。","那条鱼，你后来还演过吗？","去哪儿？"]:
 		var answer_index=voices.find(line)
 		if answer_index>=0:assert(voices[answer_index+1] in ["他光数了下铺，上铺还有俩。","就一场。下雨那天。","去省城。考完跟我妈去趟画室，把落下的东西搬回来。"])

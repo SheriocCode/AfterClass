@@ -95,7 +95,7 @@ function Invoke-StoryRoutes {
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
     Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','COACH_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0')) -Source:$FromSource
     Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','COACH_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
-    Invoke-GodotCheck 'porter' ($story + '--porter') ($required + @('CREEK_ROUTE_PASS cloth send call','WAIT_ROUTE_PASS hear','truth=true heard=true','MAY_ROUTE_PASS carry')) -Source:$FromSource
+    Invoke-GodotCheck 'porter' ($story + '--porter') ($required + @('CREEK_ROUTE_PASS cloth send call','WAIT_ROUTE_PASS hear','TWO_COPIES_PASS','truth=true heard=true','MAY_ROUTE_PASS carry')) -Source:$FromSource
     Invoke-GodotCheck 'porter-second' ($story + @('--second','--porter')) ($required + @('CREEK_ROUTE_PASS food keep wait','WAIT_ROUTE_PASS hush','truth=false heard=false','MAY_ROUTE_PASS nap')) -Source:$FromSource
     $family = $head + @('67500','--script','res://tests/river_story.gd','--','--west','--read-through')
     Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','ORCHARD_WALK_PASS sis both 7','FIRST_BATCH_PASS mum nibble edge','CREEK_ROUTE_PASS cloth send call','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source

@@ -11,7 +11,6 @@ const SECOND=Rect2(-156,276,341,70)
 const AGAIN=Rect2(208,276,322,70)
 const INK=Color("f8edcf")
 const GOLD=Color("ffd07b")
-const GREEN=Color("c5e7ce")
 const MARKS={
 	"desk":Vector3(-2.451,.875,.138),"fog":Vector3(-3.9,1.706,1.808),
 	"board":Vector3(-.182,1.947,-4.703),"paper":Vector3(.16,1.815,4.706),
@@ -269,10 +268,10 @@ func draw(u):
 	var base=u.size*.5
 	var lift=59.*exp(-age*15.)
 	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.64,u.size.x,u.size.y*.36),false)
-	u.draw_set_transform(base+Vector2(0,lift))
-	# A 2006 compact camera. The room itself fills the finder. No phone bezel.
-	u.draw_rect(Rect2(-base-Vector2(0,lift),u.size),Color("101819cc"))
-	for i in 3:u.draw_rect(GLASS.grow(4.+3.*i),Color("020b12a7"),false,3.)
+	# The back screen rises to the eye, with the room still visible around it.
+	var origin=base+Vector2(0,lift)
+	d.surround(u,Rect2(origin+GLASS.position,GLASS.size),.812)
+	u.draw_set_transform(origin)
 	var t=texture if frozen else (feed.get_texture() if feed else null)
 	if t:
 		u.draw_texture_rect(t,GLASS,false,Color("eee7d9") if old else Color("dae1df"))
@@ -310,8 +309,8 @@ func draw(u):
 			var col=GOLD if i==confirm else INK
 			readout(u,["1    贴在班级同学录上","2    留给自己","R    重拍"][i],p+Vector2(0,9),26,col)
 			if i==confirm:d.rule(u,p+Vector2(-68,23),p+Vector2(71,21),GOLD,1.54)
-		readout(u,"F    放下相机        这张照片拍的是   ·   "+TITLE.get(place,"三班"),Vector2(0,396),22,GREEN,d.narrow)
+		readout(u,"F    放下相机        这张照片拍的是   ·   "+TITLE.get(place,"三班"),Vector2(0,396),22,d.PENCIL,d.narrow)
 	else:
 		readout(u,"E    拍一张             右键 / R    换个年份             F    收起来",Vector2(0,343),25,INK)
-		readout(u,"王杰    「没人在也行。」",Vector2(0,398),23,GREEN)
+		readout(u,"王杰    「没人在也行。」",Vector2(0,398),23,d.PENCIL)
 	u.draw_set_transform(Vector2.ZERO)

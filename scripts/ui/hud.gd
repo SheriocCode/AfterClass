@@ -98,13 +98,10 @@ func film_rect():
 
 func draw_finder():
 	var photo=film_rect()
-	var mat=Color(.014,.025,.029,.948)
-	for i in range(2):
-		draw_rect(Rect2(Vector2(0,(photo.end.y if i else 0.)),Vector2(size.x,photo.position.y)),mat)
-		draw_rect(Rect2(Vector2((photo.end.x if i else 0.),photo.position.y),Vector2(photo.position.x,photo.size.y)),mat)
+	press.surround(self,photo,.894)
 	var p=photo.position
 	var q=photo.end
-	var ink=Color(.97,.94,.81,.83)
+	var ink=Color(press.MILK,.85)
 	for h in [-1,1]:
 		for v in [-1,1]:
 			var dir=Vector2(h,v)
@@ -113,9 +110,9 @@ func draw_finder():
 			var c=photo.get_center()+dir*Vector2(51,34)
 			draw_polyline(PackedVector2Array([c-Vector2(h*16,0),c,c-Vector2(0,v*14)]),ink,1.6,true)
 	draw_circle(photo.get_center(),2.,ink)
-	say("1 / 250        F 5.6        ISO 200",Vector2(p.x,p.y-29),20,white,0)
-	say(str(focal)+" mm      [ 01 ]",Vector2(q.x-153,p.y-29),20,amber,0)
-	say("鼠标 / WASD    取景         滚轮 / ↑ ↓    变焦         E / 左键    拍一张",Vector2(size.x*.5,q.y+56),23,white)
+	press.print_ink(self,"1/250    F5.6    ISO 200",Vector2(p.x,p.y-29),20,press.PENCIL,press.mono)
+	press.print_ink(self,str(focal)+" mm     01",Vector2(q.x,p.y-29),21,press.WHEAT,press.mono,2)
+	press.print_ink(self,"鼠标或 WASD  取景         滚轮或 ↑ ↓  变焦         E 或左键  拍一张",Vector2(size.x*.5,q.y+56),27 if large else 23,press.MILK,press.hand,1,1,size.x*.86)
 
 
 func remember(speaker,line):

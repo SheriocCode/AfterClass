@@ -364,6 +364,19 @@ func action(ui):
 		print_ink(ui,ui.hint,at,31 if ui.large else 25,CHALK,hand,1,1,ui.size.x*.8)
 		direction(ui,1.)
 
+# The paper on the table and the cloth over the camera share a dark edge.
+# Paint outside the negative only. No tint or grain in the exposure.
+func surround(ui,negative,opacity):
+	var p=negative.position.round()
+	var q=negative.end.round()
+	var bars=[Rect2(0.,0.,ui.size.x,p.y),Rect2(0.,q.y,ui.size.x,ui.size.y-q.y),
+		Rect2(0.,p.y,p.x,q.y-p.y),Rect2(q.x,p.y,ui.size.x-q.x,q.y-p.y)]
+	for bar in bars:
+		if bar.has_area():ui.draw_rect(bar,Color(SOOT,opacity))
+	# Small shadow cast by the lip of the finder, falling away into the room.
+	for i in 7:
+		ui.draw_rect(Rect2(p,q-p).grow(1.+i*2.),Color("0e0b0b",.33*exp(-i*.36)),false,2.)
+
 func lamplight(ui,opacity=.58):
 	# Keep the current scene visible at the edge of every spread.
 	var full=Rect2(Vector2.ZERO,ui.size)

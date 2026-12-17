@@ -202,7 +202,7 @@ func draw(u):
 	d.print_ink(u,"高二三班   ·   课间录音",top+Vector2(0,37),21,d.MINT,d.hand,0,1)
 	u.draw_texture_rect(u.grad,Rect2(0,h-229,u.size.x,230),false)
 	if relay:
-		u.draw_rect(Rect2(0,0,u.size.x,h),Color("05152171"))
+		u.draw_rect(Rect2(0,0,u.size.x,h),Color(d.SOOT,.45))
 		d.print_ink(u,"这一路接着田昊爸爸，录进去全楼都听得见。",p-Vector2(0,64),27,d.CHALK,d.hand,1,1)
 		for j in 2:
 			var at=p+Vector2(-200 if j==0 else 200,1)

@@ -291,7 +291,7 @@ func slip(u):
 	var d=u.press
 	var offset=56.*exp(-stamp*21.)
 	var mid=u.size*.5+Vector2(0,offset-43.)
-	u.draw_rect(Rect2(0,0,u.size.x,u.size.y),Color("081722aa"))
+	d.lamplight(u,.48)
 	u.draw_set_transform(mid,-.023-.061*exp(-stamp*18.))
 	var blue=Color("274d62")
 	var red=Color("98372a")

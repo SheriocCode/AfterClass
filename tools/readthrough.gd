@@ -137,6 +137,7 @@ func unpack_log(file,name):
 		require(next>=2 and meta.pages.slice(next-2,next)==["studio","peachyard"] and meta.flags.get("peach_out")==true,"The camera bag must not skip the yard "+file)
 		var stayed=name in ["second","second-back","porter-second"]
 		var photo=not name.ends_with("-back")
+		require(meta.flags.get("photo_spoken",false)==(name=="porter"),"Missing the unprinted portrait in "+file)
 		if photo:
 			require(meta.flags.get("photo_for")==("glass" if stayed else "door"),"The wrong walk home "+file)
 			require(meta.flags.get("peach_name")==("mum" if stayed else "school") and meta.flags.get("peach_jar")==true,"Missing summer album "+file)

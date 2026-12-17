@@ -8,7 +8,6 @@ const SUBJECTS={"minnows":"捞上来又放走","shells":"四只脚的帮手","ra
 const SOUNDS={"minnows":"splash","shells":"snap","rainbow":"splash","window":"sparrow","second":"huang","ridge":"ringing"}
 const AFTER={"minnows":"快拍！哎呀跑了。","shells":"别吃，那是种子！","rainbow":"你往我这儿挪挪。","window":"你拍的是哪儿呀？","second":"这回稳多了。","ridge":"这是回家的车吗？"}
 const SIZE_LIMIT=28000
-const BAR=Color("1e2529")
 var tape=""
 var elapsed=.0
 var packet=[]
@@ -268,7 +267,7 @@ func draw(u):
 		var saved_size=Vector2(16,9)*minf(x/8.,h/9.)*.734
 		var pos=u.size*.5
 		var weight=smoothstep(.0,.24,position)*(1.-smoothstep(2.67,3.,position))
-		u.draw_rect(Rect2(Vector2.ZERO,u.size),Color(.008,.015,.023,weight*.867))
+		u.draw_rect(Rect2(Vector2.ZERO,u.size),Color(d.SOOT,weight*.867))
 		u.draw_set_transform(pos,-.021,Vector2.ONE)
 		u.draw_texture_rect(saved[at],Rect2(-saved_size*.5,saved_size),false,Color(1.,1.,1.,weight))
 		d.print_ink(u,tape_day+"     "+SUBJECTS[list[slot]],Vector2(-saved_size.x*.5,saved_size.y*.5+37),23,Color(d.CHALK,weight),d.hand)
@@ -281,8 +280,7 @@ func draw(u):
 	var size=Vector2(16,9)*aspect
 	var rect=Rect2((u.size-size)*.5,size)
 	var hi=d.CHALK
-	for b in [Rect2(0,0,x*2.,rect.position.y),Rect2(0,rect.end.y,x*2.,rect.position.y+1.),Rect2(0,rect.position.y,rect.position.x,size.y),Rect2(rect.end.x,rect.position.y,rect.position.x+1.,size.y)]:
-		u.draw_rect(b,Color(.026,.043,.052,.718))
+	d.surround(u,rect,.762)
 	for a in [-1,1]:
 		for b in [-1,1]:
 			var p=rect.get_center()+size*Vector2(a,b)*.5
@@ -309,7 +307,7 @@ func draw_edit(u):
 		var width=minf(u.size.x,h*16./9.)
 		rect.size=Vector2(width,width*9./16.)
 		rect.position=(u.size-rect.size)*.5
-		u.draw_rect(Rect2(Vector2.ZERO,u.size),BAR)
+		u.draw_rect(Rect2(Vector2.ZERO,u.size),d.SOOT)
 		u.draw_texture_rect(photos[index],rect,false)
 	var frame=Vector2(x,h*.76)
 	var length=minf(832.,u.size.x*.741)

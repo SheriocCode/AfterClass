@@ -29,6 +29,7 @@ var outside=[]
 var dark=[]
 var time=.0
 var hero=true
+var shoulders=-1.
 var tray_pose
 var reflector
 var sky
@@ -168,6 +169,7 @@ func enter(g):
 	var at=0 if g.read.has("photo_given") else g.read.get("photo_at",0)
 	g.place(P+REST[at],P+LOOK[at])
 	time=.0
+	shoulders=-1.
 	position_sitters(.0,.0,.389,true,true,.0)
 	tick(g,.0)
 
@@ -207,8 +209,17 @@ func position_sitters(x,turn,separation,dressed,flower,reflect):
 	parts.EnamelBounce.rotation.y+=reflect*1.32
 	fill.light_energy=lerpf(.092,1.192,(reflect+1.)*.5)
 
+# The two sitters stand in for the classmates when Wang Jie has no film.
+func pair():
+	var lean=smoothstep(.0,.65,shoulders)
+	var separation=lerpf(.291,.158,lean)
+	position_sitters(-.079-(separation-.158)*.79,lean*.28,separation,true,true,.21)
+
 func tick(g,dt):
 	time+=dt
+	if shoulders>.0 and shoulders<.65:
+		shoulders=minf(.65,shoulders+dt)
+		pair()
 	var at=g.eye.global_position-P
 	var inside=(1.-smoothstep(-.31,1.02,at.z))*smoothstep(1.58,2.214,at.x)
 	var e=g.room.env

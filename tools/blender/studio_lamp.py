@@ -5,7 +5,7 @@ pivots. The player's photograph is the rendered space between them.
 from forms import *
 from random import Random
 from north_window import lathe,wire,plant
-from seeds import oval
+from seeds import oval,blade
 from spring_pane import loop
 from math import sqrt
 
@@ -83,6 +83,67 @@ def curtains():
         p.pipe([(.19*cos(a-.142),.548,.19*sin(a-.142)),(.219*cos(a),.644,.219*sin(a)),(.187*cos(a+.142),.712,.187*sin(a+.142))],.003,'c7a562',FABRIC)
     p.finish()
 
+def folded_collar(p):
+    # A scrap of ruled exercise paper, still doubled along the old fold.
+    for s in (-1,1):
+        def v(x,y,z):
+            return V((s*x,y,z))
+        a,b,c,d,e=[v(*point) for point in (
+            (.001,.053,.069),(.061,.081,.035),(.076,.067,.031),
+            (.036,.026,.065),(.042,.060,.061))]
+        p.add([a,b,c,d,e],[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],paper,PAPER)
+        p.shades[-4:]=[linear(t) for t in ['e4dcc7','c6bda9','e9dfc8','d6d0bd']]
+        p.pipe([b,c,d,a],.00064,'b8a98c',PAPER,5)
+        # Traces of the ruled side. Keep the red margin on one half only.
+        for j,t in enumerate((.21,.64)):
+            p.pipe([a.lerp(d,t)+v(0,0,.00054),e.lerp(d,t)+v(0,0,.00054),
+                    c.lerp(d,t)+v(0,0,.00054)],.00034,'96a5a1',PAPER,4)
+        if s<0:
+            p.pipe([e.lerp(c,.62)+v(0,0,.00054),d.lerp(c,.65)+v(0,0,.00054)],
+                   .00047,'bf8062',PAPER,4)
+    # Creased red paper. One long side and one tucked under the fold.
+    p.add([(-.006,.047,.075),(.007,.046,.075),(.014,.015,.071),
+           (.006,.008,.072),(-.006,.016,.070),(.005,.018,.076),(.0,.045,.077)],
+          [(0,6,5,4),(6,1,2,5),(2,3,5),(5,3,4)],red,PAPER)
+    p.shades[-4:]=[linear(t) for t in ['ad4533','89342c','823729','a03f32']]
+    p.add([(-.013,.058,.070),(.012,.059,.072),(.007,.044,.075),
+           (-.006,.045,.075),(-.004,.052,.080),(.006,.053,.079)],
+          [(0,1,5,4),(4,5,2,3),(0,4,3),(5,1,2)],red,PAPER)
+    p.shades[-4:]=[linear(t) for t in ['bf5c41','a63e30','8b382d','783326']]
+
+def paper_sunflower(p):
+    # The little wire flower is pinned to the sitter. An outdoor FOLIAGE
+    # finish would let a breeze from the bus move the entire stem through the air.
+    p.pipe([(.009,.109,-.013),(.013,.157,-.015),(.025,.186,-.019),
+            (.042,.209,-.008)],.0021,'596438',PAPER)
+    blade(p,(.017,.166,-.015),-.15,.006,.025,.009,.012,'758348',PAPER)
+    blade(p,(.021,.178,-.018),pi-.29,.004,.017,.007,.009,'899257',PAPER)
+    # Two staggered layers, raised creases and one petal cut too short.
+    mid=V((.042,.212,-.007))
+    for layer in (0,1):
+        for i in range(13):
+            a=tau*(i+layer*.48)/13+.051*sin(2.6*i)
+            along=V((sin(a),cos(a),0))
+            across=V((cos(a),-sin(a),0))
+            length=.037+.002*sin(i*5.)-.005*layer
+            if i==4 and not layer:length-=.006
+            def tip(r,w,z):
+                return mid+along*r+across*w+V((0,0,z+layer*.002))
+            p.add([tip(.008,0,.0),tip(.018,-.004,-.0005),
+                   tip(.023,.0005,.0027),tip(.019,.005,.0),
+                   tip(length-.006,-.004,.002),tip(length,.001,.005),
+                   tip(length-.006,.004,.001)],
+                  [(0,1,2),(0,2,3),(1,4,2),(4,5,2),(2,5,6),(2,6,3)],
+                  'ecc04d' if layer else 'd49329',PAPER)
+            p.shades[-6:]=[linear(t) for t in
+                (['b86c26','c67e29','dda034','ebb544','f2c759','db9b2b'] if layer
+                 else ['9f6223','a5611b','c78527','de9c35','d49731','b77220'])]
+    oval(p,mid+V((0,0,.003)),(.014,.014,.0055),'713921',PAPER,n=16,h=6)
+    for j in range(21):
+        r=.0115*sqrt((j+.5)/21.)
+        oval(p,mid+V((r*sin(j*2.4),r*cos(j*2.4),.008-r*.17)),
+             (.0015,.0015,.0009),'a8672c' if j%3 else '512916',PAPER,n=5,h=3)
+
 def tuber(k):
     p=Part('FirstSitter' if not k else 'SecondSitter')
     # The white seam from digging and the purple eyes belong to this particular potato.
@@ -141,20 +202,11 @@ def tuber(k):
     p.finish((X-.039 if not k else X+.144,H,Z if not k else Z-.013))
     if not k:
         q=Part('PaperCollar')
-        for s in [-1,1]:
-            pts=[(-.002*s,.051,.062),(.064*s,.079,.019),(.078*s,.067,.03),(.036*s,.026,.065)]
-            q.add(pts,[(0,1,2,3)],paper,PAPER)
-            q.pipe([pts[1],pts[2],pts[3],pts[0]],.00061,'beb599',PAPER)
-        q.box(.0,.033,.067,.014,.037,.002,red,FABRIC,(.18,0,-.163))
-        q.slab(.0,.051,.065,.022,.015,.012,red,FABRIC,.005)
+        folded_collar(q)
         q.finish((X-.039,H,Z))
     else:
         q=Part('SunflowerStem')
-        q.pipe([(.009,.108,-.013),(.012,.149,-.015),(.025,.186,-.019),(.042,.209,-.008)],.002,'567340',FOLIAGE)
-        for i in range(13):
-            a=tau*i/13
-            oval(q,(.042+.022*sin(a),.212+.022*cos(a),-.006),(.004,.014,.0023),'cf9339',FOLIAGE,(0.,0.,-a),n=6,h=5)
-        oval(q,(.042,.212,-.003),(.014,.014,.005),'67432a',FOLIAGE)
+        paper_sunflower(q)
         q.finish((X+.144,H,Z-.013))
 
 def rig(p,ht,legs):

@@ -1001,7 +1001,7 @@ const FAMILY=[
 			"by":"王杰","title":"替我坐一会儿",
 			"voice":["我爸换灯泡了。谁去试试？","一个也行。俩人挤挤，也行。"],
 			"find":"进门就能看见一块蓝布。前面架着相机。",
-			"hands":["F 拼张合照。方向挪，AD 转脸，QE 补光。","WS 远近，Tab 换衣裳，空格拍，X 放下。"],
+			"hands":["F 挤一挤，空格拍。H 看怎么摆。","Tab 整领子、别花，QE 补光。X 放下。"],
 			"when":"photo_roll","echo":"他往玻璃上比了比大小。",
 			"script":"play/proof_roll","qa":"contact_sheet",
 			"later":"一卷有三张。拍一张就能转进暗房。换姿势可以拍下一张。X 先放下也能接着摆。"

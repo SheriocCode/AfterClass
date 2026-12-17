@@ -90,7 +90,9 @@ const sections=[
  ['两把勺子',[
   ['byway_studio_front','studio','向阳照相馆','J　K　E','柜台能还摄像机。今天替王杰试光的，已经坐到蓝布前面了。'],
   ['byway_studio_models','studio','那个芽儿别掐','J　K　E','从奶奶的网兜里挑出来的。小满用纸给它折了件白领子。'],
-  ['byway_shop_pair','studio','肩挨着肩','J　K　E','按 F 再放一个。搪瓷盆也能补光，留意领子下边那块影子。'],
+  ['byway_shop_one','studio','一个人先坐','J　K　E','手边还剩三张。小满说后头还有一位。按 F 让它挤进来。'],
+  ['byway_shop_pair','studio','肩挨着肩','J　K　E','H 看怎么摆。搪瓷盆也能补光，留意领子下边那块影子。'],
+  ['byway_shop_fourth','studio','第四张','J　K　E','把三张都拍完，再回三脚架边。王杰说该换咱俩了。'],
   ['byway_shop_develop','studio','红灯底下','J　K　E','挂历旁边有道帘子。绕进去，左右轻轻晃浅盘，等衣领露出来。'],
   ['byway_shop_decide','studio','谁替他扶凳子','J　K　E','和小满走，赶得上她妈妈下班。留下来，明天就有人骑车来接你。'],
   ['byway_shop_height','studio','相片背后的事','J　K　E','空格揭开四角，一年一年往下看。先走的人回来也能听王杰把话说完。'],
@@ -166,6 +168,9 @@ const older=process.argv.includes('--before')
 const oldDir=resolve(root,'.test','lookbook-paper-before')
 const prior='first_stop front_cover front_resume county_arrival hem intro_day conversation fork county_pause first_settings1280 first_map1280 personal_people personal_town west_map byway_map byway_chapter byway_letter byway_reply open_pocket recall_log first_radio1280 fin near_newmate near_apricot'.split(' ')
 const pairs={
+ byway_shop_one:['byway_shop_tips','问王杰怎么摆','只看镜头'],
+ byway_shop_pair:['byway_shop_one','还没挤进来','俩人一起'],
+ byway_shop_fourth:['byway_shop_apart','隔着一个书包','人也过来呀'],
  stamp_listen:['stamp_new','听她问','抬头看她'],
  switch_ask:['switch_fall','放下提示','想想刚才的事'],
  stamp_touch:['stamp_new','抬起手','摁下去'],
@@ -210,7 +215,7 @@ function reel(suffix){
  const film=name+'-'+suffix+'.mp4'
  return existsSync(resolve(root,'build',film))?'../'+film:''
 }
-const movie=reel('FirstDay'),borrowed=reel('Borrowed'),returnTrip=reel('ReturnTrip')
+const movie=reel('FirstDay'),borrowed=reel('Borrowed'),returnTrip=reel('ReturnTrip'),fourth=reel('Fourth')
 const photos=[]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 for(const [section,pages] of sections){
@@ -236,7 +241,7 @@ for(const [section,pages] of sections){
 assert.equal(new Set(photos.map(p=>p.shot)).size,photos.length)
 const tmpl=readFileSync(resolve(root,'tools','stills.html'),'utf8')
 assert.equal(tmpl.split('@@STILLS@@').length,2)
-const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,borrowed,returnTrip,photos}).replaceAll('<','\\u003c'))
+const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,borrowed,returnTrip,fourth,photos}).replaceAll('<','\\u003c'))
 mkdirSync(out,{recursive:true})
 assert.ok(lstatSync(out).isDirectory())
 for(const p of photos){

@@ -205,7 +205,7 @@ func listed(w,j):
 
 func draw(u,w):
 	var d=u.press
-	u.draw_rect(Rect2(Vector2.ZERO,u.size),Color("0f1b20db"))
+	d.lamplight(u,.68)
 	u.draw_set_transform_matrix(center(u))
 	if view:
 		var tex=view.get_texture()

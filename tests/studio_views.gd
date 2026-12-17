@@ -5,6 +5,10 @@ func test():
 	spawn()
 	g.saves.preview(g,"studio")
 	var site=g.studio.land
+	# Paper on the indoor set must stay put, including after a windy bus ride.
+	for name in ["SunflowerStem","PaperCollar"]:
+		var arrays=site.parts[name].mesh.surface_get_arrays(0)
+		for uv in arrays[Mesh.ARRAY_TEX_UV]:assert(int(uv.x*10.)==4)
 	site.position_sitters(-.062,.0,.161,true,true,.1)
 	g.focusing=true
 	u.dot=false

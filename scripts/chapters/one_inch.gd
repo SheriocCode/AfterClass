@@ -35,6 +35,8 @@ const LINES={
 	"photo_wall":["王杰|原来这儿挂我。门脸儿上还有张大的。","远然|几岁？","王杰|去年冬天。","远然|噢。","王杰|你笑什么？","远然|我知道了。县中报到那天，排我前头那人管你叫『一寸两块』。","王杰|我在这儿坐到十七了。今年该换个人了。"],
 	"photo_potato":["陈小满|左边这个像你。","远然|哪儿像？","陈小满|刨的时候，锄头碰了一下。","远然|……","陈小满|你摸摸你右边的眉毛，也是缺一截儿。"],
 	"photo_camera":["王杰|我爸一换灯泡就拿我试光。幼儿园还行，升高中以后还叫我坐这儿。","王杰|这回给他挑个新的，能往橱窗里挂。","陈小满|远然，把你奶奶的搪瓷盆递我。咱俩给它补点儿光。","!sample_shoot"],
+	"photo_fourth":["!sample_friends","王杰|中间再搁个我都行。","远然|我把书包往她那边挪了挪。","陈小满|人也过来呀。",
+		"!sample_closer","王杰|好。看我。","王杰|咔嚓。","陈小满|……你拿嘴照的呀？","王杰|嗯。这张不挂橱窗。","陈小满|那给我洗两张。","!sample_back"],
 	"photo_strip":["远然|一条上头全是医院的白大褂。","王杰|仔细看领口，最底下那位。","远然|这不你爸么。","王杰|拍了一早上，少一张凑不满一版。人家把衣裳给他披上了。"],
 	"photo_head":["远然|这么点儿一张，能放多大？","王杰|你把底下那块白板往下撂。","陈小满|够了，王杰。","远然|白板上有个特别大的拇指印。小满把自己的拇指按在那一个里头，只够填一个小圈儿。"],
 	"photo_shelf":["远然|信封上写着远万平。","王杰|你爸没跟你说？他来加洗了两张。","远然|哪回的？","王杰|就上回你妹妹在前头蹲着，你一手摁住她两只耳朵，又怕她听不见笑的那回。","远然|我说了半天茄子，她扭过来冲我嚷，说她想吃西红柿。"],
@@ -141,7 +143,13 @@ func recall(g,id):
 			if r.has("peach_jar") and not r.has("jar_seen"):g.timeline.append("王杰|小满给咱留的罐头瓶在镜子底下。上回你照出水纹了？教教我。")
 			elif not r.has("jar_seen"):g.timeline.append("田昊|你也能演。镜子底下有个玻璃瓶，拿手电往底下一抵。")
 		"goodbye":
-			if r.has("photo_given") and r.photo_roll[r.photo_given].pose[0]:g.timeline.push_front("陈小满|空了咱俩也去照一张。跟那俩山药蛋一样。肩膀挨着肩膀。")
+			if r.get("photo_spoken",false):
+				# Her words are the same. This time a real shutter answers them.
+				var clicked=g.scenario.anchor(g.timeline,"real_shutter")
+				var prints=g.scenario.anchor(g.timeline,"second_copy")
+				if clicked>=0:g.timeline[clicked]="陈小满|……这声咔嚓，是相机自己响的？"
+				if prints>=0:g.timeline[prints]="陈小满|那给我洗两张。"
+			elif r.has("photo_given") and r.photo_roll[r.photo_given].pose[0]:g.timeline.push_front("陈小满|空了咱俩也去照一张。跟那俩山药蛋一样。肩膀挨着肩膀。")
 
 func peek(g,from,at,fov):
 	if pose.is_empty():pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible,g.ui.dot]
@@ -149,6 +157,10 @@ func peek(g,from,at,fov):
 
 func back(g):
 	if not pose.is_empty():Roll.pose_back(g,pose)
+	if land.shoulders>=.0:
+		g.read["photo_spoken"]=true
+		land.shoulders=-1.
+		Roll.sit(g,g.read.get("photo_pose",Roll.START))
 	land.white.light_energy=.0
 
 func event(g,id):
@@ -162,6 +174,13 @@ func event(g,id):
 		"shoot":
 			camera.begin(g)
 			return true
+		"friends":
+			land.shoulders=.0
+			land.pair()
+			peek(g,Vector3(-1.048,1.124,-1.677),Vector3(-1.048,.978,-2.854),29.4)
+		"closer":
+			land.shoulders=.001
+			g.snd.fx("paper",-24.,.87)
 		"paste":
 			paste.begin(g)
 			return true
