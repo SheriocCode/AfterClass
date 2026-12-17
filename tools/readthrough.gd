@@ -87,11 +87,19 @@ func unpack_log(file,name):
 		var line=[row[2],row[3],i+1,row[1]]
 		if row.size()==5:
 			if not require(row[4] is Array and row[4].size()==2 and row[3] in row[4],"choice lost on line "+str(i+1)):return {}
+			if id=="beanmorning":require(row[2]=="陈小满","A child speaks for herself in "+file)
 			choices+=1
 			line.append(row[4])
 		origin.index(row)
 		by_id[id].append(line)
 	require(meta.get("choices")==choices,"choice count in "+file)
+	if not name.ends_with("-back"):
+		var called=name in ["second","porter-second","river-wait"]
+		require(meta.flags.get("bean_call")==("name" if called else "mum"),"Dawn name "+file)
+		require(meta.flags.get("bean_share")==("keep" if called else "nibble"),"Dawn basin "+file)
+		require(meta.flags.get("bean_song",[]).size()==(3 if called else 4),"Dawn leaves "+file)
+		require("beanmorning" in meta.pages and not by_id.get("beanmorning",[]).is_empty(),"Missing dawn "+file)
+	else:require(not meta.flags.has("bean_call") and "beanmorning" not in meta.pages,"Spurious dawn "+file)
 	if name.begins_with("river-"):
 		var answer=name.trim_prefix("river-")
 		require(meta.get("family")==true and meta.flags.get("lane_reply")==answer and meta.flags.get("lane_round")==true,"wrong trip "+file)

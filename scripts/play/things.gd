@@ -48,6 +48,7 @@ const DAYS=[
 	["village","Ride Sugar Change"],
 	["apricot hill homebus","Key Sugar Ride"],
 	["longstreet","Ride Pen Sugar"],
+	["beanmorning","Sugar Rubber"],
 	["waterlane","Sugar Rubber"],
 	["oldfair","Sugar Rubber"],
 	["backhill","Sugar Rubber"],

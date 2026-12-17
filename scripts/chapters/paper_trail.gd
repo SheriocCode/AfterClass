@@ -775,6 +775,36 @@ const FAMILY=[
 			"when":"town_delivery","echo":"一包红糖，一个石榴针插。",
 			"script":"play/rope_basket","qa":"flour",
 			"later":"先到的窗口拿走面兔子。一趟也能走，回来只送剩下的。两家都收到了，才听小满说姥姥家的楼梯。是跑下去买，还是陪她在窗边等，会跟到送别那天。"
+		},
+		{
+			"id":"wake","entry":"longstreet","spot":"town_alarm","where":"豆腐坊里头",
+			"by":"陈小满","title":"全街头一个",
+			"voice":["你贴近了听。","它比我妈起得还早。"],
+			"find":"青花碗往里，压木板的地方，立着只红闹钟。",
+			"hands":["E 靠近。你现在八岁，个子矮一截。","N 看前后两屋。推门外的车，回到白天。"],
+			"when":"bean_call","echo":"那辆车后座上有半截红毯子。",
+			"script":"chapters/first_milk","qa":"dawn",
+			"later":"小时候喊妈妈，或学着王姨叫一声秋兰。听听谁答应。白天回到门口，远然也试了一回。"
+		},
+		{
+			"id":"curd","entry":"beanmorning","spot":"bean_basin","where":"小满的搪瓷盆",
+			"by":"王姨","title":"给谁挑的",
+			"voice":["第一张都留给她？","这么半天，你还没吃着呢。"],
+			"find":"穿过里屋，窗下矮桌有个磕了瓷的盆。",
+			"hands":["左右挪筷子，按住空格，或鼠标往上提。","F 帮忙，X 先搁下。重新挑能叠起来。"],
+			"when":"bean_share","echo":"过来的时候，得把两只碗端平了。",
+			"script":"play/milk_skin","qa":"dawn",
+			"later":"挑中间、靠边或放回去重挑，小满讲的会不一样。自己吃掉，或给妈妈搭在碗沿上。门外的那一口会变。"
+		},
+		{
+			"id":"sill","entry":"beanmorning","spot":"bean_songbook","where":"糊着旧报纸的窗",
+			"by":"陈小满","title":"最高那一声",
+			"voice":["你别告诉她我说过。","就那个，怎么也吹不上去。"],
+			"find":"窗户底下五片叶子，对面有一扇窗先亮了。",
+			"hands":["1 到 5 吹，↑ 听，E 等她回。F 跟王姨学。","R 重来，X 先收起来，下回还能接着吹。"],
+			"when":"bean_song","echo":"桥那边照着我的长短答了一遍。",
+			"script":"play/five_leaves","qa":"dawn",
+			"later":"一到七声，记下你换气的地方。到家属院和送别那天还能听见。回忆册的四点半那页按 Z 听小满、X 听妈妈。"
 		}
 	]},
 	{"name":"红铁门里","notes":[

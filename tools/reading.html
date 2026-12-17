@@ -499,6 +499,10 @@ function info(){
   $('detail').close();[a,b]=runs.map((r,i)=>r.flags.porter_asked?i:-1).filter(i=>i>=0);
   scoped='';mode='full';openPage(locate('gatehouse'))
  }).id='join-porter';
+ button(host,'mark','小满八岁的早晨',()=>{
+  $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
+  scoped='';mode='full';openPage(locate('beanmorning'))
+ }).id='join-dawn';
  button(host,'mark','从鹅巷看到上车',()=>{
   $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
   scoped='';mode='full';openPage(locate('waterlane'))

@@ -26,6 +26,7 @@ var t=.0
 var photo
 var reader=preload("res://scripts/play/borrow.gd").new()
 var tune
+var source={}
 var print_card
 var summer
 var basis
@@ -57,6 +58,7 @@ func current_leaf():
 
 func load_notes(data,match_key="",after=false):
 	clear()
+	source=data
 	leaves=Notes.make(data)
 	page=leaves.size()-1 if after else 0
 	if match_key!="":
@@ -76,6 +78,7 @@ func load_notes(data,match_key="",after=false):
 		expose(data,clip_names.find("imagined") if current_leaf()=="cool" and data.has("husk_shot") else first)
 
 func clear():
+	source={}
 	if is_instance_valid(tune):tune.queue_free()
 	reader.opened=false
 	print_card=null
@@ -119,7 +122,7 @@ func turn(g,by):
 	if leaves.size()<=1:return
 	if is_instance_valid(tune):tune.queue_free()
 	page=posmod(page+by,leaves.size())
-	if current_leaf()=="cool" and "imagined" in clip_names:expose(g.ui.home.memory,clip_names.find("imagined"))
+	if current_leaf()=="cool" and "imagined" in clip_names:expose(source,clip_names.find("imagined"))
 	playing=false
 	flick=signf(by)
 	g.ui.journal.rustle()
@@ -135,27 +138,35 @@ func keep_page(g,a):
 		var ratio=minf(image.get_width()/SIZE.x,image.get_height()/SIZE.y)
 		var rect=Rect2i(Vector2i((Vector2(image.get_size())-SIZE*ratio)*.5),Vector2i(SIZE*ratio))
 		image=image.get_region(rect)
-	var base="回北巷_"+a.BINDINGS[a.cover]+"_"+leaves[page].title.replace(" ","")
+	var base="回北巷_"+a.tab_name()+"_"+leaves[page].title.replace(" ","")
 	last_print=AlbumPrint.print_page(image,base,g.testing or "--photos" in OS.get_cmdline_user_args())
 	cue="收进相册了" if last_print!="" else "没能保存，再试一次"
 	age=3.57
 	printing=false
 	g.snd.fx("note" if last_print!="" else "tick",-15.,.919,null,true)
 
-func taps(a):
-	return current_leaf()=="snow" and not a.memory.get("lane_beats",[]).is_empty()
+func taps(_a):
+	return current_leaf()=="snow" and not source.get("lane_beats",[]).is_empty()
 
 func handle_page(g,a,ev,k,click,p):
 	if printing:return true
 	var scroll=ev is InputEventMouseButton and ev.pressed
+	if current_leaf()=="dawn":
+		var soft=k==KEY_Z or (click and PLAY.has_point(p) and p.x<1025.)
+		var far=k==KEY_X or (click and PLAY.has_point(p) and p.x>=1025.)
+		if soft or far:
+			if is_instance_valid(tune):tune.queue_free()
+			tune=preload("res://scripts/audio/leaf_call.gd").listen(g.snd,source.get("bean_song",[]),far,true)
+			return true
+		if k==KEY_TAB or click and CUT.has_point(p):return true
 	if current_leaf()=="loft":
 		if k==KEY_V or click and PLAY.has_point(p):
-			if a.memory.has("loft_page"):
-				reader.setup(g,a.memory,true)
+			if source.has("loft_page"):
+				reader.setup(g,source,true)
 			return true
 		if k==KEY_Z or click and CUT.has_point(p):
 			if is_instance_valid(tune):tune.queue_free()
-			tune=preload("res://scripts/audio/banister.gd").repeat(g.snd,a.memory.get("loft_rhythm",[]),true)
+			tune=preload("res://scripts/audio/banister.gd").repeat(g.snd,source.get("loft_rhythm",[]),true)
 			return true
 	if k==KEY_P or click and KEEP.has_point(p):
 		keep_page(g,a)
@@ -168,12 +179,12 @@ func handle_page(g,a,ev,k,click,p):
 		return true
 	if (k==KEY_TAB or click and CUT.has_point(p)) and not taps(a):
 		if clip_names.size()>1:
-			expose(a.memory,film_slot+1)
+			expose(source,film_slot+1)
 			g.ui.journal.rustle()
 		return true
 	if k==KEY_Z or click and (PLAY.has_point(p) or taps(a) and CUT.has_point(p)):
 		if taps(a):
-			preload("res://scripts/audio/chopsticks.gd").repeat(g.snd,a.memory.lane_beats,true)
+			preload("res://scripts/audio/chopsticks.gd").repeat(g.snd,source.lane_beats,true)
 		elif photo:
 			playing=not playing
 			g.snd.fx("key",-18.,1.04,null,true)
@@ -648,7 +659,7 @@ func letter_page(a,p):
 	flat([1270,703,1328,643,1279,650],Color("f0ddbd"))
 	line(1279,650,1322,645,Color("aba18a"),1.748)
 	var section=leaves[page]
-	var dye=Color("316065") if a.cover==0 else Color("894630")
+	var dye=Color("865332") if a.viewing else (Color("316065") if a.cover==0 else Color("894630"))
 	var offset=sin(flick*PI)*18.2
 	d.print_ink(u,section.title,Vector2(125+offset,164),46,INK,d.hand,0,0,383)
 	d.print_ink(u,section.sub,Vector2(654,161),24,dye,d.hand,2,0,151)
@@ -661,22 +672,40 @@ func letter_page(a,p):
 	for j in leaves.size():
 		var x=581.+14.4*(j-leaves.size()*.5)
 		knot(x,665.-.27*j,3.8 if j==page else 2.29,dye if j==page else Color(dye,.39))
-	d.print_ink(u,"远然　·　"+a.BINDINGS[a.cover],Vector2(118,666),22,dye,d.hand)
+	d.print_ink(u,("陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white","loft"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white","loft","dawn"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="bus" and print_card:
 		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
 		u.draw_texture_rect(print_card,Rect2(885,119,270,270),false)
 		flat([872,133,916,109,924,124,880,149],Color("dcc78dae"))
-		d.print_ink(u,"她在画夹上写了我的姓。" if a.memory.husk_to=="her" else "奶奶说，这相框得挂正点。",Vector2(1032,422),25,INK,d.hand,1)
+		d.print_ink(u,"她在画夹上写了我的姓。" if source.husk_to=="her" else "奶奶说，这相框得挂正点。",Vector2(1032,422),25,INK,d.hand,1)
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if section.key=="loft":
-		var rhythm=a.memory.get("loft_rhythm",[])
-		var show=a.memory.has("loft_page")
+	if section.key=="dawn":
+		var hits=source.get("bean_song",[])
+		if hits.is_empty():
+			d.print_ink(u,"窗洞只够伸出一片叶子。",Vector2(1028,553),26,INK,d.hand,1)
+		else:
+			var width=0.
+			for hit in hits:width+=hit[1]*.102
+			var cursor=1022.-width*.5
+			line(787,501,1264,501,Color(INK,.24),1.7)
+			for hit in hits:
+				cursor+=hit[1]*.102
+				var y=504-10.*hit[0]
+				knot(cursor,y,5.88,INK)
+				knot(cursor+6,545.-10.*mini(3,hit[0]),4.59,dye)
+				line(cursor,y+6.,cursor+6.,539.-10.*mini(3,hit[0]),Color(dye,.27),1.41)
+			d.print_ink(u,"小满吹" if printing else "Z   小满吹",Vector2(906,586),27,INK,d.hand,1)
+			d.print_ink(u,"秋兰回" if printing else "X   秋兰回",Vector2(1142,586),27,dye,d.hand,1)
+			d.print_ink(u,"她那边晚了半口气。",Vector2(1026,649),23,INK,d.hand,1)
+	elif section.key=="loft":
+		var rhythm=source.get("loft_rhythm",[])
+		var show=source.has("loft_page")
 		var row="翻翻《借一天》" if show else "窗台上，少了两页的小人书。"
 		if show and not printing:row="V   "+row
 		d.print_ink(u,row,Vector2(1022,496),29,dye if show and PLAY.has_point(p) else INK,d.hand,1)
@@ -691,7 +720,7 @@ func letter_page(a,p):
 				knot(x,y,3.4,dye if id%3==1 else INK)
 			d.print_ink(u,"走过四趟楼梯" if printing else "Z   再走一趟",Vector2(1250,637),24,dye,d.hand,2)
 	elif taps(a):
-		var gaps=a.memory.lane_beats
+		var gaps=source.lane_beats
 		var tip=782.
 		line(tip,545,1258,545,Color(INK,.29),1.63)
 		for i in gaps.size():
@@ -737,6 +766,8 @@ func letter_page(a,p):
 				d.print_ink(u,"小满说，三秒钟够了。",Vector2(1034,566),27,INK,d.hand,1)
 				d.print_ink(u,"河湾边按 F，举起摄像机。" if not printing else "河湾桥、老院、山坡。",Vector2(1037,622),23,INK,d.hand,1)
 	if printing:return
+	if not a.primary.is_empty():
+		ink("B   放回夹页" if a.viewing else "B   正篇夹页",119,65,24,LIGHT if a.STUB.has_point(p) else CHALK)
 	notebooks(a,p)
 	if leaves.size()>1:
 		ink("←",555,770,31,LIGHT if PREV.has_point(p) else PAPER,1)
@@ -747,6 +778,10 @@ func letter_page(a,p):
 
 func notebooks(a,p):
 	var hover=(a.FLAP if a.letters else a.COVER).has_point(p)
+	if a.viewing:
+		ink("正篇夹页",121,770,26,CHALK)
+		ink("C   回"+a.BINDINGS[a.cover],316,770,24,LIGHT if hover else PAPER)
+		return
 	var place=Vector2(104,745) if a.letters else Vector2(552,36)
 	for j in [1-a.cover,a.cover]:
 		var active=j==a.cover
@@ -760,7 +795,7 @@ func notebooks(a,p):
 		line(b.x+9,b.y+10,b.x+19,b.y+9,hue,1.1)
 	var x=place.x+66.
 	var y=place.y+27.
-	ink(a.BINDINGS[a.cover],x,y,26,CHALK)
+	ink(a.tab_name(),x,y,26,CHALK)
 	var tag="新的一本" if a.last=="" else ("写到回程" if a.memory.get("lane_round",false) else "写到"+a.TITLE[a.stand])
 	if "village" in a.memory.get("lane_visits",[]):tag="七月廿九" if a.memory.has("north_shift") else "七月廿六"
 	ink(tag,x+92,y-1,21,BLUE)
@@ -775,7 +810,8 @@ func draw_map(a,p,can_return):
 	ink("除夕  ·  暑假  ·  元旦",289,75,22,BLUE,0,228)
 	line(69,115,257,109,Color(PAPER,.64),1.769)
 	line(116,119,228,114,Color(PAPER,.39),1.41)
-	ink("F   看看带回来的",1355,75,27,LIGHT if a.PAGE.has_point(p) else PAPER,2)
+	if not a.primary.is_empty():ink("B   正篇夹页",971,64,24,LIGHT if a.EXTRA.has_point(p) else BLUE)
+	ink("F   看看带回来的",1355,64,26,LIGHT if a.PAGE.has_point(p) else PAPER,2)
 	notebooks(a,p)
 	var same=a.stand==a.idx and not (a.tail and a.using_current())
 	var lead="接着走" if same else ("再逛逛" if a.tail and a.using_current() and a.idx==a.stand else "去这里")

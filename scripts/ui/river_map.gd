@@ -14,7 +14,7 @@ const CLUE=[
 	"穿过牵牛花遮着的小门。两只桃罐头的盖儿都叫人拆了。",
 	"坐在长凳上，挑三秒给别人看。也可以谁都不给。",
 	"桥洞里喊奶奶。猜猜看，有几个人要答应你。",
-	"长凳下有只小凉鞋。从那儿出溜下去，能到溪边。",
+	"诊所的凉鞋通着小溪。豆腐坊的红钟，通着小满的早晨。",
 	"记得是十月。爸爸的三轮一颠，小时候的事全跑出来了。",
 	"再去院里坐一小会儿。回县城的班车停在桥对面。",
 	"元旦，去小满姥姥家吃冻梨。她说，二楼半还有一家。"]
@@ -22,12 +22,14 @@ const CLUE=[
 # at a different book. No page is opened for writing until the player goes.
 const SUFFIX=["bei_","bei_red_"]
 const BINDINGS=["蓝皮本","红皮本"]
-const COVER=Rect2(523.,14.,406.,76.)
+const COVER=Rect2(523.,14.,405.,76.)
 const FLAP=Rect2(69.,721.,438.,72.)
 const BUTTON=Rect2(1036.,632.,335.,83.)
 const AGAIN=Rect2(510.,719.,240.,65.)
 const OUT=Rect2(1151.,723.,254.,68.)
-const PAGE=Rect2(1041.,26.,357.,76.)
+const PAGE=Rect2(1107.,26.,291.,76.)
+const EXTRA=Rect2(937.,22.,164.,69.)
+const STUB=Rect2(86.,4.,325.,76.)
 var sketch=Sketch.new()
 var active=false
 var opened=false
@@ -48,9 +50,14 @@ var binding=0
 var cover=0
 var stem=""
 var pile=[[],[]]
+var primary={}
+var main_page=""
+var viewing=false
+var chosen=""
+var leaf_before=""
 
 static func parent(id):
-	if id=="waterlane":return DAYS.find("longstreet")
+	if id in ["waterlane","beanmorning"]:return DAYS.find("longstreet")
 	if id=="midnight":return DAYS.find("yardmeal")
 	return 1 if id in ["nightline","firelight"] else DAYS.find(id)
 
@@ -121,12 +128,60 @@ func collect(g):
 				idx=i
 				break
 
+# A loose sheet beside the two stitched books. It has no write prefix,
+# cannot change the active book and is never passed to travel().
+func collect_primary(g):
+	primary={}
+	viewing=false
+	main_page=""
+	leaf_before=""
+	var parent_game=g.origin if is_instance_valid(g.origin) else (null if active else g)
+	var day=""
+	var read={}
+	if parent_game and not parent_game.ui.title:
+		read=parent_game.read
+		day=parent_game.phase
+	else:
+		if parent_game:
+			var pages_main=parent_game.saves.pages
+			chosen=pages_main[parent_game.saves.index].id if not pages_main.is_empty() else ""
+		if chosen=="":return
+		var book=Book.new()
+		book.prefix=stem
+		var data=book.read_page(chosen)
+		if data.is_empty():return
+		read=data.read
+		day=chosen
+	if read.is_empty():return
+	var rows=sketch.Notes.make(read)
+	if rows.is_empty() or rows[0].key=="empty":return
+	primary=read
+	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","homebus":"bus","midnight":"snow","oldfair":"fair"}.get(day,"")
+	if day=="longstreet" and read.has("bean_call"):key="dawn"
+	main_page=key if rows.any(func(p):return p.key==key) else rows[-1].key
+
+func tab_name():
+	return "正篇夹页" if viewing else BINDINGS[cover]
+
+func show_primary(g,on):
+	if on==viewing:return
+	viewing=on
+	if on:
+		leaf_before=sketch.current_leaf()
+		letters=true
+		sketch.load_notes(primary,main_page,false)
+	else:
+		main_page=sketch.current_leaf()
+		sketch.load_notes(memory,leaf_before,tail)
+	g.ui.journal.rustle()
+
 func open(g,after=false):
 	if opened:return
 	tail=after
 	opened=true
 	letters=after
 	shelf(g)
+	collect_primary(g)
 	collect(g)
 	swapped=false
 	t=.0
@@ -138,6 +193,8 @@ func open(g,after=false):
 
 func close(g):
 	opened=false
+	viewing=false
+	primary={}
 	letters=false
 	memory={}
 	resume={}
@@ -163,21 +220,28 @@ func input(g,ev,k,click):
 	var p=Vector2(-100,-100)
 	if ev is InputEventMouse:p=sketch.fit(g.ui).affine_inverse()*ev.position
 	var back=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT
+	if not primary.is_empty() and (k==KEY_B or (click and (STUB if letters else EXTRA).has_point(p))):
+		show_primary(g,not viewing)
+		return
 	if k==KEY_L:
+		if viewing:show_primary(g,false)
 		letters=false
 		sketch.playing=false
 		select(g,DAYS.find("halfstorey"))
 		return
 	if k==KEY_C or click and (FLAP if letters else COVER).has_point(p):
-		change_cover(g)
+		if viewing:show_primary(g,false)
+		else:change_cover(g)
 		return
 	if k==KEY_F or click and PAGE.has_point(p):
+		if viewing:show_primary(g,false)
 		letters=not letters
 		sketch.playing=false
 		g.ui.journal.rustle()
 		return
 	if k in [KEY_ESCAPE,KEY_BACKSPACE,KEY_J] or back or click and OUT.has_point(p):
 		if letters:
+			if viewing:show_primary(g,false)
 			letters=false
 			sketch.playing=false
 			g.ui.journal.rustle()
@@ -191,6 +255,7 @@ func input(g,ev,k,click):
 	if letters:
 		if sketch.handle_page(g,self,ev,k,click,p):return
 		if k in [KEY_E,KEY_ENTER,KEY_SPACE] or click:
+			if viewing:show_primary(g,false)
 			letters=false
 			sketch.playing=false
 			g.ui.journal.rustle()
@@ -258,6 +323,7 @@ func travel(g,id):
 	next.score.can_write=g.score.can_write
 	next.ui.home.active=true
 	next.ui.home.binding=cover
+	next.ui.home.chosen=chosen
 	next.ui.can_return=next.origin!=null
 	next.saves.prefix=stock
 	next.saves.pages=pages.duplicate()
@@ -283,6 +349,7 @@ func travel(g,id):
 		if shadow!="":hint=shadow+"    ·    "+hint
 		next.ui.tip(hint,5.5)
 	if back_to_play:
+		primary={}
 		memory={}
 		resume={}
 	else:g.queue_free()

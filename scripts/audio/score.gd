@@ -132,7 +132,7 @@ func program(g):
 	if g.ui.title:return "bus0"
 	if g.phase in ["halfstorey","gatehouse","father","saddle","gate","northyard","snowcut","nightline","firelight","yardmeal","midnight"]:return "snow4"
 	if g.phase in ["bags","swipe","walkout"]:return "night8"
-	if g.phase in ["village","bridge","north_lane","apricot","hill","oldfair","longstreet","waterlane","backhill","homebus","send_home"]:return "village7"
+	if g.phase in ["village","bridge","north_lane","apricot","hill","oldfair","longstreet","beanmorning","waterlane","backhill","homebus","send_home"]:return "village7"
 	if g.phase=="stand":return "kite9"
 	# All actions within a scene (including modal games and unvoiced replies)
 	# inherit its score. Only a narrative transition changes the programme.

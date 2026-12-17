@@ -92,9 +92,9 @@ function Invoke-StoryRoutes {
     Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','COACH_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
     Invoke-GodotCheck 'porter' ($story + '--porter') ($required + @('CREEK_ROUTE_PASS cloth send call','WAIT_ROUTE_PASS hear','truth=true heard=true','MAY_ROUTE_PASS carry')) -Source:$FromSource
     Invoke-GodotCheck 'porter-second' ($story + @('--second','--porter')) ($required + @('CREEK_ROUTE_PASS food keep wait','WAIT_ROUTE_PASS hush','truth=false heard=false','MAY_ROUTE_PASS nap')) -Source:$FromSource
-    $family = $head + @('39500','--script','res://tests/river_story.gd','--','--west','--read-through')
-    Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','CREEK_ROUTE_PASS cloth send call','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
-    Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','CREEK_ROUTE_PASS food keep wait','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
+    $family = $head + @('45800','--script','res://tests/river_story.gd','--','--west','--read-through')
+    Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','FIRST_BATCH_PASS mum nibble edge','CREEK_ROUTE_PASS cloth send call','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
+    Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','FIRST_BATCH_PASS name keep middle','CREEK_ROUTE_PASS food keep wait','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     $job = Split-Path -Path $run -Leaf
     Invoke-GodotCheck 'read-through' ($head + @('200','--script','res://tools/readthrough.gd','--', $job)) @('READ_THROUGH_OK') -Source
 }
@@ -133,6 +133,8 @@ if ($Captures -or $ReviewOnly) {
         noodles='MILL_PASS false two hold 11 spots'
         porter_views='PORTER_VIEWS_PASS'
         half_views='HALF_VIEWS_PASS'
+        dawn_views='DAWN_VIEWS_PASS'
+        early='EARLY_PASS false homebus mum'
         loft='LOFT_PASS false'
         creek_views='CREEK_VIEWS_PASS'
         creek='CREEK_PASS false dorm'
@@ -151,6 +153,7 @@ if ($Captures -or $ReviewOnly) {
         title_exit='TITLE_EXIT_PASS'
         byway='BYWAY_PASS true'
         two_covers='COVERS_PASS'
+        primary='PRIMARY_PASS'
         album='RIVER_ALBUM_PASS 8 leaves'
         snowcheck='SNOW_PASS 20 places'
         ticket_book='TICKET_BOOK_PASS'
@@ -222,6 +225,7 @@ Invoke-GodotCheck 'ticket-book' ($head + @('2100','--script','res://tests/ticket
 Invoke-GodotCheck 'receiver' ($head + @('3100','--script','res://tests/receivers.gd','--','--west')) @('PEACH_PASS') -Source
 Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd','--','--west')) @('GARDEN_PASS 10 places') -Source
 Invoke-GodotCheck 'two-books' ($head + @('1800','--script','res://tests/two_covers.gd','--','--west')) @('COVERS_PASS 07.26 / 07.29') -Source
+Invoke-GodotCheck 'primary' ($head + @('1850','--script','res://tests/primary.gd','--','--west')) @('PRIMARY_PASS three pages') -Source
 Invoke-GodotCheck 'byway' ($head + @('4400','--script','res://tests/byway.gd','--','--west')) @('BYWAY_PASS false') -Source
 Invoke-GodotCheck 'kitchen' ($head + @('5000','--script','res://tests/kitchen.gd','--','--west')) @('KITCHEN_PASS') -Source
 Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 20 places') -Source
@@ -241,6 +245,10 @@ Invoke-GodotCheck 'third_pot' ($head + @('3400','--script','res://tests/third_po
 Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second')) @('TABLE_PASS true return join 12 spots') -Source
 Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source
 Invoke-GodotCheck 'shrimp' ($head + @('5100','--script','res://tests/noodles.gd','--','--west','--second')) @('MILL_PASS true kid run 11 spots') -Source
+Invoke-GodotCheck 'dawn' ($head + @('5600','--script','res://tests/dawn.gd','--','--west')) @('DAWN_PASS false mum','FIRST_BATCH_PASS mum nibble edge') -Source
+Invoke-GodotCheck 'dawn2' ($head + @('5600','--script','res://tests/dawn.gd','--','--west','--second')) @('DAWN_PASS true name','FIRST_BATCH_PASS name keep middle') -Source
+Invoke-GodotCheck 'early' ($head + @('6480','--script','res://tests/early.gd','--','--west')) @('EARLY_PASS false homebus mum') -Source
+Invoke-GodotCheck 'early2' ($head + @('6480','--script','res://tests/early.gd','--','--west','--second')) @('EARLY_PASS true longstreet name') -Source
 Invoke-GodotCheck 'loft' ($head + @('10400','--script','res://tests/loft.gd','--','--west')) @('LOFT_PASS false') -Source
 Invoke-GodotCheck 'loft2' ($head + @('10400','--script','res://tests/loft.gd','--','--west','--second')) @('LOFT_PASS true') -Source
 Invoke-GodotCheck 'creek' ($head + @('9800','--script','res://tests/creek.gd','--','--west')) @('CREEK_PASS false dorm hurry borrow') -Source

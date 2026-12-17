@@ -63,6 +63,11 @@ func _initialize():
 	rejected(func(b):b.lines.loft_pair.erase("!loft_later"),"Lost way out")
 	rejected(func(b):b.lines.loft_spring.erase("!stand_day"),"Lost a change of season")
 	rejected(func(b):b.lines.halfstorey[-1][2]="loft_pair","Lost the half-landing choice")
+	rejected(func(b):b.next.beanmorning="waterlane","The clock must lead back to town")
+	rejected(func(b):b.lines.town_alarm.erase("!bean_day"),"Lost dawn")
+	rejected(func(b):b.lines.bean_mum.erase("!bean_back"),"No return from bean_mum")
+	rejected(func(b):b.lines.bean_name.erase("!bean_back"),"No return from bean_name")
+	rejected(func(b):b.lines.bean_songbook.erase("!bean_leaf"),"No leaves or milk")
 	var clean=Audit.Scenario.new()
 	clean.load_chapters()
 	s.points["girl"][0]=Vector3.ZERO

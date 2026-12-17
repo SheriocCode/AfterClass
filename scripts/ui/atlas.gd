@@ -529,6 +529,10 @@ func detail(u,id,n):
 		if now.has("fair_spots"):parts=["铁盒盖儿里，有"+["","一","两","三"][now.fair_spots]+"粒太阳。"]
 	if id=="backhill":
 		parts=["去年埋的玻璃球，长成了两个。"] if now.get("field_loam",0)&4 else []
+	if id=="beanmorning":
+		parts=[]
+		if now.has("bean_song"):parts.append("街对过传回来%d声。"%now.bean_song.size())
+		if now.has("bean_call"):parts.append("秋兰同学。" if now.bean_call=="name" else "三个人答应。")
 	if id=="waterlane":
 		parts=[]
 		if now.has("creek_way"):parts.append("三只小的都过去了。")

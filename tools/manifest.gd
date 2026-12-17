@@ -11,6 +11,7 @@ const ROOMS={
 	"Hawthorn08":["hawthorn","石头墙外两道弯，坡顶的杨树、玻璃杯和能剥开的橘子","world/upland"],
 	"October08":["october","小时候的十月，土豆地、沙棘、溪水、白鹅和火堆","world/terrace"],
 	"FlourYard08":["flour_yard","对街卷帘门、粮站宿舍门洞、后院、馍房、吊篮与地上八间房","world/flour_yard"],
+	"BeanMorning08":["bean_morning","清晨作坊，吊袋、红闹钟、晾豆皮的浅盆、纸窗和车后座","world/bean_house"],
 	"WaterLane08":["water_lane","躲鹅的土巷、老床单、溪水、过水石、柳叶和白狗","world/water_lane"],
 	"TownStrip08":["town_strip","河湾长街、豆腐坊、月饼铺、诊所与等在街口的三轮车","world/town_lane"],
 	"TerminalRoom07":["terminal_room","微机室、十七号机、演示台、软盘和后排鞋架","world/terminal_room"],

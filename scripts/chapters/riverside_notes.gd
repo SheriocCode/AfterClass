@@ -139,6 +139,16 @@ static func make(r):
 	if r.has("town_delivery"):lines.append("我下楼买。篮子还没我俩的拳头大。" if r.town_delivery=="ahead" else "我画了卷帘门。她画了一辆四个轮子的车。")
 	spread(out,"mill","三点出锅","门洞",lines,"hoist" if r.has("town_baskets") else "houses","粉笔头揣兜里，洗了三遍还有一块白。")
 	lines=[]
+	if r.has("bean_lesson"):lines.append("妈妈起床那一面，得画昨天的钟。")
+	if r.has("bean_cloth"):lines.append("光面儿的归我，挂在她名下。")
+	if r.has("bean_heat"):lines.append("白的云挤到一块儿，中间空出点黄水。")
+	if r.has("bean_share"):lines.append("我吃了一整张。街对面一眼就看见了。" if r.bean_share=="nibble" else "一边一个碗，我和妈从两头吃。")
+	if r.has("bean_towel"):lines.append("禾火秋。兰字能拐三个弯。")
+	if r.has("bean_song"):
+		lines.append("我吹了%d声。她没吹上最高的那个。" %r.bean_song.size() if r.bean_song.any(func(hit):return hit[0]==4) else "她学着我的样子，连换气都一样。")
+	if r.has("bean_call"):lines.append("我一喊，仨人都回了头。" if r.bean_call=="mum" else "她还以为是同学来找她。")
+	spread(out,"dawn","四点半","八岁",lines,"sill" if r.has("bean_song") else ("curd" if r.has("bean_share") else "wake"),"王姨骑上半程，我妈骑下半程。" if r.get("bean_call")=="name" else "醒过来，先找毛巾。")
+	lines=[]
 	if r.has("creek_way"):
 		lines.append({"cloth":"躲在床单后头，看见几双小脚。","food":"它们还够不着槽沿儿。","wait":"第三只慢，得等它过去。","hurry":"跑到桥底下，右脚就光了。"}[r.creek_way])
 	elif r.has("town_sandal"):lines.append("诊所的长凳腿上，系了只绿鞋。")

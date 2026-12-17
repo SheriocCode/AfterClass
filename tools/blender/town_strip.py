@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0,str(Path(__file__).parent))
 from forms import *
 from seeds import oval, blade
+from hours import wind_up
 from north_window import wire, thermos, cup, plant, brass_ring, lathe
 from lanes import road_bike, tricycle, locust
 rng=Random(20010729)
@@ -154,7 +155,7 @@ def sack(p,x,y,z):
     rod(p,x,y+.391,z,.115,.129,cloth,FABRIC,9,.041)
     brass_ring(p,(x,y+.452,z),.089,.013,"694d37",FABRIC,12)
 
-def muslin():
+def muslin(x0=-10.37,z0=-2.785):
     # Four corner ties sag towards one wet point under the cantilever.
     p=Part("CheeseCloth")
     for a in [-1,1]:
@@ -187,7 +188,7 @@ def muslin():
         for i in [2,4,10]:
             p.pipe([grid(i,j) for j in range(3,n+1)],.005,"eddfbf",FABRIC,5)
     rod(p,0,-.761,0,.361,.065,"ded0a3",PAINT,22,.39)
-    p.finish((-10.37,2.387,-2.785))
+    p.finish((x0,2.387,z0))
     p=Part("BlueChina")
     lathe(p,0,0,0,[(0,.063),(.018,.067),(.024,.071),(.056,.121),(.107,.146),(.131,.148),(.137,.14),(.098,.13),(.042,.075),(.036,.001)],"d8d6c2",PAINT,26)
     for h,r in [(.13,.146),(.104,.145),(.031,.081)]:brass_ring(p,(0,h,0),r,.004,inkblue,PAINT,26)
@@ -196,10 +197,10 @@ def muslin():
         x,z=.13*sin(a),.13*cos(a)
         for b in [-.5,.5]:
             p.rod((x,.067,z),(x+.018*sin(a+b),.092,z+.018*cos(a+b)),.006,"43597a",PAINT,6,.009)
-    p.finish((-10.37,.649,-2.785))
+    p.finish((x0,.649,z0))
     p=Part("MilkInside")
     rod(p,0,-.008,0,.135,.008,powder,PAINT,28)
-    p.finish((-10.37,.718,-2.785))
+    p.finish((x0,.718,z0))
 
 def bean_house():
     p=Part("BeanHouse")
@@ -235,6 +236,7 @@ def bean_house():
     table(p,-7.43,-5.5,2.866,1.257,.76)
     for i in range(6):
         p.box(-7.308,.801+.053*i,-5.517,1.272,.046,.763,wood if i%2 else sand,WOOD)
+    wind_up(p,(-8.248,.762,-5.145),.176,16*60+11)
     cup(p,-6.291,.763,-5.333)
     thermos(p,-6.291,.762,-5.699,rose)
     for j in range(5):sack(p,-8.823-j*.563,.0,-5.935)

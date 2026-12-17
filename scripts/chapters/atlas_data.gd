@@ -36,6 +36,7 @@ const PLACE=[
 	["village apricot hill","2001.07","北巷   一起回村"],
 	["oldfair","小时候    过会","河湾    山门里"],
 	["longstreet","2001.07","镇上   一条街"],
+	["beanmorning","小满八岁    暑假","第一锅   04:30"],
 	["waterlane","小时候    夏天","鹅巷   踩过水"],
 	["backhill","小时候    十月","后山   爸爸的外套"],
 	["homebus","2001.07","北巷   赶车前"],
@@ -71,7 +72,7 @@ const PLACES=[
 		{"margin":["wed","只让人看见卡号。","有人端着一碗粥站着。"],"me":Vector2(25,15),"paste":Vector2(63,24),"lane":[Vector2(339,265),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
 	["教学楼","exhibit bags swipe walkout blackrag raincheck lastdesk",Vector2(487,435),Vector2(2,47),"往上两层，往前四年。",
 		{"margin":["stairs","我带走的那张写着零。","有人会替你留着灯。"],"me":Vector2(-45,1),"paste":Vector2(-94,42),"lane":[Vector2(529,444),Vector2(589,416)]}],
-	["河湾村","northyard snowcut nightline firelight yardmeal midnight village apricot hill oldfair longstreet waterlane backhill homebus",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。",
+	["河湾村","northyard snowcut nightline firelight yardmeal midnight village apricot hill oldfair longstreet beanmorning waterlane backhill homebus",Vector2(878,177),Vector2(-12,-35),"末班车往回开，还得再换一趟。",
 		{"margin":["bells","她进门叫了一声奶奶。","小满在河对面等车。"],"me":Vector2(-39,-6),"paste":Vector2(14,134),"lane":[Vector2(816,221),Vector2(807,259),Vector2(790,314),Vector2(766,333),Vector2(717,366)]}],
 	["西楼","",Vector2(153,305),Vector2(-24,-32),"雨天，窗户上有字。",
 		{"margin":["silk","前一个人只等下课铃。","广播站里还亮着灯。"],"me":Vector2(-6,37),"paste":Vector2(66,26),"lane":[Vector2(241,299),Vector2(343,316),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
@@ -85,20 +86,20 @@ const PLACES=[
 		{"margin":["sit","我留了两个点。","长椅上有人等一通电话。"],"me":Vector2(-28,0),"paste":Vector2(-157,-98),"lane":[Vector2(888,568),Vector2(779,526),Vector2(736,499),Vector2(699,475)]}]]
 
 const THREAD=[
-	["陈小满","不顺路","newmate duty terminal palace dub snack gatehouse return noontable village apricot longstreet homebus halfstorey goodbye raincheck eaves sendoff mailbox reopen"],
+	["陈小满","不顺路","newmate duty terminal palace dub snack gatehouse return noontable village apricot longstreet beanmorning homebus halfstorey goodbye raincheck eaves sendoff mailbox reopen"],
 	["远然","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father northyard firelight yardmeal midnight exhibit backhill dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
 	["李佳","没署名","duty terminal breakfast rank monday exhibit camera blackrag",{"breakfast":"paw","duty":"byline"}],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
-	["小时候","过了桥","stop blink terminal player roll northyard snowcut yardmeal midnight watchdesk village apricot oldfair longstreet waterlane backhill homebus lastdesk"],
-	["小满妈妈","领她下班","snack podium window gatehouse return noontable watchdesk longstreet halfstorey goodbye sendoff reopen",{"noontable":"beads"}],
+	["小时候","过了桥","stop blink terminal player roll northyard snowcut yardmeal midnight watchdesk village apricot oldfair longstreet beanmorning waterlane backhill homebus lastdesk"],
+	["小满妈妈","领她下班","snack podium window gatehouse return noontable watchdesk longstreet beanmorning halfstorey goodbye sendoff reopen",{"noontable":"beads"}],
 	["食堂的猫","我的理想","duty breakfast rank snack lastdesk",{"duty":"byline","breakfast":"paw"}]]
 
 # In a long thread only, write a short label on the line. The full words
 # can still be read at the top, next to the exact time and chapter.
 const SHORT={
-	"gatehouse":"传达室","dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","waterlane":"鹅巷","backhill":"后山","homebus":"赶车前","dorm":"纸影戏","halfstorey":"二楼半",
+	"gatehouse":"传达室","dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","beanmorning":"四点半","waterlane":"鹅巷","backhill":"后山","homebus":"赶车前","dorm":"纸影戏","halfstorey":"二楼半",
 	"stand":"纸飞机","goodbye":"旧书摊","northyard":"雪院","snowcut":"剪窗花","yardmeal":"旺火","midnight":"守岁","terminal":"十七号机",
 	"palace":"画室","reopen":"北窗","breakfast":"食堂","lastdesk":"空教室",
 	"mailbox":"六角邮票","sendoff":"第一班车","player":"旧磁带","apricot":"北巷","raincheck":"等雨停","bags":"熄灯前"}
@@ -113,6 +114,7 @@ const ANGLE={
 		"return":"袖口少的那颗扣子，丢在哪里？",
 		"noontable":"她给四个孩子盛饭。多出来的那只碗呢？",
 		"watchdesk":"下了工，能不能正赶上开饭？",
+		"beanmorning":"她也有每天接她放学的同学吗？",
 		"goodbye":"搬画夹这件事，她要自己去。",
 		"sendoff":"铝饭盒里装的是谁的证书？",
 		"reopen":"吴秋兰的账底下，谁还欠着一顿饭？"},
@@ -163,6 +165,7 @@ const QUESTION={
 	"hill":"那么多屋顶，能不能一眼认出我家？",
 	"oldfair":"桥底下，躲在石头后头的人都去了哪儿？",
 	"longstreet":"一条街有多长？一声能从这头喊到那头吗？",
+	"beanmorning":"小满八岁那年，谁头一个起来？",
 	"waterlane":"小溪再往下流，到哪儿了？",
 	"backhill":"那年我爸几岁？我那时还没车帮高。",
 	"homebus":"她把书包拿开。第二排有两个挨着的座儿。",

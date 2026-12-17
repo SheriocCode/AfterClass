@@ -47,6 +47,7 @@ const TITLES={
 	"field_gap":"墙上的豁口","field_wind":"风过山坡","field_roofs":"看一眼山下","field_moss":"绿苔","field_glass":"玻璃杯","field_fruit":"爸爸的橘子","field_bough":"老树",
 	"south_shutter":"蓝卷帘门","south_times":"出锅时辰","south_stamp":"粮袋上的戳","south_wall":"门洞里半张纸","south_buns":"笼屉","south_rabbit":"面兔子","south_flour":"白面袋","south_bench":"后门的木凳",
 	"south_tree":"老槐树","south_chalk":"粉笔房子","south_basket":"楼上放下来的篮子","south_basin":"水泥池","south_bike":"旧后架","south_pocket":"窗沿上的粉笔",
+	"town_alarm":"红闹钟","beanmorning":"红毯子","bean_sandal":"床底的凉鞋","bean_lesson":"暑假作业","bean_calendar":"谁的生日","bean_towel":"毛巾上的字","bean_lid":"黑缸里头","bean_cloth":"纱布的印子","bean_watch":"小红钟","bean_rock":"压豆腐的石头","bean_heat":"师傅的勺子","bean_drip":"那滴豆浆","bean_pouch":"绿书包","bean_basin":"第一张豆皮","bean_songbook":"吹树叶","bean_tape":"旧晚报","bean_box":"竹筐","bean_stem":"车条",
 	"town_sandal":"长凳下的凉鞋","creek_gran":"门牌下喊奶奶","waterlane":"回诊所","creek_brick":"一块方砖","creek_feed":"一把菜叶","creek_blue":"蓝床单","creek_earth":"土坷垃房","creek_fish":"青石缝","creek_leafboat":"三块石头","creek_pump":"压水井","creek_linen":"洗衣盆","creek_white":"树下的白狗","creek_bell":"铃铛","creek_trees":"树梢","creek_hill":"上山的台阶",
 	"longstreet":"回去的三轮","town_bowl":"青花碗","town_vat":"盛豆腐的大缸","town_steam":"灶台","town_bench":"小板凳","town_mould":"饼模","town_oven":"烤炉","town_tray":"铁皮盘","town_board":"星期三休息","town_doctor":"老大夫","town_cactus":"仙人掌","town_crate":"泡沫箱","town_drawers":"药柜","town_wait":"长条凳","town_flags":"旧锦旗",
 	"village":"十二号院的木门","hill":"坡顶的长凳","screen_door":"纱门","incense":"山上的庙","noon_bus":"来时候的车站",
@@ -496,6 +497,9 @@ func room_plan(g):
 			text("玉 米",4.873,3.628)
 			text("溪 水",10.727,-4.275)
 			text("回 家",1.248,-9.941)
+		"beanmorning":
+			anchor=Vector2(g.beans.P.x,.0)
+			early_shop(g)
 		"waterlane":
 			anchor=Vector2(g.creek.P.x,.0)
 			stream_lane(g)
@@ -618,6 +622,34 @@ func stream_lane(g):
 		stroke(spec[1]-sign_x*3.322,spec[2],spec[3],spec[4],Fog,1.045)
 	text("老 屋",5.496,2.898)
 	text("过 水 石",.09,-1.286)
+
+func early_shop(g):
+	paper(-14.933,-12.798,29.876,19.635)
+	for s in [-1.,1.]:
+		stroke(.918*s,-6.593,4.023*s,-6.593,Wall,3.)
+		stroke(4.023*s,-10.658,4.023*s,.0,Wall,3.)
+		stroke(4.023*s,.0,.961*s,.0,Wall,3.)
+		stroke(.961*s,.0,.961*s,-.94,Graphite)
+		stroke(.93*s,-6.591,.993*s,-7.232,Graphite)
+		stroke(4.039*s,.0,12.73*s,.0)
+	stroke(-4.023,-10.658,4.023,-10.658,Wall,3.)
+	for j in 3:box(3.34,-7.44-j*1.012,.87,.87,Wall,.39)
+	for t in [[-2.949,-8.701,1.424,2.471],[-1.986,-2.677,2.669,1.1],[-2.841,-5.301,1.951,1.602],[2.38,-5.523,2.85,1.276],[2.666,-2.567,2.18,1.376],[-1.253,-9.879,1.434,.949],[1.818,-10.359,1.988,.649]]:
+		box(t[0],t[1],t[2],t[3],Wall,.375)
+	for j in 16:stroke(j*1.642-12.854,3.781,j*1.642-12.108,3.781,Fog,1.221)
+	for j in 3:
+		var y=.451+j*.248
+		stroke(-2.885,y,-1.812,y-.03,Sage)
+	if g.read.has("bean_song"):
+		var i=0
+		for pair in g.read.bean_song:
+			var x=2.244+i*.806
+			stroke(x,.99,x,1.14+.232*pair[0],Gold,1.8)
+			i+=1
+	for s in [["小    床",-9.231,-9.386,-3.278,-8.921],["后头的黑缸",9.975,-9.239,3.644,-8.624],["点 豆 腐",-9.424,-5.584,-3.193,-5.327],["小 红 钟",9.461,-5.837,1.39,-5.13],["吊 布 兜",-9.641,-2.459,-2.171,-2.538],["挑 豆 皮",9.426,-3.125,2.642,-2.433],["吹 树 叶",9.455,-.742,1.86,-.273],["推车接妈妈",-9.62,1.753,-2.423,1.073]]:
+		text(s[0],s[1],s[2])
+		stroke(s[1]-signf(s[1])*2.783,s[2],s[3],s[4],Fog,1.)
+	text("去  桥  头",6.649,5.314)
 
 func longstreet():
 	paper(-25.2,-10.51,50.4,33.19)

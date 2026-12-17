@@ -59,13 +59,15 @@ static func play(snd,index,point):
 
 static func song(snd,hits):
 	bank(snd)
-	var sample=snd.bank[RAIL].data
+	return arrange(snd.bank[RAIL].data,hits,pitch)
+
+static func arrange(sample,hits,frequency):
 	var track=PackedByteArray()
 	var start=0
 	var n=sample.size()/2
 	for hit in hits:
 		start+=roundi(RATE*hit[1]*.001)
-		var speed=pitch(hit[0])
+		var speed=frequency.call(hit[0])
 		var count=floori((n-1)/speed)
 		if track.size()<(start+count)*2:track.resize((start+count)*2)
 		for j in count:

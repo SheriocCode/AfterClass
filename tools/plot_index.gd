@@ -81,6 +81,7 @@ func register_events():
 	cues_for("chapters/byway","event","lane_")
 	cues_for("chapters/fair_day","event","fair_")
 	cues_for("chapters/town_day","event","town_")
+	cues_for("chapters/first_milk","event","bean_")
 	cues_for("chapters/creek_day","event","creek_")
 	cues_for("chapters/second_landing","event","loft_")
 	cues_for("chapters/three_oclock","event","south_")
@@ -601,7 +602,11 @@ func check_lane(s):
 	for id in ["lane_ring","lane_line","lane_ladle","lane_knock","lane_open","lane_supper","lane_end"]:
 		for key in ["!eve_tv_on","!eve_dial","!north_eaves","!spring_day","!north_september"]:
 			require(key not in s.lines.get(id,[]),"Unexpected school cut in "+id)
-	require(destinations.get("longstreet")==["backhill","waterlane"] and s.next.get("town_sandal")=="waterlane" and s.next.get("waterlane")=="longstreet","Goose lane must return to the bench")
+	require(s.next.get("town_alarm")=="beanmorning" and s.next.get("beanmorning")=="longstreet","The clock must lead back to town")
+	require(s.lines.get("town_alarm",[]).count("!bean_day")==1 and s.lines.get("beanmorning",[])[-1].slice(2)==["bean_mum","bean_name"],"Lost dawn")
+	for wake in ["bean_name","bean_mum"]:require(s.lines.get(wake,[]).count("!bean_back")==1,"No return from "+wake)
+	require(s.lines.get("bean_basin",[]).count("!bean_peel")==1 and s.lines.get("bean_songbook",[]).count("!bean_leaf")==1,"No leaves or milk")
+	require(destinations.get("longstreet")==["backhill","waterlane","beanmorning"] and s.next.get("town_sandal")=="waterlane" and s.next.get("waterlane")=="longstreet","Goose lane must return to the bench")
 	require(s.lines.get("town_sandal",[]).count("!creek_day")==1 and s.lines.get("waterlane",[]).count("!creek_back")==1,"Broken creek crossing")
 	require(s.lines.get("creek_leafboat",[]).count("!creek_float")==1,"No current under leaf")
 	require(s.next.get("dorm")=="halfstorey" and s.next.get("halfstorey")=="stand","New Year must fit between the dorm and the last PE lesson")
@@ -610,6 +615,7 @@ func check_lane(s):
 	require(s.lines.loft_alone[-1]=="!loft_later" and s.lines.loft_pair[-1]=="!loft_later" and s.lines.loft_there[-1]=="!loft_fold","Lost way out of the family flats")
 	var joins=Valley.Route.round_trip()
 	joins.erase("waterlane")
+	joins.erase("beanmorning")
 	for i in joins.size()-1:
 		if joins[i]!="midnight":require(s.next.get(joins[i])==joins[i+1],"Broken north lane path after "+joins[i])
 

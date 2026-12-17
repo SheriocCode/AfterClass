@@ -38,7 +38,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","loft_exit","loft_page","loft_ate"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -342,6 +342,55 @@ func follow_stream():
 	assert(g.phase=="longstreet" and g.town.lane.entered and g.girl.visible and not g.creek.land.running)
 	print("CREEK_ROUTE_PASS ",g.read.creek_way," ",g.read.creek_leaf," ",g.read.creek_dog)
 
+func first_batch():
+	var t=g.town.P.x
+	await walk(t-8.216,-3.736)
+	await interact("town_alarm")
+	var x=g.beans.P.x
+	assert(g.phase=="beanmorning" and g.beans.land.running and not g.girl.visible and not g.town.lane.entered)
+	assert(absf(g.eye.position.y-g.beans.land.EYE)<.025)
+	await interact("bean_sandal")
+	await interact("bean_lesson")
+	await interact("bean_calendar")
+	await walk(x+1.75,-8.604)
+	await interact("bean_towel")
+	await interact("bean_cloth")
+	await walk(x+1.907,-7.678)
+	await interact("bean_lid")
+	await walk(x,-7.68)
+	await walk(x,-5.322)
+	await interact("bean_watch")
+	await walk(x+.684,-4.156)
+	await interact("bean_rock")
+	await walk(x-1.638,-3.844)
+	await interact("bean_heat")
+	await interact("bean_drip")
+	await walk(x+.265,-3.867)
+	await walk(x+.066,-1.326)
+	await walk(x-2.368,-1.066)
+	await interact("bean_tape")
+	await walk(x+.032,-1.35)
+	await walk(x+1.819,-1.362)
+	await interact("bean_pouch")
+	await interact("bean_basin")
+	assert(g.read.bean_share==("keep" if second else "nibble"))
+	await interact("bean_songbook")
+	assert(g.read.bean_song[0][0]==(0 if second else 4))
+	await walk(x+.01,-1.414)
+	await walk(x,2.144)
+	await walk(x+1.886,1.876)
+	await interact("bean_box")
+	await walk(x-.332,2.281)
+	await walk(x-4.481,3.446)
+	await interact("bean_stem")
+	await walk(x-1.504,2.282)
+	await interact("beanmorning")
+	assert(g.read.bean_call==("name" if second else "mum"))
+	assert(g.phase=="longstreet" and g.town.lane.entered and not g.beans.land.running)
+	assert(g.girl.visible and not g.read.has("bean_at"))
+	await walk(t-8.264,-1.864)
+	print("FIRST_BATCH_PASS ",g.read.bean_call," ",g.read.bean_share," ",g.read.bean_skin)
+
 func town_walk(short):
 	assert(g.phase=="longstreet" and g.town.lane.entered)
 	var base=g.town.P.x
@@ -352,6 +401,7 @@ func town_walk(short):
 		assert(g.read.town_music=="two")
 		await walk(base-8.183,-1.955)
 		await interact("town_vat")
+		await first_batch()
 		await walk(base-9.411,-1.037)
 		await walk(base-9.371,2.34)
 	await walk(base-2.573,2.54)
@@ -875,6 +925,26 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.beans.peel:
+		if second:tap(KEY_F)
+		else:key(KEY_SPACE)
+		for j in 253:
+			if not g.ui.game:break
+			await tree.physics_frame
+		if not second:key(KEY_SPACE,false)
+		assert(not g.ui.game and g.read.bean_skin==("middle" if second else "edge"))
+		assert(g.ui.options.is_empty() and g.ui.who=="陈小满")
+		return
+	if v==g.beans.leaves:
+		for k in ([KEY_1,KEY_2,KEY_3] if second else [KEY_5,KEY_2,KEY_4,KEY_5]):
+			tap(k)
+			for j in 11:await tree.physics_frame
+		tap(KEY_E)
+		for j in 377:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.has("bean_song"))
+		return
 	if v==g.loft.pear:
 		tap(KEY_2)
 		tap(KEY_F)
@@ -2230,6 +2300,10 @@ func run(game):
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# All routes visit the pennants. Longer walks examine the cloth flower, walk uphill with Dad and record a private night.
 	var total=17+3*int(not held)+3*int(downstairs)+2*int(not held)+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
+	if not held: # Full street walks include both of Xiaoman's dawn choices.
+		total+=2
+		assert(g.read.bean_call==("name" if second else "mum"))
+	else:assert(not g.read.has("bean_call"))
 	assert(g.ui.history.any(func(r):return r[1].contains("车库前头有人吆喝" if second else "从门口跑到二楼"))==(not extra or not second))
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("我家还给你空着半间" if second else "刚买的馒头")))

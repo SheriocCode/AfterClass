@@ -15,6 +15,7 @@ var stamp_time=0.
 var stamp="高二（三）班"
 var scene_line=""
 var note=""
+var margin=""
 var show_all=false
 var actions=[]
 var pos=Vector2(-200,-200)
@@ -45,6 +46,7 @@ func open(g):
 	if u.west:note="雨还没停"
 	if u.caption!="":note="话说到一半"
 	show_all=g.can_browse() or u.title
+	margin="走动时按 M 看地图，再按 V 看课间纸条"
 	actions=[0]
 	if show_all:
 		actions.append(1)
@@ -91,6 +93,34 @@ func open(g):
 	elif g.phase in ["ride","racks","uphill","snack","downhill","palace","paper","study"]:
 		admission="今天星期六。"
 		if u.caption=="":note="歇会儿"
+	elif g.phase=="gatehouse":
+		stamp="家长会    初雪"
+		admission="七只手套，谁也没说少。"
+		if u.caption=="":note="在暖气边等她"
+	elif g.phase=="reopen":
+		stamp="二〇〇六年    六月"
+		admission="窗台底下还留着一排小钉子。"
+		if u.caption=="":note="北窗开了"
+	elif g.phase=="beanmorning":
+		stamp="陈小满    八岁"
+		admission="我妈昨天就起床了。" if g.read.has("bean_lesson") else "妈的毛巾，挂得比我高一点儿。"
+		if u.game==g.beans.leaves:
+			note="隔着街吹"
+			margin="回去吹一声。E 等她回，X 过会儿再来。"
+		elif u.game==g.beans.peel:
+			note="第一张豆皮"
+			margin="回去以后，按 F 请王姨扶一下筷子。"
+		elif u.caption=="":note="我去接妈妈"
+	elif g.phase=="waterlane":
+		stamp="远然    那年夏天"
+		admission={"dry":"最后那一下，刚好落在石头上。","wet":"鞋倒过来，里面还有一捧水。"}.get(g.read.get("creek_cross",""),"奶奶，我另一只鞋呢？")
+		if u.caption=="":note="在水边蹲会儿"
+	elif g.phase=="halfstorey":
+		stamp="二〇〇二年    元旦"
+		admission="姥姥在楼上，搬家的人在楼下。"
+		if u.caption=="":note="还没搬完"
+		if u.game==g.loft.tale:margin="没画完的地方，下回还在。"
+		elif u.game==g.loft.pear:margin="顺着裂纹敲。八块冰，慢慢剥。"
 	elif g.phase=="oldfair":
 		stamp="河湾    过会"
 		admission="谁家的篮子，提手上有个豁？"
@@ -103,7 +133,11 @@ func open(g):
 		stamp="回县城   17:40"
 		admission="奶奶还在门口站着。"
 		if u.caption=="":note="等咱俩上车"
-	elif g.phase in ["village","apricot","hill","longstreet"]:
+	elif g.phase=="longstreet":
+		stamp="二〇〇一年   暑假"
+		if u.caption=="":note="在街上逛逛"
+		admission="两个孩子。一个天没亮就醒了，一个睡到晌午。" if g.read.has("bean_call") else "屋里那么响的钟，没把他吵醒。"
+	elif g.phase in ["village","apricot","hill"]:
 		stamp="二〇〇一年   暑假"
 		if u.caption=="":note="乘会儿凉"
 		admission="你看，这个院子里，影子走得最快。"
@@ -282,6 +316,6 @@ func draw(u):
 		if echo!="":
 			d.print_ink(u,echo,pt-Vector2(0,51 if admission!="" else 0),25,Color(milk,.86),d.hand,2,1,612)
 		d.print_ink(u,admission,pt,27,Color("efb59a") if secret else Color(milk,.89),d.hand,2,1,618)
-		if not show_all:d.print_ink(u,"走动时按 M 看地图，再按 V 看课间纸条",pt+Vector2(0,48),22,cool,d.narrow,2,1)
+		if not show_all:d.print_ink(u,margin,pt+Vector2(0,48),22,cool,d.narrow,2,1,618)
 	d.print_ink(u,"F8    声音",mid+Vector2(-582,371),23,warm if over_freq else cool,d.narrow,0,1)
 	d.print_ink(u,"F    收起按键说明" if reverse else "F    画面与按键",mid+Vector2(588,371),23,warm if over_card else cool,d.narrow,2,1)

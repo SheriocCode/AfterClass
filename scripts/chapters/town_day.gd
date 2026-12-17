@@ -88,6 +88,7 @@ func offer(g,ids):
 
 func visible_from(g,key):
 	if key in south.TARGETS:return south.visible_from(g,key)
+	if key=="town_alarm":return lane.entered and g.player.position.z< -2.63
 	if key=="town_sandal":return lane.entered and g.player.position.z< -4.679
 	if not lane.entered or not TARGETS.has(key):return true
 	var p=g.player.position-P
@@ -198,6 +199,7 @@ func tick(g,dt):
 	var pos=g.player.position-P
 	var s=""
 	if pos.z< -4.97 and pos.x>3.0 and pos.x<6.8 and not g.read.has("town_sandal"):s="陈小满    左边长凳底下还拴了个什么，你低头。"
+	elif pos.x< -5.76 and pos.z< -2.884 and not g.read.has("town_alarm"):s="陈小满    压豆腐的案板上，你看看那根红针。"
 	elif pos.x< -5.48 and pos.z<.0:s="陈小满    门口那只碗，你替他接一下。"
 	elif pos.x> -5.48 and pos.x<2.4 and pos.z<.2:s="陈小满    你挑一个。下一个我来。"
 	elif pos.x>5.4 and pos.z<.34:s="陈小满    还在呀……我还以为冻死了。"

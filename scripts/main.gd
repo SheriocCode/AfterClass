@@ -49,6 +49,7 @@ var dorm=preload("res://scripts/chapters/dormitory.gd").new()
 var pe=preload("res://scripts/chapters/last_pe.gd").new()
 var fair=preload("res://scripts/chapters/fair_day.gd").new()
 var field=preload("res://scripts/chapters/field_day.gd").new()
+var beans=preload("res://scripts/chapters/first_milk.gd").new()
 var creek=preload("res://scripts/chapters/creek_day.gd").new()
 var town=preload("res://scripts/chapters/town_day.gd").new()
 var mill=preload("res://scripts/chapters/noodle_day.gd").new()
@@ -458,7 +459,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==loft.tale or ui.game==loft.pear or ui.game==creek.hands or ui.game==creek.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==reunion.game or ui.game==porter.hands or ui.game==porter.wool or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==loft.tale or ui.game==loft.pear or ui.game==beans.peel or ui.game==beans.leaves or ui.game==creek.hands or ui.game==creek.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==reunion.game or ui.game==porter.hands or ui.game==porter.wool or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -490,6 +491,7 @@ func _physics_process(dt):
 	if clocks.running and not west.active:clocks.tick(self,dt)
 	if lab.running and not west.active:lab.tick(self,dt)
 	if not west.active:visitor.tick(self,dt)
+	if beans.land.running and not west.active:beans.land.tick(self,dt)
 	if creek.land.running and not west.active:creek.land.tick(self,dt)
 	if loft.land.running and not west.active:loft.land.step_light(self,dt)
 	if town.lane.entered and not west.active:town.tick(self,dt)
@@ -531,10 +533,13 @@ func _physics_process(dt):
 		foot=0
 		if not (creek.land.running and not west.active and creek.land.foot(self)):
 			snd.fx("snowstep" if (room.gate_group.visible or (eve.running and yard.land.outdoors)) and not west.active else "step",-13,randf_range(.88,1.13))
-	var viewpoint=field.land.HEIGHT if field.land.running and not west.active else 1.58
-	if fair.land.running and not west.active:viewpoint=fair.land.EYE
-	if creek.land.running and not west.active:viewpoint=creek.land.height(self)
-	eye.position.y=lerpf(eye.position.y,viewpoint+(sin(step*8)*minf(.012,motion*.5) if bob else 0.),.25)
+	# A close-up has its own height even when the scene is seen as a child.
+	if not focusing:
+		var viewpoint=field.land.HEIGHT if field.land.running and not west.active else 1.58
+		if fair.land.running and not west.active:viewpoint=fair.land.EYE
+		if beans.land.running and not west.active:viewpoint=beans.land.EYE
+		if creek.land.running and not west.active:viewpoint=creek.land.height(self)
+		eye.position.y=lerpf(eye.position.y,viewpoint+(sin(step*8)*minf(.012,motion*.5) if bob else 0.),.25)
 	if west.active:
 		west.around(self,dt)
 		ui.pocket.tick(self,dt)
@@ -582,6 +587,7 @@ func guide():
 
 func current_clue():
 	if loft.land.running:return loft.land.hint(self)
+	if beans.land.running:return beans.land.hint(self)
 	if creek.land.running:return creek.land.hint(self)
 	if town.lane.entered and player.position.z>10.08:return "穿过门洞或馍房回大街。背对门洞，往右手边走就有三轮。"
 	if late_summer.land.active:return "珠帘外是小桌，桌子旁边就是院门。开门能回到下午。" if north.land.Blue.inside(player.position) else late_summer.TARGETS.shade_exit[2]
@@ -621,6 +627,7 @@ func offered():
 		supper.offer(self,candidates)
 		parcels.offer(self,candidates)
 	if town.lane.entered or creek.land.running or north.running:creek.offer(self,candidates)
+	if town.lane.entered or beans.land.running:beans.offer(self,candidates)
 	if town.lane.entered:town.offer(self,candidates)
 	if fair.land.running:fair.offer(self,candidates)
 	if field.land.running:field.offer(self,candidates)
@@ -659,6 +666,7 @@ func update_target():
 	var best=-1.
 	for k in candidates:
 		if loft.land.running and not loft.land.approached(player.position-loft.P,k):continue
+		if beans.land.running and not beans.land.visible(player.position-beans.P,k):continue
 		if town.lane.entered and not town.visible_from(self,k):continue
 		if north.running and not north.land.blue.through(self,k):continue
 		if north.running and not mill.visible_from(self,k):continue
@@ -689,6 +697,7 @@ func update_target():
 		if north.running and mill.Yard.inside(player.position):dest=north.P+mill.Yard.GATE
 		if field.land.running:dest=field.land.up.waypoint(player.position,dest)
 		if town.lane.entered:dest=town.south.waypoint(self,dest)
+		if beans.land.running:dest=beans.land.cross(self,dest)
 		if creek.land.running:dest=creek.land.back_way(self,dest)
 		if loft.land.running:dest=loft.land.route(player.position-loft.P,dest)
 		var local=eye.to_local(dest)
@@ -751,6 +760,7 @@ func play_lines(id):
 	reunion.recall(self,id)
 	parcels.recall(self,id)
 	creek.recall(self,id)
+	beans.recall(self,id)
 	loft.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["陈小满|你那天都走到楼梯口了，又站那儿等我。","远然|有那么明显？","陈小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["陈小满|发考试袋那天，怎么没再回一下头？","远然|你也在？","陈小满|嗯。回来拿我那支蓝笔。"]
@@ -779,7 +789,7 @@ func play_lines(id):
 
 func choose(i):
 	var to=branches[i]
-	ui.remember("远然",ui.options[i])
+	ui.remember(ui.who,ui.options[i])
 	if not testing: Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	ui.options=[]
 	play_lines(to)
@@ -800,7 +810,7 @@ func advance():
 			branches=row.slice(2,4)
 			Input.mouse_mode=Input.MOUSE_MODE_VISIBLE
 			ui.picked=0
-			ui.who="远然"
+			ui.who="陈小满" if phase=="beanmorning" else "远然"
 			ui.caption="……"
 			return
 		if row.begins_with("!"):
@@ -883,10 +893,11 @@ func cue(cmd):
 		transition(cmd)
 		return true
 	if cmd.begins_with("loft_"):return loft.event(self,cmd.trim_prefix("loft_"))
-	if cmd in ["creek_day","creek_back","town_day","town_cart","town_low","town_now","field_day","after_field","fair_day"]:transition(cmd);return true
+	if cmd in ["bean_day","bean_back","creek_day","creek_back","town_day","town_cart","town_low","town_now","field_day","after_field","fair_day"]:transition(cmd);return true
 	if cmd.begins_with("fair_"):return fair.event(self,cmd.trim_prefix("fair_"))
 	if cmd.begins_with("field_"):return field.event(self,cmd.trim_prefix("field_"))
 	if cmd.begins_with("south_"):return town.south.event(self,cmd.trim_prefix("south_"))
+	if cmd.begins_with("bean_"):return beans.event(self,cmd.trim_prefix("bean_"))
 	if cmd.begins_with("creek_"):return creek.event(self,cmd.trim_prefix("creek_"))
 	if cmd.begins_with("town_"):return town.event(self,cmd.trim_prefix("town_"))
 	if cmd.begins_with("shade_"):return late_summer.event(self,cmd.trim_prefix("shade_"))
@@ -1240,6 +1251,7 @@ func stage_scene(id):
 		"village_day":north.enter(self,"village")
 		"shade_dark":late_summer.land.arrive(self)
 		"shade_day":late_summer.land.clear(self)
+		"bean_day","bean_back":beans.scene(self,id=="bean_day")
 		"creek_day","creek_back":creek.scene(self,id=="creek_day")
 		"town_low":town.flags.land.enter(self)
 		"town_now":town.flags.land.leave(self)
