@@ -12,14 +12,15 @@ func _ready():
 		curtain=ColorRect.new()
 		lettering=Label.new()
 		curtain.mouse_filter=Control.MOUSE_FILTER_IGNORE
-		curtain.color=Color("111c21")
+		curtain.material=ShaderMaterial.new()
+		curtain.material.shader=preload("res://shaders/approaching.gdshader")
 		add_child(curtain)
 		curtain.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var type=preload("res://scripts/ui/edition.gd").new()
 		lettering.text="下一站，县中。"
 		lettering.add_theme_font_override("font",type.hand)
-		lettering.add_theme_font_size_override("font_size",31)
-		lettering.add_theme_color_override("font_color",Color("dfddc6"))
+		lettering.add_theme_font_size_override("font_size",34)
+		lettering.add_theme_color_override("font_color",Color("edd9b7"))
 		lettering.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
 		lettering.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 		lettering.mouse_filter=Control.MOUSE_FILTER_IGNORE

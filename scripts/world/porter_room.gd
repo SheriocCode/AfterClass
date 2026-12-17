@@ -265,7 +265,7 @@ func enter(g):
 	if not g.snd.bank.has("coals"):g.snd.bank.coals=g.snd.synth("coals")
 	cord=g.snd.loop("coals",-35.)
 	g.focusing=false
-	g.ui.date_card="六    第七排    ·    传达室"
+	g.ui.date_card="第七排    ·    传达室"
 	g.ui.date_time=4.2
 	g.place(P+Vector3(1.468,.0,2.191),P+Vector3(-1.156,1.184,-1.369))
 	arrange(g.read)

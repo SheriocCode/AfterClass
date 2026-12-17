@@ -29,9 +29,17 @@ func run():
 	tap(KEY_F)
 	for j in 46:await process_frame
 	assert(u.paused and c.position>.98)
+	tap(KEY_RIGHT)
+	assert(c.focus_line==0)
+	tap(KEY_ENTER)
+	assert(u.large)
+	tap(KEY_ENTER)
+	assert(not u.large)
+	tap(KEY_LEFT)
+	assert(c.focus_line==-1 and c.reverse)
 	click(c.hinge(u)*c.setting_zone(6).get_center())
 	assert(u.large and c.reverse and u.paused)
-	click(c.hinge(u)*Vector2(82,-160))
+	click(c.hinge(u)*c.choice(6,0))
 	assert(u.large and c.reverse)
 	tap(KEY_F10)
 	assert(not u.large)
@@ -50,9 +58,9 @@ func run():
 	click(c.hinge(u)*c.setting_zone(3).get_center())
 	assert(not u.bob and not u.film and u.sensitivity<1.)
 	for n in 2:
-		for dx in [24,-25,-25,24]:
-			click(c.hinge(u)*(c.setting_zone(n).get_center()+Vector2(dx,18)))
-			assert([u.film,u.bob][n]==(dx<0))
+		for half in [1,0,0,1]:
+			click(c.hinge(u)*c.choice(n,half))
+			assert([u.film,u.bob][n]==(half==0))
 	tap(KEY_F9)
 	tap(KEY_ESCAPE)
 	assert(not u.paused and not u.dim_flash)

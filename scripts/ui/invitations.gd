@@ -7,18 +7,19 @@ const Pen=preload("res://scripts/ui/paper_figures.gd")
 const Places=preload("res://scripts/ui/threads.gd")
 const Things=preload("res://scripts/play/things.gd")
 const OPEN=Rect2(183,25,148,65)
-const MORE=Rect2(24,548,254,49)
-const OTHER=Rect2(24,599,264,76)
+const PREV=Rect2(39,123,74,80)
+const NEXT=Rect2(376,123,74,80)
+const OTHER=Rect2(407,27,245,76)
 const BACK=Rect2(12,679,264,76)
 const GO=Rect2(1162,612,267,78)
 const AGAIN=Rect2(928,612,225,78)
 const HERE=Rect2(684,612,240,78)
-const GOLD=Color("ffdda5")
-const CHALK=Color("e7e6d7")
-const GRAY=Color("b7c5c2")
-const DAWN=Color("ecb194")
-const INK=Color("274760")
-const BLUE=Color("355064")
+const GOLD=Color("efc18b")
+const CHALK=Color("e0d6c3")
+const GRAY=Color("bdb4a5")
+const DAWN=Color("dab18d")
+const INK=Color("403938")
+const BLUE=Color("494142")
 const RED=Color("9c5146")
 const PAGE=[Color("dad9c6"),Color("ddd6bf"),Color("d3d8cb"),Color("e2d6ba"),Color("d5d9c5"),Color("dad4c9"),Color("d7d7c5"),Color("ded6c5"),Color("d5dbc5"),Color("e1d9c6")]
 var active=false
@@ -31,7 +32,7 @@ var changed_at=.0
 var sketch=Pen.new()
 
 func row(i):
-	return Rect2(300.,138.+i*83.,420.,81.)
+	return Rect2(60.,208.+i*61.,612.,60.)
 
 func sheet_of(i):
 	return floori(Trail.position(i)/float(Trail.PER_PAGE))
@@ -45,25 +46,9 @@ func piles():
 	var end=Trail.PILES.size() if Trail.family(group) else Trail.SCHOOL.size()
 	return range(start,mini(end,start+Trail.PER_PAGE))
 
-func tab(i):
-	var spacing=minf(58.,(418. if page_count()>1 else 464.)/piles().size())
-	return Rect2(25.,128.+(Trail.position(i)%Trail.PER_PAGE)*spacing,248.,spacing-2.)
-
 func next_sheet(g,a,by):
 	var first=Trail.SCHOOL.size() if Trail.family(group) else 0
 	select(g,a,first+posmod(sheet_of(group)+by,page_count())*Trail.PER_PAGE,0)
-
-func curl(u,a,mouse):
-	var n=page_count()
-	if n<=1:return
-	var at=sheet_of(group)
-	var prefix="下页" if at<n-1 else "上页" if n==2 else "从头"
-	var next=Trail.PILES[(Trail.SCHOOL.size() if Trail.family(group) else 0)+((at+1)%n)*Trail.PER_PAGE]
-	var color=GOLD if MORE.has_point(mouse) else CHALK
-	a.mark(u,"%d / %d"%[at+1,n],Vector2(535,84),23,CHALK,0,88,u.press.narrow)
-	u.draw_polyline(PackedVector2Array([Vector2(42,555),Vector2(84,552),Vector2(157,553),Vector2(264,549)]),Color(color,.432),1.71,true)
-	a.mark(u,"PgDn",Vector2(50,580),19,DAWN,0,45,u.press.narrow)
-	a.mark(u,prefix+" · "+next.name,Vector2(101,581),23,color,0,166,u.press.hand)
 
 func turn(g,a):
 	var shelf=int(Trail.family(group))
@@ -208,7 +193,7 @@ func input(g,a,ev,k,click):
 			a.close(g)
 			lead(g,id)
 		return
-	if page_count()>1 and (k in [KEY_PAGEUP,KEY_PAGEDOWN] or click and MORE.has_point(pos)):
+	if page_count()>1 and k in [KEY_PAGEUP,KEY_PAGEDOWN]:
 		next_sheet(g,a,-1 if k==KEY_PAGEUP else 1)
 		return
 	if k in [KEY_TAB,KEY_PAGEUP,KEY_PAGEDOWN] or click and OTHER.has_point(pos):
@@ -217,19 +202,15 @@ func input(g,a,ev,k,click):
 	if k>=KEY_0 and k<=KEY_9 and posmod(k-KEY_1,10)<piles().size():
 		select(g,a,piles()[posmod(k-KEY_1,10)],0)
 		return
-	if k in [KEY_RIGHT,KEY_D,KEY_LEFT,KEY_A]:
-		select(g,a,group+(-1 if k in [KEY_LEFT,KEY_A] else 1),0)
+	if k in [KEY_RIGHT,KEY_D,KEY_LEFT,KEY_A] or click and (PREV.has_point(pos) or NEXT.has_point(pos)):
+		select(g,a,group+(-1 if k in [KEY_LEFT,KEY_A] or PREV.has_point(pos) else 1),0)
 		return
 	if k in [KEY_DOWN,KEY_S,KEY_UP,KEY_W] or b in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 		var inc=-1 if k in [KEY_UP,KEY_W] or b==MOUSE_BUTTON_WHEEL_UP else 1
-		if mouse and pos.x<=275.:select(g,a,group+inc,0)
+		if mouse and pos.y<205.:select(g,a,group+inc,0)
 		else:select(g,a,group,leaf+inc)
 		return
 	if click:
-		for i in piles():
-			if tab(i).has_point(pos):
-				select(g,a,i,0)
-				return
 		for j in Trail.PILES[group].notes.size():
 			if row(j).has_point(pos):
 				select(g,a,group,j)
@@ -243,8 +224,8 @@ func label(u,a,pos):
 	u.draw_polyline(PackedVector2Array([p+Vector2(14,-3),p+Vector2(16,5),p+Vector2(24,4)]),Color("63463c"),1.55,true)
 	u.draw_line(p+Vector2(5,10),p+Vector2(16,9),Color("81574b"),1.7,true)
 	u.draw_line(p+Vector2(6,15),p+Vector2(14,14),Color("81574b"),1.6,true)
-	a.mark(u,"小纸条",Vector2(225,70),24,color)
-	a.mark(u,"V",Vector2(304,70),21,color,0,26,u.press.narrow)
+	a.mark(u,"纸条",Vector2(219,70),24,color)
+	if OPEN.has_point(pos):a.mark(u,"V",Vector2(278,70),21,color,0,26,u.press.narrow)
 
 func fold(u,p,which,has,base,age,turn):
 	var d=u.press
@@ -257,7 +238,7 @@ func fold(u,p,which,has,base,age,turn):
 	for i in range(52,-1,-1):
 		shape.append(Vector2(5.+3.*sin(i*18.045)+2.*sin(i*5.18),i*10.4+3.1))
 	u.draw_set_transform_matrix(tr*Transform2D(-.017,Vector2(8,15)))
-	u.draw_colored_polygon(shape,Color("12191c68"))
+	u.draw_colored_polygon(shape,Color("19140f8b"))
 	u.draw_set_transform_matrix(tr*Transform2D(.019,Vector2(5,1)))
 	u.draw_colored_polygon(shape,paper.darkened(.235))
 	u.draw_set_transform_matrix(tr)
@@ -280,7 +261,7 @@ func fold(u,p,which,has,base,age,turn):
 	var family=Trail.family(group)
 	var hello={"妹妹":"哥，","爷爷":"小然，","父亲":"小然，","奶奶":"小然，","婶子":"来，"}.get(p.by,"远然，" if p.by!="远然" else "记在手上，")
 	d.print_ink(u,hello,Vector2(75,50),28,INK,d.hand)
-	d.print_ink(u,("县 中     ·     " if p.entry=="dorm" else "县 城     ·     " if p.entry in ["studio","peachyard"] else "河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
+	d.print_ink(u,("县 中     ·     " if p.entry=="dorm" else "县 城     ·     " if p.entry in ["studio","peachyard"] else "河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("675651"),d.narrow,2,0,330)
 	for i in 2:
 		d.print_ink(u,p.voice[i],Vector2(98-19*i,98+42*i),29,INK,d.hand,0,0,488)
 	sketch.draw(u,p.id,tr,turn)
@@ -302,44 +283,33 @@ func draw(u,a,mouse):
 	var pile=Trail.PILES[group]
 	var p=note()
 	var age=maxf(0.,a.time-changed_at)
-	a.mark(u,"回家路上" if Trail.family(group) else "课间纸条",Vector2(55,89),54)
-	a.mark(u,"再待一会儿？" if Trail.family(group) else "下课玩什么？",Vector2(312,84),31,GOLD)
-	var stroke=PackedVector2Array([Vector2(304,95),Vector2(384,92),Vector2(477,93),Vector2(422,97)])
-	u.draw_polyline(stroke,Color(GOLD,.55),1.5,true)
-	for i in piles():
-		var hit=tab(i)
-		var at=hit.get_center()+Vector2(-89,8)
-		var on=i==group
-		var hue=GOLD if on else (CHALK if hit.has_point(mouse) else GRAY)
-		if on:d.corner(u,at+Vector2(-25,-8),GOLD)
-		a.mark(u,str((Trail.position(i)+1)%10),at,20,hue,0,0,d.narrow)
-		a.mark(u,Trail.PILES[i].name,at+Vector2(34,3),30 if on else 27,hue)
-	curl(u,a,mouse)
-	var tint=GOLD if OTHER.has_point(mouse) else CHALK
-	# A sticking-out corner, with the other packet's name on the flap.
-	var edge=Vector2(60,621)
-	u.draw_polyline(PackedVector2Array([edge+Vector2(-3,3),edge+Vector2(-4,28),edge+Vector2(40,30),edge+Vector2(41,22)]),Color(DAWN,.651),1.8,true)
-	var page=PackedVector2Array([edge,edge+Vector2(26,-2),edge+Vector2(41,7),edge+Vector2(42,24),edge+Vector2(1,24)])
-	u.draw_colored_polygon(page,tint)
-	u.draw_line(edge+Vector2(26,-2),edge+Vector2(26,9),INK,1.83,true)
-	u.draw_line(edge+Vector2(26,9),edge+Vector2(40,7),INK,1.83,true)
-	d.print_ink(u,"Tab",edge+Vector2(18,19),16,INK,d.mono,1)
-	a.mark(u,"课间纸条" if Trail.family(group) else "回家路上",Vector2(121,646),29,tint)
-	u.draw_line(Vector2(119,654),Vector2(226,651),Color(tint,.54),1.743,true)
+	var family=Trail.family(group)
+	a.mark(u,"回家路上" if family else "课间纸条",Vector2(56,90),50)
+	var tint=GOLD if OTHER.has_point(mouse) else GRAY
+	a.mark(u,"Tab    "+("课间纸条" if family else "回家路上"),Vector2(621,85),25,tint,2,208,d.hand)
+	var center=Vector2(245,175)
+	var size_here=Trail.FAMILY.size() if family else Trail.SCHOOL.size()
+	for step in [-1,1]:
+		var area=PREV if step<0 else NEXT
+		var xy=area.get_center()
+		var c=GOLD if area.has_point(mouse) else CHALK
+		u.draw_polyline(PackedVector2Array([xy+Vector2(-9*step,-11),xy+Vector2(3*step,0),xy+Vector2(-10*step,13)]),c,2.43,true)
+	a.mark(u,pile.name,center,36,GOLD,1,261,d.hand)
+	a.mark(u,"%d  /  %d"%[Trail.position(group)+1,size_here],Vector2(618,171),21,GRAY,2,116,d.narrow)
+	var stroke=PackedVector2Array([Vector2(123,189),Vector2(240,187),Vector2(365,184),Vector2(318,191)])
+	u.draw_polyline(stroke,Color(GOLD,.47),1.25,true)
 	for j in pile.notes.size():
 		var hit=row(j)
 		var n=pile.notes[j]
 		var on=j==leaf
-		var at=hit.get_center()+Vector2(-177,12)
+		var at=hit.position+Vector2(51,41)
 		var hue=GOLD if on else (DAWN if hit.has_point(mouse) else CHALK)
-		if on:
-			u.draw_arc(at+Vector2(-21,-11),8.,-.64,TAU-.2,11,DAWN,2.41,true)
-			u.draw_arc(at+Vector2(-23,-10),7.1,-1.,PI*1.27,10,DAWN,1.44,true)
-		if n.entry in a.saved:a.bookmark(u,at+Vector2(342,-10),n.entry)
-		a.mark(u,n.title,at,32 if on else 28,hue,0,324)
-		var place="就在这儿    " if n.id in available else ""
-		if n.id in available and Corners.left(a.now,n.id):place="折角在这儿    "
-		a.mark(u,place+n.where,at-Vector2(0,34),21,DAWN if n.id in available else Color("c7d2cf"),0,315,d.narrow)
+		if on:d.corner(u,at-Vector2(32,10),GOLD)
+		if n.entry in a.saved:a.bookmark(u,at+Vector2(537,-10),n.entry)
+		a.mark(u,n.title,at,33 if on else 28,hue,0,319)
+		var tag=n.where
+		if n.id in available:tag=("有折角   " if Corners.left(a.now,n.id) else "附近   ")+tag
+		a.mark(u,tag,at+Vector2(511,-1),23,DAWN if n.id in available else GRAY,2,192,d.hand)
 	fold(u,p,leaf,a.now.has(p.when),a.takeoff(u),age,a.time)
 	u.draw_set_transform_matrix(a.takeoff(u))
 	var live=p.id in available
@@ -347,8 +317,8 @@ func draw(u,a,mouse):
 	if p.entry in a.saved:a.mark(u,"R   我的书签",Vector2(1040,665),26,GOLD if AGAIN.has_point(mouse) else DAWN,1)
 	a.mark(u,"E   选读这天",Vector2(1294,665),30,CHALK if GO.has_point(mouse) else GOLD,1)
 	if GO.has_point(mouse):d.corner(u,Vector2(1179,653),GOLD)
-	a.mark(u,"V / Esc   放回地图",Vector2(45,733),23,GOLD if BACK.has_point(mouse) else CHALK,0,241,d.hand)
-	a.mark(u,"← →   换一摞       ↑ ↓   挑一张",Vector2(335,733),22,GRAY,0,370,d.narrow)
+	a.mark(u,"Esc    放回地图",Vector2(45,733),23,GOLD if BACK.has_point(mouse) else CHALK,0,241,d.hand)
+	a.mark(u,"← →  换一摞     ↑ ↓  挑一张",Vector2(335,733),22,GRAY,0,370,d.narrow)
 	var hint="选读不改存档" if a.mode==1 or a.mode==2 and not u.can_return else "选读不改存档    ·    退格回原处"
 	if a.torn==p.entry and a.time<a.until:hint="这张书签受潮了。按 E 还可以单独读。"
 	a.mark(u,hint,Vector2(1395,733),22,GRAY,2,693,d.narrow)

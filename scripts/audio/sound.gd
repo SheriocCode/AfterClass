@@ -19,6 +19,7 @@ func _ready():
 		bank[key] = synth(key)
 	air = loop("wind",-17)
 	bank["engine"]=synth("engine")
+	preload("res://scripts/audio/fan_bearing.gd").prepare(self)
 	preload("res://scripts/audio/kitchen.gd").prepare(self)
 	for n in range(10):bank["digit"+str(n)]=tone(n)
 	bank["line"]=tone(-1)

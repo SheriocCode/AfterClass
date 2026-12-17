@@ -17,6 +17,12 @@ func press(p):
 	e.button_index=MOUSE_BUTTON_LEFT
 	e.position=a.takeoff(u)*p
 	g._input(e)
+func choose_row(j):
+	var p=map.row(j).get_center()
+	if j!=map.selected:
+		press(p)
+		assert(map.selected==j and u.album and map.active)
+	press(p)
 func snap(name):
 	if DisplayServer.get_name()=="headless":return
 	for j in 49:await RenderingServer.frame_post_draw
@@ -39,7 +45,7 @@ func through_every_door(ids):
 				break
 		var box=map.row(address.y)
 		assert(box.has_area() and Rect2(Vector2.ZERO,u.size).encloses(a.takeoff(u)*box),id)
-		press(box.get_center())
+		choose_row(address.y)
 		for i in 5:await process_frame
 		var preview=current_scene
 		assert(preview!=g and preview.origin==g and preview.ui.side_trip,id)
@@ -131,7 +137,7 @@ func run():
 	key(KEY_G)
 	assert(not map.active and u.leaf==7 and a.stops(u)[a.branch][0]=="apricot")
 	key(KEY_G)
-	press(map.row(map.pick("hill").y).get_center())
+	choose_row(map.pick("hill").y)
 	assert(g.phase=="hill" and u.side_trip and g.north.running and not paused and not u.album)
 	g.ui.side_trip=false
 	var where=g.player.transform
@@ -139,7 +145,7 @@ func run():
 	key(KEY_G)
 	assert(map.active and map.current_id()=="hill")
 	press(map.zone(8).get_center())
-	press(map.row(4).get_center())
+	choose_row(4)
 	for i in 5:await process_frame
 	assert(current_scene!=g and current_scene.june.running and current_scene.origin==g)
 	current_scene.resume_preview()

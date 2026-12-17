@@ -1046,13 +1046,11 @@ func draw(ui):
 	var d=ui.press
 	var mid=ui.size*.5
 	var base=mid+SHIFT
-	var full=Rect2(Vector2.ZERO,ui.size)
 	var note=entries[cursor]
-	var milky=Color("e1dfcc")
-	var glow=Color("ffdaa0")
-	var gray=Color("b8c8bd")
-	ui.draw_texture_rect(d.shadow,full,false)
-	ui.draw_rect(full,Color("0b1a23ab"))
+	var milky=d.MILK
+	var glow=d.WHEAT
+	var gray=d.PENCIL
+	d.lamplight(ui,.54)
 	ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y*.61,ui.size.x,ui.size.y*.39),false,Color(1,1,1,.67))
 	ui.draw_set_transform(base)
 	d.print_ink(ui,"错题本",Vector2(2,62),49,milky,d.hand,0,2)

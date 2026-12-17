@@ -148,7 +148,7 @@ func july(g):
 	g.term.motor.light_color=Color("fff2d4")
 	g.girl.carry(false)
 	g.girl.hide()
-	g.ui.date_card="七    暑假    ·    2001 年 7 月 26 日"
+	g.ui.date_card="暑假    ·    2001 年 7 月 26 日"
 	g.ui.date_time=3.9
 	g.hold_view(Vector3(100.153,.0,1.474),Vector3(100.661,.48,-.261),57.)
 

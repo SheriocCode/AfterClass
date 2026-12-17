@@ -160,12 +160,13 @@ func render(u):
 	u.draw_texture_rect(d.shadow,Rect2(0,0,u.size.x*1.046,u.size.y),false)
 	u.draw_texture_rect(d.shadow,Rect2(0,0,u.size.x*1.338,u.size.y),false,Color(1.,1.,1.,.73))
 	u.draw_set_transform(pt)
-	var wax=Color("ffdda4")
-	var ink=Color("f0ebd6")
-	var dim=Color("c3ceca")
+	var wax=d.WHEAT
+	var ink=d.MILK
+	var dim=d.PENCIL
 	var wave=sin(turn*PI)
 	var time=Book.TIMES.get(last_id,Book.CONTENTS[chapter][3])
-	d.print_ink(u,Book.CONTENTS[chapter][1]+"　"+Book.CONTENTS[chapter][2],Vector2(-263,-172),24,dim,d.hand,0,1,310)
+	var heading=preload("res://scripts/chapters/seasons.gd").title(last_id,Book.CONTENTS[chapter][2])
+	d.print_ink(u,heading,Vector2(-263,-172),24,dim,d.hand,0,1,310)
 	d.print_ink(u,time,Vector2(268,-172),21,dim,d.narrow,2,1,213)
 	u.draw_set_transform(pt+Vector2(23*slip if u.bob else 0.,wave*13.))
 	var opacity=1.-wave*.84
@@ -199,7 +200,7 @@ func render(u):
 		else:u.draw_circle(p,2.56,Color(ink,.78),true,-1,true)
 	var name="备份" if duplicate_print else ("上次" if book.index==0 else "存于")
 	if aimed>=0 and aimed!=book.index:
-		d.print_ink(u,Book.PAGES[book.pages[aimed].id],Vector2(-262,191),22,wax,d.hand,0,1,440)
+		d.print_ink(u,Book.PAGES[book.pages[aimed].id],Vector2(-262,191),22,wax,d.hand,0,1,338)
 	else:d.print_ink(u,name+"    "+when,Vector2(-262,191),20,dim,d.narrow,0,1)
 	d.print_ink(u,"回车   从这里读",Vector2(267,191),21,wax if hover=="resume" else ink,d.hand,2,1)
 	var base=Vector2(0,257)
@@ -210,6 +211,7 @@ func render(u):
 		d.rule(u,p,p-Vector2(10*dx,6),col,1.56)
 		d.rule(u,p,p-Vector2(9*dx,-6),col,1.56)
 	d.print_ink(u,"%02d / %02d"%[book.index+1,book.pages.size()],base+Vector2(-216,0),20,dim,d.narrow,1,1)
-	d.print_ink(u,"滚轮翻找     PgUp/Dn 换章",base-Vector2(7,0),21,dim,d.narrow,1,1,265)
+	if book.pages.size()>1 and hover in ["previous","next","seek"]:
+		d.print_ink(u,"滚轮翻找",base-Vector2(7,0),21,dim,d.hand,1,1,265)
 	d.print_ink(u,"F  看书签" if is_back else "F  上几句",base+Vector2(264,0),23,wax if hover=="turn" else ink,d.hand,2,1)
 	u.draw_set_transform(Vector2.ZERO)

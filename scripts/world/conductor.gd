@@ -1,6 +1,7 @@
 extends RefCounted
 # The world is carried past a stopped interior. During normal boarding the
 # kerb and both sides of the street share the same braking displacement.
+const BRAKING_DISTANCE=10.643
 const SEAT=Vector3(102.911,0.,3.77)
 const TRACK=Vector3(0.,1.006,-5.82)
 const FINISH=68.4
@@ -75,6 +76,12 @@ func travel(d):
 	for light in lamps:light.visible=absf(light.position.x-d)<11.
 	for pole in poles:pole.visible=absf(pole.position.x-d)<14.
 
+func before_departure(g):
+	present(g,true)
+	idle=true
+	raw=0.
+	right.position.x=100.-BRAKING_DISTANCE
+
 func board(g):
 	if not root:load_lane(g)
 	app_time=0.
@@ -90,7 +97,7 @@ func coast(g,dt):
 	if idle:return
 	app_time+=dt/(.53 if g.testing else 4.98)
 	var ease=clampf(1.-app_time,0.,1.)
-	var shift=10.643*ease*ease
+	var shift=BRAKING_DISTANCE*ease*ease
 	raw=move_toward(raw,1. if ease>.03 else 0.,dt*1.313)
 	paint.set_shader_parameter("coast",seconds)
 	paint.set_shader_parameter("sway",raw*.617 if g.bob else 0.)

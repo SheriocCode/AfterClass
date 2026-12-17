@@ -61,7 +61,7 @@ const TITLES={
 	"erase":"黑板擦","soda":"小卖部的窗口","books":"旧书摊","duty":"后黑板上的征文","newmate":"新来的同桌","rank":"座次表",
 	"sendoff":"车门","pack_bag":"行李箱","weigh":"邮秤","mailbox":"绿邮筒","teastall":"茶叶蛋摊","coach_seat":"椅背留言","coach_notice":"价目表",
 	"rain_join":"第四把伞","eaves":"红伞","rain_sign":"借伞本","rain_shelf":"失物","rain_desk":"值班室","rain_home":"回楼上",
-	"lastdesk":"剩下的那张桌子","lastglass":"老窗户","camera":"王杰的相机","raincheck":"放伞的地方","blackrag":"最后一块值日布"}
+	"fall_switch":"黑板边的旋钮","last_switch":"旧旋钮","lastdesk":"剩下的那张桌子","lastglass":"老窗户","camera":"王杰的相机","raincheck":"放伞的地方","blackrag":"最后一块值日布"}
 var slots=[]
 var selected=0
 var first=0
@@ -80,7 +80,6 @@ var room_name=""
 var day=""
 var quiet=false
 var active=false
-var last_mouse=Vector2(-100,-100)
 
 # Separate the overlapping landings on paper. Markers retain their real
 # world point for the in-game path, even when a different floor is pinned.
@@ -969,7 +968,6 @@ func enter(g):
 	day=""
 	room_name=""
 	quiet=false
-	last_mouse=g.ui.get_local_mouse_position()
 	room_plan(g)
 	var pocket=g.ui.pocket
 	pocket.ensure(g)
@@ -1087,14 +1085,12 @@ func input(g,a,e,k,click,p):
 	if e is InputEventMouseButton and e.pressed:
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:choose(selected-1);return
 		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:choose(selected+1);return
-	if not click and e.position.distance_to(last_mouse)<1.:return
-	last_mouse=e.position
-	if click:
-		if BIND.has_point(p):pick(g,a);return
-		if ITEM.has_point(p) and not slots.is_empty() and slots[selected].item!="":inspect(g,a);return
-		if slots.size()>LIMIT and Rect2(1233,104,172,70).has_point(p):
-			input(g,a,null,KEY_RIGHT if p.x>1319. else KEY_LEFT,false,p)
-			return
+	if not click:return
+	if BIND.has_point(p):pick(g,a);return
+	if ITEM.has_point(p) and not slots.is_empty() and slots[selected].item!="":inspect(g,a);return
+	if slots.size()>LIMIT and Rect2(1233,104,172,70).has_point(p):
+		input(g,a,null,KEY_RIGHT if p.x>1319. else KEY_LEFT,false,p)
+		return
 	var best=21.
 	var next=-1
 	for j in slots.size():
@@ -1105,7 +1101,7 @@ func input(g,a,e,k,click,p):
 			next=j
 	if next>=0:
 		choose(next)
-		if click:pick(g,a)
+		pick(g,a)
 
 func plan(u,a):
 	for shape in shapes:
@@ -1191,7 +1187,7 @@ func draw(u,a,cursor):
 			var pos=list_hit(i).position+Vector2(58,29)
 			var slot=slots[i]
 			var on=i==selected
-			var ink=Gold if on else (Color("d4b189") if is_pinned(pocket,i) else Chalk)
+			var ink=Gold if on or list_hit(i).has_point(cursor) or slot.pin.distance_to(cursor)<21. else (Color("d4b189") if is_pinned(pocket,i) else Chalk)
 			if on:u.press.corner(u,pos-Vector2(51,9),ink)
 			if slot.item!="":Hatch.mark(u,slot.item,pos-Vector2(18,8),ink,.638,-.147)
 			else:

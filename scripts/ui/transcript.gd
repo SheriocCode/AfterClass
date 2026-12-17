@@ -8,7 +8,7 @@ const GROUPS=["全部","小满","家里","校内广播"]
 const PEN=Color("254866")
 const RUST=Color("a7432b")
 const GOLD=Color("f4d3a1")
-const MINT=Color("bfcfc1")
+const FAINT=preload("res://scripts/ui/edition.gd").PENCIL
 const IVORY=Color("fff3d7")
 const SLIT=Rect2(36,19,478,58)
 const FOLD=Rect2(555,-371,183,89)
@@ -289,7 +289,7 @@ func row(u,i,loc):
 	var here=i==target
 	var mark=i==focus or here
 	var words=pair[1]
-	var speaker_face=Color("e5c59a") if "小满" in speaker else MINT
+	var speaker_face=Color("e5c59a") if "小满" in speaker else FAINT
 	var out_loud="广播" in speaker or "门禁" in speaker or "报站" in speaker
 	if out_loud:speaker_face=Color("efb59a")
 	var front=Color("f8ead2") if mark else Color("d7d9d0")
@@ -323,7 +323,7 @@ func counter(u):
 		var x=SLIT.position.x+j/90.*SLIT.size.x
 		var y=h+.64*sin(j*.59)+2.06*sin(j*.078)+1.32*cos(j*.173)
 		pts.append(Vector2(x,y))
-	u.draw_polyline(pts,Color(MINT,.73 if pulling else .346),1.04,true)
+	u.draw_polyline(pts,Color(FAINT,.73 if pulling else .346),1.04,true)
 	if target>=0:
 		var center=pts[roundi(t*90.)]
 		if mark_at>=0:
@@ -332,14 +332,14 @@ func counter(u):
 		u.draw_circle(center,4. if pulling else 2.64,GOLD,true,-1.,true)
 	var n=sequence[target]+1 if target>=0 else 0
 	var rest=("第 "+str(n)+" 句" if not pulling else str(n)+"   /   "+str(u.history.size()))
-	text(u,rest,549,54,22,Color("c0c9bc"),p.hand,0,156)
+	text(u,rest,549,54,22,FAINT,p.hand,0,156)
 
 func left_half(u,mid):
 	var p=u.press
 	var mouse=u.get_local_mouse_position()-mid
 	u.draw_set_transform(mid+Left)
 	text(u,"倒 带",25,68,43,IVORY,p.hand)
-	text(u,prompt,26,111,22,MINT,p.hand,0,432)
+	text(u,prompt,26,111,22,FAINT,p.hand,0,432)
 	u.draw_set_transform(mid)
 	if deck.view:
 		var action="空格    停下" if play else ""
@@ -353,24 +353,24 @@ func left_half(u,mid):
 		var a=r.get_center()
 		var w=text(u,GROUPS[j],a.x,a.y+8,25 if on else 24,GOLD if on or hover else IVORY,p.hand,1)
 		if on:u.reply.pencil(u,a+Vector2(-w*.5,18),a+Vector2(w*.5,15),GOLD,1.29)
-	text(u,"F  换面     ↑ ↓  逐句     ← →  翻页     空格  连读",Left.x+24,374,21,Color("d3d7c9"),p.narrow,0,508)
+	text(u,"F  换面     ↑ ↓  逐句     ← →  翻页     空格  连读",Left.x+24,374,21,FAINT,p.narrow,0,508)
 
 func page(u,mid):
 	var p=u.press
 	var mouse=u.get_local_mouse_position()-mid
 	u.draw_set_transform(mid+Leaf)
 	counter(u)
-	text(u,"Tab    合上",912,53,23,GOLD if FOLD.has_point(mouse) else MINT,p.hand,2)
+	text(u,"Tab    合上",912,53,23,GOLD if FOLD.has_point(mouse) else FAINT,p.hand,2)
 	if sequence.is_empty():
 		text(u,"这一面还是空的。" if group==0 else "还没听见。",169,309,36,IVORY,p.hand)
-		text(u,"F   换一卷带子",169,388,22,MINT,p.narrow)
+		text(u,"F   换一卷带子",169,388,22,FAINT,p.narrow)
 	for i in mini(WINDOW,sequence.size()-first):row(u,first+i,line_at(i).position)
 	if show_time>0.:text(u,hint,171,747,25,GOLD,p.hand)
 	elif picked.is_empty():
 		if not sequence.is_empty():text(u,"E   或点一句话，抄在车票背面。只能留一句。",171,747,23,IVORY,p.hand)
 	else:
 		var over=KEPT.has_point(mouse)
-		text(u,"Z   找回这句",26,746,21,GOLD if over else MINT,p.narrow)
+		text(u,"Z   找回这句",26,746,21,GOLD if over else FAINT,p.narrow)
 		var words="「"+picked[1]+"」"
 		var lines=p.wrap_line(words,p.hand,24,729.)
 		for j in lines.size():
@@ -379,9 +379,7 @@ func page(u,mid):
 
 func draw(u):
 	var mid=u.size*.5
-	var entire=Rect2(Vector2.ZERO,u.size)
-	u.draw_texture_rect(u.press.shadow,entire,false,Color.WHITE)
-	u.draw_rect(entire,Color("0e181ebb"))
+	u.press.lamplight(u,.6)
 	u.draw_set_transform(mid)
 	deck.draw(u)
 	u.draw_set_transform(Vector2.ZERO)

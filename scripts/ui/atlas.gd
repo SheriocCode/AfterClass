@@ -12,21 +12,22 @@ const PATH=[
 	Vector2(139,404),Vector2(139,456),Vector2(139,508),Vector2(139,560),Vector2(139,612),
 	Vector2(139,671)]
 const SHIFT=Vector2(-720,-380)
-const CAMPUS=Rect2(776,22,181,67)
-const AROUND=Rect2(1177,22,234,67)
+const ERRATA=Rect2(8,689,144,72)
+const BAG=Rect2(166,689,143,72)
+const AROUND=Rect2(904,23,164,69)
 var near=preload("res://scripts/ui/nearby.gd").new()
 var can_look=false
-const TOWN=Rect2(983,22,177,67)
+const TOWN=Rect2(722,23,170,69)
 var county=preload("res://scripts/ui/county.gd").new()
 var ink=preload("res://scripts/ui/map_ink.gd").new()
-const PERSON=Rect2(539,22,213,67)
-const CHAPTER=Rect2(333,22,184,67)
+const PERSON=Rect2(545,23,166,69)
+const CHAPTER=Rect2(357,23,178,69)
 var slips=preload("res://scripts/ui/route_paper.gd").new()
 var invites=preload("res://scripts/ui/invitations.gd").new()
 const CLOSE=Rect2(1211,680,245,80)
 const ENTER=Rect2(1120,568,287,106)
 const SINGLE=Rect2(1214,574,192,65)
-const BYWAY=Rect2(145,689,129,71)
+const BYWAY=Rect2(1172,17,246,76)
 const REPLAY=Rect2(984,573,229,68)
 var torn=""
 var until=.0
@@ -204,22 +205,24 @@ func fold_mark(u,pages,current,choices):
 		var page=pages[i]
 		var tone=LIT if i==current else (MILK if box.has_point(mouse) else FAR)
 		mark(u,page[2],origin+Vector2(.0,.0),27 if i==current else 24,tone,1,box.size.x-23.)
-		var lo=page[0]
-		var hi=page[1]
-		var start=origin.x-(hi-lo-1)*7.32
-		var base=origin.y+17.
 		if i==current:
-			strand(u,Vector2(start-32.,base+2.),Vector2(start-12.,base),Color(tone,.85),1.)
-			strand(u,Vector2(start+12.+(hi-lo-1)*14.64,base),Vector2(start+32.+(hi-lo-1)*14.64,base-3.),Color(tone,.82),-2.)
-		for z in range(lo,hi):
-			var at=choices[z][0]
-			var pt=Vector2(start+14.64*(z-lo),base)
-			if at==here:bookmark_flag(u,pt+Vector2(.0,7.))
-			if z==branch:u.draw_arc(pt,6.,-.54,5.238,23,Color(tone,.85),1.34,true)
-			u.draw_circle(pt,3.,tone if z==branch or at in now or at in saved else Color(tone,.49),true,-1,true)
+			strand(u,origin+Vector2(-51,10),origin+Vector2(53,9),Color(tone,.8),1.)
 
+# The county index also uses this mark for the place we are still standing.
 func bookmark_flag(u,p):
-	u.draw_colored_polygon(PackedVector2Array([p+Vector2(-3,6),p,p+Vector2(4,6)]),Color("dfaa85"))
+	u.draw_colored_polygon(PackedVector2Array([p+Vector2(-3,6),p,p+Vector2(4,6)]),Color("ffca82"))
+
+func year_label(id):
+	for info in ThreadBook.Atlas.PLACE:
+		if id in info[0].split(" "):
+			var stamp=info[1].get_slice("    ",0)
+			if stamp.begins_with("20"):
+				var year=""
+				for j in 4:year+="〇一二三四五六七八九"[int(stamp[j])]
+				return year+"年"
+			if stamp.begins_with("七月"):return "二〇〇一年"
+			return stamp
+	return ""
 
 func act(g):
 	var u=g.ui
@@ -320,8 +323,11 @@ func replay_ink(u,mouse):
 	mark(u,"E    单独选读",Vector2(1394,620),26,LIT if SINGLE.has_point(mouse) else MILK,2)
 	var hint="两种选读都不会改动存档" if mode==1 or mode==2 and not u.can_return else "选读不改存档    ·    退格回原处"
 	if torn==id and time<until:hint="这页受潮了。还可以单独选读。"
-	mark(u,hint,Vector2(1394,664),21,FAR,2,414,u.press.narrow)
+	mark(u,hint,Vector2(1394,660),22,FAR,2,467,u.press.hand)
 	return true
+
+func paper_index(u):
+	return campus or county.active or near.active or slips.select(u,self)==""
 
 func input(g,ev,k,click):
 	var u=g.ui
@@ -336,7 +342,7 @@ func input(g,ev,k,click):
 			close(g)
 			u.home.open(g)
 		return
-	if k==KEY_V or click and invites.OPEN.has_point(takeoff(u).affine_inverse()*ev.position):
+	if k==KEY_V or click and invites.OPEN.has_point(takeoff(u).affine_inverse()*ev.position) and paper_index(u):
 		invites.open(g,self,slips.select(u,self))
 		return
 	if county.active and not u.title and (k==KEY_Z or click and ink.OPEN.has_point(takeoff(u).affine_inverse()*ev.position)):
@@ -352,8 +358,13 @@ func input(g,ev,k,click):
 		if near.active:close(g)
 		else:page(g,4)
 		return
-	if k==KEY_I and can_look:
-		if near.active:near.inspect(g,self)
+	var point=takeoff(u).affine_inverse()*ev.position if click else Vector2(-1,-1)
+	if can_look and (k==KEY_B or click and ERRATA.has_point(point)):
+		close(g)
+		u.journal.open(g)
+		return
+	if can_look and (k==KEY_I or click and BAG.has_point(point)):
+		if near.active and not click:near.inspect(g,self)
 		else:
 			var name=county.belonging if county.active else ""
 			close(g)
@@ -392,21 +403,17 @@ func input(g,ev,k,click):
 			if TOWN.has_point(p):page(g,0 if county.active else 3);return
 			if can_look and AROUND.has_point(p):page(g,4);return
 			if not county.active and not near.active and (SINGLE if selected_id(u) in saved else ENTER).has_point(p):act(g);return
-			if CAMPUS.has_point(p):page(g,0 if campus else 2);return
 			if PERSON.has_point(p):page(g,0 if thread else 1);return
 			if CHAPTER.has_point(p):page(g,0);return
-			if Rect2(-12,680,155,80).has_point(p):
-				input(g,null,KEY_X,false)
-				return
 		if near.active:
 			near.input(g,self,ev,k,click,p)
 			return
 		if county.active:
 			county.input(g,self,ev,k,click,p)
 			return
-		if click or ev.position.distance_to(last_mouse)>1.:
-			last_mouse=ev.position
-			if pages.size()>1 and click:
+		# Crossing a date on the way to a note must not turn the page.
+		if click:
+			if pages.size()>1:
 				for i in pages.size():
 					if ribbon(i,pages.size()).has_point(pt):
 						shift_leaf(g,pages[i][0])
@@ -415,17 +422,19 @@ func input(g,ev,k,click):
 				var strip=pages[which]
 				for j in range(strip[0],strip[1]):
 					if row(j,strip).has_point(pt):
+						var again_here=branch==j
 						branch=j
-						if click:act(g)
+						if again_here or ev.double_click:act(g)
 						return
 			for i in (ROOM_XY.size() if campus else total):
 				if zone(i).has_point(p):
 					if campus:
+						var again_here=site==i
 						site=i
-						if click:act(g)
+						if again_here or ev.double_click:act(g)
 					else:
 						change(u,i)
-						if click and not thread and i==10:act(g)
+						if not thread and i==10:act(g)
 					return
 		if ev is InputEventMouseButton:local=pt.x>0.
 	if near.active and not (k>=KEY_0 and k<=KEY_9):
@@ -538,20 +547,21 @@ func station(u,at,on,seen):
 	u.draw_circle(at,5.7,col,seen,-1. if seen else 1.57,true)
 
 func path_index(u):
+	var mouse=takeoff(u).affine_inverse()*u.get_local_mouse_position()
 	var titles=ThreadBook.THREAD if thread else Book.CONTENTS
 	var count=titles.size() if thread else PATH.size()
 	for j in count:
 		var active=(who if thread else u.leaf)==j
 		var p=PATH[j]+Vector2(-114,10)
-		var name=titles[j][0] if thread else ("西楼雨廊" if j==10 else titles[j][2])
+		var name=titles[j][0] if thread else ("西楼雨廊" if j==10 else ("换座以后" if j==7 else titles[j][2]))
 		if active:u.press.corner(u,p-Vector2(8,12),LIT)
 		if not thread:
 			var number="外" if j==10 else titles[j][1]
 			mark(u,number,p+Vector2(16,-3),21,LIT if active else FAR,1)
 			p.x+=56
-		mark(u,name,p,31 if active else 26,LIT if active else MILK)
+		mark(u,name,p,31 if active else 26,LIT if active or zone(j).has_point(mouse) else MILK)
 		if not thread:
-			if j==index:mark(u,"此处",PATH[j]+Vector2(169,6),17,Color("ebbd92"),2)
+			if j==index:mark(u,"此处",PATH[j]+Vector2(153,6),18,Color("ebbd92"),2)
 			elif j in visited or j in leafs:u.draw_circle(PATH[j]+Vector2(156,0),2.7,MILK,true,-1,true)
 
 func detail(u,id,n):
@@ -646,23 +656,24 @@ func route(u):
 	var n=ThreadBook.root_of(id)
 	var year=Book.TIMES.get(id,Book.CONTENTS[n][3])
 	var chapter=Book.CONTENTS[n][2]
-	var title=ThreadBook.THREAD[who][1] if thread else chapter
+	var title=ThreadBook.THREAD[who][1] if thread else year_label(id)
 	u.draw_set_transform_matrix(stub(u))
 	var pages=divisions(u,choices)
 	var current=sheet_for(pages,branch)
 	var page=pages[current]
 	var dy=0. if pages.size()>1 else 28.
-	mark(u,title,Vector2(73,139+dy),39,MILK,0,312)
+	mark(u,title,Vector2(73,136+dy),42,MILK,0,312)
 	var name_now=choices[branch][1]
 	var suffix=name_now.get_slice(" · ",name_now.get_slice_count(" · ")-1)
 	if name_now.contains(" · ") and name_now.get_slice(" · ",0) in year.split(" · "):
 		name_now=suffix
 	if suffix in year.split(" · ") or name_now==year or id=="monday":name_now=""
 	var context=(chapter+"   /   " if thread else "")+year
-	if name_now!="":context+="     "+name_now
+	if name_now!="" and choices.size()==1:context+="     "+name_now
 	mark(u,context,Vector2(1042,137+dy),23,FAR,2,651)
 	fold_mark(u,pages,current,choices)
 	land.draw(u,page[3],time,knot(branch,page))
+	var pointer=stub(u).affine_inverse()*u.get_local_mouse_position()
 	var lo=page[0]
 	var hi=page[1]
 	var last=knot(lo,page)-Vector2(65,1.)
@@ -687,7 +698,7 @@ func route(u):
 			u.draw_circle(pos+off,2.55,LIT,true,-1,true)
 		station(u,pos,active,seen)
 		bookmark(u,pos+Vector2(19,-10),at)
-		mark(u,name,pos+Vector2(0,47),29 if active else 25,LIT if active else MILK,1,width-5.)
+		mark(u,name,pos+Vector2(0,47),29 if active else 25,LIT if active or row(j,page).has_point(pointer) else MILK,1,width-5.)
 		if at==here:mark(u,"此刻",pos+Vector2(2,78),19,LIT,1)
 		var obj=county.KEEPS.get(at,"")
 		if obj!="" and (active or seen or hi-lo<=4):
@@ -703,6 +714,7 @@ func route(u):
 	slips.draw(u,self)
 
 func floor_plan(u):
+	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
 	var d=u.press
 	var anchor=Vector2(964,346)
 	var ink=Color("b7cfc488")
@@ -725,7 +737,7 @@ func floor_plan(u):
 			if i==4:d.rule(u,p+Vector2(0,-39),p+Vector2(0,-22),ink,2.)
 			if i==5:
 				for j in 5:u.draw_arc(p+Vector2(-63+j*32,-31),7.,PI,TAU,12,ink,1.6,true)
-		mark(u,ROOMS[i][0],p+Vector2(0,10),29 if i==site else 26,LIT if i==site else MILK,1)
+		mark(u,ROOMS[i][0],p+Vector2(0,10),29 if i==site else 26,LIT if i==site or zone(i).has_point(cursor) else MILK,1)
 		if now.has("west_"+MARK[i]):u.draw_circle(p+Vector2(57,0),2.7,FAR)
 		if site==i:d.corner(u,p-Vector2(53,0),LIT)
 	for j in 13:d.rule(u,Vector2(514+j*73,335),Vector2(514+j*73,345),ink,4.)
@@ -745,10 +757,8 @@ func floor_plan(u):
 	if wet:mark(u,"橘红色的点是你。",Vector2(38,624),22,FAR)
 
 func draw(u):
-	var full=Rect2(Vector2.ZERO,u.size)
-	u.draw_texture_rect(u.press.shadow,full,false)
-	u.draw_rect(full,Color("101c29b2"))
-	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.5,u.size.x,u.size.y*.5),false,Color(1,1,1,.53))
+	if invites.active or ink.active:u.press.lamplight(u,.65)
+	else:u.paper.base(u)
 	u.draw_set_transform_matrix(takeoff(u))
 	var d=u.press
 	var cursor=takeoff(u).affine_inverse()*u.get_local_mouse_position()
@@ -756,51 +766,54 @@ func draw(u):
 		invites.draw(u,self,cursor)
 		u.draw_set_transform(Vector2.ZERO)
 		return
-	mark(u,"剧情地图",Vector2(26,73),38)
-	var tab=4 if near.active else (3 if county.active else (2 if campus else (1 if thread else 0)))
+	# The page is headed by a place or a time. Shortcuts stay usable without
+	# printing a keyboard above and below every map.
+	mark(u,"旧 事",Vector2(22,77),50)
 	if ink.active:
 		mark(u,"县城      /      图边的空白处",Vector2(338,71),27,LIT)
 		county.draw(u,self,cursor)
 		ink.menu(u,self,cursor)
 		u.draw_set_transform(Vector2.ZERO)
 		return
-	invites.label(u,self,cursor)
-	for j in (5 if can_look else 4):
-		var area=[CHAPTER,PERSON,CAMPUS,TOWN,AROUND][j]
+	if paper_index(u):invites.label(u,self,cursor)
+	var tab=4 if near.active else (3 if county.active else (2 if campus else (1 if thread else 0)))
+	for j in ([0,1,3,4] if can_look else [0,1,3]):
+		var area=[CHAPTER,PERSON,Rect2(),TOWN,AROUND][j]
 		var on=j==tab
-		var text=["旧事","人物","西楼","县城","身边"][j]
-		var key=["0 — 9","Tab","F","G","N"][j]
+		var label=["日子","同路人","西楼","县城","附近"][j]
 		var c=LIT if on or area.has_point(cursor) else FAR
-		var p=area.get_center()+Vector2(0,12)
-		mark(u,text,p,28 if on else 25,c,1)
-		mark(u,key,p+Vector2(48,-1),19,c,0,84,d.narrow)
-		if on:d.corner(u,p-Vector2(48,9),LIT)
+		var p=area.get_center()+Vector2(0,10)
+		mark(u,label,p,32 if on else 28,c,1)
+		if on:
+			var span=label.length()*15
+			strand(u,p+Vector2(-span-5,11),p+Vector2(span+8,8),LIT,-1.63)
+	if (u.title or can_look) and not wet and not u.side_trip:
+		var hot=BYWAY.has_point(cursor)
+		mark(u,"J    回北巷",Vector2(1391,75),32,LIT if hot else MILK,2)
+		if hot:mark(u,"另一本回忆",Vector2(1191,71),22,FAR,2)
 	var help=""
 	if near.active:
 		near.draw(u,self,cursor)
-		help="↑ ↓   选地方        左右翻页        I   口袋" if near.slots.size()>near.LIMIT else ("↑ ↓    选地方          I    口袋" if not near.quiet else "合上图以后，按 H")
+		help="↑ ↓   选地方        左右翻页" if near.slots.size()>near.LIMIT else ("↑ ↓    选地方" if not near.quiet else "合上图以后，按 H")
 	elif county.active:
-		if not can_look:mark(u,"实心  ·  到过",Vector2(1394,64),20,FAR,2,216,d.narrow)
 		county.draw(u,self,cursor)
-		help="← →    换地方          ↑ ↓    选往事          Home    原处"
-		if county.folds[county.place].size()>1:help="← →   换地方       ↑ ↓   选往事       PgUp / PgDn   翻页"
+		help="← →    换地方        ↑ ↓    选往事"
+		if county.folds[county.place].size()>1:help="← →   换地方       ↑ ↓   选往事       PgDn   翻页"
 		if not u.title:
 			county.Hatch.mark(u,"Stub",Vector2(964,731),LIT,.72)
 			mark(u,"Z   画两笔",Vector2(995,738),25,LIT if ink.OPEN.has_point(cursor) else MILK)
 	else:
-		if not campus and not can_look:
-			mark(u,"细枝  ·  另一条路",Vector2(1394,64),20,FAR,2,216,d.narrow)
 		if campus:floor_plan(u)
 		else:route(u)
 		var head="去"+ROOMS[site][0] if campus else ("翻看西楼" if not thread and u.leaf==10 else "从这里读起")
-		var foot="按 X 回原处" if campus else ("选读不会改动存档" if mode==1 or mode==2 and not u.can_return else "选读期间按退格可回原处")
+		var foot="按 X 回原处" if campus else ("单独选读，原来的进度还在" if mode==1 or mode==2 and not u.can_return else "选读期间按退格可回原处")
 		if not replay_ink(u,cursor):
 			mark(u,"E    "+head,Vector2(1394,606),29,MILK if not ENTER.has_point(cursor) else LIT,2)
-			mark(u,foot,Vector2(1394,649),21,FAR,2,377,d.narrow)
-		help="方向键     选地方" if campus else (("← →    换人" if thread else "← →    换章")+("       ↑ ↓    选片段       PgUp / PgDn    翻页" if divisions(u,stops(u)).size()>1 else "           ↑ ↓    选片段           实心  ·  到过"))
-	mark(u,"X   回原处" if wet else "X   去西楼",Vector2(29,737),22,FAR,0,286,d.narrow)
-	if (u.title or can_look) and not wet and not u.side_trip:
-		mark(u,"J   回北巷",Vector2(156,737),22,LIT if BYWAY.has_point(cursor) else FAR,0,111,d.narrow)
-	mark(u,help,Vector2(596 if county.active and not u.title else 728,737),22,MILK,1,624 if county.active else 789,d.narrow)
-	mark(u,"M / Esc   收起",Vector2(1394,737),22,LIT if CLOSE.has_point(cursor) else FAR,2,217,d.narrow)
+			mark(u,foot,Vector2(1394,649),22,FAR,2,408,d.hand)
+		help="方向键     选地方" if campus else (("← →   换人" if thread else "← →   换章")+("        ↑ ↓   选日子"))
+	if can_look:
+		mark(u,"B    错题本",Vector2(27,737),23,LIT if ERRATA.has_point(cursor) else FAR)
+		mark(u,"I    口袋",Vector2(181,737),23,LIT if BAG.has_point(cursor) else FAR)
+	mark(u,help,Vector2(610 if county.active and not u.title else 752,737),22,MILK,1,563 if county.active else 786,d.hand)
+	mark(u,"Esc    合上",Vector2(1394,737),23,LIT if CLOSE.has_point(cursor) else FAR,2,217,d.hand)
 	u.draw_set_transform(Vector2.ZERO)

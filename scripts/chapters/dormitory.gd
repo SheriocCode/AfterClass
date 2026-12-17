@@ -216,10 +216,9 @@ func enter(g):
 	sleep_time=0.
 	after=g.read.has("ferry_port")
 	if g.snd.audible:sound.play()
-	g.ui.date_card="七    三〇六    ·    2001 年 9 月 21 日"
+	g.ui.date_card="三〇六    ·    2001 年 9 月 21 日"
 	g.ui.date_time=4.32
 	g.ui.band=""
-	g.ui.journal_tip=0.
 	g.snd.hum.volume_db=-38.
 	g.snd.air.volume_db=-30.
 	var env=g.room.env

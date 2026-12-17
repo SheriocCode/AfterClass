@@ -18,7 +18,6 @@ func run():
 	g.testing=true
 	g.go_west(0)
 	g.ui.date_time=0.
-	g.ui.journal_tip=0.
 	g.ui.hint_time=0.
 	g.ui.dot=false
 	g.locked=true

@@ -100,7 +100,7 @@ func enter(g,id):
 	g.girl.feeling=.417
 	g.ui.band=""
 	g.ui.tape_choice=false
-	g.ui.date_card="二    十七号机    ·    十月三十日"
+	g.ui.date_card="十七号机    ·    十月三十日"
 	g.ui.date_time=3.8
 	room.enter(g,alarm)
 	preload("res://scripts/audio/computer_keys.gd").prepare(g.snd)

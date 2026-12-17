@@ -53,7 +53,7 @@ func prepare(g):
 		volume=clampi(int(cfg.get_value("listen","volume",9)),0,10)
 		g.bob=cfg.get_value("eye","bob",true)==true
 		g.memory_mode=cfg.get_value("eye","lens",true)==true
-		var hem=cfg.get_value("eye","pocket",1)
+		var hem=cfg.get_value("eye","pocket",2)
 		if hem is int and hem in [0,1,2]:g.ui.pocket.mode=hem
 		g.ui.large=cfg.get_value("eye","large",false)==true
 		g.ui.dim_flash=cfg.get_value("eye","dim_flash",true)==true

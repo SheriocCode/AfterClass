@@ -19,11 +19,11 @@ const LINES={
 	"陈小满|去。现在我坐七路。大爷还问过你，问那个撕报纸的小伙子怎么不来了。",
 	"远然|明明是他自己撕的。","陈小满|我也这么说。","!staple",
 	"陈小满|别动，钉歪了。","远然|她从我手里抽走订书机，用指甲把卡住的那根针拨了出来。",
-	"陈小满|那个，校刊还收画。我拿这张去投好不好？","远然|不一定能登吧。",
-	"陈小满|嗯。你想怎么署名？",
+	"!pass_sketch","陈小满|那个，校刊还收画。我拿这张去投好不好？","远然|不一定能登吧。",
+	"!read_corner","陈小满|嗯。你想怎么署名？",
 	["把咱俩的名字都写上。","就留这一长一短，咱俩认得。","together","two_marks"]],
-	"together":["!both_names","陈小满|那你写你的，我写我的。","远然|我在右下角写了个远字。她挨着写了个陈。",
-	"陈小满|哎，写岔了。我还以为你写竖的呢。","远然|远陈。然满。","陈小满|不许念。","!last_period"],
+	"together":["!both_names","陈小满|那你写你的，我写我的。","!surname_row","远然|我在右下角写了个远字。她挨着写了个陈。",
+	"陈小满|哎，写岔了。我还以为你写竖的呢。","!finish_names","远然|远陈。然满。","陈小满|不许念。","!last_period"],
 	"two_marks":["陈小满|行。编辑要是问，我就说这是个笔名。",
 	"远然|怎么念？","陈小满|筷子。","远然|哪有一长一短的筷子。","陈小满|我家就有。","!last_period"],
 	"period":["!release","值班老师|最后一遍提醒，考场里不能留个人物品。","!last_bell",
@@ -41,6 +41,7 @@ var mark
 var binder
 var paper
 var placecards=[]
+var held
 
 func build(g):
 	var w=g.room
@@ -98,7 +99,7 @@ func spring(g):
 	apply_page(g)
 	g.term.scene(g,"newmate")
 	w.set_month(4)
-	g.ui.date_card="七    换座    ·    2001 年 4 月 13 日"
+	g.ui.date_card=preload("res://scripts/chapters/seasons.gd").caption("spring_day")
 	g.ui.date_time=4.
 	g.late=true
 	w.stub.hide()
@@ -153,8 +154,21 @@ func event(g,cmd):
 		"staple":
 			g.girl.following=false
 			g.snd.fx("tin",-14,.61)
-		"both_names": g.read["byline"]=true
+		"pass_sketch":
+			held=preload("res://scripts/world/writing.gd").new()
+			g.eye.add_child(held)
+			held.install(g,paper.albedo_texture)
+			held.write(g,0)
+			g.snd.fx("paper",-16,.85)
+		"read_corner":held.look(g)
+		"both_names":g.read["byline"]=true
+		"surname_row","finish_names":
+			held.write(g,1 if cmd=="surname_row" else 2)
+			g.snd.fx("pencil",-16,1.09 if cmd=="surname_row" else .91)
 		"last_period":
+			held.put_away()
+			held.queue_free()
+			held=null
 			g.play_lines("period")
 			return true
 		"last_bell":

@@ -99,9 +99,12 @@ func run():
 	assert(not a.thread)
 	key(g,KEY_7)
 	var leaves=a.divisions(u,a.stops(u))
-	assert(leaves.size()==4)
+	assert(leaves.size()==5)
+	var start=["monday","exhibit","village","homebus","dorm"]
 	for i in leaves.size():
-		assert(a.branch==leaves[i][0])
+		assert(a.branch==leaves[i][0] and a.selected_id(u)==start[i])
+		for j in range(leaves[i][0],leaves[i][1]):
+			assert(preload("res://scripts/chapters/seasons.gd").seventh(a.stops(u)[j][0])==i)
 		await snap("chapter7_"+str(i))
 		key(g,KEY_PAGEDOWN)
 	assert(a.branch==0)
@@ -136,6 +139,9 @@ func run():
 	var section=a.sheet_for(parts,j)
 	press(g,a.stub(u)*a.ribbon(section,parts.size()).get_center())
 	assert(a.branch==parts[section][0] and u.album)
+	if a.branch!=j:
+		press(g,a.stub(u)*a.row(j,a.sheet_at(u)).get_center())
+		assert(u.album and a.branch==j)
 	press(g,a.stub(u)*a.row(j,a.sheet_at(u)).get_center())
 	assert(u.side_trip and not u.album and g.phase=="apricot" and g.north.running)
 	print("THREADS_PASS ",Table.THREAD.size()," links ",n)

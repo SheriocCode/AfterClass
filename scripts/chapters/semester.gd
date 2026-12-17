@@ -1,6 +1,9 @@
 extends RefCounted
 # The long route shares the winter sequence and its four outcomes.
+const Fan=preload("res://scripts/world/last_room.gd")
 const TARGETS={
+ "fall_switch":Fan.TARGETS.fall_switch,
+ "last_switch":Fan.TARGETS.last_switch,
  "bus":[Vector3(97.53,1.51,-.94),"看末班车时间","站棚右边的红色站牌上有时刻表",2.1],
  "notice":[Vector3(104.2,1.49,-4.57),"读校门上的通知","右边铁门上贴了一张白纸",2.45],
  "newmate":[Vector3(-2.1,1.14,.55),"把书包放下","靠窗第三排，那个女生把旁边的书包挪开了",2.22],
@@ -16,10 +19,9 @@ const TARGETS={
  "lastglass":[Vector3(146.08,1.59,1.817),"朝玻璃呵一口气","回到那扇窗前，暖气片已经凉了",2.26]
 }
 const LINES={
- "bus":["站牌|七路。下一站，老书店。",
- "远然|我在这儿下了车，才看见时刻表上贴了张纸。","站牌|明日起，县中站临时西移三百米。",
- "远然|手机震了一下。短信，王杰。","王杰|远然，你家还住那附近吗？帮拍张照吧。听说老楼明儿就拆。",
- "远然|毕业四年，他还当我家在厂子后头。"],
+ "bus":["站牌|明日起，县中站往西挪三百米。",
+ "王杰|远然，你家还在厂子后头吧？","王杰|听说明儿拆楼。帮我拍张咱教室的照片吧。","王杰|没人在也行。",
+ "远然|我搬走四年了。他还当我家离学校就隔一堵墙。"],
  "notice":["施工告知书|旧教学楼将于明晨封闭。今晚八点前，校友可入校取回私人物品。",
  "远然|门卫大爷问我哪班的。","远然|我说，高二三班。","门卫|你倒是说哪一届啊。",
  "!bell_back","班主任|远然！你倒是说，想坐哪儿？",
@@ -93,6 +95,11 @@ var world
 var keylight
 var cold_lamp
 var motor
+var summer=Fan.new()
+var stamp=preload("res://scripts/world/desk_print.gd").new()
+var gate_copy=[]
+var register
+var names="陈晨 林飞 赵岩 马宁 吕晓 何静 薛宁 周松 许昕 田静 邓莉 蒋涛 李佳 方方 伍平 杜岚 钟倩 王杰 董亮 贺馨 陆正 周平 陈欣 曹奇 郑慧 田昊 马成 于嘉 朱丽 秦夏 石雷 万敏 章雨 姚华 陶森 吴薇 远然 陈科 乔丹 李想 陈小满 张宁 冯伟 程航 高兴 徐立 林星 杨涵".split(" ")
 var station
 var base_sun
 func build(g):
@@ -103,7 +110,6 @@ func build(g):
 		if child is Label3D and child.text in ["冬 日 来 信","十二月    12","12","星期五"]:
 			calendar[child.text]=child
 	grade=world.pivot(Vector3.ZERO)
-	var names="陈晨 林飞 赵岩 马宁 吕晓 何静 薛宁 周松 许昕 田静 邓莉 蒋涛 李佳 方方 伍平 杜岚 钟倩 王杰 董亮 贺馨 陆正 周平 陈欣 曹奇 郑慧 田昊 马成 于嘉 朱丽 秦夏 石雷 万敏 章雨 姚华 陶森 吴薇 远然 陈科 乔丹 李想 陈小满 张宁 冯伟 程航 高兴 徐立 林星 杨涵".split(" ")
 	for i in 6:
 		world.box((i-2.5)*.55,1.73,-4.674,.508,.754,.013,"e7ddbd",grade)
 		var row=""
@@ -134,9 +140,13 @@ func build(g):
 		assert(blocks[id]!=null)
 		labels[id]=world.pivot(Vector3.ZERO,street)
 	print("EAST_GATE_OK ",blocks.size())
+	summer.install(g,street,labels.Ruins)
+	stamp.install(g,labels.LastDesk)
 	add_signs()
-	world.box(-2.463,1.222,-.929,.58,.108,.006,"d5c8a9",labels.Closure,Vector3(0,0,.067))
-	placard("Closure","明 日 撤 站",-2.463,1.222,-.92,.073,"812d25").rotation.z=.067
+	world.box(-2.463,1.123,-.929,.58,.117,.006,"d5c8a9",labels.Closure,Vector3(0,0,.067))
+	for side in [-1,1]:
+		world.box(-2.463+side*.268,1.152+.018*side,-.924,.111,.041,.004,"b8a278",labels.Closure,Vector3(0,0,-side*.74))
+	placard("Closure","明起西移三百米",-2.463,1.123,-.92,.062,"812d25").rotation.z=.067
 	ticket=world.ink("七 路     伍 角",47.78,.808,-.01,.016,"642817",PI,-PI/2,labels.Ticket)
 	ticket.shaded=false
 	rush=world.pivot(Vector3(-8,1.17,3.75),street)
@@ -155,6 +165,7 @@ func build(g):
 func placard(id,words,x,y,z,height,color):
 	var tag=world.ink(words,x,y,z,height,color,0,0,labels[id])
 	tag.shaded=false
+	if id=="Closure" and x>0.:gate_copy.append(tag)
 	return tag
 
 func add_signs():
@@ -162,7 +173,9 @@ func add_signs():
 	placard("BusShelter","县客运公司      乘 车 示 意 图",-4.09,2.122,-2.716,.117,"f6edcc")
 	for i in 3:placard("BusShelter",["12","7","23"][i],-5.899,1.212+.323*i,-2.691,.092,"283e38")
 	placard("BusShelter","7  路",-2.47,1.894,-.924,.166,"ffedcb")
-	placard("BusShelter","县 中\n老书店 方向\n\n首班   05:40\n末班   19:30",-2.47,1.36,-.928,.062,"202d2c")
+	placard("BusShelter","县    中",-2.47,1.637,-.93,.101,"352d23")
+	for k in 3:
+		placard("BusShelter",["往  老书店","首班   05:40","末班   19:30"][k],-2.47,1.495-.107*k,-.936,.064,"30281f")
 	placard("Road","县\n第\n一\n中\n学",1.26,1.98,-4.38,.324,"362e27")
 	placard("Road","东\n门",7.14,1.98,-4.38,.287,"362e27")
 	placard("Closure","施 工 告 知 书",4.2,1.9,-4.559,.093,"ffebce")
@@ -183,8 +196,11 @@ func page_date(month,day,weekday,headline):
 		calendar[k].text={"冬 日 来 信":headline,"十二月    12":month,"12":day,"星期五":weekday}[k]
 
 func scene(g,id):
+	if is_instance_valid(register):
+		register.remove()
+		register=null
 	g.last_bus.off()
-	g.ui.date_card={"bus":"序    最后一班车","newmate":"一    新同桌    ·    2000 年 9 月","duty":"二    值日生    ·    10 月","rank":"三    月考    ·    11 月","ride":"四    星期六    ·    画室","girl":"五    家长会那天    ·    12 月 15 日","camera":"八    毕业照    ·    2002 年 6 月","lastdesk":"尾声    放学以后    ·    2006 年 6 月"}[id]
+	g.ui.date_card=preload("res://scripts/chapters/seasons.gd").arrival(id)
 	g.ui.date_time=4.
 	var road=id in ["bus","ride","camera","lastdesk"]
 	street.visible=road
@@ -211,7 +227,8 @@ func scene(g,id):
 	world.env.fog_light_color=Color("b2b8ac")
 	world.env.fog_density=.012
 	world.sun.rotation=base_sun
-	world.fan_setting=3.91 if id=="newmate" else 0.
+	world.fan_setting=0.
+	summer.enter(g,id)
 	g.girl.carry(id in ["ride","camera"])
 	world.enamel.set_shader_parameter("breeze",.86 if id in ["camera","newmate","duty","bus"] else 0.)
 	world.sun.light_color=Color("ffdbab")
@@ -301,12 +318,14 @@ func scene(g,id):
 		"lastdesk":
 			world.env.fog_sun_scatter=.014
 			g.graduation.set_print(g)
-			g.place(Vector3(153.21,0,-3.67),Vector3(147.55,.98,.11))
+			# Same sightline as the teacher pointing out the empty chair six years earlier.
+			g.place(Fan.THEN+Vector3(1.21,0,-.42),Fan.THEN+Vector3(-2.13,1.16,.5))
 			motor.look_at(motor.global_position+Vector3(1,-.34,.48),Vector3.UP)
-			motor.light_energy=.85
+			motor.light_energy=.93
 			motor.light_color=Color("ffd2a1")
-			world.env.fog_density=.013
-			world.env.fog_light_color=Color("978e7f")
+			world.env.fog_density=.016
+			world.env.background_color=Color("edb98d")
+			world.env.fog_light_color=Color("b49879")
 			world.env.ambient_light_color=Color("a4b8c1")
 			world.env.ambient_light_energy=.33
 			g.mist.hide()
@@ -356,7 +375,12 @@ func event(g,cmd):
 			g.girl.show()
 			g.snd.fx("chair",-12)
 			for light in world.tubes: light.light_energy=.93
-		"bell_back": g.snd.fx("bell",-13,.73)
+		"bell_back":
+			g.snd.fx("bell",-13,.73)
+			if not register:
+				register=preload("res://scripts/world/gate_paper.gd").new()
+				labels.Closure.add_child(register)
+				register.install(g,names,gate_copy)
 		"corner","drop","inspect_drawing","taller","pass_back","beside":
 			return autumn.event(g,cmd)
 		"knock_twice":

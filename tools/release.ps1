@@ -218,6 +218,10 @@ if ($Captures -or $ReviewOnly) {
         visiting='CHAIR_PASS'
         dorm='DORM_PASS'
         resale='RESALE_PASS'
+        same_room='ROOM_REPRISE_PASS'
+        first_letter='FIRST_LETTER_PASS'
+        ink_names='INK_NAMES_PASS'
+        desk_stamp='DESK_PRESS_PASS'
         afterimage='LAST_PHOTO_PASS'
         keepsakes='STILL_LIFE_PASS'
         notes='FIELD_PASS'
@@ -276,6 +280,10 @@ Invoke-GodotCheck 'coach-rules' ($head + @('50','--script','res://tests/station_
 Invoke-GodotCheck 'ticket-book' ($head + @('2100','--script','res://tests/ticket_book.gd','--','--west')) @('TICKET_BOOK_PASS') -Source
 Invoke-GodotCheck 'receiver' ($head + @('3100','--script','res://tests/receivers.gd','--','--west')) @('PEACH_PASS') -Source
 Invoke-GodotCheck 'five' ($head + @('2900','--script','res://tests/five.gd','--','--west')) @('FIVE_PASS') -Source
+Invoke-GodotCheck 'same-room' ($head + @('1500','--script','res://tests/same_room.gd','--','--west')) @('ROOM_REPRISE_PASS') -Source
+Invoke-GodotCheck 'first-letter' ($head + @('1300','--script','res://tests/first_letter.gd','--','--west')) @('FIRST_LETTER_PASS') -Source
+Invoke-GodotCheck 'ink-names' ($head + @('1300','--script','res://tests/ink_names.gd','--','--west')) @('INK_NAMES_PASS') -Source
+Invoke-GodotCheck 'desk-stamp' ($head + @('1300','--script','res://tests/desk_stamp.gd','--','--west')) @('DESK_PRESS_PASS') -Source
 Invoke-GodotCheck 'stable' ($head + @('3800','--script','res://tests/stable.gd','--','--west')) @('STABLE_PASS') -Source
 Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd','--','--west')) @('GARDEN_PASS 10 places') -Source
 Invoke-GodotCheck 'two-books' ($head + @('1800','--script','res://tests/two_covers.gd','--','--west')) @('COVERS_PASS 07.26 / 07.29') -Source

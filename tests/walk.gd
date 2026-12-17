@@ -399,9 +399,6 @@ func campaign(g,items):
 			if g.ui.caption=="" or g.ui.final: break
 			if i==0 or (id=="rank" and i==3): await shot(g,id+str(i))
 			if id=="looseleaf" and i==7: await shot(g,"taller")
-			if id=="extension" and g.ui.caption.contains("蹭了蹭"):
-				await settle(g)
-				await shot(g,"signature")
 			if id=="exhibit" and i==2: await shot(g,"april")
 			if id in ["lastglass","blackrag"] and (g.ui.caption.contains("有个蓝边碗") or g.ui.caption.contains("粉笔头扔了")):
 				await settle(g)

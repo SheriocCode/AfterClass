@@ -83,7 +83,7 @@ func receipt(u,mid):
 	var y=exp(-form_time*14.)
 	var at=mid-Vector2(0,115.-y*91.)
 	var t=Transform2D(-.039+y*.085,at)
-	u.draw_rect(Rect2(Vector2.ZERO,u.size),Color("08191bb3"))
+	d.lamplight(u,.58)
 	u.draw_set_transform_matrix(Transform2D(t.x,t.y,t.origin+Vector2(7,9)))
 	var slip=Rect2(-383,-233,766,469)
 	if receipt_edge.is_empty():
@@ -92,7 +92,7 @@ func receipt(u,mid):
 		for i in 115:
 			receipt_edge.append(Vector2(-383+766*i/114.,-233+r.randf_range(-3.2,2.3)))
 		receipt_edge.append_array(PackedVector2Array([Vector2(383,206),Vector2(353,236),Vector2(-383,236)]))
-	u.draw_colored_polygon(receipt_edge,Color("030b0e67"))
+	u.draw_colored_polygon(receipt_edge,Color("1c111267"))
 	u.draw_set_transform_matrix(t)
 	u.draw_colored_polygon(receipt_edge,Color("e2dabf"))
 	u.draw_texture_rect(u.grain,slip.grow(-5.),false,Color(.69,.526,.32,.173))

@@ -47,7 +47,6 @@ func begin(g,source,kind):
 	g.ui.hint_time=.0
 	g.ui.date_time=.0
 	g.ui.action=""
-	g.ui.journal_tip=.0
 	g.ui.guide=Vector2.ZERO
 	g.active=""
 	g.focusing=true

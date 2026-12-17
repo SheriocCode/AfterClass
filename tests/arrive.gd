@@ -25,10 +25,21 @@ func run():
 	assert(not is_instance_valid(first) and g.name=="AfterClass" and g.ui.title)
 	g.testing=true
 	capture("county_title")
+	var parked=g.term.street.position
+	var seat=g.eye.global_transform
+	assert(parked.x<100.)
 	tap(g,KEY_E)
+	assert(parked.is_equal_approx(g.term.street.position) and seat.is_equal_approx(g.eye.global_transform))
 	for i in 63:await RenderingServer.frame_post_draw
 	assert(not g.ui.title and g.phase=="stop")
+	assert(is_equal_approx(g.term.street.position.x,100.))
 	capture("county_arrival")
+	g.testing=false
+	g.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert(paused and g.ui.paused)
+	g.testing=true
+	tap(g,KEY_ESCAPE)
+	assert(not paused and not g.ui.paused)
 	tap(g,KEY_ESCAPE)
 	for i in 24:await RenderingServer.frame_post_draw
 	assert(g.ui.paused)

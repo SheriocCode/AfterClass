@@ -121,7 +121,7 @@ const THREAD=[
 # so moving a stop never binds an old bookmark to a different memory.
 const FOLDS={
 	"河湾村":[["northyard","除夕","snow"],["village","暑假","village"],["longstreet","过桥","lane"],["homebus","回校","evening"]],
-	"换座":[["monday","下雪那年","snow"],["exhibit","春天到暑假","village"],["longstreet","镇上和后山","lane"],["dorm","高三了","evening"]],
+	"换座":preload("res://scripts/chapters/seasons.gd").SEVEN,
 	"陈小满":[["newmate","新同桌","school"],["snack","等到散会","night"],["village","跟我回村","village"],["moonoven","等她放学","evening"],["eaves","出县城","road"]],
 	"远然":[["blink","上课铃","school"],["player","夜路","night"]],
 	"爸爸":[["slip","家长会","school"],["father","推车回家","snow"],["exhibit","留了半个","village"]],

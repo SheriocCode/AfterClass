@@ -180,6 +180,12 @@ func sheet_row(g,point):
 	if n<0 or n>5 or absf(p.y+107.-49*n)>24.:return -1
 	return n
 
+# The three listening actions live below the line. The controls for sound
+# stay on the receiver, at the switches that actually move.
+const REQUESTS=["save","scan","advance"]
+static func request_box(j):
+	return Rect2(Vector2((j-1)*369.-159.,328.),Vector2(318,78))
+
 func region(g,point):
 	var p=body(g.ui).affine_inverse()*point
 	if NEEDLE.has_point(p):return "scale"
@@ -189,10 +195,8 @@ func region(g,point):
 
 	var q=point-g.ui.size*.5
 	if Rect2(493,-418,221,76).has_point(q):return "close"
-	if Rect2(-663,275,312,98).has_point(q):return "save"
-	if Rect2(-370,275,307,98).has_point(q):return "music"
-	if Rect2(-64,275,344,98).has_point(q):return "scan"
-	if Rect2(282,275,402,98).has_point(q):return "advance"
+	for j in REQUESTS.size():
+		if request_box(j).has_point(q):return REQUESTS[j]
 	if sheet_row(g,point)>=0:return "memo"
 	return ""
 
@@ -324,10 +328,10 @@ func face(u):
 	printed(u,"F M",Vector2(-279,-103),20,Color("c7af7f"),d.header)
 	printed(u,"%.1f   MHz"%(frequency*.1),Vector2(-159,-102),21,Color("dfbe89"),d.mono)
 	printed(u,name,Vector2(225,-102),21,Color("d6d7af"),d.hand)
-	printed(u,"配 乐",Vector2(52,13),20,strong,d.header)
+	printed(u,"M   配乐",Vector2(52,13),20,strong,d.header)
 	printed(u,"开" if background else "关",Vector2(27 if background else 76,42),17,MILK,d.hand)
-	printed(u,"音量  "+str(gain),GAIN+Vector2(0,73),21,strong,d.hand)
-	printed(u,"调    频",DIAL+Vector2(0,112),21,strong,d.header)
+	printed(u,"W S    音量 "+str(gain),GAIN+Vector2(0,74),20,strong,d.hand)
+	printed(u,"A D    调频",DIAL+Vector2(0,112),20,strong,d.hand)
 	if hover in ["music","volume","tune","scale"]:
 		var at={"music":Vector2(51,16),"volume":GAIN+Vector2(0,78),"tune":DIAL+Vector2(0,117),"scale":Vector2(-201,-95)}[hover]
 		if hover=="scale":d.rule(u,at-Vector2(95,0),at+Vector2(96,-2),AMBER,1.26)
@@ -350,11 +354,12 @@ func draw(u):
 		line="算了，还是等那天再说。" if mark<0 else "散场那天，放这首《"+Score.TITLES[mark]+"》。"
 	printed(u,title,Vector2(0,248),24,d.OCHRE,d.hand)
 	printed(u,line,Vector2(0,294),39 if u.large else 31,d.CHALK,d.hand,1320)
-	var places=[-505,-211,96,478]
-	var labels=["E    "+("擦掉记号" if playing>=0 and playing==mark else "留作散场曲"),"M    配乐  "+("开" if background else "关"),"空格    搜下一台","回车    听下一句"]
-	for j in places.size():
-		var c=AMBER if hover==["save","music","scan","advance"][j] else d.CHALK
+	var labels=["E     "+("擦掉记号" if playing>=0 and playing==mark else "留作散场曲"),"空格     搜下一台","回车     听下一句"]
+	for j in REQUESTS.size():
+		var focused=hover==REQUESTS[j]
+		var c=AMBER if focused else d.CHALK
 		if j==0 and quality<.82:c=Color(c,.47)
-		printed(u,labels[j],Vector2(places[j],352),24,c,d.hand)
-	printed(u,"A  D    调频         W  S    音量         或者点试音单、拖动指针和旋钮",Vector2(0,407),22,Color("bbc9bd"),d.hand)
+		var at=request_box(j).get_center()+Vector2(0,8)
+		printed(u,labels[j],at,25,c,d.hand)
+		if focused:u.reply.pencil(u,at+Vector2(-67,12),at+Vector2(75,10),Color(c,.68),1.47)
 	u.draw_set_transform(Vector2.ZERO)

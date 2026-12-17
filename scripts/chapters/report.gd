@@ -36,9 +36,7 @@ const LINES={
 var office
 var slip
 var surname
-var student_name
-var parent_name
-var smear
+var strokes
 var base
 var receiver
 var cable
@@ -111,7 +109,8 @@ func setup_slip(g):
 	var hand=w.module("Grip",Vector3(.141,-.072,.0),slip_holder)
 	hand.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tag(w,"县第一中学   十一月月考",Vector3(-.072,.051,.0015),.0124,"22291e",slip)
-	surname=tag(w,"高二三班   远 然",Vector3(.066,.051,.002),.0121,"202a25",slip)
+	tag(w,"高二三班",Vector3(.039,.051,.002),.0121,"202a25",slip)
+	surname=tag(w,"远 然",Vector3(.099,.051,.002),.0121,"202a25",slip)
 	var cols=["语文","数学","英语","合计","名次"]
 	# The word 'name' is the only thing that moves. The columns stay put.
 	for j in 5:
@@ -122,15 +121,6 @@ func setup_slip(g):
 		v.font=w.sans
 	tag(w,"家长签字",Vector3(-.09,-.032,.0016),.0121,"344534",slip)
 	tag(w,"──────────────",Vector3(.03,-.051,.0017),.012,"526450",slip)
-	student_name=tag(w,"远  然",Vector3(-.021,-.032,.0022),.022,"192f52",slip)
-	student_name.rotation.z=.143
-	# The second signature uses just a shared surname and a tight, running hand.
-	parent_name=tag(w,"远 万 平",Vector3(.055,-.033,.003),.019,"233f63",slip)
-	parent_name.rotation.z=.09
-	smear=w.pivot(Vector3(-.023,-.032,.002),slip)
-	for i in 6:
-		var striation=w.box(-.007+i*.001,-.006+i*.0014,.0,.058-i*.003,.00052,.0001,"485c73",smear,Vector3(0,0,.237))
-		striation.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	slip_holder.hide()
 
 func setup_phone(g):
@@ -165,7 +155,7 @@ func enter(g):
 	g.term.street.hide()
 	g.girl.hide()
 	g.dad.hide()
-	g.ui.date_card="三    月考    ·    高二年级组"
+	g.ui.date_card="月考    ·    高二年级组"
 	g.ui.date_time=4.
 	office.show()
 	var w=g.room
@@ -187,7 +177,7 @@ func dismiss(g):
 	g.term.scene(g,"newmate")
 	g.term.page_date("十一月","10","星期五","我 的 理 想")
 	g.term.set_board("晚 自 习 照 常","试 卷 订 正     家 长 签 字","值日生\n────\n王  杰\n李  佳")
-	g.ui.date_card="三    月考    ·    放学"
+	g.ui.date_card="月考    ·    放学"
 	g.ui.date_time=3.41
 	g.room.fan_setting=0.
 	g.room.enamel.set_shader_parameter("breeze",.15)
@@ -295,25 +285,29 @@ func event(g,cmd):
 			g.hold_view(CENTER+Vector3(-1.224,0,-.409),CENTER+Vector3(-1.48,1.301,-1.621),42.)
 			g.snd.fx("paper",-12)
 			if signed_copy:g.snd.fx("step",-9,.739)
-			surname.text="高二三班   远 然" if not signed_copy else "高二三班    ＿＿＿"
-			parent_name.hide()
-			student_name.visible=signed_copy
-			smear.hide()
+			surname.text="远 然" if not signed_copy else "＿＿＿"
+			strokes=preload("res://scripts/world/writing.gd").new()
+			slip.add_child(strokes)
+			strokes.install(g)
+			strokes.write(g,2 if signed_copy else 0)
 			desk_paper.hide()
 			slip_holder.show()
 			slip_holder.position.y=-.13
 			var t=g.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 			t.tween_property(slip_holder,"position:y",.015,.24).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		"rewrite":
-			smear.show()
-			parent_name.show()
+			strokes.write(g,3)
 			g.snd.fx("pencil",-11,.8)
 		"name_missing":
-			surname.text="高二三班    ＿＿＿"
+			strokes.write(g,1)
+			surname.text="＿＿＿"
 			g.snd.fx("knock",-15,.79)
 			g.ui.lens.set_shader_parameter("fright",.41)
 			glow.light_energy=.392
 		"pocket":
+			strokes.put_away()
+			strokes.queue_free()
+			strokes=null
 			slip_holder.hide()
 			g.focusing=false
 			g.ui.lens.set_shader_parameter("fright",0.)

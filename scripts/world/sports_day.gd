@@ -200,10 +200,9 @@ func enter(g):
 	g.girl.update_contact()
 	stored=[g.eye.far,g.room.env.fog_light_energy,g.room.env.fog_sun_scatter]
 	g.eye.far=474.
-	g.ui.date_card="七    最后一节体育课    ·    2002 年 4 月"
+	g.ui.date_card=preload("res://scripts/chapters/seasons.gd").caption("stand_day")
 	g.ui.date_time=4.291
 	g.ui.band=""
-	g.ui.journal_tip=0.
 	g.snd.hum.volume_db=-46.
 	g.snd.air.volume_db=-23.
 	g.place(P+Vector3(2.685,0.,3.417),P+Vector3(-.401,1.311,.19))

@@ -51,7 +51,6 @@ func begin(g):
 		panes[side].material_override.set_shader_parameter("wake",.0)
 	g.ui.steam=self
 	g.ui.date_time=.0
-	g.ui.journal_tip=.0
 	resize(g.ui.size)
 
 static func resolve(options,keys):

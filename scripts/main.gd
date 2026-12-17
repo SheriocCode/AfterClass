@@ -35,6 +35,7 @@ var booth=preload("res://scripts/chapters/booth.gd").new()
 var saturday=preload("res://scripts/chapters/saturday.gd").new()
 var spring=preload("res://scripts/chapters/afterward.gd").new()
 var touch=preload("res://scripts/world/practical.gd").new()
+var handset=preload("res://scripts/world/last_call.gd").new()
 var last_bus=preload("res://scripts/chapters/line_7.gd").new()
 var graduation=preload("res://scripts/chapters/graduation.gd").new()
 var resale=preload("res://scripts/chapters/resale.gd").new()
@@ -173,14 +174,10 @@ func can_browse():
 	return not ui.title and not ui.paused and not locked and (ui.caption=="" or ui.final) and not ui.game and not report.dialing and not mist.open and not saturday.sketch.drawing and not saturday.mounted and not snow.tying and not graduation.aiming and touch.mode==""
 
 func title_event(ev,key,click):
-	if click and ui.press.service_row(ui,false).has_point(ev.position):
+	if click and ui.press.service_row(ui).has_point(ev.position):
 		pause_game(true)
 		ui.pass_card.reverse=true
 		ui.pass_card.position=1.
-		return
-	if click and ui.press.service_row(ui,true).has_point(ev.position):
-		pause_game(true)
-		ui.pass_card.tuner.open(self,true)
 		return
 	if ui.sleeve.respond(self,ev,key,click):return
 	if key in [KEY_DOWN,KEY_UP,KEY_S,KEY_W]:
@@ -188,10 +185,9 @@ func title_event(ev,key,click):
 		return
 	var selection=-1
 	if click:
-		for i in 5:
+		for i in ui.press.cover_items(ui):
 			if ui.press.row(ui,i).has_point(ev.position):selection=i
-	if key==KEY_SPACE:selection=maxi(ui.press.cursor,0)
-	if key==KEY_E:selection=0
+	if key in [KEY_SPACE,KEY_E]:selection=maxi(ui.press.cursor,0)
 	if key==KEY_ENTER:
 		selection=ui.press.cursor if ui.press.cursor>=0 else (1 if not saves.pages.is_empty() else 0)
 	if key in [KEY_M,KEY_TAB,KEY_G]:selection=2
@@ -309,7 +305,7 @@ func _input(ev):
 	if key==KEY_F6:
 		memory_mode=not memory_mode
 		score.store_settings(self)
-		ui.tip("旧镜头已"+("开启" if memory_mode else "关闭"),2.)
+		if not ui.paused:ui.tip("旧镜头已"+("开启" if memory_mode else "关闭"),2.)
 		return
 	if key==KEY_F10:
 		ui.large=not ui.large
@@ -319,17 +315,17 @@ func _input(ev):
 	if key==KEY_F9:
 		ui.dim_flash=not ui.dim_flash
 		score.store_settings(self)
-		ui.tip("减少闪光已"+("开启" if ui.dim_flash else "关闭"),2.)
+		if not ui.paused:ui.tip("减少闪光已"+("开启" if ui.dim_flash else "关闭"),2.)
 		return
 	if key==KEY_F7:
 		bob=not bob
 		score.store_settings(self)
-		ui.tip("走路晃动已"+("开启" if bob else "关闭"),2.)
+		if not ui.paused:ui.tip("走路晃动已"+("开启" if bob else "关闭"),2.)
 		return
 	if key in [KEY_MINUS,KEY_EQUAL,KEY_KP_ADD,KEY_KP_SUBTRACT]:
 		sens=clampf(sens+(-.1 if key in [KEY_MINUS,KEY_KP_SUBTRACT] else .1),.3,2.2)
 		score.store_settings(self)
-		ui.tip("鼠标灵敏度  "+str(roundi(sens*100))+"%",2.)
+		if not ui.paused:ui.tip("鼠标灵敏度  "+str(roundi(sens*100))+"%",2.)
 		return
 	if ui.album:
 		ui.album_input(self,ev,key,click)
@@ -450,6 +446,7 @@ func _input(ev):
 		eye.rotation.x=clampf(eye.rotation.x-ev.relative.y*scale_fac,-1.35,1.35)
 	if key==KEY_H and ui.caption=="":
 		guide()
+		ui.asked=true
 		return
 	if ui.options.size()>0:
 		if key in [KEY_UP,KEY_DOWN,KEY_W,KEY_S]:ui.reply.pick(self,1-ui.picked)
@@ -487,15 +484,19 @@ func pause_game(on):
 
 func _notification(what):
 	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready(): shutdown()
-	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not ui.home.opened and not testing and not ui.title and not ui.final and not ui.album and not ui.log_open and not ui.journal.opened:
+	# An isolated movie or a suspended original scene owns no keyboard.
+	if what==NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and is_processing_input() and not ui.home.opened and not testing and not ui.title and not ui.final and not ui.album and not ui.log_open and not ui.journal.opened:
 		pause_game(true)
 
 func _physics_process(dt):
 	if ui.paused and ui.pass_card.tuner.active:ui.pass_card.tuner.tick(self,dt)
 	score.step(self,dt)
 	if ui.log_open:ui.replay.motor(self,dt)
+	if not get_tree().paused:handset.tick(self,dt)
 	if get_tree().paused or locked or report.dialing or mist.open or saturday.sketch.drawing or ui.title or ui.final: return
 	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
+	term.summer.step(self,dt)
+	if term.stamp.showing:term.stamp.tick(self,dt)
 	if not west.active:magazine.tick(self,dt)
 	if not west.active:booth.tick(self,dt)
 	if june.running and not west.active:june.tick(self,dt)
@@ -585,7 +586,8 @@ func _physics_process(dt):
 	visitor.step(self,dt,motion)
 	if snow.rolling: snow.walk(self,dt)
 	idle+=dt
-	if idle>=32 and idle-dt<32 and active=="": ui.tip("H    想想接下来去哪儿        M 后按 V    看同学的纸条",3.)
+	if idle>=32 and idle-dt<32 and active=="" and not ui.game and ui.hint_time<=0. and ui.caption=="" and not west.active:
+		ui.tip("H    想想刚才的事",3.75)
 	update_target()
 	ui.pocket.tick(self,dt)
 	ambience(dt)
@@ -639,6 +641,8 @@ func offered():
 	folio.offer(self,candidates)
 	if phase in ["duty","erase"] and not read.has("pouch_route"):candidates.append("walkform")
 	if phase=="stop":candidates.append("seatglass")
+	if phase in ["newmate","looseleaf"]:candidates.append("fall_switch")
+	if phase in ["lastdesk","lastglass"]:candidates.append("last_switch")
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
 	if peach.land.running:peach.offer(self,candidates)
@@ -713,6 +717,7 @@ func update_target():
 			if k==phase and not phase in ["lastdesk","podium","oldfair","gatehouse"]: break
 	if phase=="answer" and park.allowed(self): active=phase
 	ui.action=spots[active][1] if active!="" else ""
+	if active in term.Fan.TARGETS:ui.action="" if ui.bike_talk>0. else term.summer.action()
 	if meal.running and active in meal.TARGETS:ui.action=meal.action(active)
 	if active!="" and active==read.get("husk_again",""):ui.action=parcels.ACTION[active]
 	if active=="home" and not read.has("doorstep"):ui.action="拧门把手      F   凑近猫眼"
@@ -741,6 +746,7 @@ func update_target():
 
 func use():
 	if locked: return
+	if ui.asked and active!="":ui.hint_time=0.
 	if ui.caption=="" and not ui.pocket.pin.is_empty() and ui.pocket.pin.use=="" and ui.pocket.pin.tag==(west.station if west.active else active):ui.pocket.arrive(self)
 	if ui.options.size()>0:
 		choose(ui.picked)
@@ -750,6 +756,7 @@ func use():
 	elif visitor.interact(self):return
 	elif active=="walkform":ui.pocket.act(self,"route")
 	elif active==results.TAG:results.start(self)
+	elif active in term.Fan.TARGETS:term.summer.use(self)
 	elif active in notices.IDS:notices.use(self,active)
 	elif meal.running and active in meal.TARGETS:meal.use(self,active)
 	elif active!="":
@@ -836,6 +843,7 @@ func choose(i):
 	play_lines(to)
 
 func advance():
+	handset.lower()
 	girl.speaking=false
 	dad.speaking=false
 	for double in room.copies: double.speaking=false
@@ -860,8 +868,10 @@ func advance():
 		var words=row.split("|")
 		ui.who=words[0]
 		ui.caption=words[1]
+		handset.listen(self)
 		ui.remember(ui.who,ui.caption)
 		girl.speaking=ui.who=="陈小满"
+		if ui.pocket.talking:term.stamp.listen(self)
 		dad.speaking=ui.who=="父亲" and phase not in ["four","five"]
 		if phase in ["four","five"]:room.copies[0 if phase=="four" else 1].speaking=ui.who=="父亲"
 		return
@@ -873,6 +883,7 @@ func set_phase(id,write=true):
 	phase=id
 	if id=="studio":studio.guide(self)
 	ui.home.visit(self,id)
+	term.stamp.sync(self)
 	route_form.table(self)
 	projector.table(self)
 	magazine.table(self)
@@ -905,7 +916,6 @@ func set_phase(id,write=true):
 	idle=0.
 	update_target()
 	if write: saves.save(self)
-	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
 	if cmd.begins_with("porter_"):return porter.event(self,cmd.trim_prefix("porter_"))
@@ -1004,7 +1014,7 @@ func cue(cmd):
 		"spindle":
 			touch.open(self,"tape")
 			return true
-		"wipe","faint","seen","old_study","unpin","close_seat","staple","both_names","last_period","last_bell":
+		"wipe","faint","seen","old_study","unpin","close_seat","staple","pass_sketch","read_corner","both_names","surname_row","finish_names","last_period","last_bell":
 			return spring.event(self,cmd)
 		"playback":
 			heard=true
@@ -1263,16 +1273,22 @@ func receive_tin():
 func transition(id):
 	locked=true
 	ui.dot=false
-	var seconds=.015 if testing else (.99 if id=="end" else .41)
+	var echo=id in ["newmate_day","adult_day"]
+	var seconds=.015 if testing else (.99 if id=="end" else (.61 if echo else .41))
 	var anim=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	anim.tween_property(ui,"fade",1.,seconds)
 	await anim.finished
 	stage_scene(id)
 	if id=="end": return
+	var date=preload("res://scripts/chapters/seasons.gd").caption(id)
+	if not date.is_empty():
+		ui.date_card=date
+		ui.date_time=4.28
 	if not testing: await get_tree().create_timer(.32,false).timeout
 	if id not in ["town_low","town_now"]:eye.fov=66
 	anim=create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
-	anim.tween_property(ui,"fade",0.,seconds)
+	if echo:anim.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	anim.tween_property(ui,"fade",0.,seconds * (1.57 if echo and not testing else 1.))
 	await anim.finished
 	ui.dot=true
 	locked=false
@@ -1355,7 +1371,10 @@ func stage_scene(id):
 			var chapter={"newmate_day":"newmate","duty_day":"duty","exam_day":"rank","saturday_day":"ride","winter_day":"girl","photo_day":"camera","adult_day":"lastdesk"}[id]
 			spring.mark.hide()
 			term.scene(self,chapter)
-			snd.fx("bell" if chapter in ["newmate","rank","camera"] else "note",-17,.92)
+			# The school bell already started outside the gate. Let the first
+			# sound inside be the scrape of a chair. At the return, only air.
+			if chapter=="newmate":snd.fx("chair",-19,.965,Vector3(-2.47,.58,.13))
+			elif chapter!="lastdesk":snd.fx("bell" if chapter in ["rank","camera"] else "note",-17,.92)
 		"downhill_day","palace_day","enter_lesson_day","back_foyer_day","uphill_day":
 			saturday.enter(self,id)
 		"later":
@@ -1408,7 +1427,7 @@ func stage_scene(id):
 			snd.fx("chair",-13,.77)
 		"yard":
 			park.exit(self)
-			ui.date_card="六    第七排"
+			ui.date_card="第七排"
 			ui.date_time=4.
 			dad.hide()
 			room.toggle_yard(true)
@@ -1482,7 +1501,7 @@ func stage_scene(id):
 		"dismissal": report.dismiss(self)
 		"new_day":
 			term.page_date("十二月","18","星期一","冬 日 来 信")
-			ui.date_card="七    换座    ·    12 月 18 日"
+			ui.date_card=preload("res://scripts/chapters/seasons.gd").caption("new_day")
 			ui.date_time=4.
 			dad.hide()
 			snow.rolling=false

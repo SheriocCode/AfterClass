@@ -3,7 +3,7 @@ extends SceneTree
 # preserve both the player and the save. R and E must stay independent.
 const Game=preload("res://scripts/main.gd")
 const Trail=preload("res://scripts/chapters/paper_trail.gd")
-const PREFIX="user://afterclass06_test_invite_"
+var PREFIX="user://afterclass06_test_invite_%s_%s_"%[OS.get_process_id(),Time.get_ticks_usec()]
 var photos=false
 var g
 var u
@@ -56,15 +56,19 @@ func choose(i,j,by_mouse):
 	if Trail.family(i)!=Trail.family(v.group):
 		if by_mouse:press(v.OTHER.get_center())
 		else:key(KEY_TAB)
-	for page in v.page_count():
-		if i in v.piles():break
-		if by_mouse:press(v.MORE.get_center())
-		else:key(KEY_PAGEDOWN)
-	assert(i in v.piles() and v.piles().size()<=10)
 	if by_mouse:
-		press(v.tab(i).get_center())
+		for step in Trail.PILES.size():
+			if i==v.group:break
+			var before=v.group
+			press((v.PREV if i<before else v.NEXT).get_center())
+			assert(v.group==before+signi(i-before))
+		assert(v.group==i)
 		press(v.row(j).get_center())
 	else:
+		for page in v.page_count():
+			if i in v.piles():break
+			key(KEY_PAGEDOWN)
+		assert(i in v.piles() and v.piles().size()<=10)
 		var index=v.piles().find(i)
 		key(KEY_0 if index==9 else KEY_1+index)
 		for n in j:key(KEY_DOWN)
@@ -79,9 +83,9 @@ func try_all():
 			enter()
 			await frames(2)
 			key(KEY_M)
-			assert(u.album and paused)
+			assert(u.album and paused,"Open map at %s, title=%s, album=%s, paused=%s, locked=%s"%[p.id,u.title,u.album,paused,g.locked])
 			if count==0:await snap("index")
-			if count%2:press(v.OPEN.get_center())
+			if count%2:press((v.OPEN if a.paper_index(u) else a.slips.AREA).get_center())
 			else:key(KEY_V)
 			assert(v.active and v.available.is_empty())
 			choose(i,j,count%2==0)

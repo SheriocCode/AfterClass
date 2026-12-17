@@ -60,8 +60,9 @@ func run():
 	assert(not g.ui.game and g.read.recent_to=="me")
 	if photos:assert(g.read.recent_pixels.size()==529200)
 	var pencil=preload("res://scripts/play/charcoal.gd").new()
+	pencil.build(g)
 	pencil.suggest(false)
-	g.read["charcoal"]=pencil.pixels.save_png_to_buffer()
+	pencil.sign_page(g)
 	g.read["rail_wait"]=true
 	g.read["rail_marks"]=[5.,31.,47.,57.]
 	g.read["byline"]=true
@@ -130,6 +131,8 @@ func run():
 		assert(Image.load_from_file(file).get_size()==root.get_texture().get_image().get_size())
 		print("PRINT_PNG ",file)
 		await snap("saved_scene")
+	assert(not stack.command(u,3).has_area())
+	assert(stack.command(u,7).has_area()==(stack.close_up or not stack.front))
 	click(stack.command(u,1).get_center())
 	assert(u.journal.opened)
 	tap(KEY_ESCAPE)

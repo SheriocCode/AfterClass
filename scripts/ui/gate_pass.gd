@@ -1,13 +1,12 @@
 extends RefCounted
 # The scene stays in view. The same anchors drive labels, keyboard and pointer.
 const SPOT=Vector2(287,0)
-const BACK=Rect2(-253,-291,516,560)
+const BACK=Rect2(-256,-282,526,535)
 var echo=""
-const EV=[KEY_ESCAPE,KEY_M,KEY_B,KEY_BACKSPACE,KEY_R,KEY_Q,KEY_J]
-const K=["Esc","M","B","退格","R","Q","J"]
-const LABEL=["继续游戏","剧情地图","翻错题本","回到刚才","回到标题","退出游戏","回北巷"]
+const EV=[KEY_ESCAPE,KEY_M,KEY_B,KEY_BACKSPACE,KEY_R,KEY_Q,KEY_J,KEY_F,KEY_F8]
+const K=["Esc","M","B","退格","R","Q","J","F","F8"]
+const LABEL=["继续","翻旧事","错题本","回到刚才","回到标题","退出游戏","回北巷","设置","声音与电台"]
 var tuner=preload("res://scripts/ui/receiver.gd").new()
-var over_freq=false
 var position=0.
 var reverse=false
 var cursor=0
@@ -25,6 +24,7 @@ var secret=false
 var admission=""
 
 func open(g):
+	focus_line=-1
 	position=0.
 	reverse=false
 	stamp_time=0.
@@ -37,30 +37,30 @@ func open(g):
 		if g.phase in pair[0].split(" "):
 			chapter=pair[2].strip_edges()
 			break
+	if not u.title:
+		var life=preload("res://scripts/chapters/seasons.gd").title(g.phase,"")
+		if life!="" and life not in chapter:chapter=life+"   ·   "+chapter
 	if u.west:chapter="西楼   "+["雨廊","借阅室","广播站","暗房","乒乓球台","水房"][g.west.nearest(g)]
 	if u.title:chapter="县中   末班车"
 	scene_line=chapter.replace("   ","   ·   ").replace(" / "," · ")
 	if u.side_trip:scene_line+="    /    选读"
-	elif u.home.active:scene_line+="    /    J   回北巷"
+	elif u.home.active:scene_line+="    ·    回北巷"
 	note="乘车须知" if u.title else "下课了"
 	if u.west:note="雨还没停"
 	if u.caption!="":note="话说到一半"
 	show_all=g.can_browse() or u.title
-	margin="走动时按 M 看地图，再按 V 看课间纸条"
+	margin=""
 	actions=[0]
-	if show_all:
-		actions.append(1)
-		if not u.side_trip and not u.west:actions.append(6)
-		if not u.title:actions.append(2)
-	if u.can_return: actions.append(3)
-	if not u.title:actions.append(4)
-	actions.append(5)
+	if show_all and not u.title:actions.append(1)
+	if u.can_return:actions.append(3)
+	actions.append(7)
+	actions.append(5 if u.title else 4)
 	stamp="高二（三）班" if not g.phase in ["dorm","moonoven","halfstorey","stand","bags","swipe","walkout","camera","goodbye","blackrag","raincheck","eaves","sendoff","mailbox","lastdesk","lastglass"] else "高三（三）班"
 	secret=g.phase in ["player","answer","satchel","roll","receipt","rewind"] or g.read.get("west_mix","")=="empty" and u.west or (g.phase=="walkout" and not g.read.has("returned_signal"))
 	echo=""
 	admission=""
 	if u.title:
-		admission="末班车到县中就不往前走了。"
+		admission="末班车过了县中，再往前就是老书店。"
 	elif not u.history.is_empty():
 		var words=u.history.back()[1].strip_edges()
 		if words!="" and words.length()<=25:echo="「"+words+"」"
@@ -182,7 +182,6 @@ func open(g):
 		admission="下课十分钟，借给你了。" if g.read.has("west_card") else "雨小点儿再走。"
 	if secret:admission="已离校    21:47" if g.phase=="walkout" else "本人尚未离校"
 	pos=u.get_local_mouse_position()
-	over_freq=false
 
 func advance(dt):
 	if tuner.active:tuner.advance(dt)
@@ -193,40 +192,37 @@ func advance(dt):
 func hinge(u):
 	return Transform2D(0.,u.size*.5+SPOT)
 
+# The paused picture is still the place where we stood. Only the commands
+# for this stop are on its front. F turns to controls, F8 still tunes directly.
+func shown(u):
+	if reverse:return [0,8,5] if u.title else [0,8,7,5]
+	return actions
+
 func center(u,id):
-	var i=actions.find(id)
-	var n=actions.size()
-	var step=minf(67.,321./(n-1))
-	return u.size*.5+Vector2(-583,86+(i-(n-1)*.5)*step)
+	var rows=shown(u)
+	var j=rows.find(id)
+	return u.size*.5+Vector2(-563,85+(j-(rows.size()-1)*.5)*66.)
 
 func zone(u,id):
-	var h=minf(63.,321./(actions.size()-1)-1.)
-	return Rect2(center(u,id)+Vector2(-28,-h*.5-10),Vector2(425,h))
+	if id not in shown(u):return Rect2()
+	return Rect2(center(u,id)+Vector2(-28,-44),Vector2(292,63))
 
 func hit(u,mouse):
-	var delta=mouse-u.size*.5
-	over_freq=Rect2(-616,323,184,79).has_point(delta)
-	if over_freq:
-		over_card=false
-		return KEY_F8
-	over_card=(reverse and BACK.has_point(hinge(u).affine_inverse()*mouse)) or Rect2(u.size*.5+Vector2(336,320),Vector2(284,83)).has_point(mouse)
-	for id in actions:
+	over_card=reverse and BACK.has_point(hinge(u).affine_inverse()*mouse)
+	var list=shown(u)
+	for id in list:
 		if zone(u,id).has_point(mouse):
-			cursor=actions.find(id)
+			cursor=list.find(id)
 			return EV[id]
-	if over_card:
-		if position>.98:
-			var q=hinge(u).affine_inverse()*mouse
-			for n in 7:
-				if setting_zone(n).has_point(q):
-					hover_t=n
-					# A click on 开 or 关 selects that state. The label toggles it.
-					if n in [5,6] and q.x>52. and (u.large if n==6 else u.dim_flash)==(q.x<117.):return 0
-					if n<3 and q.y>setting_zone(n).get_center().y+5.:
-						var on=[u.film,u.bob,u.get_window().mode==Window.MODE_FULLSCREEN][n]
-						if on==(q.x<setting_zone(n).get_center().x):return 0
-					return [KEY_F6,KEY_F7,KEY_F11,KEY_MINUS,KEY_EQUAL,KEY_F9,KEY_F10][n]
-		return KEY_F
+	if over_card and position>.98:
+		var q=hinge(u).affine_inverse()*mouse
+		for n in 7:
+			if setting_zone(n).has_point(q):
+				hover_t=n
+				if not n in [3,4] and q.x>15.:
+					var left=q.x<(choice(n,0).x+choice(n,1).x)*.5
+					if state(u,n)==left:return 0
+				return SET_KEYS[n]
 	return 0
 
 func respond(g,event,k,click):
@@ -235,118 +231,150 @@ func respond(g,event,k,click):
 	var right=event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT
 	if event is InputEventMouse and (pos!=event.position or click):
 		pos=event.position
+		focus_line=-1
 		hover_t=-1
 		var command=hit(u,pos)
 		if click:k=command
+	if k and not click:hover_t=-1
+	var list=shown(u)
+	cursor=clampi(cursor,0,list.size()-1)
+	if reverse:
+		if focus_line==-1 and k==KEY_RIGHT:
+			focus_line=0
+			hover_t=-1
+			return -1
+		if focus_line>=0:
+			if k in [KEY_W,KEY_UP,KEY_S,KEY_DOWN]:
+				focus_line=posmod(focus_line+(1 if k in [KEY_S,KEY_DOWN] else -1),SIDE.size())
+				return -1
+			var row=SIDE[focus_line]
+			if k in [KEY_ENTER,KEY_SPACE]:return SET_KEYS[row]
+			if k in [KEY_LEFT,KEY_RIGHT] and row==3:return KEY_MINUS if k==KEY_LEFT else KEY_EQUAL
+			if k==KEY_LEFT:
+				focus_line=-1
+				return -1
+			if k==KEY_RIGHT:return -1
+	if k in [KEY_W,KEY_UP,KEY_S,KEY_DOWN]:
+		cursor=posmod(cursor+(1 if k in [KEY_S,KEY_DOWN] else -1),list.size())
+		return -1
+	if k==KEY_ENTER:k=EV[list[cursor]]
 	if k==KEY_F8:
 		tuner.open(g)
 		return -1
 	if k in [KEY_F,KEY_TAB,KEY_LEFT,KEY_RIGHT] or right:
 		reverse=not reverse
+		focus_line=-1
+		cursor=0
 		hover_t=-1
 		u.journal.rustle()
 		return -1
-	if k in [KEY_W,KEY_UP,KEY_S,KEY_DOWN]:
-		cursor=posmod(cursor+(1 if k in [KEY_S,KEY_DOWN] else -1),actions.size())
-		return -1
-	if k==KEY_ENTER:k=EV[actions[cursor]]
 	if k==KEY_J:
-		if 6 in actions:
+		if show_all and not u.side_trip and not u.west:
 			g.pause_game(false)
 			u.home.open(g)
 		return -1
-	if k==KEY_I and not u.title and 2 in actions:
-		g.pause_game(false)
-	if k in [KEY_M,KEY_B,KEY_G,KEY_N]:
-		if not EV.find(KEY_M if k in [KEY_G,KEY_N] else k) in actions:return -1
+	if k in [KEY_M,KEY_B,KEY_G,KEY_N,KEY_I]:
+		if not show_all or (u.title and k in [KEY_I,KEY_B,KEY_N]):return -1
 		g.pause_game(false)
 	return k
 
+const SET_KEYS=[KEY_F6,KEY_F7,KEY_F11,KEY_MINUS,KEY_EQUAL,KEY_F9,KEY_F10]
+const SIDE=[6,5,0,1,2,3]
+const NAMES=["镜头","走路","画幅","","","闪光","对白"]
+const STYLES=[["旧胶片","清晰"],["随脚步","平稳"],["全屏","窗口"],[],[],["减弱","原样"],["大字","常规"]]
+const KEY_HINT=["F6","F7","F11","−","＋","F9","F10"]
+var focus_line=-1
+
 func setting_zone(n):
-	if n==5 or n==6:return Rect2(-233,-137-(n-5)*52,472,45)
-	if n<3:return Rect2(-220+n*152,34,148,85)
-	return Rect2(38+(n-3)*85,138,76,57)
+	if n in [3,4]:return Rect2(31+(n-3)*132,158,87,63)
+	var h=[-50,9,68,0,0,-136,-196][n]
+	return Rect2(-247,h,506,57)
+
+func choice(n,half):
+	return Vector2(76+123*half,setting_zone(n).get_center().y)
+
+func state(u,n):
+	return [u.film,u.bob,u.get_window().mode==Window.MODE_FULLSCREEN,false,false,u.dim_flash,u.large][n]
 
 func accent(u,p,w):
-	var ink=Color("ffdb96")
-	u.reply.pencil(u,p+Vector2(-w*.51,9),p+Vector2(w*.57,7),ink,1.7)
-	u.reply.pencil(u,p+Vector2(-w*.36,11),p+Vector2(w*.06,11),Color(ink,.51),1.)
+	var ink=Color("f5c283")
+	u.reply.pencil(u,p+Vector2(-w*.55,8),p+Vector2(w*.54,6),ink,1.77)
+	u.reply.pencil(u,p+Vector2(-w*.41,10),p+Vector2(w*.13,11),Color(ink,.53),1.06)
 
 func settings(u):
 	var d=u.press
-	var focus=Color("ffe0a8")
-	var text=Color("eae6d1")
-	var dim=Color("bdcbc3")
-	var drift=Vector2((1.-position)*24.,0.) if u.bob else Vector2.ZERO
+	var focus=d.WHEAT
+	var text=d.MILK
+	var dim=d.PENCIL
+	var drift=Vector2((1.-position)*17.,0.) if u.bob else Vector2.ZERO
 	u.draw_set_transform(hinge(u).origin+drift)
-	var example="下课了。要不要再坐一会儿？"
-	if u.caption!="" and u.caption!="……":example=u.caption.left(13)+("…" if u.caption.length()>13 else "")
-	d.print_ink(u,example,Vector2(-225,-233),43 if u.large else 34,d.CHALK,d.hand,0,2,588)
-	for j in [6,5]:
-		var at=setting_zone(j).get_center()+Vector2(-223,10)
-		var ink=focus if hover_t==j else text
-		d.print_ink(u,"F10" if j==6 else "F9",at,21,ink,d.narrow,0,1)
-		d.print_ink(u,"对白字号" if j==6 else "减少闪光",at+Vector2(75,0),24,ink,d.hand,0,1)
-		var state=u.large if j==6 else u.dim_flash
-		for side in 2:
-			var lit=state==(side==0)
-			var spot=Vector2(82+70*side,at.y)
-			var words=["大","小"] if j==6 else ["开","关"]
-			d.print_ink(u,words[side],spot,24,focus if lit else dim,d.hand,1,1)
-			if lit:accent(u,spot,23.)
-	for j in 3:
-		var z=setting_zone(j).get_center()
-		var name=["旧镜头","晃动","全屏"][j]
-		var command=["F6","F7","F11"][j]
-		var on=[u.film,u.bob,u.get_window().mode==Window.MODE_FULLSCREEN][j]
-		d.print_ink(u,command,z-Vector2(0,49),21,dim,d.narrow,1,1)
-		d.print_ink(u,name,z-Vector2(0,10),25,focus if hover_t==j else text,d.hand,1,1)
-		for n in 2:
-			var l=z+Vector2(-25+49*n,26)
-			d.print_ink(u,"开" if n==0 else "关",l,22,focus if on==(n==0) else dim,d.hand,1,1)
-			if on==(n==0):accent(u,l,20.)
-	d.print_ink(u,"转头快慢",Vector2(-219,175),23,text,d.hand,0,1)
-	d.print_ink(u,str(roundi(u.sensitivity*100))+"%",Vector2(-21,175),24,text,d.narrow,1,1)
-	for j in 2:
-		var p2=setting_zone(3+j).get_center()
-		d.print_ink(u,"−" if j==0 else "＋",p2+Vector2(0,9),29,focus if hover_t==3+j else text,d.hand,1)
-	# The instructions read like marginalia. Only the controls above accept clicks.
-	d.print_ink(u,"WASD   走动　　　 右键   凑近看　　 H   想想往哪走",Vector2(-220,248),21,dim,d.hand,0,1,536)
-	d.print_ink(u,"E / 左键   互动　　 Tab   回看对话　　 X   去西楼",Vector2(-220,286),21,dim,d.hand,0,1,536)
-	d.print_ink(u,"I  口袋　 R  用物件　 N  身边　 F4  口袋提示",Vector2(-220,324),21,dim,d.hand,0,1,531)
+	var example="「下一站，县中。」" if u.title else "「下课了。再坐会儿吧。」"
+	if echo!="":example=echo
+	elif admission!="" and not u.title:example="「"+admission+"」"
+	if example.length()>15:example=example.left(13)+"…」"
+	d.print_ink(u,example,Vector2(-253,-246),43 if u.large else 34,d.CHALK,d.hand,0,2,523)
+	for n in SIDE:
+		var stop=setting_zone(n).get_center()
+		var picked=hover_t==n or (focus_line>=0 and SIDE[focus_line]==n)
+		var at=Vector2(-219,stop.y+9.)
+		if picked:d.corner(u,at-Vector2(12,11),focus)
+		if n==3:
+			d.print_ink(u,"转头",at,28,focus if picked else text,d.hand,0,1)
+			d.print_ink(u,str(roundi(u.sensitivity*100))+"%",at+Vector2(120,-1),26,dim,d.narrow,0,1)
+			for key in [3,4]:
+				var plus=setting_zone(key).get_center()+Vector2(0,11)
+				d.print_ink(u,KEY_HINT[key],plus,34,focus if hover_t==key or picked else text,d.hand,1,1)
+			continue
+		d.print_ink(u,NAMES[n],at,28,focus if picked else text,d.hand,0,1)
+		d.print_ink(u,KEY_HINT[n],at+Vector2(83,-2),19,dim,d.narrow,0,1)
+		for half in 2:
+			var p=choice(n,half)+Vector2(.0,9.)
+			var active=state(u,n)==(half==0)
+			var w=d.print_ink(u,STYLES[n][half],p,26 if active else 24,focus if active else dim,d.hand,1,1)
+			if active:accent(u,p,w)
 	u.draw_set_transform(Vector2.ZERO)
+	var foot=u.size*.5+Vector2(-564,301)
+	d.print_ink(u,"WASD    走动　　　 E    互动　　 右键    近看",foot,22,dim,d.hand,0,1,537)
+	if show_all:d.print_ink(u,"H    找方向　　 Tab    回看　　 M    翻旧事",foot+Vector2(0,43),22,dim,d.hand,0,1,537)
+	if focus_line>=0:
+		var keys="←  →   调整     Esc   继续" if SIDE[focus_line]==3 else "↑  ↓     Enter    切换        ←    返回"
+		d.print_ink(u,keys,u.size*.5+Vector2(293,321),22,text,d.narrow,1,1,493)
 
 func draw(u):
 	var d=u.press
 	var mid=u.size*.5
-	var full=Rect2(Vector2.ZERO,u.size)
-	u.draw_texture_rect(d.shadow,full,false)
-	u.draw_rect(full,Color("111b24a6") if reverse else Color("10192376"))
-	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.56,u.size.x,u.size.y*.44),false,Color(1.,1.,1.,.62))
+	d.lamplight(u,.59 if reverse else .234)
+	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.45,u.size.x,u.size.y*.55),false,Color(1.,1.,1.,.76))
 	if tuner.active:
 		tuner.draw(u)
 		return
-	var pos0=mid+Vector2(-583,-281)
-	var warm=Color("ffdfab")
-	var milk=Color("e3e4d8")
-	var cool=Color("c7d3ca")
-	d.print_ink(u,stamp if not u.title else "七路末班车",pos0,23,cool,d.hand,0,1)
-	d.print_ink(u,note,pos0+Vector2(-4,78),51,milk,d.hand,0,1)
-	d.print_ink(u,scene_line,pos0+Vector2(0,126),22,cool,d.narrow,0,1,530)
-	for j in actions:
-		var focus=cursor==actions.find(j)
+	var pos0=mid+Vector2(-564,-232)
+	var warm=d.WHEAT
+	var milk=d.MILK
+	var cool=d.PENCIL
+	var label=stamp if not u.title else "七路末班车"
+	d.print_ink(u,label,pos0+Vector2(0,-38),22,cool,d.hand,0,1)
+	d.print_ink(u,note,pos0+Vector2(-4,42),53,milk,d.hand,0,1,545)
+	if not u.title:d.print_ink(u,scene_line,pos0+Vector2(0,92),23,cool,d.hand,0,1,540)
+	var list=shown(u)
+	for i in list.size():
+		var j=list[i]
+		var focus=cursor==i and focus_line<0 and hover_t<0
 		var at=center(u,j)
 		if focus:d.corner(u,at+Vector2(-17,-13),warm)
-		var words="返回" if j==0 and u.title else LABEL[j]
-		var w=d.print_ink(u,words,at,33 if focus else 29,warm if focus else milk,d.hand,0,1)
-		if focus:d.print_ink(u,K[j],at+Vector2(w+27,-2),21,Color(warm,.86),d.narrow)
+		var words=LABEL[j]
+		if j==0:words="返回" if u.title else "继续"
+		if j==7 and reverse:words="收起设置"
+		var w=d.print_ink(u,words,at,34 if focus else 30,warm if focus else milk,d.hand,0,1)
+		if focus:d.print_ink(u,K[j],at+Vector2(w+24,-2),21,Color(warm,.87),d.narrow)
 	if reverse:
 		settings(u)
 	else:
-		var pt=mid+Vector2(586,179)
-		if echo!="":
-			d.print_ink(u,echo,pt-Vector2(0,51 if admission!="" else 0),25,Color(milk,.86),d.hand,2,1,612)
-		d.print_ink(u,admission,pt,27,Color("efb59a") if secret else Color(milk,.89),d.hand,2,1,618)
-		if not show_all:d.print_ink(u,margin,pt+Vector2(0,48),22,cool,d.narrow,2,1,618)
-	d.print_ink(u,"F8    声音",mid+Vector2(-582,371),23,warm if over_freq else cool,d.narrow,0,1)
-	d.print_ink(u,"F    收起按键说明" if reverse else "F    画面与按键",mid+Vector2(588,371),23,warm if over_card else cool,d.narrow,2,1)
+		var pt=mid+Vector2(590,276)
+		var words=echo if echo!="" else admission
+		var second=margin if not show_all else (admission if echo!="" else "")
+		if secret:
+			words=admission
+			second=""
+		if words!="":d.print_ink(u,words,pt-Vector2(0,47 if second!="" else 0),28,Color("efb59a") if secret else Color(milk,.91),d.hand,2,2,648)
+		if second!="":d.print_ink(u,second,pt,23,cool,d.hand,2,1,632)

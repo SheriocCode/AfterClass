@@ -3,9 +3,11 @@ extends RefCounted
 # side conversations, never to demand a particular route.
 const Notes=preload("res://scripts/play/things.gd")
 const Hatch=preload("res://scripts/ui/doodles.gd")
-const Honey=Color("ffdda2")
-const Milk=Color("e4e2d5")
-const Faint=Color("b9c9c1")
+const Letter=preload("res://scripts/ui/edition.gd")
+const Honey=Letter.WHEAT
+const Milk=Letter.MILK
+const Faint=Letter.PENCIL
+const VISIBILITY=Rect2(-617,-260,426,71)
 const Lip=Rect2(424,-387,238,71)
 const TURN=Rect2(197,143,292,70)
 const MEASURE=Rect2(47,-334,565,468)
@@ -14,7 +16,7 @@ const ROAD=Rect2(-680,303,202,85)
 const BACK=Rect2(-465,303,187,85)
 var prop=preload("res://scripts/ui/touchable.gd").new()
 var opened=false
-var mode=1
+var mode=2
 var talking=false
 var old_key=""
 var list=[]
@@ -194,7 +196,7 @@ func change_mode(g):
 	remaining=.0
 	mode=(mode+1)%3
 	g.score.store_settings(g)
-	g.ui.tip(["口袋藏好了，按 I 仍能翻。","走动时露出口袋，滚轮翻一翻。","只在物件能用的时候提醒。"][mode],2.76)
+	if not opened:g.ui.tip(["口袋藏好了，按 I 仍能翻。","走动时露出口袋，滚轮翻一翻。","只在物件能用的时候提醒。"][mode],2.76)
 
 func act(g,forced=""):
 	if not g.can_browse() or g.ui.final or g.focusing or g.visitor.waiting_for(g):return false
@@ -207,12 +209,11 @@ func act(g,forced=""):
 	var spot=at(g,def[2])
 	if pin.get("use")==id:pin.clear()
 	g.read[Notes.key(id)]=true
-	g.snd.fx(def[5],-13.,.996,spot)
+	if not g.term.stamp.begin(g,id):g.snd.fx(def[5],-13.,.996,spot)
 	g.ui.action=""
 	g.ui.bike_talk=0.
 	g.ui.guide=Vector2.ZERO
 	g.ui.hint_time=0.
-	g.ui.journal_tip=.0
 	g.ui.date_time=.0
 	g.idle=0.
 	talking=true
@@ -223,6 +224,7 @@ func act(g,forced=""):
 	return true
 
 func finish(g):
+	g.term.stamp.finish(g)
 	talking=false
 	old_key=""
 	g.saves.remember_walk(g)
@@ -308,7 +310,8 @@ func input(g,e,k,click):
 			if click:select(g,i)
 			return
 	if not click:return
-	if Lip.has_point(p):close(g)
+	if VISIBILITY.has_point(p):change_mode(g)
+	elif Lip.has_point(p):close(g)
 	elif ROAD.has_point(p):where(g)
 	elif BACK.has_point(p):
 		close(g)
@@ -319,9 +322,7 @@ func input(g,e,k,click):
 
 func draw(u):
 	var p=u.press
-	var whole=Rect2(Vector2.ZERO,u.size)
-	u.draw_texture_rect(p.shadow,whole,false)
-	u.draw_rect(whole,Color("121a20b8"))
+	p.lamplight(u,.57)
 	u.draw_set_transform(u.size*.5)
 	prop.paint(u)
 	u.draw_set_transform(Vector2.ZERO)
@@ -332,7 +333,8 @@ func draw(u):
 	var item=list[cursor]
 	var data=Notes.OBJECT[item]
 	p.print_ink(u,"口 袋",Vector2(-604,-269),53,Milk,p.hand,0,1)
-	p.print_ink(u,"走着也能用滚轮翻一翻。" if mode!=0 else "出门前摸一摸。",Vector2(-601,-215),23,Faint,p.hand,0,1)
+	var hint=["走路时收起来","走路时摊开","用得上时才露面"][mode]
+	p.print_ink(u,"F4    "+hint,Vector2(-601,-215),23,Honey if VISIBILITY.has_point(mouse) else Faint,p.hand,0,1)
 	p.print_ink(u,"I    收起来",Vector2(623,-339),23,Honey if Lip.has_point(mouse) else Faint,p.hand,2,1)
 	for j in list.size():
 		var name=list[j]
@@ -409,7 +411,7 @@ func skim(g,event):
 
 # A little more shade only at the hem, for a bright window or a pale desk.
 func shade(u,at,alpha):
-	var ink=Color(.036,.064,.077,alpha)
+	var ink=Color(Letter.SOOT,alpha)
 	var end=Color(ink,.0)
 	var left=at-Vector2(410,169)
 	var span=Vector2(518,285)
@@ -432,7 +434,7 @@ func quick(u,at):
 		var p=base+Vector2(-1.*(list.size()-1-j)*57.,.735*off*off-lift)
 		var rad=[.114,-.145,.178,-.077,.184][j%5]+(fraction*.47*direction if j==i else 0.)
 		var s=1.18 if i==j else .843
-		Hatch.mark(u,list[j],p+Vector2(1,2),Color("101c24ce"),s,rad)
+		Hatch.mark(u,list[j],p+Vector2(1,2),Color("241d1ace"),s,rad)
 		Hatch.mark(u,list[j],p,warm if j==i else Color(Milk,.717),s,rad)
 		if j==i:u.reply.pencil(u,p+Vector2(-18,34),p+Vector2(24,31),warm,1.71)
 	var action=pending(peek)
@@ -443,40 +445,55 @@ func quick(u,at):
 	d.print_ink(u,Notes.OBJECT[peek][0],at-Vector2(2,18),30 if u.large else 27,warm,d.hand,2,3,342)
 	d.print_ink(u,left,at+Vector2(-2,16),24,Milk,d.hand,2,2,367)
 
+# E and R refer to the same bit of the room. In normal play they share
+# the same sightline, and only the thing you could use right here is drawn.
+func offer(u):
+	if hot=="" or not on_screen or not visible or mode==0 or (remaining>0. and peek in list):return []
+	if u.bike_talk>0. or u.form or u.band!="":return []
+	if u.action=="" and u.hint_time>0. and u.guide!=Vector2.ZERO and not u.clue_visible():return []
+	var use=Notes.USES[hot]
+	return [] if use[4]==u.action else [use[1],use[4]]
+
+func suggest(u,extra,at,px):
+	var d=u.press
+	var w=minf(d.hand.get_string_size(extra[1],0,-1,px).x,u.size.x*.66)
+	var icon=at-Vector2(w*.5+14,px*.38)
+	var shade=Color("261d18dc")
+	var ink=Honey if u.action=="" else Color(Milk,.9)
+	var size=px/38.
+	Hatch.mark(u,extra[0],icon+Vector2(1,2),shade,size)
+	Hatch.mark(u,extra[0],icon,ink,size)
+	d.print_ink(u,"R",at-Vector2(w*.5+56,1),px-1,Honey,d.narrow,1,2)
+	d.print_ink(u,extra[1],at+Vector2(34,0),px,ink,d.hand,1,2,w)
+
 func hem(u):
 	if not on_screen or not visible or ((list.is_empty() or mode==0) and pin.is_empty()):return
 	var looking=remaining>.0 and peek in list
 	if mode==2 and hot=="" and pin.is_empty() and not looking:return
 	var d=u.press
 	var near=hot!=""
-	var rise=114. if u.action=="" and u.hint_time>0. else 0.
+	var rise=114. if u.action=="" and u.hint_time>0. and not u.clue_visible() else 0.
 	var at=u.size-Vector2(71,53+rise)
-	var lower=Color("0a141bcc")
+	var lower=Color("181213cc")
 	var idle=Color(Milk,.955*fade)
 	if looking:
 		shade(u,at,.78)
 		quick(u,at)
-	elif (near or mode==1) and mode!=0 and not list.is_empty():
-		shade(u,at,.48 if not near else .654)
+	elif not near and mode==1 and not list.is_empty():
+		shade(u,at,.48)
 		var show=list.slice(0,3)
-		if near:
-			var item=Notes.USES[hot][1]
-			show.erase(item)
-			show.push_front(item)
-			show=show.slice(0,3)
-		var clear=not near and switch_time<=.0
+		var clear=switch_time<=.0
 		var begin=at-Vector2(12.,54.)
 		for i in show.size():
 			var x=begin-Vector2((show.size()-1-i)*44.,[.0,3.,-.3][i])
 			var angle=[.124,-.153,.141][i]
-			var ink=Honey if near and i==0 else Color(idle,.825 if i==0 else .611)
+			var ink=Color(idle,.825 if i==0 else .611)
 			Hatch.mark(u,show[i],x+Vector2(1,2),lower,.824,angle)
 			Hatch.mark(u,show[i],x,ink,.834,angle)
 		var note="N   身边      I   口袋"
-		if near:note="R    "+Notes.USES[hot][4] if Notes.USES[hot][4]!=u.action else Notes.OBJECT[Notes.USES[hot][1]][0]+"    ·    I"
-		elif not clear:note=item_name+"    ·    I"
-		d.print_ink(u,note,at,(27 if near else 24)+(3 if u.large else 0),Honey if near else idle,d.hand,2,3,364)
-	if not pin.is_empty() and not near_ink:
+		if not clear:note=item_name+"    ·    I"
+		d.print_ink(u,note,at,24+(3 if u.large else 0),idle,d.hand,2,3,364)
+	if not pin.is_empty() and not near_ink and not u.clue_visible():
 		var pos=Vector2(84,u.size.y-59.-rise)
 		var c=Color(Honey,.91)
 		var v=Vector2.UP.rotated(-aim)

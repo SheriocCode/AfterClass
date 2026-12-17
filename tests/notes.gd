@@ -25,7 +25,6 @@ func run():
 	g.saves.preview(g,"duty")
 	var u=g.ui
 	u.hint_time=0.
-	u.journal_tip=0.
 	u.date_time=0.
 	g.place(Vector3(1.24,0,3.715),g.spots.westdoor[0])
 	await snap("blue_pass",36)

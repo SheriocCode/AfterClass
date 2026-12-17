@@ -38,7 +38,7 @@ var observed=false
 func scene(g):
 	g.park.exit(g)
 	g.term.scene(g,"rank")
-	g.ui.date_card="三    月考    ·    早读"
+	g.ui.date_card="月考    ·    早读"
 	g.ui.date_time=4.
 	g.term.grade.hide()
 	g.room.env.ambient_light_color=Color("afbbc4")

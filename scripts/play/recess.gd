@@ -165,7 +165,6 @@ func begin(g):
 	g.ui.action=""
 	g.ui.caption=""
 	g.ui.dot=false
-	g.ui.journal_tip=0.
 	g.ui.date_time=0.
 	g.focusing=true
 	g.player.velocity=Vector3.ZERO

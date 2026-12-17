@@ -138,7 +138,7 @@ func enter(g,dream):
 	part.WhiteChalk.visible=not night
 	w.enamel.set_shader_parameter("breeze",.68)
 	g.ui.date_time=4.
-	g.ui.date_card="六    第七排     ·    夜间早读" if night else "二    值日生     ·    17:06"
+	g.ui.date_card="第七排    ·    夜间早读" if night else "值日生    ·    17:06"
 	g.ui.lens.set_shader_parameter("fright",.24 if night else 0.)
 	g.ui.lens.set_shader_parameter("cold",.68 if night else 0.)
 	g.snd.air.volume_db=-18 if night else -23

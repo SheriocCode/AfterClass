@@ -252,8 +252,7 @@ func enter(g,location):
 	g.snd.air.volume_db=-23. if not dark else -35.
 	g.snd.hum.volume_db=-29.
 	g.ui.band=""
-	g.ui.journal_tip=0.
-	g.ui.date_card="七    晚自习    ·    2002 年 5 月 31 日" if not dark else "七    晚自习    ·    21:47"
+	g.ui.date_card="晚自习    ·    2002 年 5 月 31 日" if not dark else "晚自习    ·    21:47"
 	g.ui.date_time=4.412
 	if location=="bags":g.place(HERE+Vector3(-.467,0.,9.214),HERE+Vector3(.364,1.356,-6.05))
 	else:g.place(HERE+Vector3(.037,0.,-8.829),HERE+Vector3(-.22,1.342,8.364))

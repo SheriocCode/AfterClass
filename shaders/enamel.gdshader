@@ -39,6 +39,10 @@ void fragment(){
 	vec3 p=world_pos;
 	vec3 an=abs(plane);
 	vec2 face=an.y>.68?p.xz:(an.z>.66?p.xy:p.zy);
+	// Re-use the actual board at the old window, down to the grain.
+	if(finish==1 && an.y>.8 && p.x>146.7 && p.x<148.3 && abs(p.z-.11)<.25 && abs(p.y-.8)<.01){
+		face.x-=150.;
+	}
 	vec3 base=tone;
 	float large=noise(face*.33);
 	float medium=noise(face*2.3);
@@ -48,13 +52,16 @@ void fragment(){
 	ROUGHNESS=.83;
 	SPECULAR=.074;
 	if(finish==1){
-		vec2 uv=face*vec2(.39,5.45);
-		uv.y+=.12*medium+.33*large+.012*sin(uv.x*10.);
-		float rings=noise(uv)+.34*noise(uv*vec2(2.5,5.));
-		wear+=.35*rings+.16*noise(uv*vec2(1.,12.));
-		base+=vec3(.064,.032,.014)*smoothstep(.16,.32,rings+.16*grit);
-		ROUGHNESS=.81+.13*medium;
-		SPECULAR=.124;
+		// Grain follows the length of each plank. Restrict the bend to a
+		// few millimetres so a desk close-up still looks like varnished wood.
+		vec2 uv=face*vec2(.29,3.74);
+		uv.y+=.052*noise(face*vec2(.132,.19))+.004*large+.007*sin(uv.x*11.);
+		float rings=noise(uv)+.41*noise(uv*vec2(1.76,3.82));
+		float pores=noise(uv*vec2(4.63,16.4));
+		wear=.075*medium+.091*grit+.071*large+.239*rings+.145*pores;
+		base+=vec3(.041,.018,.009)*smoothstep(.2,.4,rings+.22*grit);
+		ROUGHNESS=.875+.085*medium;
+		SPECULAR=.072;
 	}else if(finish==2){
 		float streak=noise(face*vec2(3.1,.16));
 		float old=smoothstep(.17,.36,large+.37*medium+.13*grit);

@@ -18,6 +18,18 @@ for obj in list(bpy.context.scene.objects):
     if obj.type!='MESH': continue
     name=obj.name
     m=obj.data
+    if name=='Ruins':
+        # The same family flats and poplars outside both windows are now
+        # instanced at runtime. Remove the old flat row of painted windows.
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(m)
+        panel=[v for v in bm.verts if (obj.matrix_world@v.co).x < 42]
+        assert panel and all((obj.matrix_world@v.co).x < 41 for v in panel)
+        bmesh.ops.delete(bm,geom=panel,context='VERTS')
+        bm.to_mesh(m)
+        bm.free()
+        m.update()
     if name=='TeachingBlock':
         # The old backing plate had a second school with its rear wall
         # across the street. Only delete whole disconnected components.
@@ -69,6 +81,7 @@ for obj in list(bpy.context.scene.objects):
 import east_detail
 east_detail.graduate()
 east_detail.final_desk()
+east_detail.regulator()
 import bicycles
 bike=Part('Bicycle').start((-.398,0,-1.53),-pi/2)
 bicycles.complete(bike,True)

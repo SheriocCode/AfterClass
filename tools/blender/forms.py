@@ -123,6 +123,9 @@ class Part:
         print("CHUNK",self.name,len(self.v),sum(len(f)-2 for f in self.f))
         return obj
 def output(name,camera=(2,1.7,4),at=(0,1,0)):
+    import inspect
+    from output_owner import check_owner
+    check_owner(name,inspect.currentframe().f_back.f_globals['__file__'])
     scene=bpy.context.scene
     for area in bpy.context.screen.areas:
         if area.type=='VIEW_3D':

@@ -16,7 +16,7 @@ const MARKS={
 	"desk":Vector3(-2.451,.875,.138),"fog":Vector3(-3.9,1.706,1.808),
 	"board":Vector3(-.182,1.947,-4.703),"paper":Vector3(.16,1.815,4.706),
 	"door":Vector3(3.924,1.633,-3.92),"rail":Vector3(3.941,1.86,.427),
-	"fan":Vector3(-1.81,3.109,.471)}
+	"fan":preload("res://scripts/world/last_room.gd").MOTORS[0]}
 const TITLE={"desk":"第三排","fog":"靠窗","board":"讲台","paper":"后墙","door":"前门","rail":"楼道","fan":"电扇","free":"三班"}
 var feed
 var camera
@@ -67,7 +67,6 @@ func begin(g):
 	g.ui.game=self
 	g.ui.hint_time=0.
 	g.ui.action=""
-	g.ui.journal_tip=0.
 	g.ui.date_time=0.
 	g.ui.guide=Vector2.ZERO
 	g.player.velocity=Vector3.ZERO
@@ -231,11 +230,13 @@ func echo(g):
 	var destination=g.read.get("recent_to","")
 	var era=g.read.get("recent_era",2006)
 	var subject_id=g.read.get("recent_frame","free")
+	var same=g.read.has("fan_tip") and g.read.has("fan_quiet")
+	var old_switch=["王杰|电扇还磕不磕？","远然|听了三圈。二挡不磕。"] if same else []
 	if destination=="":
-		return ["王杰|算了啊，别拍了。你一寄过来，他们又得开一遍同学会。",
-			"远然|我在短信里回了两个字。到了。"]
+		return g.handset.thread(["王杰|你进去了没？","远然|进了。没拍。","王杰|也好。拍一张够他们开一遍同学会。"]+
+			(old_switch if same else ["王杰|哎，我那会儿到底坐第几排？"]))+([] if same else ["远然|他那学期一共坐了六个地方。我也记不清了。"])
 	if destination=="me":
-		return ["王杰|你进去了没？","远然|嗯。","王杰|够了，不用拍了，大家在猜你还认不认得路。","远然|我把照片塞进邮册。硬币、烟标、邮票。又多了样收藏。"]
+		return g.handset.thread(["王杰|你进去了没？","远然|嗯。","王杰|那就行。他们打赌你找不着门。","远然|你押的哪边？","王杰|我输了。"]+old_switch)+["远然|我把照片塞进邮册。硬币、烟标、邮票。又多了样收藏。"]
 	var lines=["远然|那晚回到家，拨号拨了三次。总算把照片贴到了班级同学录上。"]
 	if era==2000:
 		lines+=["王杰|你等会儿。你从哪儿翻出来的老照片？",
@@ -257,6 +258,7 @@ func echo(g):
 			lines+=["王杰|夏天那扇叶一转，隔壁班都能听见。","李佳|它不响我还睡不着。"]
 		_:
 			lines+=["王杰|有谁一进门就知道自己坐哪儿的？","远然|屏幕上冒出来一串位置。好几个人坐的都是同一张椅子。"]
+	if same and subject_id!="fan":lines+=old_switch
 	return lines
 
 func readout(u,text,p,size,ink,font=null,crop=0):
@@ -311,5 +313,5 @@ func draw(u):
 		readout(u,"F    放下相机        这张照片拍的是   ·   "+TITLE.get(place,"三班"),Vector2(0,396),22,GREEN,d.narrow)
 	else:
 		readout(u,"E    拍一张             右键 / R    换个年份             F    收起来",Vector2(0,343),25,INK)
-		readout(u,"王杰    「老楼还在吗？帮拍张照吧。」",Vector2(0,398),23,GREEN)
+		readout(u,"王杰    「没人在也行。」",Vector2(0,398),23,GREEN)
 	u.draw_set_transform(Vector2.ZERO)

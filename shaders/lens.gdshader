@@ -99,15 +99,23 @@ void fragment(){
 		vec3 iris=mix(ink,c,clamp(.37+.37*c.r-.87*arc,.0,.865));
 		c=mix(c,iris,mix_lid);
 	}
-	if(quiet>.5){
-		float rest=step(1.5,quiet);
-		vec3 halo=textureLod(frame,SCREEN_UV,mix(2.1,4.45,rest)).rgb;
-		float thickness=1.-smoothstep(.03,.73,SCREEN_UV.x);
-		float fogmix=mix(.084+.51*thickness,.598+.245*thickness,rest);
-		c=mix(c,halo,fogmix);
-		c=mix(c,vec3(.105,.144,.162),.073+.084*rest);
-		c*=1.-.366*thickness+.03*rest;
-		c+=(grain(floor(FRAGCOORD.xy)+floor(TIME*8.))-.5)*.024*memory;
+	// Menus inherit the light in front of the player. Warm highlights and
+	// restrained shadows keep the bus, a desk or a winter yard identifiable.
+	if(quiet>.001){
+		float rest=clamp(quiet-1.,0.,1.);
+		float strength=min(1.,quiet);
+		vec3 halo=textureLod(frame,SCREEN_UV,mix(1.77,3.04,rest)).rgb;
+		float shade=1.-smoothstep(.04,.69,SCREEN_UV.x);
+		float curtain=mix(.051+.398*shade,.328+.201*shade,rest);
+		vec3 scene=mix(c,halo,curtain);
+		float value=luma(scene);
+		vec3 dust=vec3(.096,.075,.071);
+		vec3 wax=vec3(1.02,.866,.697);
+		vec3 paper=mix(dust,wax,smoothstep(.018,.932,value));
+		vec3 gauze=mix(scene*vec3(1.03,.945,.93),paper,.102+.30*rest);
+		gauze*=1.-.32*shade-.097*rest;
+		gauze+=(grain(floor(FRAGCOORD.xy)+floor(TIME*8.))-.5)*.024*memory;
+		c=mix(c,gauze,strength);
 	}
-	COLOR=vec4(mix(c,vec3(.025,.033,.04),darken),1.);
+	COLOR=vec4(mix(c,vec3(.066,.056,.058),darken),1.);
 }

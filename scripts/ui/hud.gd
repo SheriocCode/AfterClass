@@ -22,6 +22,7 @@ var options := []
 var action = ""
 var hint = ""
 var hint_time = 0.
+var asked=false
 var title = true
 var paused = false
 var pass_card=preload("res://scripts/ui/gate_pass.gd").new()
@@ -49,6 +50,7 @@ var shade := Color("101720")
 var grad := GradientTexture2D.new()
 var lens := ShaderMaterial.new()
 var veil := ColorRect.new()
+var paper=preload("res://scripts/ui/study_leaf.gd").new()
 var guide := Vector2.ZERO
 var history=[]
 var replay=preload("res://scripts/ui/transcript.gd").new()
@@ -69,7 +71,7 @@ var game
 var grain
 var pocket=preload("res://scripts/ui/pocket.gd").new()
 var journal=preload("res://scripts/ui/corrections.gd").new()
-var journal_tip=0.
+var veil_weight=1.
 var band=""
 var band_time=0.
 var date_card=""
@@ -136,20 +138,31 @@ func init(r):
 	veil.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	get_parent().add_child(veil)
 	get_parent().move_child(veil,0)
+	paper.bind(self)
 	grad.gradient=Gradient.new()
-	grad.gradient.colors=PackedColorArray([Color("07111900"),Color("060c13f5")])
+	grad.gradient.colors=PackedColorArray([Color("100e1000"),Color("110e11ee")])
 	grad.fill_from=Vector2(.5,0)
 	grad.fill_to=Vector2(.5,1)
 
+func clue_visible():
+	return asked and hint_time>0. and band=="" and not form
+
 func tip(s,duration=5.):
+	asked=false
 	hint=s
 	hint_time=duration
 
 func _process(dt):
 	journal.advance(dt)
+	paper.step(self,dt)
+	# The same light falls away when we stop or turn a page. Timers below
+	# belong to the room and should not elapse while its book is open.
+	var leaf=home.opened or album or log_open or journal.opened or pocket.opened
+	var rest=2. if paused or leaf else (1. if title else 0.)
+	veil_weight=move_toward(veil_weight,rest,dt*7.8) if bob else rest
+	lens.set_shader_parameter("quiet",smoothstep(.0,1.,veil_weight)+smoothstep(1.,2.,veil_weight))
 	if home.opened:
 		home.step(dt)
-		lens.set_shader_parameter("quiet",2.)
 		queue_redraw()
 		return
 	if title and not album and not paused:sleeve.advance(self,dt)
@@ -168,9 +181,7 @@ func _process(dt):
 		flash=maxf(0.,flash-dt*2.4)
 		date_time=maxf(0.,date_time-dt)
 		band_time=maxf(0.,band_time-dt)
-		if caption=="":journal_tip=maxf(0.,journal_tip-dt)
 	lens.set_shader_parameter("darken",fade)
-	lens.set_shader_parameter("quiet",2. if paused or album else (1. if title else 0.))
 	queue_redraw()
 
 func say(txt,pos,px=26,c=Color.WHITE,align=HORIZONTAL_ALIGNMENT_CENTER,hand=false):
@@ -227,8 +238,7 @@ func _draw():
 		draw_finder()
 		return
 	if flash>0.: draw_rect(Rect2(Vector2.ZERO,size),Color(1.,.95,.81,burst()))
-	if date_time>0. and band=="":press.caption_card(self)
-	if journal_tip>0. and caption=="" and dot and not riding and not sketching:press.margin(self)
+	if date_time>0. and band=="" and not clue_visible():press.caption_card(self)
 	if hands:
 		if touch_time>0. or touch_line!="":
 			draw_texture_rect(grad,Rect2(0,h-218,size.x,218),false)

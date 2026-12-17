@@ -332,7 +332,6 @@ func environment(g):
 	g.ui.band=""
 	g.ui.date_time=4.
 	g.ui.date_card="西楼雨廊    ·    课间十分钟"
-	g.ui.journal_tip=5.
 	g.ui.action=""
 	g.ui.guide=Vector2.ZERO
 	g.ui.tape_choice=false
@@ -361,7 +360,7 @@ func enter(g,target):
 		g.eye.cull_mask=1
 		for key in ["background_color","fog_density","ambient_light_color","ambient_light_energy","fog_light_color","fog_light_energy","fog_sun_scatter"]:
 			return_state.env[key]=g.room.env.get(key)
-		for key in ["dot","date_time","date_card","journal_tip","hint","hint_time","band","band_time","bike_talk","bike_speaker","pedal_text","tape_choice","final","epilogue","fade"]:
+		for key in ["dot","date_time","date_card","hint","hint_time","band","band_time","bike_talk","bike_speaker","pedal_text","tape_choice","final","epilogue","fade"]:
 			return_state.ui[key]=g.ui.get(key)
 		g.ui.final=false
 		g.ui.fade=0.
@@ -395,7 +394,6 @@ func enter(g,target):
 		intro=true
 		g.ui.tip("M 看平面图。按 X 回标题，西楼的记录会带进新故事。" if title_walk else "雨停前，随便走走。按 M 看平面图，按 X 原路返回。",6.4)
 	else:g.ui.tip("X   从西楼回去",3.)
-	g.ui.journal_tip=5.
 	target_now(g)
 	print("WEST_ENTER ",target," FROM ",g.phase)
 

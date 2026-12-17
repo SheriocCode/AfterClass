@@ -172,7 +172,7 @@ func save(g):
 	write_data(g,snapshot(g))
 
 # Optional scenes may finish between two full story checkpoints.
-const MARGINS=["jar_","peach_","photo_","batch_","bean_","loft_","creek_","fair_","feast_","field_","grove_","husk_","lane_","mill_","noon_","north_","paper_","pipe_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
+const MARGINS=["fan_","jar_","peach_","photo_","batch_","bean_","loft_","creek_","fair_","feast_","field_","grove_","husk_","lane_","mill_","noon_","north_","paper_","pipe_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
 func margin_page(g):
 	if g.ui.side_trip or last_page=="" or not PAGES.has(last_page):return {}
 	return read_page(last_page)

@@ -51,7 +51,7 @@ func install(g):
 	led=w.ink("7 路    ·    县 中",.126,2.388,.0,.174,"ff8d55",PI/2,0,body)
 	led.shaded=false
 	led.font=w.sans
-	line=w.ink("终点站    汽 车 总 站",-3.376,2.378,0,.164,"ff8c54",PI/2,0,body)
+	line=w.ink("终点站    老 书 店",-3.376,2.378,0,.164,"ff8c54",PI/2,0,body)
 	line.shaded=false
 	overhead=w.ink("请 提 前 按 铃",1.175,2.474,-1.023,.151,"eee0ab",0,0,body)
 	w.ink("下 车 铃",.422,1.736,-.716,.051,"fff0be",PI/2,0,body).shaded=false
@@ -65,7 +65,7 @@ func install(g):
 		w.ink("紧急出口",3.358,2.359,s*1.159,.072,"ffcf9a",-s*PI/2,0,body).shaded=false
 		w.ink("县 客 运 公 司",-1.567,.836,1.246*s,.156,"fff0ce",0 if s>0 else PI,0,body)
 	for x in [-3.967,-1.893,.056,2.061,4.202]:
-		w.lamp(x,2.421,0,.83,"ffe0a5" if x<1. else "c6e7d6",3.411,body)
+		w.lamp(x,2.421,0,.693,"ffd59c" if x<1. else "ffdeb0",3.411,body)
 	for side in [-1,1]:
 		w.lamp(-5.297,.81,side*.744,2.91,"fff2b8",5.6,body)
 	w.lamp(.231,2.26,.15,.55,"ff621d",1.4,body)
@@ -75,7 +75,9 @@ func install(g):
 	for span in [[.934,1.01,1.322,.092],[.437,-.882,.155,.527],[-2.079,0.,.134,2.356],[4.73,0.,.146,2.29],
 			[1.364,.849,6.971,.728],[-.96,-.84,2.751,.712],[3.305,-.882,2.794,.897],[1.102,-1.124,2.046,.151]]:
 		clips.append(w.solid(CENTER.x+span[0],1.333,CENTER.z+span[1],span[2],2.438,span[3]))
-	g.place(Vector3(103.778,.554,3.758),Vector3(99.136,1.781,3.375))
+	g.place(Vector3(103.778,.554,3.758),Vector3(99.136,1.69,3.972))
+	lane.before_departure(g)
+	g.ui.lens.set_shader_parameter("cold",.24)
 	g.phase="stop"
 	g.pending="stop"
 	g.ui.date_time=0.
@@ -84,7 +86,8 @@ func install(g):
 func begin(g):
 	lane.board(g)
 	g.ui.date_time=3.6
-	g.ui.tip("W A S D   走动      E   互动      H   提示         F   靠窗坐坐",5.7)
+	g.ui.date_card="七路末班车    ·    二〇〇六年    六月"
+	g.ui.tip("W A S D    走动         F    靠窗坐一会儿",6.4)
 	g.snd.fx("brake",-12,.64)
 	g.snd.fx("chime",-15)
 	g.ui.remember("车内报站","下一站，县中。")
@@ -118,7 +121,8 @@ func step_out(g):
 	var t=g.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	t.set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
 	var step_time=.016 if g.testing else .373
-	t.tween_property(g.player,"position",CENTER+Vector3(1.164,.55,-.689),step_time)
+	t.tween_method(func(c):g.ui.lens.set_shader_parameter("cold",c),.24,.55,step_time)
+	t.parallel().tween_property(g.player,"position",CENTER+Vector3(1.164,.55,-.689),step_time)
 	t.parallel().tween_property(g.player,"rotation:y",0.,step_time)
 	t.parallel().tween_property(g.eye,"rotation:x",-.37,step_time)
 	t.tween_callback(func():g.snd.fx("step",-10,.816))

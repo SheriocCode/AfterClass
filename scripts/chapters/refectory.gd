@@ -275,9 +275,8 @@ func enter(g):
 	age=0.
 	g.late=true
 	g.focusing=false
-	g.ui.date_card="三    早读以后   ·   一食堂     07:37"
+	g.ui.date_card="早读以后    ·    一食堂     07:37"
 	g.ui.date_time=4.2
-	g.ui.journal_tip=0.
 	g.ui.lens.set_shader_parameter("cold",.031)
 	g.ui.lens.set_shader_parameter("fright",0.)
 	w.env.ambient_light_energy=.391

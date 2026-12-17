@@ -31,7 +31,6 @@ func run():
 	g.ui.title=false
 	g.term.scene(g,"girl")
 	g.ui.date_time=5.
-	g.ui.journal_tip=5.
 	g.ui.action="把画本收起来"
 	await frame("intro_day",26)
 	g.ui.caption="远然！别擦了，再擦玻璃就要比墙薄了。"

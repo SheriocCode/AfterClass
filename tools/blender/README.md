@@ -85,6 +85,12 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [鹅巷](water_lane.py)用孩子的视线穿过床单。水位、扁石和[掌心](palms.py)用米，动起来时[水面](../../shaders/creek_flow.gdshader)在本地坐标里算小鱼和脚步的涟漪。改手型要同时看 X 离开、暂停松手和袖口抖动。重导街面时保留诊所凳下的绿凉鞋。
 - [馍房](flour_yard.py)隔着一条街与豆腐坊相望。跳格子看地面，给两扇窗口送馍时看树上，来回一趟都要留出两个人的位置。[坡上](hawthorn.py)沿用后山梯田的尺寸，石头墙缺口接上坡道后检查父亲停步的位置。
 
+## 同一个物件，隔一段日子再看
+
+- [东门](east_detail.py)读取 Classroom06 里的课桌、椅子。靠窗第三排两张桌子中心在旧楼局部横坐标 −2.795、−2.105 米，纵深 0.11 米。空教室沿 X 平移 150 米，桌面高 5 毫米。[橡皮章](../../scripts/world/desk_print.gd)和[木纹](../../shaders/enamel.gdshader)用同一处位置。改动桌面后，在两间教室分别看一次印迹。
+- [盖章](borrowed.py)从 Pocket06.blend 取原尺寸的 Rubber，加右手。橡皮的红色印面接触点是原点。换口袋里的橡皮后先运行 [satchel.py](satchel.py)，再运行 borrowed.py。后者输出 InkPress06，载入时会核对模型名和脚本归属。
+- [直板手机](county_mobile.py)只导出 Handset06。屏幕、按键和右手在模型里，短信文字由[游戏](../../scripts/world/last_call.gd)按当前句子排。先看车站的灯，再看结尾窗下的亮度。
+
 ## 新增一套场景
 
-把登记项写进 [manifest.gd](../manifest.gd)，检查 [asset_index.gd](../asset_index.gd) 能找到载入位置和源工程。新的制作辅助目录不要放进运行清单。图像、声音和字体有外部来源时一并记录出处与许可。游戏以外的角色预览、待选稿和早期模型留在发行包之外。
+[forms.py](forms.py) 在写入前用 [output_owner.py](output_owner.py) 核对登记过的模型名。Windows 下大小写不同也视作同名。把登记项写进 [manifest.gd](../manifest.gd)，检查 [asset_index.gd](../asset_index.gd) 能找到载入位置和源工程。新的制作辅助目录不要放进运行清单。图像、声音和字体有外部来源时一并记录出处与许可。游戏以外的角色预览、待选稿和早期模型留在发行包之外。

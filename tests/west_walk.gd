@@ -81,6 +81,8 @@ func check_pause():
 	click(passbook.hinge(g.ui)*Vector2(82,-116))
 	check(g.ui.dim_flash and passbook.reverse,"restore reduced flash")
 	click(passbook.hinge(g.ui)*Vector2(0,-200))
+	check(passbook.reverse,"pressing the type sample must not dismiss settings")
+	click(passbook.zone(g.ui,7).get_center())
 	check(not passbook.reverse,"click turn")
 	tap(KEY_ESCAPE)
 	check(not paused,"resume missing")
@@ -140,7 +142,6 @@ func run():
 	check(w.active and not paused and g.ui.west,"west enter")
 	g.ui.hint_time=0.
 	g.ui.date_time=0.
-	g.ui.journal_tip=0.
 	await snap("west_start")
 	tap(KEY_M)
 	tap(KEY_F)

@@ -97,10 +97,11 @@ func title():
 	assert(u.title and not family.opened)
 	u.press.cursor=0
 	tap(KEY_DOWN)
-	tap(KEY_DOWN)
-	assert(u.press.cursor==3)
+	assert(u.press.cursor==2)
 	await snap("title")
-	mouse(u.press.row(u,3).get_center())
+	mouse(u.press.row(u,2).get_center())
+	assert(paused and u.album)
+	mouse(u.atlas.takeoff(u)*u.atlas.BYWAY.get_center())
 	assert(paused and family.opened and family.idx==0 and not family.active)
 	assert(family.memory.is_empty() and family.last=="")
 	await snap("map")
@@ -130,9 +131,11 @@ func title():
 	g.read["margin"]="正篇"
 	g.saves.save(g)
 	tap(KEY_ESCAPE)
-	assert(u.paused and 6 in u.pass_card.actions)
+	assert(u.paused and 1 in u.pass_card.shown(u) and 6 not in u.pass_card.shown(u))
 	await snap("pause")
-	mouse(u.pass_card.zone(u,6).get_center())
+	mouse(u.pass_card.zone(u,1).get_center())
+	assert(u.album and not u.paused)
+	mouse(u.atlas.takeoff(u)*u.atlas.BYWAY.get_center())
 	assert(family.opened and not family.active and not u.paused)
 	var original=g
 	var here=g.player.transform

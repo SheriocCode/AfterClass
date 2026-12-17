@@ -43,7 +43,7 @@ var basis
 var pen=preload("res://scripts/ui/paper_figures.gd").new()
 
 func fit(ui):
-	var s=minf(ui.size.x/SIZE.x,ui.size.y/SIZE.y)
+	var s=minf((ui.size.x-96.)/SIZE.x,(ui.size.y-55.)/SIZE.y)
 	return Transform2D(.0,Vector2.ONE*s,.0,(ui.size-SIZE*s)*.5)
 
 func hit(i):
@@ -823,7 +823,7 @@ func badge(i,a,p):
 	elif over:line(c,y+5,c+w,y+4,PAPER,1.84)
 	if visited:knot(c-19,y-11,10.18,Color(MADDER,.883))
 	if i==a.stand:line(c-25,y+8,c-12,y+7,MADDER,2.42)
-	ink(a.shortcut(i),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
+	if selected or over:ink(a.shortcut(i),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
 	d.print_ink(u,label,pos,gap,accent,d.hand,1,5)
 	if a.folded(i):
 		var area=corner_hit(i,a)
@@ -933,8 +933,8 @@ func fire_page(dye):
 	d.print_ink(u,"蓝的归我，红的归她。" if printing else "Z    再亮一回",Vector2(1265,649),24,dye,d.hand,2)
 
 func letter_page(a,p):
-	u.draw_rect(Rect2(-104,-104,1648,1018),Color("102129b9"))
-	flat([75,106,736,86,1364,110,1344,719,709,697,90,722],Color("0f1a20b5"))
+	u.draw_rect(Rect2(-104,-104,1648,1018),Color("1a1516bf"))
+	flat([75,106,736,86,1364,110,1344,719,709,697,90,722],Color("201a19ae"))
 	flat([63,101,716,77,1339,95,1329,705,713,687,83,708],Color("d5ceae"))
 	flat([713,77,1339,95,1329,705,710,687],Color("cbc6a9"))
 	u.draw_texture_rect(u.grain,Rect2(84,107,1230,578),true,Color("8769480f"))
@@ -1272,7 +1272,7 @@ func draw_map(a,p,can_return):
 		var letters="H   翻个折角" if a.fold<0 else "H   下一角"
 		if a.fold>=0 and a.corners.size()==1:letters="H   放平"
 		ink(letters,939,757,23,LIGHT if a.CORNER.has_point(p) else PAPER,1,144)
-	ink("← →  选地方     1—0  K  T  G  Y  L",80,757,23,PAPER,0,363)
+	ink("← →    换个地方",80,757,23,PAPER,0,363)
 	if a.last!="":ink("R   上回在"+a.Corners.NAMES.get(a.last,a.TITLE[a.stand]),464,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER,0,202)
 	if not a.messages.is_empty():
 		var accent=a.CALL.has_point(p) or a.message>=0
@@ -1299,12 +1299,12 @@ func draw(ui,a):
 	d=u.press
 	t=a.t
 	basis=fit(ui)
-	u.draw_rect(Rect2(Vector2.ZERO,u.size),Color("102329eb"))
-	u.draw_texture_rect(u.grain,Rect2(Vector2.ZERO,u.size),true,Color("819c950f"))
+	u.paper.base(ui)
+	if a.letters:u.draw_rect(Rect2(Vector2.ZERO,u.size),Color("1915146a"))
 	var p=basis.affine_inverse()*u.get_local_mouse_position()
 	u.draw_set_transform_matrix(basis)
 	if not printing:draw_map(a,p,u.can_return)
-	else:u.draw_rect(Rect2(-2,-2,1444,814),Color("213738"))
+	else:u.draw_rect(Rect2(-2,-2,1444,814),Color("24201f"))
 	if a.letters:letter_page(a,p)
 	u.draw_set_transform(Vector2.ZERO)
 	d=null

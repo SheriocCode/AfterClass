@@ -142,4 +142,110 @@ def final_desk():
     q.start((51.37,0,3.73),.23)
     q.slab(0,.016,.11,.151,.029,.294,"87382b",FABRIC,.02,.003,.66)
     q.add([(-.14,.019,.197),(-.41,.024,.137),(-.089,.021,.07)],[(0,1,2)],"783127",FABRIC)
+    empty_room(q)
     q.finish()
+
+def empty_room(q):
+    """Only traces of the notice board, clock and the class list remain in June."""
+    q.start((50,0,0))
+    chalk="c7c0a8"
+    trim="666347"
+    rng=Random(409)
+    for x in [-2.45,0,2.45]:
+        q.box(x,3.588,0,.025,.033,9.86,"988d73",METAL)
+        for z in [-2,2]:
+            q.box(x,3.563,z,.137,.04,.094,"89816e",METAL)
+    for z in [-1.75,1.75]:
+        q.box(0,3.45,z,8,.287,.212,"bfb79d",WALL)
+    # A clock-sized ghost. A cord is still hanging on the bare nail.
+    q.rod((0,2.984,-4.924),(0,2.984,-4.903),.274,"d5cdb6",WALL,36)
+    q.rod((0,3.202,-4.918),(0,3.202,-4.867),.011,"503e32")
+    q.pipe([(.0,3.21,-4.863),(.08,3.102,-4.901),(.071,2.861,-4.89),(.0,2.8,-4.88)],.0037,"8e7762",FABRIC)
+    for sign in [-1,1]:
+        x=sign*3.22
+        q.box(x,2.02,-4.906,.797,1.16,.026,"d4c9ad",WALL)
+        for s in [-1,1]:
+            for h in [1.517,2.53]:
+                q.box(x+.337*s,h,-4.887,.088,.091,.011,"98856b",PAPER,(0,0,-s*.34))
+        q.box(x,2.531,-4.861,.61,.047,.025,"948566",WOOD)
+    # Old patch of blackboard paint where the last row put the date.
+    q.box(.07,1.999,4.894,4.807,1.509,.082,"71735e",WALL)
+    q.box(.098,2.041,4.848,4.728,1.398,.012,"8f8f79",WALL)
+    for i in range(26):
+        x=rng.uniform(-2.17,2.07)
+        q.box(x,rng.choice([1.426,2.672])+rng.uniform(-.022,.019),4.829,rng.uniform(.021,.135),.033,.008,rng.choice(["a4a385","c0b888","6f7164"]),PAPER,(0,0,rng.uniform(-.23,.3)))
+    for x in [-3.42,-2.98,-.89,1.39,3.28]:
+        y=2.958+rng.uniform(-.03,.03)
+        q.rod((x,y,4.923),(x,y,4.849),.0084,"665643")
+    for i in range(3):
+        x=[-.69,.012,.94][i]
+        q.box(x,1.828,4.828,.345,.452,.009,"c8bfa7",PAPER,(0,0,[-.042,.0,-.061][i]))
+        for j in range(10):
+            q.box(x,1.711+j*.028,4.821,rng.uniform(.105,.261),.008,.003,"7b7564",PAPER)
+        q.box(x,1.997,4.819,.18,.023,.006,"8d5950",PAPER)
+    # The corridor lights are off. The wired glass has gone brown.
+    for z in [-3.952,3.871]:
+        q.box(3.836,1.23,z,.133,2.455,1.208,"493e31",WOOD)
+        q.box(3.749,1.207,z,.062,2.361,1.086,"807353",WOOD)
+        for j in range(5):
+            q.box(3.713,.54,z-.37+.184*j,.029,.812,.171,"716445",WOOD)
+        for side in [-1,1]:
+            q.box(3.754,1.369,z+.602*side,.213,2.736,.116,"67573f",WOOD)
+            q.box(3.706,1.681,z+.209*side,.04,1.052,.358,"363932",PAINT)
+            q.box(3.699,2.636,z+.237*side,.055,.375,.401,"535444",PAINT)
+        for y in [.967,1.667,2.311,2.91]:
+            q.box(3.678,y,z,.081,.075,1.137,"746146",WOOD)
+        q.rod((3.59,1.06,z+.41),(3.718,1.06,z+.41),.026,"3d342b")
+        q.rod((3.587,1.06,z+.24),(3.587,1.06,z+.432),.022,"998363")
+    # Corridor windows, several panes covered with yellowed newspaper.
+    for i in range(9):
+        z=-2.576+.644*i
+        q.box(3.875,2.198,z,.108,1.413,.606,["50544c","343630","444941"][i%3],PAINT)
+        q.box(3.811,2.194,z+.316,.11,1.43,.066,"797863",METAL)
+        if i in [2,3,6]:
+            q.box(3.78,1.997,z,.019,.941,.58,"a69874",PAPER,(.029*(4-i),0,0))
+            for j in range(12):
+                for s in [-.127,.127]:
+                    q.box(3.766,1.612+.059*j,z+s,.007,.014,rng.uniform(.134,.212),"736b57",PAPER)
+    for y in [1.48,2.496,2.934]:
+        q.box(3.771,y,0,.118,.069,5.986,"817c64",METAL)
+    for z in [-4.19,-1.803,.603,2.984]:
+        for y in [1.738,2.167]:
+            q.box(-3.881,y,z,.126,.04,.067,"595647",METAL)
+            q.rod((-3.813,y,z),(-3.813,y,z+.105),.022,"625846",METAL,8)
+    # Curtain clips, a torn strip and two plant-pot rings on the sill.
+    q.rod((-3.819,2.966,-4.841),(-3.819,2.966,4.841),.016,"524f40")
+    for i in range(13):
+        z=rng.choice([-2.88,2.36])+rng.uniform(-.49,.49)
+        q.pipe([(-3.814+.034*cos(k*tau/12),2.95+.043*sin(k*tau/12),z) for k in range(12)],.005,"756448",METAL,6,True)
+    for z in [-2.91,.71,4.31]:
+        q.pipe([(-3.915+.085*cos(k*tau/24),1.112,z+.085*sin(k*tau/24)) for k in range(23)],.0026,"7a6751",PAINT,6)
+    q.box(-3.891,1.131,.726,.028,.041,.079,"955d44",PAINT,.42)
+    # The removed wall clock in the carton below, face down.
+    q.rod((-1.381,.015,-4.285),(-1.381,.086,-4.285),.273,"433b32",WOOD,32)
+    q.rod((-1.381,.084,-4.285),(-1.381,.092,-4.285),.254,"978767",WOOD,32)
+    q.box(-1.381,.104,-4.285,.076,.043,.057,"403a34",PAINT,.283)
+    for z in [-4.606,-3.944]:q.box(-1.382,.091,z,.703,.18,.014,"8c6a49",PAPER)
+    for x in [-1.731,-1.031]:q.box(x,.091,-4.275,.014,.18,.66,"987454",PAPER)
+    q.box(-1.382,.158,-3.79,.694,.014,.323,"b19665",PAPER,(.146,0,0))
+    q.start()
+
+def regulator():
+    """One clay Bakelite switch for both classrooms. The dial is a separate pivot."""
+    p=Part("WallPlate")
+    p.slab(0,0,0,.179,.037,.191,"6b5440",WOOD,.009,.003,(pi*.5,0,0))
+    p.slab(0,0,.022,.143,.023,.152,"d0bb90",PAINT,.018,.006,(pi*.5,0,0))
+    for s in [-1,1]:
+        for t in [-1,1]:
+            p.rod((s*.076,t*.081,.017),(s*.076,t*.081,.023),.005,"41392b",METAL)
+    for i in range(11):
+        a=-1.745+i*.349
+        for r in [.056]:
+            p.rod((sin(a)*r,cos(a)*r,.034),(sin(a)*(r+.008),cos(a)*(r+.008),.034),.00193,"8a6143" if i!=10 else "a23d2e",PAINT)
+    p.rod((0,0,.032),(0,0,.045),.044,"4c3b2e",PAINT,24,.039)
+    p.finish()
+    p=Part("Bakelite")
+    p.rod((0,0,.043),(0,0,.067),.032,"2a261d",PAINT,24,.028)
+    p.slab(0,.003,.071,.029,.018,.058,"433831",PAINT,.006,.004,(pi*.5,0,0))
+    p.box(0,.023,.081,.007,.014,.002,"f1d2a4",PAINT)
+    p.finish()

@@ -40,7 +40,6 @@ func run():
 	var p=u.pocket
 	p.mode=1
 	u.hint_time=.0
-	u.journal_tip=.0
 	u.date_time=.0
 	u.side_trip=false
 	g.saves.save(g)
@@ -88,12 +87,21 @@ func run():
 	u.hint_time=.0
 	g.place(Vector3(1.71,0,3.61),g.spots.seat[0])
 	p.open(g,"Rubber")
+	for v in [2,0,1]:
+		click(u.size*.5+p.VISIBILITY.get_center())
+		assert(p.mode==v and p.opened and paused and is_zero_approx(u.hint_time))
 	tap(KEY_E)
 	assert(not p.opened and not paused and p.pin.use=="borrow")
 	await snap("hem_breeze",27)
 	g.place(Vector3(-2.08,0,1.27),g.spots.seat[0])
 	await snap("lend_it",14)
 	assert(p.hot=="borrow" and p.near_ink)
+	p.mode=2
+	assert(p.offer(u)==["Rubber","在课桌上盖个「借」"])
+	await snap("stamp_here",4)
+	p.mode=0
+	assert(p.offer(u).is_empty())
+	p.mode=1
 	wheel(MOUSE_BUTTON_WHEEL_DOWN)
 	await snap("hem_in_use",16)
 	wheel(MOUSE_BUTTON_WHEEL_DOWN)

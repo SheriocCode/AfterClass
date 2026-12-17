@@ -176,8 +176,10 @@ func input(g,a,ev,k,click,p):
 		var page=pages[leaf()]
 		for i in range(page[0],page[1]):
 			if row(i).has_point(p):
-				if click or ev is InputEventMouseMotion:selected=i
-				if click:board(g,a)
+				if click:
+					var chosen=selected==i
+					selected=i
+					if chosen or ev.double_click:board(g,a)
 				if click or not ev is InputEventMouseButton:return
 		if ev is InputEventMouseButton and ev.pressed:
 			if ev.button_index==MOUSE_BUTTON_WHEEL_UP:amount=-1
@@ -478,7 +480,7 @@ func draw(u,a,mouse):
 		var key=list[j][0]
 		var pt=row(j).position+Vector2(24,30)
 		if j==selected:d.corner(u,pt-Vector2(15,8),WINDOW)
-		var ink=WINDOW if j==selected else CHALK
+		var ink=WINDOW if j==selected or row(j).has_point(mouse) else CHALK
 		a.mark(u,dates[key],pt+Vector2(4,-1),20,Color(ink,.88),0,84,d.narrow)
 		a.mark(u,list[j][1],pt+Vector2(108,0),27 if j==selected else 24,ink,0,240)
 		if a.here==key:a.mark(u,"此刻",pt+Vector2(363,0),19,WINDOW,2)

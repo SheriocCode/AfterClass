@@ -10,9 +10,9 @@ const Sepia=Color("64574a")
 const SIZE=Vector2(648,508)
 const CENTER=Vector2(332,-8)
 const ROT=.041
-const LABELS=["剧情地图","翻错题本","回到标题","退出"]
-const SHORT=["M","B","R","Q"]
-const KEYS=[KEY_M,KEY_B,KEY_R,KEY_Q]
+const LABELS=["翻旧事","错题本","回标题"]
+const SHORT=["M","B","R"]
+const KEYS=[KEY_M,KEY_B,KEY_R]
 const PAIR={
 	"正好":["铅笔芯只剩下一小截。","写到那个「好」字，才断。"],
 	"上坡":["我把车往路边挪了挪。","她下坡的时候，按了一下铃。"],
@@ -140,7 +140,7 @@ func collect(g,reset=true):
 		add("ledger",label,"2001.05.01",Ledger.post(r))
 	var img=g.spring.read_drawing(r.get("charcoal"))
 	if not img.is_empty():
-		var byline="远然  陈小满" if state.both else "一长一短"
+		var byline="远陈然满" if state.both else ("筷子" if r.has("stapler") else "一长一短")
 		add("sketch",byline,"2000.11",["她拿透明胶粘在窗上，描了一张。","撕的时候带下来一块墙皮。"],ImageTexture.create_from_image(img))
 	var film=r.get("west_negative")
 	if r.get("west_pin")!=true and film is PackedByteArray and film.size()==702*468:
@@ -206,14 +206,15 @@ func card_pose(u):
 
 func command(u,i):
 	var at=u.size*.5
-	var left=[-652.,-472.,-282.,-91.]
+	var left=[-652.,-474.,-296.]
+	if i==3 or (i==7 and not close_up and front) or (i in [4,5] and pages.size()<2):return Rect2()
 	if i in [4,5,6,7,9]:
 		var j=4 if i==9 else i-4
 		var v=Vector2([37.,193.,286.,585.,441.][j],299.)
 		if close_up:v+=Vector2(-365.,49.)
 		return Rect2(at+v,Vector2([61.,61.,129.,126.,131.][j],64.))
 	if i==8:return Rect2(at+Vector2(-652.,-374.),Vector2(331.,58.))
-	return Rect2(at+Vector2(left[i],300.),Vector2([158.,158.,158.,89.][i],62.))
+	return Rect2(at+Vector2(left[i],300.),Vector2([158.,158.,158.][i],62.))
 
 func mist_open():return close_up and front and not pages.is_empty() and pages[focus].key=="sill"
 
@@ -257,7 +258,7 @@ func event(g,e,k,click):
 			return -1
 		for i in range(4 if close_up else 0,8 if close_up or not u.can_return else 9):
 			if command(u,i).has_point(e.position):
-				if i<4:return KEYS[i]
+				if i<KEYS.size():return KEYS[i]
 				k=[KEY_LEFT,KEY_RIGHT,KEY_F,KEY_P,KEY_BACKSPACE][i-4]
 		if k==0 and mist_open():
 			var at=panes.click(card_pose(u).affine_inverse()*e.position)
@@ -411,7 +412,9 @@ func front_side(u,page):
 		var tint=Color("f7eee2") if page.key!="west" else Color("f4e8cf")
 		if page.key=="sketch":tint=Color("c0b69a")
 		u.draw_texture_rect(img,r,false,tint)
-		if page.key!="sketch":
+		if page.key=="sketch":
+			if state.both:preload("res://scripts/world/pen_marks.gd").byline(u,r.position,r.size.x/768.,2)
+		else:
 			u.draw_texture_rect(u.grain,r,false,Color(.79,.72,.535,.086))
 			u.draw_rect(r,Color("6555458f"),false,1.24,true)
 			if page.key=="recent":
@@ -547,9 +550,9 @@ func commands(u):
 	var m=u.size*.5
 	var mouse=u.get_local_mouse_position()
 	var intensity=1.-smoothstep(3.8,5.6,idle)
-	var faint=Color("bfcfc6",intensity)
-	var milk=Color("ebe8d8",intensity)
-	var gold=Color("ffdfa7",intensity)
+	var faint=Color(d.PENCIL,intensity)
+	var milk=Color(d.MILK,intensity)
+	var gold=Color(d.WHEAT,intensity)
 	if notice>0.:d.print_ink(u,hint,m+Vector2(-580,67) if close_up else m+Vector2(356,-341),23,d.CHALK,d.hand,1,2,334 if close_up else 605)
 	if intensity<=.0:return
 	if mist_open():d.print_ink(u,"↑   家那边        ↓   同桌        空格   回到原来那一张",m+Vector2(0,-398),23,milk,d.hand,1,2)
@@ -558,7 +561,7 @@ func commands(u):
 		if u.can_return:
 			var hover=command(u,8).has_point(mouse)
 			d.print_ink(u,"退格   回到刚才的位置",m+Vector2(-645,-333),23,gold if hover else faint,d.hand,0,1)
-		for i in 4:
+		for i in LABELS.size():
 			var r=command(u,i)
 			var hover=r.has_point(mouse)
 			var pos=r.position+Vector2(8,40)
@@ -569,6 +572,7 @@ func commands(u):
 		d.print_ink(u,"%02d / %02d"%[focus+1,pages.size()],command(u,4).get_center().lerp(command(u,5).get_center(),.5)+Vector2(0,8),22,faint,d.narrow,1,1)
 	for i in range(0 if pages.size()>1 else 2,5):
 		var r=command(u,9 if i==4 else 4+i)
+		if not r.has_area():continue
 		var hot=r.has_point(mouse)
 		var c=gold if hot else milk
 		if i<2:
@@ -592,15 +596,15 @@ func draw(u):
 	if still:
 		var cover=Vector2(1600,900)*maxf(u.size.x/1600.,u.size.y/900.)
 		u.draw_texture_rect(still.get_texture(),Rect2(m-cover*.5,cover),false,Color("e8ebe9"))
-	else:u.draw_rect(full,Color("182526"))
+	else:u.draw_rect(full,Color(d.SOOT))
 	u.draw_texture_rect(d.shadow,full,false)
 	u.draw_texture_rect(u.grad,Rect2(0,u.size.y*.706,u.size.x,u.size.y*.295),false,Color(1,1,1,.76))
 	if zoom<1.:
 		var left=m+Vector2(-641,-17)
 		var a=1.-smoothstep(.0,.64,zoom)
-		var ivory=Color("ebe8d8",a)
-		var light=Color("c1d0c3",a)
-		var gold=Color("f2d5a9",a)
+		var ivory=Color(d.MILK,a)
+		var light=Color(d.PENCIL,a)
+		var gold=Color(d.WHEAT,a)
 		d.masthead(u,left+Vector2(-8,-206),1.024,ivory)
 		d.print_ink(u,"二 〇 〇 六 年     ·     六 月",left+Vector2(0,-270),22,light,d.hand,0,1)
 		d.print_ink(u,u.epilogue,left+Vector2(0,-14),45,gold,d.hand,0,2)
@@ -612,8 +616,8 @@ func draw(u):
 				d.print_ink(u,s,left+Vector2(2,165+count*35),27 if u.large else 25,light,d.hand,0,2,559)
 				count+=1
 		if mix!=-1:d.print_ink(u,"散场曲    《"+Tracks.TITLES[mix]+"》",left+Vector2(2,260),22,gold,d.hand,0,1)
-	if zoom>0.:u.draw_rect(full,Color(.029,.046,.056,.687*zoom))
+	if zoom>0.:u.draw_rect(full,Color(d.SOOT,.687*zoom))
 	stack(u)
 	if not printing:
 		commands(u)
-		if age<.72:u.draw_rect(full,Color(.035,.046,.054,1.-smoothstep(0.,.72,age)))
+		if age<.72:u.draw_rect(full,Color(d.SOOT,1.-smoothstep(0.,.72,age)))
