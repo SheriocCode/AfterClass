@@ -893,6 +893,16 @@ const FAMILY=[
 	]},
 	{"name":"第三锅","notes":[
 		{
+			"id":"ember","entry":"yardmeal","spot":"yard_spark","where":"雪垛上的漱口缸",
+			"by":"妹妹","title":"一人画一笔",
+			"voice":["你把胳膊往那边让让。","我好从这头儿接。"],
+			"find":"夜里到东墙边。红帽子底下的雪还在。",
+			"hands":["拖着画一笔，或按住空格用方向键。","F 先给妹妹。R 重新画，E 留下。"],
+			"when":"yard_glow","echo":"闭着眼睛还看得见。",
+			"script":"play/light_writing","qa":"embers",
+			"later":"谁起笔会改变夏天窗前那几句话。回忆本上能照着两个人的笔迹再走一遍。"
+		},
+		{
 			"id":"eight","entry":"midnight","spot":"feast_treat","where":"圆桌上的八格糖盘",
 			"by":"妹妹","title":"哪一块是你的",
 			"voice":["我先把堆在上面的找了一遍。","给咱姑留的，你可别又吃了。"],

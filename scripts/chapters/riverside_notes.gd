@@ -29,6 +29,9 @@ static func make(r):
 	if r.has("yard_shadow"):lines.append("爷爷脑袋挡住了半盏灯。")
 	spread(out,"snow","屋里屋外","除夕",lines,"halfmoon" if r.has("yard_shadow") else "snowcap","照着这道影子往上比，我那时候有这么高。")
 	lines=[]
+	if r.has("yard_glow"):
+		var story=["她画了三间房。","要我补上一行放假的日子。","从那以后，我寄回去的信都有两个日期。","一个是今天，一个是说好回家的那一天。"] if r.yard_glow[0] else ["我妹在我画的那条线上挂了个灯笼。","我说，这条路画得也太弯了。","她说，画直了你就进别人家了。"]
+		spread(out,"ember","一人一笔","除夕",story,"ember","那一截亮在眼皮里，闭上眼还能看一回。")
 	if r.has("feast_glass"):lines.append("小妹站在窗玻璃后面，把我爸认出来了。")
 	if r.has("feast_drink"):lines.append("我爸说，咱俩小时候。")
 	if r.has("feast_stool"):lines.append("我奶奶爱吃白菜，扣碗底下热着一口。")

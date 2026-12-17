@@ -417,6 +417,68 @@ def wool():
     for j in range(9):p.box(.014+j*.004,.014,.133-j*.0009,.001,.012,.002,'8b7558',FABRIC,(0,.179,-.095))
     p.finish((-2.339,1.697,-6.719))
 
+def sparks():
+    # The snowball fort is still there. The red hat has gone inside, and a
+    # chipped enamel tooth mug holds the two sticks the children saved.
+    p=Part('SnowCup')
+    ivory='d8d0aa'
+    blue='304c50'
+    ring_colour='8c3630'
+    p.slab(0,-.02,.0,.414,.073,.31,'958169',WOOD,.013,.004,(.0,.164,.0))
+    glaze(p,0,0,0,[(.004,.064),(.018,.078),(.159,.081),(.164,.075),(.021,.07)],ivory,PAINT,22)
+    for h,c,r in [(.016,blue,.076),(.147,blue,.08),(.166,blue,.081)]:
+        ring(p,0,h,0,r,c,.0047,PAINT,24)
+    p.pipe([(-.073,.128,.0),(-.125,.135,.0),(-.151,.108,.0),(-.151,.065,.0),(-.133,.045,.0),(-.071,.059,.0)],.011,blue,METAL,8)
+    for i in range(5):
+        a=.146+tau*i/5
+        lump(p,.021*cos(a),.089+.021*sin(a),.078,.012,.013,.003,ring_colour,PAINT,6,8)
+    lump(p,0,.089,.081,.011,.011,.003,'d69e53',PAINT,5,8)
+    for i in range(5):
+        a=-.413+.179*i
+        p.rod((sin(a)*.079,.046,cos(a)*.079),(sin(a+.116)*.079,.058,cos(a+.116)*.079),.004,blue,PAINT,6)
+    p.box(.0,.178,.0,.081,.264,.025,'9c3425',PAPER,(.15,-.184,.137))
+    for i in range(3):
+        p.box(-.01-i*.003,.215+.026*i,.026+.004*i,.057,.003,.005,'ddb878',PAPER,(0,0,.123))
+    for i in [-1,1]:
+        p.rod((.02*i,.029,-.013),(.091*i,.308,-.041),.0025,'5f5850',METAL,6)
+        p.rod((.091*i,.308,-.041),(.128*i,.449+.011*i,-.056),.0065,'aaa48f',WALL,8)
+    p.finish((5.921,.752,-7.539))
+    # The camera follows the tip of the wire. Two cuffs give the hands
+    # different silhouettes. The small one has a yellow darn on the thumb.
+    for i in range(2):
+        p=Part(['EmberBlue','EmberRed'][i])
+        wool=['3a5356','993e30'][i]
+        palm=['556767','b55142'][i]
+        hem=['303c48','734333'][i]
+        for j in range(15):
+            y=-.205+j*.0093
+            p.rod((.0,y,.0),(.0,y+.0093,.0),.004+u(0,.0018),'888279' if j<12 else '948369',WALL,7)
+        p.rod((0,-.081,0),(0,.001,0),.0022,'393b38',METAL,6)
+        p.rod((0,-.262,0),(0,-.198,0),.0026,'535558',METAL,6)
+        # Long padded upper sleeve. The elbow stays below the image even
+        # when a stroke touches the sky at the upper edge of a 4:3 view.
+        s=1 if not i else -1
+        p.pipe([(.017,-.266,.019),(.02,-.329,.053),(.023,-.358,.072),
+                (.027,-.393,.087),(.024,-.418,.107),(.019,-.465,.121),
+                (.034,-.541,.16),(.052*s,-.63,.191),(.097*s,-.814,.321)],
+               [.056,.067,.074,.071,.076,.079,.082,.093,.105],hem,FABRIC,21)
+        for j in [0,1]:
+            y=-.369-.056*j
+            p.pipe([(-.032,y,.137+j*.033),(-.011,y+.011,.146+j*.035),(.056,y-.007,.138+j*.037)],
+                   [.001,.003,.001],'414a51' if i==0 else '7e4c3c',FABRIC,6)
+        lump(p,.008,-.245,.001,.048,.056,.042,wool,FABRIC,10,18)
+        for j in range(3):
+            lump(p,-.021,-.216-j*.017,-.014,.029,.014,.024,palm,FABRIC,7,11)
+        lump(p,-.016,-.232,.022,.028,.018,.018,palm,FABRIC,9,13)
+        p.rod((.011,-.251,.022),(-.012,-.233,.024),.019,palm,FABRIC,10)
+        for j in range(5):
+            p.rod((-.032+j*.004,-.226,.037),(-.026+j*.004,-.239,.039),.0014,'dfb15a' if i else '9a9584',FABRIC,6)
+            y=-.267-j*.007
+            p.rod((.015,y,.021+.004*j),(.015,y-.011,.025+.004*j),.059 if j!=4 else .062,palm if j==1 else wool,FABRIC,14)
+        for j in range(2):
+            p.rod((.018,-.311-j*.009,.044+j*.005),(.019,-.316-j*.009,.047+j*.005),.066,ivory if j==0 else wool,FABRIC,14)
+        p.finish((5.92,1.5,-7.539))
+
 def main():
     clear()
     roof()
@@ -427,6 +489,7 @@ def main():
     snowman()
     coal_basket()
     wool()
+    sparks()
     output('SnowCourt08',(2.373,1.423,-3.496),(-1.633,1.241,-7.241))
 
 if __name__=='__main__':main()

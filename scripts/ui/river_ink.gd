@@ -30,6 +30,7 @@ var source={}
 var pits=preload("res://scripts/ui/pit_album.gd").new()
 var print_card
 var package_back=false
+var ember_time=4.
 var summer
 var basis
 var pen=preload("res://scripts/ui/paper_figures.gd").new()
@@ -82,6 +83,7 @@ func load_notes(data,match_key="",after=false):
 
 func clear():
 	package_back=false
+	ember_time=4.
 	source={}
 	pits.clear()
 	if is_instance_valid(tune):tune.queue_free()
@@ -118,6 +120,7 @@ func idle(dt):
 		return
 	if printing:return
 	if current_leaf()=="grove":pits.tick(dt)
+	if current_leaf()=="ember":ember_time=minf(4.,ember_time+dt)
 	age=maxf(.0,age-dt)
 	flick=move_toward(flick,.0,dt*5.59)
 	if not playing or frames.is_empty():return
@@ -129,6 +132,7 @@ func turn(g,by):
 	if is_instance_valid(tune):tune.queue_free()
 	pits.restore()
 	package_back=false
+	ember_time=4.
 	page=posmod(page+by,leaves.size())
 	if current_leaf()=="cool" and "imagined" in clip_names:expose(source,clip_names.find("imagined"))
 	playing=false
@@ -159,6 +163,12 @@ func taps(_a):
 func handle_page(g,a,ev,k,click,p):
 	if printing:return true
 	var scroll=ev is InputEventMouseButton and ev.pressed
+	if current_leaf()=="ember":
+		if k==KEY_Z or click and (PLAY.has_point(p) or CUT.has_point(p)):
+			ember_time=.0
+			g.snd.fx("pencil",-19.,.931,null,true)
+			return true
+		if k==KEY_TAB:return true
 	if current_leaf()=="package":
 		if k==KEY_Z or click and (PLAY.has_point(p) or CUT.has_point(p)):
 			if source.has("batch_gold") and source.has("batch_for"):
@@ -730,6 +740,20 @@ func batch_page(dye):
 	elif open and color.size()==24:phrase="左边那盘在下层。"
 	d.print_ink(u,phrase,Vector2(1029,635),26,dye,d.hand,1,0,524)
 
+func fire_page(dye):
+	var mark=source.yard_glow
+	var hand=preload("res://scripts/play/light_writing.gd")
+	var one=mark[1]
+	var two=hand.answer(mark[0],one)
+	var box=Rect2(840,456,366,156)
+	var v=4. if printing else ember_time
+	var first=clampf(v*.55,.0,1.)
+	var second=clampf((v-2.)*.55,.0,1.)
+	hand.trace(u,one,box,Color("385770"),2.76,second if mark[0] else first)
+	hand.trace(u,two,box,Color("9f462d"),2.53,first if mark[0] else second)
+	d.print_ink(u,"妹妹先画" if mark[0] else "我先画",Vector2(793,649),23,INK,d.hand)
+	d.print_ink(u,"蓝的归我，红的归她。" if printing else "Z    再亮一回",Vector2(1265,649),24,dye,d.hand,2)
+
 func letter_page(a,p):
 	u.draw_rect(Rect2(-104,-104,1648,1018),Color("102129b9"))
 	flat([75,106,736,86,1364,110,1344,719,709,697,90,722],Color("0f1a20b5"))
@@ -768,7 +792,7 @@ func letter_page(a,p):
 	d.print_ink(u,("陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white","loft","dawn","package"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="bus" and print_card:
 		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
@@ -778,7 +802,8 @@ func letter_page(a,p):
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if section.key=="package":batch_page(dye)
+	if section.key=="ember":fire_page(dye)
+	elif section.key=="package":batch_page(dye)
 	elif section.key=="grove" and source.has("grove_moves"):
 		pits.draw(self,dye)
 	elif section.key=="dawn":

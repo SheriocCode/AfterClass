@@ -53,7 +53,7 @@ const ROOMS={
 	"Breakfast06":["canteen","一食堂、窗口、餐具和回收台","chapters/refectory"],
 	"Faculty06":["faculty","高二年级组和座机","chapters/report"],
 	"Saturday06":["saturday","县城后街、车道、两间理发铺、画室和音像店的过门","chapters/saturday"],
-	"SnowCourt08":["new_year","除夕雪院、刷糨糊、堆雪人、旺火、大烩菜","world/snow_court"],
+	"SnowCourt08":["new_year","除夕雪院、刷糨糊、堆雪人、旺火、大烩菜和电光棒","world/snow_court"],
 	"Eve06":["winter_room","北巷除夕、堂屋、红电话、炕头、灶台与窗外雪院","chapters/eve"],
 	"DrySlate06":["dry_slate","六月考场、旧抹布、搪瓷桶、桌签与同学录","chapters/june"],
 	"Cassette06":["cassette","后街音像门市、双卡录音机、电子琴与借碟单","chapters/booth"],

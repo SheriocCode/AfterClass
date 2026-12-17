@@ -18,6 +18,7 @@ const TARGETS={
 	"yard_tree":[P+Vector3(-2.177,1.162,-4.483),"低头穿过杏树","",1.722],
 	"yard_grandpa":[P+Vector3(-5.11,1.09,-6.163),"跟爷爷比比个头","",1.948],
 	"yard_cob":[P+Vector3(-6.844,2.331,-2.969),"掰个玉米粒","",2.118],
+	"yard_spark":[P+Court.CUP,"雪垛上那两根电光棒","",2.283],
 	"yard_stew":[P+Court.PAN,"给家里盛三碗菜","",1.884],
 	"yard_juice":[P+Vector3(-4.27,1.167,-3.402),"拧开沙棘汁","",1.731],
 	"yard_bright":[P+Court.OVEN+Vector3.UP*1.074,"烘手","",2.227],
@@ -26,7 +27,7 @@ const TARGETS={
 	"yard_supper":[P+Vector3(-1.805,1.525,-3.031),"隔窗听几句","",1.975]}
 const BOTH=["yard_man","yard_gate","yard_pot","yard_mittens","yard_cob","yard_juice","yard_tree","yard_grandpa","yard_roof","yard_shovel","yard_number"]
 const DAY=["yard_play","yard_coal"]
-const NIGHT=["yard_stew","yard_bright","yard_shadow","yard_supper"]
+const NIGHT=["yard_spark","yard_stew","yard_bright","yard_shadow","yard_supper"]
 const LINES={
 	"northyard":["!yard_enter","!eve_day","奶奶|又不动了。拿剪子来。","远然|我妈说的啊，谁问名次她跟谁急。","奶奶|谁问你啦。那纸拿过来，好好一张红纸快让你抠烂了。"],
 	"yard_again":["奶奶|把门带上。把你妹妹帽子给她找着啊。","!yard_back"],
@@ -41,6 +42,7 @@ const LINES={
 	"yard_tree":["远然|小时候从这儿跑过去，两手伸老高，才刚能够着。","远然|今年一转身，额头上就挨了一下。","爷爷|我锯了它？","远然|我比划了半天。","远然|算了。下回回来，我就知道在哪儿低头了。"],
 	"yard_grandpa":["爷爷|脚后跟别往起提。","远然|十厘米。","爷爷|怎么比去年还矮了一截。","远然|去年正月，也有这么厚的雪？","爷爷|去年我给你记的鞋底。","远然|电杆上有两道浅白印。我爷爷那道，确实低了。"],
 	"yard_cob":["奶奶|你掰它干什么？","远然|我妹下跳棋少个黄的。","奶奶|从底下拧，拿尖的，能站得住。","妹妹|哥，红的也少一个。","远然|那边那串辣椒你想都别想。"],
+	"yard_spark":["远然|谁把电光棒插我漱口缸里了？","妹妹|你慢点，碰掉一根算你的。","远然|画个啥？","妹妹|一人一笔。你画错了我再想。","!yard_write"],
 	"yard_stew":["奶奶|别光看上头那几片儿。勺子伸到底，底下有土豆，还有冻豆腐。","远然|奶奶，你用哪个碗？","奶奶|都行。绿边儿的。","!yard_serve"],
 	"yard_juice":["妹妹|让你拧盖，谁让你先喝了。","远然|你看桶上这道印儿，到印儿就停。","妹妹|那是你去年画的。今年姑不回来。","远然|妹妹把印儿往下划了一点。给门口卖瓜子的也倒了一杯。"],
 	"yard_bright":["远然|我的棉裤烤得发烫。手背还凉。","父亲|搓一下。","远然|他把我的手合在他两只手中间，上下错了两下。","父亲|这样搓。","远然|爸，你手也凉啊。"],
@@ -49,6 +51,7 @@ const LINES={
 	"yard_supper":["姑姑|妈，能看见我了吗？","奶奶|看见了。穿红的。","远然|我顺着手指头看过去。","奶奶|你姑说她厂里排了个舞，县台放的。","姑姑|妈，那是上一个节目。我们是给后头搬台阶的。","奶奶|那我再往后看。"],
 	"yardmeal":["妹妹|哎，在门槛上蹭两下，里边儿刚擦的。","!yard_clock","!feast_reenter","!feast_day","远然|桌子换了块圆面。坐不下的人，把碗搁在掌心里。","奶奶|都困成啥样了。再夹一只就去睡吧。"]}
 var land=Court.new()
+var light=preload("res://scripts/play/light_writing.gd").new()
 var game=preload("res://scripts/play/winter_hands.gd").new()
 var pose=[]
 var heard={}
@@ -74,7 +77,10 @@ func tick(g,dt):
 	var p=g.player.position-P
 	var which=""
 	var words=""
-	if not land.meal and p.x>3.66 and not g.read.has("yard_play"):
+	if land.meal and p.x>2.64 and not g.read.has("yard_spark"):
+		which="sparks"
+		words="妹妹    哥，打雪仗那地方，咱俩一人一根。"
+	elif not land.meal and p.x>3.66 and not g.read.has("yard_play"):
 		which="play"
 		words="妹妹    哥！我都把雪球攥好了。"
 	elif p.x< -3.362 and p.z< -6.331 and not g.read.has("yard_word"):
@@ -90,6 +96,9 @@ func tick(g,dt):
 
 func event(g,id):
 	match id:
+		"write":
+			light.begin(g)
+			return true
 		"man","toss","paste","serve","build":
 			game.begin(g,id)
 			return true
@@ -148,6 +157,13 @@ func recall(g,id):
 		g.timeline+=["远然|那两个字从翻出来的纸角上透过来，一反我又不认得了。"] if r.yard_word=="family" else ["爷爷|那你也给对面念一遍。","远然|出入平安！"]
 	if id=="summer_window" and r.has("yard_hat"):
 		g.timeline+=["陈小满|你妹妹说这一块地，到开春才舍得扫。","远然|一个雪人。","陈小满|哦，原来是他。她说她有两个哥，一个比一个怕热。"]
+	if id=="feast_glass" and r.has("yard_glow"):
+		g.timeline.insert(1,"妹妹|我给你留个干净地方，再把那一笔写一遍。" if r.yard_glow[0] else "妹妹|玻璃上有两盏灯。院里那个是真的，这个是咱们的。")
+	if id=="summer_window" and r.has("yard_glow"):
+		if r.yard_glow[0]:
+			g.timeline+=["陈小满|日历上画了好几个圈儿。","妹妹|小的那些是他信上说能回来。","远然|今天这个呢？","妹妹|这个是你回来了。"]
+		else:
+			g.timeline+=["陈小满|你家院里哪来个拐弯的灯笼？","远然|我妹妹画的。","妹妹|底下那条弯弯是他画的。","远然|还没擦呢？","妹妹|擦了。我天天往上画一遍。"]
 	if id=="town_steam" and r.get("yard_bowls",[]).has(1):
 		g.timeline+=["远然|我爷爷吃这个，专挑有眼儿的。","陈小满|那得等下雪了，冻上一宿。"]
 	if id=="field_dad" and r.has("yard_shadow"):

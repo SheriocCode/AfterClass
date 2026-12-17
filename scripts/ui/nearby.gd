@@ -39,7 +39,7 @@ const TITLES={
 	"patch_tins":"土电话","patch_basket":"柳条篮子","patch_current":"水边的篱笆","patch_knot":"桥栏上的线",
 	"northyard":"进堂屋","yardmeal":"回屋守岁","yard_again":"回院里","yard_gate":"门上的对联","yard_pot":"糨糊锅","yard_mittens":"冻手套",
 	"yard_man":"堆雪人","yard_play":"打雪仗","yard_coal":"搭旺火","yard_shovel":"铁锹","yard_roof":"冰溜子","yard_tree":"杏树","yard_grandpa":"量个头",
-	"yard_cob":"黄棋子","yard_stew":"大烩菜","yard_juice":"沙棘汁","yard_bright":"烘手","yard_shadow":"爷爷背上","yard_number":"门牌","yard_supper":"屋里说话声",
+	"yard_cob":"黄棋子","yard_stew":"大烩菜","yard_juice":"沙棘汁","yard_bright":"烘手","yard_shadow":"爷爷背上","yard_number":"门牌","yard_supper":"屋里说话声","yard_spark":"电光棒",
 	"snowcut":"剪子和红纸","nightline":"窗台下的电话","firelight":"门上的福字","eve_glass":"堂屋的窗户","eve_tv":"电视天线",
 	"eve_clock":"撕页日历","eve_dinner":"盖帘","eve_glue":"铁锅","eve_envelope":"奶奶的枕头","eve_sweet":"糖盘","summer_window":"窗花",
 	"shade_deck":"躺椅上的半副牌","shade_cards":"抽对儿","shade_switch":"电灯拉绳","shade_radio":"收音机","shade_husk":"一把瓜子","shade_bean":"炒大豆","shade_tile":"挂历","shade_grain":"纸箱子","shade_water":"水桶里的夜空","shade_wind":"蒲扇","shade_doze":"折起来的报纸","shade_cot":"凉床上看天","shade_mat":"苇席上的线","shade_exit":"推门回到下午",
@@ -488,10 +488,8 @@ func room_plan(g):
 			box(.0,-21.9,11.95,.975,Wall,.372)
 			box(-2.159,-17.85,1.29,1.18,Graphite,.257)
 			box(3.87,-17.087,3.812,3.526,Sage,.278)
-			for i in range(16):
-				var rock=g.fair.land.parts["OldStone%02d"%i]
-				var bounds=rock.get_aabb()
-				var mid=rock.position+bounds.get_center()
+			for bounds in g.fair.land.boulders:
+				var mid=bounds.get_center()
 				box(mid.x,mid.z,bounds.size.x*.817,bounds.size.z*.824,Wall,.266)
 			text("供  桌",.016,-22.55)
 			text("大 树",6.329,-18.985)

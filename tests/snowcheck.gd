@@ -72,7 +72,7 @@ const POS={
 	"yard_shovel":[3.612,-8.281],"yard_roof":[3.734,-4.516],"yard_tree":[-3.287,-4.607],
 	"yard_grandpa":[-4.052,-6.668],"yard_cob":[-6.608,-4.57],"yard_stew":[-4.875,-4.791],
 	"yard_juice":[-3.162,-4.261],"yard_bright":[.192,-4.684],"yard_shadow":[-3.398,-7.539],
-	"yard_number":[-2.652,-8.002],"yard_supper":[-1.442,-4.224]}
+	"yard_number":[-2.652,-8.002],"yard_supper":[-1.442,-4.224],"yard_spark":[5.899,-6.167]}
 
 func play(id):
 	print("EVE LOOK ",id)
@@ -255,6 +255,14 @@ func test():
 	await snap("night")
 	u.hint_time=.0
 	u.date_time=.0
+	await play("yard_spark")
+	assert(u.game==day.light)
+	tap(KEY_F)
+	await skip(204)
+	tap(KEY_F)
+	tap(KEY_E)
+	await talk()
+	assert(g.read.yard_glow[0])
 	await dinner()
 	for id in ["yard_supper","yard_bright"]:await play(id)
 	aim("yard_shadow",day.P+Vector3(-3.398,.0,-7.539))

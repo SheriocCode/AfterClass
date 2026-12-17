@@ -3,6 +3,7 @@ extends RefCounted
 # from the kang when the family goes indoors.
 const P=Vector3(2300.,.0,.0)
 const GATE=Vector3(-4.125,1.489,-8.757)
+const CUP=Vector3(5.921,.925,-7.539)
 const BANK=Vector3(5.976,.724,-7.99)
 const MAN=Vector3(-1.06,0.,-7.656)
 const OVEN=Vector3(1.136,.0,-5.269)
@@ -28,6 +29,7 @@ var outdoors=false
 var meal=false
 var time=.0
 var brush
+var ember
 var heat
 var hat
 var scatter=[]
@@ -65,6 +67,7 @@ func build(g):
 	hearth.pieces.EveWest.add_child(square)
 	square.position=Vector3(.343,1.799,-.157)
 	square.rotation=Vector3(.0,PI,PI*.25)
+	ember=w.lamp(CUP.x,CUP.y,CUP.z,.0,"ffd594",1.026,root)
 	brush=parts.PasteBamboo
 	hat=parts.Decoy
 	ladle=parts.EveLadle
@@ -147,6 +150,10 @@ func reset(r):
 	ride=false
 	parts.KnittedPalm.hide()
 	parts.GrandpasBack.hide()
+	parts.EmberBlue.hide()
+	parts.EmberRed.hide()
+	parts.SnowCup.visible=meal
+	ember.light_energy=.0
 	brush.show()
 	parts.Thaw.hide()
 	parts.CoalBlock.hide()
@@ -190,6 +197,7 @@ func tick(g,dt):
 		meal=true
 		coals(3)
 		hat.hide()
+		parts.SnowCup.show()
 	var dusk=hearth.dusk
 	if outdoors:
 		hearth.sun.light_energy=.966-.787*dusk

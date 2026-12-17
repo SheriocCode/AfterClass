@@ -137,6 +137,7 @@ static func forks(key,r):
 			if r.has("feast_luck"):return ["第三锅捞到的五毛钱。","我搁在妹妹枕头底下了。" if r.feast_luck=="hide" else "爷爷还要给我找钱。"]
 			if r.has("feast_tin"):return ["糖盘里空了一格。","那张纸还在不在？"]
 		"yardmeal":
+			if r.has("yard_glow"):return ["妹妹画了一排房顶。","哪天回家，给她写在上头。"] if r.yard_glow[0] else ["她在路尽头添了个灯笼。","那条路，我还认得。"]
 			if r.has("yard_shadow"):return ["我记得半盏灯。","爷爷说灯是整的。"]
 			if r.has("yard_stew"):return ["绿色的那只碗给奶奶。","从锅底捞起的是什么？"]
 		"snowcut":

@@ -16,7 +16,10 @@ assert.equal(version,manifest.version)
 assert.ok(manifest.photos.length>=20)
 for(const p of manifest.photos){
  assert.match(p.shot,/^[a-z0-9_]+$/)
- if(p.keys.startsWith('J　'))assert.match(p.keys,/^J　[0-9LY]　E$/)
+ if(p.shot==='byway_ember_page0'){
+  assert.equal(p.scene,'yardmeal')
+  assert.equal(p.keys,'J　F　Z')
+ }else if(p.keys.startsWith('J　'))assert.match(p.keys,/^J　[0-9LY]　E$/)
  for(const dir of [base,resolve(root,'.test')]){
   const photo=readFileSync(resolve(dir,p.shot+'.png'))
   assert.equal(createHash('sha256').update(photo).digest('hex'),p.sha,p.shot)

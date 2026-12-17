@@ -487,6 +487,12 @@ func eat_in_yard(quick):
 	assert(g.eve.running and g.eve.lit and g.yard.land.outdoors and g.phase=="yardmeal")
 	var x=g.yard.P.x
 	if not quick:
+		await walk(x+4.755,-5.781)
+		await walk(x+5.941,-6.303)
+		await interact("yard_spark")
+		assert(g.read.yard_glow[0]==second)
+		await walk(x+4.755,-5.781)
+		await walk(x+2.199,-3.763)
 		await walk(x-.021,-3.702)
 		await walk(x-.076,-5.981)
 		await walk(x-2.737,-6.087)
@@ -1414,6 +1420,24 @@ func small_game():
 				if v.cloth.finished():break
 				await tree.physics_frame
 			assert(v.cloth.finished())
+		tap(KEY_E)
+		return
+	if v==g.yard.light:
+		if second:
+			tap(KEY_F)
+			for i in 209:await tree.physics_frame
+			tap(KEY_F)
+		else:
+			key(KEY_SPACE)
+			key(KEY_RIGHT)
+			for i in 73:await tree.physics_frame
+			key(KEY_RIGHT,false)
+			key(KEY_UP)
+			for i in 14:await tree.physics_frame
+			key(KEY_UP,false)
+			key(KEY_SPACE,false)
+			for i in 209:await tree.physics_frame
+		assert(v.phase=="together")
 		tap(KEY_E)
 		return
 	if v==g.yard.game:

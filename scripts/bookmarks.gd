@@ -70,6 +70,7 @@ func read_file(path,id,brief,legacy):
 	if data.read.has("glass_path") and (not data.read.get("lantern") is bool or not data.read.lantern or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
 	if not preload("res://scripts/chapters/before_snow.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/winter_hands.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/light_writing.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/sun_basket.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/first_milk.gd").valid(data.read):return {}

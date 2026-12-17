@@ -18,6 +18,7 @@
 /build/
 /dist/
 *.zip
+/AfterClass-v*-Windows.zip.sha256
 *.pck
 *.exe
 *.log

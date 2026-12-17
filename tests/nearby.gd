@@ -74,6 +74,8 @@ func run():
 			var at=g.spots[id][0]
 			g.place(at+Vector3(0,-at.y,.66),at)
 			map.enter(g)
+			if id=="oldfair":
+				assert(g.fair.land.boulders.is_empty() and map.small.size()==5)
 			assert(map.day!="",id)
 			assert(not u.pocket.list.is_empty())
 			if id not in items.FEVER and id not in ["saddle","gate"]:
@@ -85,7 +87,7 @@ func run():
 	map.active=false
 	g.phase="stop"
 	await retire()
-	for page in ["newmate","breakfast","dub","apricot","hill","stand","bags","dorm","player","raincheck","stop"]:
+	for page in ["newmate","breakfast","dub","apricot","oldfair","hill","stand","bags","dorm","player","raincheck","stop"]:
 		spawn(page)
 		for frame in 6:await process_frame
 		if page=="apricot":
@@ -96,6 +98,13 @@ func run():
 			assert(paused and u.paused)
 		key(KEY_N)
 		assert(u.album and paused and map.active,page)
+		if page=="oldfair":
+			assert(g.fair.land.running and g.fair.land.boulders.size()==16)
+			assert(map.shapes.filter(func(s):return s[2]==.266).size()==16)
+			for j in 16:
+				var rock=g.fair.land.parts["OldStone%02d"%j]
+				var c=rock.position+rock.get_aabb().get_center()
+				assert(map.shapes.any(func(s):return s[0].get_center().is_equal_approx(Vector2(c.x,c.z))))
 		await snap("near_"+page)
 		if page=="newmate":
 			key(KEY_HOME)

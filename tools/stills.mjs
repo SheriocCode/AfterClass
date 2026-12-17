@@ -29,9 +29,12 @@ const sections=[
   ['byway_map','northyard','两本手记','J','蓝皮本、红皮本各记一趟。按 C 换一本，按 F 翻到记过的那一页。'],
   ['snowcheck_gate','northyard','门朝里开','J　1　E','先在院子里待一会儿。煤块底下压着一张纸，树底下有人藏雪球。'],
   ['snowcheck_brush','northyard','锅刷子','J　1　E','门打开以前，得请爷爷帮着看看，哪一边朝上。'],
+  ['byway_ember_tassel','yardmeal','咱家那条路','J　3　E','院里那块雪垛白天用来打雪仗。你先画一笔，看妹妹拿另一根电光棒往哪儿接。'],
+  ['byway_ember_page0','yardmeal','一人一笔','J　F　Z','按 E 把这笔留下。再翻到「一人一笔」，按 Z 让它在纸上亮一回。'],
   ['byway_table_sugar','midnight','八格糖盘','J　3　E','等到屋里换上圆桌。挑一件给自己，再挑一件给今天不回来的人。']
  ]],
  ['回村',[
+  ['county_field','apricot','过桥以前','M　G','在河湾村的地名下点「暑假」。回程找不着的地方，也可以从这张图上认。'],
   ['north_lane','village','北巷口','J　4　E','先跟爸爸送趟货，礼拜天还可以和小满来。两次回村拿到的东西有点不同。'],
   ['byway_mill_noodles','apricot','红铁门','J　5　E','敲开对过十三号。扶着把手慢慢转，留意杆上的面。'],
   ['byway_bank_under','apricot','蓝棚底下','J　5　E','从豆角架穿过去，顺坡往上走。缸子里的水可以接一滴，也可以一直听。'],

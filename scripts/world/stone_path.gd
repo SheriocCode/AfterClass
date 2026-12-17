@@ -13,6 +13,8 @@ const BRONZE=Vector3(-2.16,2.7,-17.854)
 const SUN=Vector3(.645,-1.,-.477)
 var root
 var parts={}
+# The pocket sketch can open before this set has been visited.
+var boulders:Array[AABB]=[]
 var lights=[]
 var paper=[]
 var streams=[]
@@ -66,7 +68,9 @@ func partitions(w):
 	for j in range(16):
 		var stone=parts["OldStone%02d"%j]
 		var size=stone.get_aabb()
-		var center=stone.position+size.get_center()
+		size.position+=stone.position
+		boulders.append(size)
+		var center=size.get_center()
 		wall(w,center.x,center.z,size.size.x*.739,size.size.z*.767)
 		disc(Vector3(center.x,.002,center.z),size.size.x*1.477,Color("30241456"),.686)
 	for q in [[-6.57,-5.371,.353,36.194],[8.129,2.943,.372,18.553],[1.358,11.234,15.379,.556],
@@ -195,7 +199,7 @@ func enter(g):
 	t=.0
 	bell=11.4
 	for channel in streams:
-		if AudioServer.get_driver_name()!="Dummy":channel.play()
+		if g.snd.audible:channel.play()
 	g.place(P+Vector3(.0,.0,10.774),P+Vector3(-1.114,2.381,-3.976))
 	g.eye.position.y=EYE
 	reset(g.read)
