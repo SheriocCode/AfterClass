@@ -127,6 +127,11 @@ func test():
 	await shine(0)
 	await leave(KEY_X)
 	assert(g.read.jar_mask==1 and not g.read.has("jar_seen"))
+	# Catching the light and keeping a story to share are different choices.
+	g.timeline=g.story.gate_jar.duplicate(true)
+	g.dorm.recall(g,"gate_jar")
+	assert(g.timeline==g.story.gate_jar)
+	g.timeline.clear()
 	if other:await find_lamp()
 	await begin()
 	play=g.dorm.water
@@ -141,6 +146,11 @@ func test():
 	for idx in [1,2,0]:
 		g.timeline=g.story.goodbye.duplicate(true)
 		g.dorm.recall(g,"goodbye")
+		assert(g.timeline==g.story.goodbye)
+		# Wait for the player to look at the jar on the bench after the shutter.
+		g.timeline=g.story.gate_jar.duplicate(true)
+		g.dorm.recall(g,"gate_jar")
+		assert(g.timeline[0]==g.story.gate_jar[0])
 		assert(g.timeline.any(func(a):return a is String and expected[idx] in a))
 		g.timeline.clear()
 		if idx==0:break
