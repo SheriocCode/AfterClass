@@ -21,6 +21,7 @@ func run(g):
 	g._input(p)
 	assert(g.ui.album)
 	g.ui.atlas.close(g)
+	var broken=[]
 	for page in g.saves.pages:
 		var fresh=g.get_script().new()
 		fresh.preview_save=true
@@ -40,6 +41,7 @@ func run(g):
 		ok=ok and fresh.ui.replay.picked==page.read.get("underline",[])
 		ok=ok and fresh.truth==page.truth and fresh.heard==page.heard and fresh.wish==page.wish and fresh.praised==page.praised
 		ok=ok and hash(fresh.mist.marks.get_data())==hash(page.marks)
+		var same_page=ok
 		match page.id:
 			"bus": ok=ok and fresh.term.blocks.Closure.is_visible_in_tree() and not fresh.girl.visible
 			"sendoff","mailbox":
@@ -54,12 +56,23 @@ func run(g):
 			"newmate": ok=ok and fresh.term.autumn.bag.is_visible_in_tree()
 			"blink":ok=ok and fresh.sunny.running and fresh.sunny.scene.root.visible and fresh.sunny.scene.notes[0].visible==page.read.has("sunspot")
 			"duty": ok=ok and fresh.term.autumn.essay.is_visible_in_tree()
+			"oldfair":
+				var fair=fresh.fair.land
+				ok=ok and fair.running and fair.root.is_visible_in_tree() and not fresh.girl.visible and not fresh.dad.visible
+				ok=ok and absf(fresh.eye.position.y-fair.EYE)<.02 and fair.parts.RedLoad.is_visible_in_tree()
+				ok=ok and fair.parts.BlueLoad.visible==(page.read.get("fair_load","")!="two")
+				ok=ok and fair.parts.CaneFound.visible!=page.read.has("fair_cane")
+				ok=ok and fair.mounts.filter(func(d):return d.visible).size()==page.read.get("fair_spots",0)
 			"backhill": ok=ok and fresh.field.land.running and fresh.field.land.parts.Gander.is_visible_in_tree()
 			"beanmorning":ok=ok and fresh.beans.land.running and fresh.beans.land.parts.Stew.is_visible_in_tree() and not fresh.girl.visible and not fresh.town.lane.entered
 			"waterlane": ok=ok and fresh.creek.land.running and fresh.creek.land.parts.WaterGlass.is_visible_in_tree() and not fresh.town.lane.entered and not fresh.girl.visible
 			"longstreet": ok=ok and fresh.town.lane.entered and fresh.town.lane.parts.BlueChina.is_visible_in_tree()
 			"village","apricot","hill","homebus": ok=ok and fresh.north.running and fresh.north.land.unlocked==(page.id!="village") and fresh.north.land.pieces.Lintel.is_visible_in_tree()
-			"moonoven": ok=ok and fresh.batch.land.running and fresh.batch.land.parts.Rack0.is_visible_in_tree() and not fresh.dorm.running and fresh.girl.visible
+			"moonoven":
+				var shop=fresh.batch.land
+				var at=shop.P+shop.START[page.read.get("batch_at",0)][0]
+				ok=ok and shop.running and shop.parts.Rack0.is_visible_in_tree() and not fresh.dorm.running and fresh.girl.visible
+				ok=ok and fresh.player.position.distance_to(at)<.05
 			"halfstorey": ok=ok and fresh.loft.land.running and fresh.loft.land.parts.StoryBook.is_visible_in_tree() and not fresh.dorm.running and fresh.girl.visible
 			"dorm": ok=ok and fresh.dorm.running and fresh.dorm.nodes.Bedsheet.is_visible_in_tree() and fresh.dorm.carried==(page.read.has("bottle") and not page.read.has("bedfoot"))
 			"lastdesk":
@@ -97,14 +110,32 @@ func run(g):
 			"rank": ok=ok and fresh.term.grade.is_visible_in_tree()
 			"breakfast":ok=ok and fresh.meal.running and fresh.meal.tray.is_visible_in_tree()==page.read.has("dish") and fresh.meal.place==page.read.get("meal_place",-1)
 			"slip": ok=ok and fresh.report.office.is_visible_in_tree() and fresh.report.keypad.size()==12 and not fresh.room.visible
-			_: ok=ok and fresh.girl.visible
+			"girl":
+				ok=ok and fresh.girl.visible and fresh.girl.hold_item=="book"
+				ok=ok and fresh.room.book.is_visible_in_tree() and fresh.room.orange.is_visible_in_tree()
+			"stand":
+				ok=ok and fresh.girl.visible and fresh.pe.running and fresh.pe.field.root.is_visible_in_tree()
+				ok=ok and fresh.pe.field.pieces.OldNumber.visible!=page.read.has("oldbib")
+			_:
+				print("No restore check for ",page.id)
+				ok=false
 		if not ok:
-			push_error("Bad restore at "+str(page.id))
-			tree.quit(2)
-			return
-		print("RESUMED ",page.id," ",fresh.ui.history.size())
+			broken.append(page.id)
+			var changed=[]
+			for field in page.read.keys()+fresh.read.keys():
+				if field in changed:continue
+				if page.read.has(field)!=fresh.read.has(field) or page.read.get(field)!=fresh.read.get(field):
+					changed.append(field)
+			print("RESTORE_MISMATCH ",page.id," phase=",fresh.phase," history=",fresh.ui.history==page.history,
+				" page=",same_page," changed=",changed)
+		else:
+			print("RESUMED ",page.id," ",fresh.ui.history.size())
 		fresh.queue_free()
 		await tree.process_frame
+	if not broken.is_empty():
+		push_error("Bad restores at "+str(broken))
+		tree.quit(2)
+		return
 	print("RESUME_PASS ",g.saves.pages.size())
 	for j in g.ui.CONTENTS.size():
 		var fresh=g.get_script().new()

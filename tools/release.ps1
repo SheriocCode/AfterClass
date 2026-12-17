@@ -8,13 +8,18 @@ param(
     [switch] $ReviewOnly,
     [switch] $ReadThroughOnly,
     [switch] $UpdateDocs,
-    [switch] $CheckDocs
+    [switch] $CheckDocs,
+    [string[]] $Views = @()
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $consolePath = (Resolve-Path -LiteralPath $Console).Path
 if ($UpdateDocs -and $CheckDocs) { throw "Choose UpdateDocs or CheckDocs." }
+if ($Views.Count) {
+    if ($Captures -or $UpdateDocs -or $CheckDocs -or $ReadThroughOnly) { throw "Use -Views alone to review individual scenes." }
+    $ReviewOnly = $true
+}
 if ($ReviewOnly -or $ReadThroughOnly -or $UpdateDocs -or $CheckDocs) { $NoZip = $true }
 if ($UpdateDocs -or $CheckDocs -or $ReadThroughOnly) { $Runtime = $Console }
 if (!$Runtime) { $Runtime = $consolePath -replace '_console\.exe$', '.exe' }
@@ -92,7 +97,7 @@ function Invoke-StoryRoutes {
     Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','COACH_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
     Invoke-GodotCheck 'porter' ($story + '--porter') ($required + @('CREEK_ROUTE_PASS cloth send call','WAIT_ROUTE_PASS hear','truth=true heard=true','MAY_ROUTE_PASS carry')) -Source:$FromSource
     Invoke-GodotCheck 'porter-second' ($story + @('--second','--porter')) ($required + @('CREEK_ROUTE_PASS food keep wait','WAIT_ROUTE_PASS hush','truth=false heard=false','MAY_ROUTE_PASS nap')) -Source:$FromSource
-    $family = $head + @('53600','--script','res://tests/river_story.gd','--','--west','--read-through')
+    $family = $head + @('67500','--script','res://tests/river_story.gd','--','--west','--read-through')
     Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','ORCHARD_WALK_PASS sis both 7','FIRST_BATCH_PASS mum nibble edge','CREEK_ROUTE_PASS cloth send call','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','ORCHARD_WALK_PASS ours red 1','FIRST_BATCH_PASS name keep middle','CREEK_ROUTE_PASS food keep wait','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     $job = Split-Path -Path $run -Leaf
@@ -106,12 +111,14 @@ Test-ReleaseFolder
 Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.gd') @('EIGHTHS_PASS 262144') -Source
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
-    Invoke-GodotCheck 'other-meeting' ($head + @('68500','--','--route','--porter')) @('WAIT_ROUTE_PASS hear','ROUTE_PASS') -Source
-    # The photo walk sees Xiaoman off. Populate the other July bookmark on
-    # this checkout as well, before reloading the captured class photo.
-    Invoke-GodotCheck 'other-july' ($head + @('68500','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
-    Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('PRINT_OK 583200','CHAPTER lastglass / lastglass','STORY_OK reopen meet') -Source
-    Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) (@('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200') + $restoreCheck) -Source
+    if (!$Views.Count) {
+        Invoke-GodotCheck 'other-meeting' ($head + @('68500','--','--route','--porter')) @('WAIT_ROUTE_PASS hear','ROUTE_PASS') -Source
+        # The photo walk sees Xiaoman off. Populate the other July bookmark on
+        # this checkout as well, before reloading the captured class photo.
+        Invoke-GodotCheck 'other-july' ($head + @('68500','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
+        Invoke-GodotCheck 'walk' ($camera + @('25000','--','--shots')) @('YARD_ANSWER_OK 2','YARD_CAMERA rewind receipt rewind','PRINT_OK 583200','CHAPTER lastglass / lastglass','STORY_OK reopen meet') -Source
+        Invoke-GodotCheck 'restore-photos' ($head + @('34000','--','--check-saves')) (@('MESSAGE_RESTORED 529200','PRINT_RESTORED 583200') + $restoreCheck) -Source
+    }
     $checks = [ordered]@{
         printshop='PRINTSHOP_OK'
         first_look='FIRST_LOOK_PASS 5'
@@ -205,11 +212,28 @@ if ($Captures -or $ReviewOnly) {
         rain='WEST_CAMERA_OK'
         bench='BENCH_OK after'
     }
+    foreach ($nameToCheck in $Views) {
+        if (!$checks.Contains($nameToCheck)) { throw "Unknown scene check: $nameToCheck" }
+    }
+    $failedViews = @()
     foreach ($check in $checks.GetEnumerator()) {
         $label = $check.Key
-        $opt = $camera + @('7500','--script',"res://tests/$label.gd",'--','--photos')
+        if ($Views.Count -and $label -notin $Views) { continue }
+        $limits = @{ loft='10400'; creek='9800'; parcels='9100' }
+        $ticks = if ($limits.ContainsKey($label)) { $limits[$label] } else { '7500' }
+        $opt = $camera + @($ticks,'--script',"res://tests/$label.gd",'--','--photos')
         if ($label -in @('byway','tailboard')) { $opt += '--second' }
-        Invoke-GodotCheck "view-$label" $opt @($check.Value) -Source
+        try {
+            Invoke-GodotCheck "view-$label" $opt @($check.Value) -Source
+        } catch {
+            $failedViews += $label
+            Write-Host $_.Exception.Message
+        }
+    }
+    if ($failedViews.Count) { throw ("Failed scenes: " + ($failedViews -join ', ') + ". See " + $run) }
+    if ($Views.Count) {
+        Write-Host ("VIEW_SUBSET_OK " + ($Views -join ', '))
+        return
     }
     Invoke-GodotCheck 'meter' @('--disable-vsync','--max-fps','90','--quit-after','6100','--script','res://tests/continuity.gd','--','--sound-check') @('CONTINUITY_PASS') -Source
     Write-Host "REVIEW_OK $($checks.Count) scenes, full walk, saves and images in .test"

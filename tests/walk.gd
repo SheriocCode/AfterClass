@@ -3,6 +3,9 @@ func shot(g,name):
 	for i in 6: await RenderingServer.frame_post_draw
 	g.get_viewport().get_texture().get_image().save_png("res://.test/"+name+".png")
 func run(g):
+	# This camera walk takes its own input. A desktop mouse event between
+	# the frame capture and use() must not change its target.
+	g.set_process_input(false)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://.test"))
 	if not g.saves.pages.is_empty(): await shot(g,"resume")
 	g.ui.resume_label=""
@@ -90,6 +93,7 @@ func run(g):
 			g.ui.dot=true
 		if id=="receipt":
 			await playground(g)
+			assert(g.phase=="roll" and g.ui.caption=="" and not g.locked)
 			g.ui.dot=false
 			await shot(g,"yard")
 			for stop in [["roll",-1.56],["rewind",3.23]]:
@@ -99,21 +103,30 @@ func run(g):
 					await settle(g)
 					await settle(g)
 					await shot(g,"names")
-				g.place(Vector3(60,0,stop[1]),g.spots[stop[0]][0])
+				var stance=Vector3(60,0,stop[1])
+				var target=stop[0]
+				g.place(stance,g.spots[target][0])
 				g.update_target()
-				assert(g.active==stop[0])
-				await shot(g,stop[0])
+				await shot(g,target)
+				g.place(stance,g.spots[target][0])
+				g.update_target()
+				print("YARD_CAMERA ",target," ",g.phase," ",g.active," ",g.offered())
+				assert(g.active==target,"Cannot face "+target+" during "+g.phase)
 				g.use()
 				if g.touch.mode=="tape":
 					g.touch.turn(g,.473)
 					await shot(g,"original")
 					g.touch.input(g,null,KEY_E)
 					while g.touch.mode!="": await g.get_tree().physics_frame
-				while g.ui.caption!="":
+				while g.locked or g.ui.caption!="":
+					if g.locked:
+						await g.get_tree().physics_frame
+						continue
 					if g.ui.caption.begins_with("放学后"):
 						await settle(g)
 						await shot(g,"exam")
 					g.use()
+				assert(g.phase=="receipt" and (g.heard if target=="rewind" else g.room.called))
 			g.ui.dot=false
 			g.place(Vector3(60,0,3.22),Vector3(60,4.15,-14.72))
 			await shot(g,"aisle")
@@ -298,14 +311,24 @@ func paper_and_cap(g):
 		await shot(g,"loop_sheet")
 		v.input(g,null,KEY_E,false)
 		await shot(g,"cleared")
-	elif v==g.night and v.mode=="knock":
+	elif v==g.park.lids and v.mode=="knock":
+		v.input(g,null,KEY_SPACE,false)
+		assert(v.knocks==1 and v.mode=="knock")
+		await shot(g,"child_reply")
 		v.input(g,null,KEY_E,false)
+		assert(v.mode=="arrived")
+		print("YARD_ANSWER_OK ",v.knocks)
+	elif v==g.night:
+		v.input(g,null,KEY_E,false)
+		for j in 10:await g.get_tree().physics_frame
 		await shot(g,"calling")
-		v.input(g,null,KEY_E,false)
 	else:
 		await shot(g,"game")
 		v.input(g,null,KEY_E,false)
-	while g.ui.game: await g.get_tree().physics_frame
+	for j in 560:
+		if not g.ui.game:return
+		await g.get_tree().physics_frame
+	assert(not g.ui.game,"Unfinished action in "+g.phase+" at "+v.get_script().resource_path)
 
 func campaign(g,items):
 	for item in items:
