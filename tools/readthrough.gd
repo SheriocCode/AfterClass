@@ -114,8 +114,10 @@ func unpack_log(file,name):
 		require(meta.flags.get("creek_leaf")==("keep" if answer=="wait" else "send"),"Lost leaf "+file)
 		require(meta.flags.get("creek_touch")==("sleeve" if answer=="wait" else "through"),"Lost minnow "+file)
 		require(meta.flags.get("creek_first")==("sold" if answer=="wait" else "borrow"),"Lost second question "+file)
-		require(meta.pages==FAMILY.round_trip()+["moonoven","halfstorey"],"lost a family stop in "+file)
-		require(order.slice(-3)==["homebus","moonoven","halfstorey"],"album visit lost in "+file)
+		require(meta.pages==FAMILY.round_trip()+["studio","peachyard","dorm","moonoven","halfstorey"],"lost a family stop in "+file)
+		require(meta.flags.get("photo_for")==("glass" if answer=="wait" else "door") and meta.flags.get("peach_out"),"Lost the family outing "+file)
+		require(meta.flags.get("jar_seen")==("whale" if answer=="wait" else "bus"),"Lost the lamp in the family album "+file)
+		require(order.slice(-6)==["homebus","studio","peachyard","dorm","moonoven","halfstorey"],"album visit lost in "+file)
 		for visit in ["moonoven","halfstorey"]:
 			var dialogue=by_id.get(visit,[])
 			var opening=scene.lines["batch_first" if visit=="moonoven" else "loft_first"][0]
@@ -131,6 +133,19 @@ func unpack_log(file,name):
 		require(meta.flags.get("loft_page")==([0.,1.,0.] if alone else [1.,0.,1.]),"Lost the three pictures "+file)
 		require(meta.flags.has("loft_ate")==alone,"Unexpected pear "+file)
 		var next=meta.pages.find("dorm")
+		require(next>=2 and meta.pages.slice(next-2,next)==["studio","peachyard"] and meta.flags.get("peach_out")==true,"The camera bag must not skip the yard "+file)
+		var stayed=name in ["second","second-back","porter-second"]
+		var photo=not name.ends_with("-back")
+		if photo:
+			require(meta.flags.get("photo_for")==("glass" if stayed else "door"),"The wrong walk home "+file)
+			require(meta.flags.get("peach_name")==("mum" if stayed else "school") and meta.flags.get("peach_jar")==true,"Missing summer album "+file)
+			require(meta.flags.get("peach_served")=={"first":"apron","second":"her","porter":"cup","porter-second":"me"}[name],"A different bowl "+file)
+			if stayed:
+				require(meta.flags.get("photo_tabs")==15 and meta.flags.get("photo_pasted")==("straight" if name=="second" else "lean"),"Lost the sign off "+file)
+		else:
+			require(not meta.flags.has("photo_for") and not meta.flags.has("peach_served") and not meta.flags.has("peach_jar"),"Unexpected print or jar "+file)
+		var jar={"first":"yard","porter":"bus","first-back":"whale"}.get(name,"")
+		require(meta.flags.get("jar_seen","")==jar,"Lost the dorm ceiling "+file)
 		require(next>=0 and meta.pages.slice(next,next+4)==["dorm","moonoven","halfstorey","stand"],"Missing autumn or new year "+file)
 		require(meta.flags.get("batch_for")==("me" if alone else "them"),"Lost parcel "+file)
 		var helped=not name.ends_with("-back")

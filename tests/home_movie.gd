@@ -56,6 +56,8 @@ func reply(index):
 	await read_lines()
 	await skip(48)
 
+func opening():return [KEY_5,"apricot"]
+
 func test():
 	if "--west" not in OS.get_cmdline_user_args():
 		push_error("Record with an isolated shelf")
@@ -71,10 +73,11 @@ func test():
 	await skip(121)
 	tap(KEY_J)
 	await skip(91)
-	tap(KEY_5)
+	var first=opening()
+	tap(first[0])
 	await skip(98)
 	tap(KEY_E)
-	await after("apricot")
+	await after(first[1])
 	g.set_process_input(false)
 	assert(not g.score.can_write and not g.read.has("wrong_address"))
 	await skip(106)

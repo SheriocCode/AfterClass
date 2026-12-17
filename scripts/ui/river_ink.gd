@@ -12,7 +12,7 @@ const NEXT=Rect2(670,719,209,79)
 const KEEP=Rect2(893,719,256,79)
 const PLAY=Rect2(744,444,562,146)
 const CUT=Rect2(1111,590,194,77)
-const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587),Vector2(1233,224),Vector2(918,449),Vector2(936,603),Vector2(552,176)]
+const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587),Vector2(1233,224),Vector2(918,449),Vector2(936,603),Vector2(552,176),Vector2(564,592)]
 const PAPER=Color("d7dfcf")
 const CHALK=Color("f3eccf")
 const BLUE=Color("8baca9")
@@ -34,6 +34,7 @@ var pits=preload("res://scripts/ui/pit_album.gd").new()
 var remembered
 var pictures={}
 var print_card
+var lantern=preload("res://scripts/ui/lantern_page.gd").new()
 var package_back=false
 var contact=preload("res://scripts/ui/proof_book.gd").new()
 var ember_time=4.
@@ -101,13 +102,14 @@ func current_leaf():
 # Used only while the map is open. There can be two spreads with the
 # same title, and two letters you can read without turning a page.
 func bookmark():
-	return {"page":page,"tucked":tucked,"view":contact.selected,"reverse":contact.back,"letter":leaves[page].get("post","") if current_leaf()=="post" else ""}
+	return {"page":page,"tucked":tucked,"view":contact.selected,"reverse":contact.back,"lamp":lantern.pick,"letter":leaves[page].get("post","") if current_leaf()=="post" else ""}
 
 func load_notes(data,match_key="",after=false):
 	clear()
 	source=data
 	leaves=Notes.make(data)
 	pits.setup(data)
+	lantern.open(data,match_key.get("lamp",-1) if match_key is Dictionary else -1)
 	page=leaves.size()-1 if after else 0
 	if match_key is Dictionary:
 		page=clampi(match_key.page,0,leaves.size()-1)
@@ -179,6 +181,7 @@ func idle(dt):
 		return
 	if printing:return
 	if current_leaf()=="grove":pits.tick(dt)
+	if current_leaf()=="lamp":lantern.time+=dt
 	if current_leaf()=="ember":ember_time=minf(4.,ember_time+dt)
 	age=maxf(.0,age-dt)
 	flick=move_toward(flick,.0,dt*5.59)
@@ -265,6 +268,10 @@ func handle_page(g,a,ev,k,click,p):
 			g.snd.fx("pencil",-19.,.931,null,true)
 			return true
 		if k==KEY_TAB:return true
+	if current_leaf()=="lamp":
+		if k in [KEY_Z,KEY_TAB,KEY_X] or click and (PLAY.has_point(p) or CUT.has_point(p)):
+			lantern.change(g,-1 if k==KEY_X else 1)
+			return true
 	if current_leaf()=="prints" and contact.handle(g,ev,k,click,p,self):return true
 	if current_leaf()=="package":
 		if k==KEY_Z or click and (PLAY.has_point(p) or CUT.has_point(p)):
@@ -778,6 +785,9 @@ func road_map():
 	child(657,485,1.451,true)
 	puppy(606,481)
 	underpass()
+	u.draw_set_transform_matrix(basis*Transform2D(.0,Vector2.ONE*.817,.0,Vector2(77,111)))
+	lantern.facade(self)
+	u.draw_set_transform_matrix(basis)
 	for i in range(21):
 		var x=838.+i*7.77
 		line(x,533.+sin(i)*5.,x+sin(i)*7.,503.+21.*sin(i*.29),Color(BLUE,.317),2.11)
@@ -941,7 +951,7 @@ func letter_page(a,p):
 	d.print_ink(u,section.get("writer","陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+("七月三十" if source.has("north_shift") else "七月廿七") if section.key=="vine" and source.get("photo_for")=="glass" else "夏　"+north_date if section.key not in ["tube","post","ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"tube":"开　春","post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+("七月三十" if source.has("north_shift") else "七月廿七") if section.key=="vine" and source.get("photo_for")=="glass" else "夏　"+north_date if section.key not in ["tube","post","ember","snow","empty","hill","creek","white","loft","dawn","package","lamp"] else {"tube":"开　春","post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四","lamp":"九 月 廿 一"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="prints":contact.draw(self,p,dye)
 	elif section.key=="tube" and remembered:
@@ -963,6 +973,7 @@ func letter_page(a,p):
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
 	if section.key=="vine":vine_page(dye)
+	elif section.key=="lamp":lantern.draw(self,dye)
 	elif section.key=="prints":pass
 	elif section.key=="tube":tube_page(p,dye)
 	elif section.key=="post":word_page(a,p,dye,section)
@@ -1058,12 +1069,24 @@ func letter_page(a,p):
 		ink("End   夹回去" if reverse else "End   捎句话",495,57,24,post_ink)
 	var visit=a.invitation()
 	if visit!="":
-		var note="八月十四，月饼铺门口见。" if visit=="moonoven" else "元旦来三楼。梨给你留着。"
-		if visit=="peachyard":note="窗台上，给你空着一格儿。"
-		if section.key=="tube":note="元旦。"+Pipe.Reply.WHERE[subject()][2]
+		var stack=a.offers()
+		var note={
+			"peachyard":"窗台上，给你空着一格儿。","studio":"王杰说，还机子别过夜。",
+			"dorm":"三楼有电影，带糖了吗？","moonoven":"八月十四，月饼铺门口见。",
+			"halfstorey":"元旦来三楼。梨给你留着。"}[visit]
+		if visit=="studio":
+			if source.has("photo_given"):note="相框后头有字，忘了看。"
+			elif source.has("photo_roll"):note="王杰留了灯，底片还在。"
+		elif visit=="dorm" and source.has("peach_jar"):note="三〇六。今晚带瓶子来。"
+		elif section.key=="tube":note="元旦。"+Pipe.Reply.WHERE[subject()][2]
+		if stack.size()>1:
+			var hue=LIGHT if a.MORE_VISITS.has_point(p) else PAPER
+			ink("R   换张    %d/%d"%[stack.find(visit)+1,stack.size()],757,57,22,hue,1,155)
+			strokes([680,65,778,66,804,65],Color(hue,.54),1.28)
 		var tint=LIGHT if a.NEXT_VISIT.has_point(p) else CHALK
-		ink(note,1126,58,26,PAPER,2,403)
-		ink("回车   去找她",1329,58,25,tint,2,168)
+		var where={"dorm":"去三楼","studio":"还相机","peachyard":"去小院","moonoven":"去搭炉","halfstorey":"去找她"}[visit]
+		ink(note,1130,58,26,PAPER,2,272 if stack.size()>1 else 403)
+		ink("回车   "+where,1329,58,25,tint,2,168)
 		strokes([1189,66,1264,64,1323,66,1335,64,1326,60],Color(tint,.79),1.47)
 	if not a.primary.is_empty():
 		ink("B   放回夹页" if a.viewing else "B   正篇夹页",119,65,24,LIGHT if a.STUB.has_point(p) else CHALK)
@@ -1229,7 +1252,7 @@ func draw_map(a,p,can_return):
 		var letters="H   翻个折角" if a.fold<0 else "H   下一角"
 		if a.fold>=0 and a.corners.size()==1:letters="H   放平"
 		ink(letters,939,757,23,LIGHT if a.CORNER.has_point(p) else PAPER,1,144)
-	ink("← →  1—0   K 照相  T 后巷  Y 搭炉  L 三楼",80,757,23,PAPER,0,363)
+	ink("← →  选地方     1—0  K  T  G  Y  L",80,757,23,PAPER,0,363)
 	if a.last!="":ink("R   上回在"+a.Corners.NAMES.get(a.last,a.TITLE[a.stand]),464,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER,0,202)
 	if not a.messages.is_empty():
 		var accent=a.CALL.has_point(p) or a.message>=0

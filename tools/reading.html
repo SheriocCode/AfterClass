@@ -614,7 +614,8 @@ function info(){
  for(const [key,label,stage] of [
    ['river','对读两趟回北巷','nightline'],['porter','对读楼下的家长会','gatehouse'],
    ['dawn','小满八岁的早晨','beanmorning'],['creek','从鹅巷看到上车','waterlane'],
-   ['parcel','中秋写了谁','moonoven'],['pear','元旦谁在等','halfstorey']
+   ['photo','还相机以后跟谁走','studio'],['spoons','桃子往哪只碗里分','peachyard'],
+   ['ceiling','两个人照出的光','dorm'],['parcel','中秋写了谁','moonoven'],['pear','元旦谁在等','halfstorey']
  ])button(host,'mark',label,()=>{
   $('detail').close();[a,b]=runs.map((r,i)=>(key==='porter'?r.flags.porter_asked:r.family)?i:-1).filter(i=>i>=0);
   scoped='';mode='full';openPage(locate(stage))

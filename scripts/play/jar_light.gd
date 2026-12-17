@@ -35,6 +35,7 @@ var again=false
 static func valid(r):
 	for id in ["jar_mask","jar_told"]:
 		if not r.get(id,0) is int:return false
+	if r.has("jar_downstairs") and not r.jar_downstairs is bool:return false
 	var nib=r.get("jar_mask",0)
 	if nib<0 or nib>7 or (r.get("jar_told",0) & nib)!=r.get("jar_told",0):return false
 	if r.has("jar_seen") and (r.jar_seen not in TAG or not (nib & (1<<TAG.find(r.jar_seen)))):return false

@@ -54,9 +54,30 @@ const sections=[
   ['byway_cupped','waterlane','掌心里的鱼','J　8　E','把手沉到水里，等一等。走到对岸还有一条白狗。'],
   ['hilltop_pathback','backhill','石墙外','J　9　E','从墙豁口过去，跟着爸爸上山。试着喊一次奶奶叫他的小名。']
  ]],
- ['下趟见',[
+ ['回程',[
   ['sundown_moon','homebus','借一晚上','J　0　E','坐一回躺椅，看看假如没赶上车，会在谁家吃晚饭。'],
-  ['byway_end','homebus','第二排靠窗','J　0　E','看一眼手记上沿。想赴约就按回车，想接着逛就按 F。'],
+  ['byway_bus_clock','homebus','别急着合上本子','J　0　E','王杰还在店里。回车去还机子，R 换一张便条。'],
+  ['byway_end','homebus','第二排靠窗','J　0　E','翻到八月十四，就能先去月饼铺。回头再打开这页，先前的便条还在。']
+ ]],
+ ['两把勺子',[
+  ['byway_studio_front','studio','向阳照相馆','J　K　E','柜台能还摄像机。今天替王杰试光的，已经坐到蓝布前面了。'],
+  ['byway_studio_models','studio','那个芽儿别掐','J　K　E','从奶奶的网兜里挑出来的。小满用纸给它折了件白领子。'],
+  ['byway_shop_pair','studio','肩挨着肩','J　K　E','按 F 再放一个。搪瓷盆也能补光，留意领子下边那块影子。'],
+  ['byway_shop_develop','studio','红灯底下','J　K　E','挂历旁边有道帘子。绕进去，左右轻轻晃浅盘，等衣领露出来。'],
+  ['byway_shop_decide','studio','谁替他扶凳子','J　K　E','和小满走，赶得上她妈妈下班。留下来，明天就有人骑车来接你。'],
+  ['byway_shop_height','studio','相片背后的事','J　K　E','空格揭开四角，一年一年往下看。先走的人回来也能听王杰把话说完。'],
+  ['byway_shop_lean','studio','头歪一歪','J　K　E','拿门框比一比。贴歪也能走。等他说「正好」，看看王杰怎么站的。'],
+  ['byway_vine_entry','peachyard','后巷六号','J　T　E','傍晚从巷口看过去。小满说，里头有块砖两头翘。'],
+  ['byway_vine_am_entry','peachyard','跟她骑车来','J　K　E','头天夜里在店里帮过忙。早上再来，影子落到另一边去了。'],
+  ['byway_shop_year1','peachyard','两个学生','J　K　E','带一张自己洗的相片。翻开窗台上的相册，看看她妈妈念夜大的那一年。'],
+  ['byway_yard_serve','peachyard','留一块红心儿的','J　T　E','缸子在窗台上。她说她不吃，你信吗？'],
+  ['byway_yard_letter','peachyard','把瓶子拿回去','J　T　E','走前记得把盖子拧紧。看完手记按回车，听听三楼谁还醒着。'],
+  ['byway_lamp_sink','dorm','镜子底下','J　G　E','没带瓶子也行，田昊能腾一个。窗前还有场电影。'],
+  ['byway_lamp_bus','dorm','今天谁也不用下','J　G　E','把光移到天花板上，晃一下瓶子。水里也有一辆七路。'],
+  ['byway_lamp_whale','dorm','尾巴留在了三楼','J　G　E','挪挪手电。按 Tab 换个地方。'],
+  ['byway_lamp_note2','dorm','上铺离天近','J　F　Z','把照过的画翻出来看。走正篇时，小满记住的还是那晚留下的那一幅。']
+ ]],
+ ['下趟见',[
   ['byway_moon_sky','moonoven','最后一炉','J　Y　E','中秋前一晚，镇上还有一家店开着门。小满想留两块糊边儿。'],
   ['byway_tins_turn','moonoven','两盘饼','J　Y　E','有一边比别处先上色。把烤盘往外拉一点，转过来，再推回去。'],
   ['byway_baking_letter','moonoven','写给谁','J　Y　E','上车之前，在包月饼的纸上留个名字。等到元旦，楼上有人记得。'],

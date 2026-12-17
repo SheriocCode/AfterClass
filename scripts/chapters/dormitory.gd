@@ -17,7 +17,7 @@ const TARGETS={
 const LINES={
 	"jar_light":["远然|我拧开铁盖儿，放了半瓶水。里头好像还有点甜味。","王杰|别喝。我早上拿它泡的眼镜。","远然|你不戴眼镜啊？","王杰|对呀。","田昊|远然，你那副。","远然|……","王杰|来来来，先把灯关上。","!glass306"],
 	"jar_borrow":["田昊|腾个瓶子。","王杰|我刷牙呢。","远然|王杰把牙刷往耳朵上一别，倒掉半缸水。","田昊|看上头。就顶棚上那团渍，你晃一下。","!glass306"],
-	"jar_yard":["田昊|你看，我娘给我搭的短袖。","远然|你画这么小，回去了还穿得上？","田昊|念初中那会儿我娘来陪读，我磨了她半天，想买件带领儿的。","王杰|不是说住在你姑家吗？","田昊|嗯。她给我姑看孩子，表弟叫一声妈，我们俩一块儿应。姑给买了件大号的，叫我穿完了留着给他。"],
+	"jar_yard":["田昊|你看，我娘给我搭的短袖。","远然|你画这么小，回去了还穿得上？","田昊|念初中那会儿我娘来陪读，我磨了她半天，想买件带领儿的。","王杰|不是说住在你姑家吗？","田昊|嗯。她给我姑看孩子。表弟在院里喊一声妈，俩人一块儿答应。","田昊|那件短袖我姑给买的。买了件大号的，叫我穿完了留着给他。"],
 	"jar_bus":["王杰|哎，开到哪儿了？","远然|县中，下一站……","田昊|甭报了，整条街都淹了。","远然|停电那天，我头一回听王杰喊我家那一站。","王杰|电池没了我给你换。今天我来开，谁也不用下。"],
 	"jar_whale":["王杰|原来你每天抬头看它。","田昊|我一咳嗽，它就动一下。","远然|你别咳了。","田昊|我没咳。","远然|王杰把手电倒过来。鲸往窗外游了半截，尾巴还在寝室里。"],
 	"theatre":["远然|那不是我的美术作业吗？","田昊|边儿。人家剪的是边儿。","远然|她连这个都留？",
@@ -185,6 +185,21 @@ func move_flask(g):
 			kettle.position=Vector3(-1.65,.472,.738)
 			kettle.rotation.y=.25
 
+func september(g,inside=false):
+	g.pending="dorm"
+	g.timeline=g.story["september"].duplicate(true)
+	g.studio.recall(g,"september")
+	if g.read.has("north_cut"):
+		var c=g.read.north_cut
+		var letter="放录像那会儿，你俩笑啥呢？全班跟着乐。"
+		if g.read.get("north_alone",false):letter="你交的那段，咋全是等红灯的车？你不是回村了？"
+		elif g.read.north_muted:letter="李佳说你那一段没声儿，她拧了两回电视。"
+		elif c=="minnows":letter="你那条鱼一出来，班主任叫我按个暂停，非说是他养的。"
+		elif c=="shells":letter="黄黄的片子上次没放完。隔壁班看了，问它学号多少。"
+		g.timeline.insert(2,"王杰|"+letter)
+	if inside:g.timeline.pop_front()
+	g.advance()
+
 func enter(g):
 	build(g)
 	g.last_bus.off()
@@ -276,7 +291,15 @@ func event(g,cmd):
 				move_flask(g)
 				g.timeline.push_front("远然|临走，我把壶搁在他床脚。隔着被子试了试，不烫。")
 		"ding306":g.snd.fx("ring",-12,1.1)
-		"leave306":leave(g)
+		"leave306":
+			if g.ui.home.active:
+				g.read["jar_downstairs"]=true
+				g.pending="dorm"
+				g.timeline.clear()
+				g.saves.save(g)
+				g.ui.home.open(g,true)
+				return true
+			leave(g)
 	return false
 
 func recall(g,id):

@@ -1,6 +1,6 @@
 extends "res://tests/byway.gd"
 # Two continuous trips, from the folded map at the title to the
-# window seat, baked parcel and icy New Year. Use actual album controls.
+# window seat, darkroom, yard, dorm, baked parcel and icy New Year.
 func follow_note(id,by_mouse):
 	assert(family.opened and family.letters and family.invitation()==id)
 	var earlier=g.ui.history.duplicate(true)
@@ -69,6 +69,24 @@ func test():
 			assert(book.clip_names[book.film_slot]!="imagined" and not book.playing)
 	tap(KEY_RIGHT)
 	assert(book.current_leaf()=="bus")
+	assert(family.offers()==["studio","peachyard","dorm","moonoven"])
+	mouse(book.fit(u)*family.MORE_VISITS.get_center())
+	assert(family.invitation()=="peachyard")
+	tap(KEY_C)
+	assert(not family.using_current() and family.offers().is_empty())
+	tap(KEY_C)
+	assert(family.invitation()=="peachyard")
+	for n in 3:tap(KEY_R)
+	await follow_note("studio",not other)
+	await driver.via_shop(false)
+	assert(family.invitation()=="dorm" and g.read.peach_jar)
+	await follow_note("dorm",other)
+	assert(g.phase=="dorm" and g.dorm.nodes.FruitLabel.visible)
+	await driver.walk(712.802,.073)
+	await driver.interact("jar_light")
+	await driver.walk(712.05,2.481)
+	await driver.interact("dorm")
+	assert(g.read.jar_seen==("whale" if other else "bus") and g.read.jar_downstairs)
 	await follow_note("moonoven",other)
 	await driver.share_supper()
 	assert(g.saves.read_page("moonoven").read.batch_for==("them" if other else "me"))
@@ -76,7 +94,7 @@ func test():
 	await follow_note("halfstorey",not other)
 	assert(g.ui.history.any(func(row):return row[1].contains("这回可得等我" if other else "远然——收！")))
 	await driver.home_for_new_year()
-	assert(g.read.lane_visits==family.story.round_trip()+["moonoven","halfstorey"])
+	assert(g.read.lane_visits==family.story.round_trip()+["studio","peachyard","dorm","moonoven","halfstorey"])
 	assert(family.opened and family.letters and family.sketch.current_leaf()=="loft")
 	assert(g.saves.read_page("halfstorey").read.loft_exit==("pair" if other else "alone"))
 	driver.read_back()

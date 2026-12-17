@@ -162,6 +162,13 @@ func test():
 	if other:
 		assert(family.tail and family.letters and family.sketch.current_leaf()=="vine")
 		await snap("yard_letter")
+		assert(family.invitation()=="dorm")
+		tap(KEY_ENTER)
+		await after("dorm")
+		await talk()
+		assert(g.dorm.running and g.read.peach_jar and g.dorm.nodes.FruitLabel.visible)
+		assert(u.history.any(func(row):return row[1].contains("罐头瓶在镜子")))
+		print("LAMP_FROM_HOME_PASS")
 	else:
 		assert(g.phase=="dorm" and g.dorm.running and not g.peach.land.running)
 		assert(g.saves.read_page("dorm").read.peach_name=="school")

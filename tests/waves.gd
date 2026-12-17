@@ -30,14 +30,81 @@ func leave(k):
 	assert(g.dorm.nodes.BottleWater.visible)
 	for part in g.dorm.water.traces:assert(not part.visible)
 
+func night_entry():
+	g.last_bus.install(g)
+	await frames()
+	tap(KEY_J)
+	tap(KEY_G)
+	assert(family.where()=="dorm" and not family.folded(14))
+	await snap("lamp_map")
+	var chart=family.sketch
+	for i in family.DAYS.size():
+		for j in i:assert(not chart.hit(i).intersects(chart.hit(j)),str([i,j]))
+	root.size=Vector2i(1024,768)
+	await frames(4)
+	mouse(chart.fit(u)*chart.hit(14).get_center())
+	await after("dorm")
+	await talk()
+	assert(g.read.lane_visits==["dorm"] and g.dorm.running)
+	assert(u.history.any(func(x):return x[1].contains("腾个瓶子") or x[1].contains("抵")))
+	root.size=Vector2i(1280,720)
+
+func find_lamp():
+	tap(KEY_J)
+	tap(KEY_H)
+	assert(family.corners[family.fold].id=="ripples")
+	await snap("lamp_corner")
+	tap(KEY_E)
+	assert(not paused and u.pocket.pin.tag=="jar_light")
+	tap(KEY_J)
+	await jump(13)
+	await talk()
+	assert(g.peach.land.running)
+	tap(KEY_J)
+	tap(KEY_H)
+	assert(family.corners[family.fold].id=="ripples")
+	tap(KEY_E)
+	await after("dorm")
+	assert(g.dorm.running and u.pocket.pin.tag=="jar_light" and g.read.jar_mask==1)
+	await driver.walk(712.802,.073)
+	await point("jar_light")
+
+func lamp_pages():
+	await driver.walk(712.05,2.481)
+	await point("dorm")
+	tap(KEY_E)
+	await talk()
+	await skip(6)
+	assert(g.read.jar_downstairs and g.phase=="dorm")
+	var album=family.sketch
+	assert(family.tail and family.letters and album.current_leaf()=="lamp")
+	assert(album.lantern.pick==0 and album.lantern.places.size()==3)
+	assert(family.invitation()=="moonoven")
+	for i in 3:
+		assert(album.lantern.pick==i)
+		await snap("lamp_note"+str(i))
+		if i<2:tap(KEY_Z)
+	tap(KEY_C)
+	assert(album.current_leaf()=="empty" and album.lantern.places.is_empty())
+	tap(KEY_C)
+	assert(album.current_leaf()=="lamp" and album.lantern.pick==2)
+	assert(g.read.jar_seen=="yard" and family.corners.is_empty())
+	tap(KEY_ENTER)
+	await after("moonoven")
+	await talk()
+	assert(g.read.jar_seen=="yard" and g.read.jar_downstairs and g.batch.land.running)
+	print("LAMP_PAGE_PASS ",g.read.lane_visits)
+
 func test():
 	for record in [{"jar_mask":8},{"jar_mask":2,"jar_told":1},{"jar_mask":"1"},{"jar_aim":Vector2(INF,0.)},{"jar_mask":1,"jar_seen":"bus"},{"jar_mask":7,"jar_seen":1}]:
 		assert(not Glass.valid(record))
 	assert(Glass.valid({}) and Glass.valid({"jar_mask":6,"jar_seen":"bus"}))
 	root.size=Vector2i(1280,720)
 	spawn()
-	g.saves.preview(g,"dorm")
-	u.side_trip=false
+	if other:await night_entry()
+	else:
+		g.saves.preview(g,"dorm")
+		u.side_trip=false
 	var play=g.dorm.water
 	if not other:
 		g.read["peach_jar"]=true
@@ -60,7 +127,9 @@ func test():
 	await shine(0)
 	await leave(KEY_X)
 	assert(g.read.jar_mask==1 and not g.read.has("jar_seen"))
+	if other:await find_lamp()
 	await begin()
+	play=g.dorm.water
 	assert(play.mask==1)
 	tap(KEY_F)
 	await skip(101)
@@ -90,5 +159,6 @@ func test():
 	await driver.walk(712.011,-.829)
 	await point("theatre")
 	assert(g.dorm.projector.light_energy>.1)
+	if other:await lamp_pages()
 	print("JAR_LIGHT_PASS ",other," ",g.read.jar_mask," ",g.read.jar_told)
 	await g.shutdown()

@@ -6,8 +6,8 @@ const Route=preload("res://scripts/chapters/byway.gd")
 const Book=preload("res://scripts/bookmarks.gd")
 const Reply=preload("res://scripts/chapters/spring_reply.gd")
 const Sketch=preload("res://scripts/ui/river_ink.gd")
-const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey","moonoven","studio","peachyard"]
-const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半","搭一炉","照相馆","小满家"]
+const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey","moonoven","studio","peachyard","dorm"]
+const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半","搭一炉","照相馆","小满家","三〇六"]
 const CLUE=[
 	"门口支着口热锅。推门之前，先跟妹妹在雪里玩一会儿。",
 	"窗户上的鱼，还缺一片尾巴。有人从很远的地方打来电话。",
@@ -22,7 +22,8 @@ const CLUE=[
 	"元旦，去小满姥姥家吃冻梨。她说，二楼半还有一家。",
 	"八月十四，最后一炉。小满说，一定要给她留两块糊边。",
 	"回县城还机器。王杰问，谁肯替他坐到蓝布底下？",
-	"小满在葡萄架底下喊我。她家窗台上摊着暑假作业。"]
+	"小满在葡萄架底下喊我。她家窗台上摊着暑假作业。",
+	"晚自习下雨，田昊叫住我。三楼有电影，带糖了吗？"]
 # Cover zero keeps the 0.8 preview prefix. Switching a cover only looks
 # at a different book. No page is opened for writing until the player goes.
 const SUFFIX=["bei_","bei_red_"]
@@ -33,7 +34,8 @@ const BUTTON=Rect2(1036.,632.,335.,83.)
 const AGAIN=Rect2(453.,719.,234.,65.)
 const CALL=Rect2(690.,719.,168.,68.)
 const OUT=Rect2(1151.,723.,254.,68.)
-const NEXT_VISIT=Rect2(711.,11.,659.,63.)
+const NEXT_VISIT=Rect2(866.,11.,504.,63.)
+const MORE_VISITS=Rect2(675.,11.,183.,63.)
 const PAGE=Rect2(1107.,26.,291.,76.)
 const EXTRA=Rect2(937.,22.,164.,69.)
 const STUB=Rect2(86.,4.,325.,76.)
@@ -72,12 +74,14 @@ var viewing=false
 var chosen=""
 var leaf_before=""
 var bookmarks={}
+var preferred={}
 var recent=""
 
 static func shortcut(i):
 	if DAYS[i]=="halfstorey":return "L"
 	if DAYS[i]=="studio":return "K"
 	if DAYS[i]=="peachyard":return "T"
+	if DAYS[i]=="dorm":return "G"
 	if DAYS[i]=="moonoven":return "Y"
 	return str((i+1)%10)
 
@@ -263,24 +267,52 @@ func collect_primary(g):
 	var rows=sketch.Notes.make(read)
 	if rows.is_empty() or rows[0].key=="empty":return
 	primary=read
-	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","studio":"prints","peachyard":"vine","moonoven":"package","homebus":"bus","midnight":"stay","oldfair":"hill","backhill":"ridge","apricot":"patch","village":"bridge","northyard":"snow","yardmeal":"snow","snowcut":"snow"}.get(day,"")
+	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","studio":"prints","peachyard":"vine","dorm":"lamp","moonoven":"package","homebus":"bus","midnight":"stay","oldfair":"hill","backhill":"ridge","apricot":"patch","village":"bridge","northyard":"snow","yardmeal":"snow","snowcut":"snow"}.get(day,"")
 	if day=="longstreet" and read.has("bean_call"):key="dawn"
 	if day in ["apricot","homebus"] and parent_game and not parent_game.ui.title and parent_game.orchard.uphill(parent_game):key="grove"
 	main_page=key if rows.any(func(p):return p.key==key) else rows[-1].key
 
 # Only the open copy owns an invitation. The loose sheet is read-only,
 # even when opened from the other book at the end of a visit.
-func invitation():
-	if not letters or viewing:return ""
+# The destination belongs to the visible page in this copy only. Keep the
+# chronological route discoverable without making every side visit mandatory.
+func offers():
+	if not letters or viewing:return []
 	var leaf=sketch.current_leaf()
-	if leaf=="tube" and Reply.pending(memory,sketch.subject()):return "halfstorey"
-	if leaf=="prints" and memory.has("photo_given") and not memory.has("peach_photo"):return "peachyard"
-	if (leaf=="bus" and memory.get("lane_round",false) or leaf=="prints" and memory.has("photo_given")) and not memory.has("batch_for"):
-		return "moonoven"
-	if leaf=="vine" and not memory.has("batch_for"):return "moonoven"
-	if leaf in ["bus","package","prints","vine"] and memory.has("batch_for") and not memory.has("loft_exit"):
-		return "halfstorey"
-	return ""
+	if leaf=="tube" and Reply.pending(memory,sketch.subject()):return ["halfstorey"]
+	if leaf=="package":return ["halfstorey"] if memory.has("batch_for") and not memory.has("loft_exit") else []
+	if leaf not in ["bus","prints","vine","lamp"]:return []
+	var dates=[]
+	var visits=memory.get("lane_visits",[])
+	var still_owed=memory.get("photo_for")=="door" and memory.has("peach_out") and not memory.has("photo_pasted")
+	var develop=not memory.has("photo_given") and (memory.has("photo_roll") or memory.has("photo_pose"))
+	var studio=still_owed or develop or "studio" not in visits
+	var porch=not memory.has("peach_out") or (memory.has("photo_given") and not memory.has("peach_photo"))
+	var night=not memory.has("jar_downstairs") and not memory.has("jar_seen")
+	if leaf=="bus" and not memory.get("lane_round",false):return []
+	if leaf=="bus" and studio:dates.append("studio")
+	if leaf in ["bus","prints"] and porch:dates.append("peachyard")
+	if leaf in ["bus","vine"] and night:dates.append("dorm")
+	if not memory.has("batch_for"):dates.append("moonoven")
+	elif not memory.has("loft_exit"):dates.append("halfstorey")
+	# Put missed visits behind the next date, even after attending a later one.
+	if leaf not in ["bus","prints"] and studio:dates.append("studio")
+	if leaf=="lamp" and porch:dates.append("peachyard")
+	if leaf=="prints" and night:dates.append("dorm")
+	return dates
+
+func invitation():
+	var stack=offers()
+	if stack.is_empty():return ""
+	var wish=preferred.get(str(cover)+sketch.current_leaf(),"")
+	return wish if wish in stack else stack[0]
+
+func change_invitation(g,by):
+	var stack=offers()
+	if stack.size()<2:return
+	var index=stack.find(invitation())
+	preferred[str(cover)+sketch.current_leaf()]=stack[posmod(index+by,stack.size())]
+	g.ui.journal.rustle()
 
 func tab_name():
 	return "正篇夹页" if viewing else BINDINGS[cover]
@@ -303,14 +335,16 @@ func open(g,after=false):
 	opened=true
 	letters=after
 	bookmarks.clear()
+	preferred.clear()
 	shelf(g)
 	collect_primary(g)
 	collect(g)
 	swapped=false
 	t=.0
-	var leaf={"halfstorey":"loft","studio":"prints","peachyard":"vine","moonoven":"package"}.get(g.phase,"bus") if after else ""
+	var leaf={"halfstorey":"loft","studio":"prints","peachyard":"vine","dorm":"lamp","moonoven":"package"}.get(g.phase,"bus") if after else ""
 	if not after and using_current() and g.phase=="studio":leaf="prints"
 	if not after and using_current() and g.phase=="peachyard":leaf="vine"
+	if not after and using_current() and g.phase=="dorm":leaf="lamp"
 	if not after and using_current() and g.phase in ["apricot","homebus"] and g.orchard.uphill(g):leaf="grove"
 	if not after and using_current() and g.north.running and memory.has("pipe_kept") and g.north.land.Blue.inside(g.player.position):leaf="tube"
 	var photo=Reply.at_place(memory,recent) if not after and using_current() and g.phase=="halfstorey" else {}
@@ -354,21 +388,24 @@ func input(g,ev,k,click):
 	if not primary.is_empty() and (k==KEY_B or (click and (STUB if letters else EXTRA).has_point(p))):
 		show_primary(g,not viewing)
 		return
-	if k in [KEY_L,KEY_Y,KEY_K,KEY_T]:
+	if k in [KEY_L,KEY_Y,KEY_K,KEY_T,KEY_G]:
 		if viewing:show_primary(g,false)
 		letters=false
 		sketch.playing=false
-		select(g,DAYS.find({KEY_L:"halfstorey",KEY_Y:"moonoven",KEY_K:"studio",KEY_T:"peachyard"}[k]))
+		select(g,DAYS.find({KEY_L:"halfstorey",KEY_Y:"moonoven",KEY_K:"studio",KEY_T:"peachyard",KEY_G:"dorm"}[k]))
 		return
 	if k==KEY_C or click and (FLAP if letters else COVER).has_point(p):
 		if viewing:show_primary(g,false)
 		else:change_cover(g)
 		return
+	if letters and offers().size()>1 and (k==KEY_R or click and MORE_VISITS.has_point(p)):
+		change_invitation(g,-1 if k==KEY_R and ev.shift_pressed else 1)
+		return
 	if letters and (k in [KEY_ENTER,KEY_KP_ENTER] or click and NEXT_VISIT.has_point(p)):
 		var invite=invitation()
 		if invite!="":
 			select(g,DAYS.find(invite))
-			use(g,idx,false,sketch.subject())
+			use(g,idx,false,sketch.subject() if sketch.current_leaf()=="tube" else "")
 			return
 	if k==KEY_F or not letters and click and PAGE.has_point(p):
 		if viewing:show_primary(g,false)
@@ -490,7 +527,7 @@ func travel(g,id,slip="",delivery={},from_photo=""):
 	next.saves.prefix=stock
 	next.saves.pages=pages.duplicate()
 	next.ui.sleeve.attach(next.saves)
-	var factory=id in ["halfstorey","moonoven","studio","peachyard"] and id not in memory.get("lane_visits",[])
+	var factory=id in ["halfstorey","moonoven","studio","peachyard","dorm"] and id not in memory.get("lane_visits",[])
 	var july=id=="village" and "village" not in memory.get("lane_visits",[])
 	var data=resume.duplicate(true) if resume else next.saves.snapshot(next)
 	if data.id!=id:data.read.erase("husk_again")
@@ -503,7 +540,8 @@ func travel(g,id,slip="",delivery={},from_photo=""):
 	elif factory:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)
-		next.play_lines({"halfstorey":"loft_first","moonoven":"batch_first","studio":"photo_first","peachyard":"peach_first"}[id])
+		if id=="dorm":next.dorm.september(next,true)
+		else:next.play_lines({"halfstorey":"loft_first","moonoven":"batch_first","studio":"photo_first","peachyard":"peach_first"}[id])
 	else:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)

@@ -232,12 +232,17 @@ if ($Captures -or $ReviewOnly) {
     foreach ($check in $checks.GetEnumerator()) {
         $label = $check.Key
         if ($Views.Count -and $label -notin $Views) { continue }
-        $limits = @{ loft='10400'; creek='9800'; parcels='9100' }
+        $limits = @{ contact_sheet='9400'; loft='10400'; creek='9800'; parcels='9100' }
         $ticks = if ($limits.ContainsKey($label)) { $limits[$label] } else { '7500' }
         $opt = $camera + @($ticks,'--script',"res://tests/$label.gd",'--','--photos')
         if ($label -in @('byway','tailboard')) { $opt += '--second' }
         try {
             Invoke-GodotCheck "view-$label" $opt @($check.Value) -Source
+            # The notebook and the route home depend on when a picture was taken.
+            $evening = @{ waves='LAMP_PAGE_PASS'; slices='LAMP_FROM_HOME_PASS'; contact_sheet='PRINTS_PASS glass 3' }
+            if ($evening.ContainsKey($label)) {
+                Invoke-GodotCheck "view-$label-other" ($opt + '--second') @($evening[$label]) -Source
+            }
         } catch {
             $failedViews += $label
             Write-Host $_.Exception.Message
@@ -324,10 +329,10 @@ Invoke-GodotCheck 'slips' ($head + @('4600','--script','res://tests/invitations.
 Invoke-GodotCheck 'landing-visit' ($head + @('2300','--script','res://tests/landing_visit.gd','--','--west')) @('LANDING_VISIT_PASS 7') -Source
 $jar = $head + @('2860','--script','res://tests/waves.gd','--','--west')
 Invoke-GodotCheck 'jar-lamp' $jar @('JAR_LIGHT_PASS false 7 7') -Source
-Invoke-GodotCheck 'jar-borrowed' ($jar + '--second') @('JAR_LIGHT_PASS true 7 7') -Source
+Invoke-GodotCheck 'jar-borrowed' ($jar + '--second') @('JAR_LIGHT_PASS true 7 7','LAMP_PAGE_PASS') -Source
 $peaches = $head + @('4700','--script','res://tests/slices.gd','--','--west')
 Invoke-GodotCheck 'slices' $peaches @('PEACH_PASS false apron') -Source
-Invoke-GodotCheck 'slices-alone' ($peaches + '--second') @('PEACH_PASS true apron') -Source
+Invoke-GodotCheck 'slices-alone' ($peaches + '--second') @('PEACH_PASS true apron','LAMP_FROM_HOME_PASS') -Source
 $studio = $head + @('8300','--script','res://tests/contact_sheet.gd','--','--west')
 Invoke-GodotCheck 'portraits' $studio @('PRINTS_PASS door 3') -Source
 Invoke-GodotCheck 'portraits-again' ($studio + '--visit') @('RETURN_PRINTS_PASS door straight') -Source

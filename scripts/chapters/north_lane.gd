@@ -292,18 +292,7 @@ func event(g,id):
 			games.begin(g,id)
 			return true
 		"september":
-			g.pending="dorm"
-			g.timeline=g.story["september"].duplicate(true)
-			g.studio.recall(g,"september")
-			if g.read.has("north_cut"):
-				var c=g.read.north_cut
-				var letter="放录像那会儿，你俩笑啥呢？全班跟着乐。"
-				if g.read.get("north_alone",false):letter="你交的那段，咋全是等红灯的车？你不是回村了？"
-				elif g.read.north_muted:letter="李佳说你那一段没声儿，她拧了两回电视。"
-				elif c=="minnows":letter="你那条鱼一出来，班主任叫我按个暂停，非说是他养的。"
-				elif c=="shells":letter="黄黄的片子上次没放完。隔壁班看了，问它学号多少。"
-				g.timeline.insert(2,"王杰|"+letter)
-			g.advance()
+			g.dorm.september(g)
 			return true
 	return false
 

@@ -257,6 +257,20 @@ static func make(r):
 	if r.has("peach_out"):lines.append("门得留一条缝，看见人拐弯再关。")
 	spread(out,"vine","两把勺子","七月  ·  小满家",lines,"yellowfruit","窗台上还有一只杯子。")
 	lines=[]
+	if returned(r,"dorm") or r.has("jar_downstairs"):lines.append("通校生也能上三楼。王杰说我带点儿糖就行。")
+	if r.has("bottle") or r.has("bedfoot"):lines.append("暖壶撂在床脚。跳了一下，这回没烫着谁。" if r.has("bedfoot") else "壶塞紧，别让它跳出来。")
+	if r.has("jar_mask"):
+		lines.append("把瓶子倒过来闻。还有一股桃味。" if r.has("peach_jar") else "田昊腾了个瓶子给我。")
+		var told=r.get("jar_told",0)
+		if told & 1:lines.append("表弟在院里喊妈，灶房里两个人应。")
+		if told & 2:lines.append("王杰开车，整条街都在水底下。")
+		if told & 4:lines.append("鲸露在窗户外头，尾巴还在屋里。")
+	if r.has("ferry_port"):
+		lines.append("纸船停在桥底下，等雨小点儿。" if r.ferry_port=="bridge" else "还没到路口，他爸就出来接他。")
+		lines.append("关灯之前只有一条鱼。关了灯，有三条。" if r.ferry_hidden else "宿管阿姨给了块糖。她也交票钱了。")
+	if r.has("jar_downstairs"):lines.append("楼下有人喊，六楼都有人答应。")
+	spread(out,"lamp","上铺离天近","三〇六",lines,"ripples" if r.has("jar_mask") else "ferry","睡不着的时候，听室友翻身。")
+	lines=[]
 	if r.has("batch_dough"):lines.append("她拿拳头往面上一摁，印子慢慢地平了。")
 	if r.has("batch_phone"):lines.append("饭盒里夹了张没抠干净的条。气门芯。")
 	if r.has("batch_pump"):lines.append("铁家伙叹一口气，月饼上就有花了。")

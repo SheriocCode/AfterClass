@@ -242,7 +242,8 @@ func via_shop(quick):
 		await walk(x-.494,3.293)
 		assert(g.read.peach_name==("mum" if second else "school") and g.read.peach_photo)
 	await interact("peachyard")
-	assert(g.read.peach_out and not g.peach.land.running)
+	assert(g.read.peach_out and g.peach.land.running==g.ui.home.active)
+	if g.ui.home.active:assert(g.ui.home.tail and g.phase=="peachyard")
 	print("PEACH_ROUTE_PASS ",g.read.get("photo_for","bag")," ",g.read.get("peach_served","walk")," ",g.read.get("photo_pasted","-"))
 
 func summer():
@@ -1651,7 +1652,7 @@ func small_game():
 			assert(not g.read.rubbed)
 		return
 	if v==g.dorm.water:
-		var pick=2 if "--reverse-tape" in OS.get_cmdline_user_args() else (1 if "--via-studio" in OS.get_cmdline_user_args() else 0)
+		var pick=2 if "--reverse-tape" in OS.get_cmdline_user_args() or (g.ui.home.active and second) else (1 if downstairs or g.ui.home.active else 0)
 		for k in pick+1:tap(KEY_TAB)
 		for frame in 67:await tree.physics_frame
 		tap(KEY_SPACE)
@@ -2589,7 +2590,10 @@ func run(game):
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# Count real prompts, not repeated button presses in the games. The two
 	# shorter readings deliberately miss the gate, the basin and the leaf call.
-	var total=(23 if second else 24) if held else 37
+	# The long walk now includes whose hand to lend and who signs the album.
+	var total=(23 if second else 24) if held else 39
+	assert(g.read.has("photo_for")==(not held) and g.read.has("peach_name")==(not held))
+	assert(g.read.has("jar_seen")==(not second))
 	if downstairs:total+=3
 	if held:
 		assert(not g.read.has("bean_call") and not g.read.has("grove_share"))

@@ -84,7 +84,7 @@ func after(page):
 func jump(n):
 	if not family.opened:tap(KEY_J)
 	assert(paused and family.opened and not family.letters)
-	tap(KEY_T if n==13 else KEY_K if n==12 else KEY_L if n==10 else (KEY_Y if n==11 else (KEY_0 if n==9 else KEY_1+n)))
+	tap(KEY_G if n==14 else KEY_T if n==13 else KEY_K if n==12 else KEY_L if n==10 else (KEY_Y if n==11 else (KEY_0 if n==9 else KEY_1+n)))
 	assert(family.idx==n)
 	var page=family.DAYS[n]
 	tap(KEY_E)
@@ -269,7 +269,10 @@ func here_at_dinner():
 	await talk()
 	assert(paused and family.opened and family.letters and g.read.lane_round)
 	assert(g.read.husk_wave=="shut" and g.phase=="homebus" and not g.dorm.running)
-	assert(family.invitation()=="moonoven")
+	assert(family.invitation()=="studio" and family.offers().has("moonoven"))
+	await snap("bus_clock")
+	for step in 3:tap(KEY_R)
+	assert(family.invitation()=="moonoven" and g.phase=="homebus")
 	await snap("end")
 	tap(KEY_ESCAPE)
 	assert(family.opened and not family.letters)
