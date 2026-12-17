@@ -92,7 +92,7 @@ const sections=[
   ['byway_studio_models','studio','那个芽儿别掐','J　K　E','从奶奶的网兜里挑出来的。小满用纸给它折了件白领子。'],
   ['byway_shop_one','studio','一个人先坐','J　K　E','手边还剩三张。小满说后头还有一位。按 F 让它挤进来。'],
   ['byway_shop_pair','studio','肩挨着肩','J　K　E','H 看怎么摆。搪瓷盆也能补光，留意领子下边那块影子。'],
-  ['byway_shop_fourth','studio','第四张','J　K　E','把三张都拍完，再回三脚架边。王杰说该换咱俩了。'],
+  ['byway_shop_fourth','studio','第四张','J　K　E','把三张都拍完，再回三脚架边。翻到对白，点小满那句话，能看到毕业那天。'],
   ['byway_shop_develop','studio','红灯底下','J　K　E','挂历旁边有道帘子。绕进去，左右轻轻晃浅盘，等衣领露出来。'],
   ['byway_shop_decide','studio','谁替他扶凳子','J　K　E','和小满走，赶得上她妈妈下班。留下来，明天就有人骑车来接你。'],
   ['byway_shop_height','studio','相片背后的事','J　K　E','空格揭开四角，一年一年往下看。先走的人回来也能听王杰把话说完。'],
@@ -233,6 +233,15 @@ for(const [section,pages] of sections){
   const pair=[...available.filter(r=>r.family===preferHome),...available.filter(r=>r.family!==preferHome)]
   const query=new URLSearchParams({scene})
   if(shot==='byway_mill_noodles'&&Object.values(data.notes||{}).some(c=>c.id==='mill_press'))query.set('note','mill_press')
+  if(shot==='byway_shop_fourth'){
+   // Only a school route can carry the exchange into graduation.
+   const played=available.find(r=>!r.family&&r.flags.photo_spoken)
+   const other=available.find(r=>!r.family&&!r.flags.photo_spoken&&r.flags.photo_for===played?.flags.photo_for)
+   const copy=played?.content[scene].find(row=>row[0]==='陈小满'&&row[1].length>=6&&played.content.goodbye?.some(q=>q[0]===row[0]&&q[1]===row[1]))
+   assert.ok(copy&&other,'Rebuild the reading copy with the last exposure and graduation')
+   pair.splice(0,2,played,other)
+   query.set('at','a-'+copy[2])
+  }
   if(pair[0])query.set('a',pair[0].title)
   if(pair[1])query.set('b',pair[1].title)
   photos.push({section,scene,title,keys,note,shot,width,height,sha:sha(b),compare:compare(shot),href:'../'+desk+'#'+query})

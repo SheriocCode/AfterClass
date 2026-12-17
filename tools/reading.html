@@ -205,8 +205,20 @@ for(const r of ['a','b']){
 }
 if(a===b)b=(b+1)%runs.length;
 if(['full','compare','reply'].includes(original.get('mode')))mode=original.get('mode');
+function restoreLine(params){
+ const tag=/^([ab])-(\d{1,6})$/.exec(params.get('at')||'');
+ if(!tag||mode!=='full')return -1;
+ const lane=tag[1]==='a'?a:b,no=Number(tag[2]);
+ if(params.get(tag[1])!==runs[lane].title||params.get('scene')!==seq[idx].id)return -1;
+ return get(lane,seq[idx].id).some(row=>row[2]===no)?lane+'-'+no:-1
+}
+focus=restoreLine(original);
 function address(){
   const parts=new URLSearchParams({scene:seq[idx].id,a:runs[a].title,b:runs[b].title,mode});
+  if(typeof focus==='string'&&mode==='full'){
+    const [lane,n]=focus.split('-');
+    if(+lane===a||+lane===b)parts.set('at',(+lane===a?'a-':'b-')+n)
+  }
   const id='#'+parts.toString();
   if(location.hash===id)return;
   try{history.replaceState(null,"",id)}catch(e){location.hash=id}
@@ -481,6 +493,17 @@ function inspect(item,side){
  const pane=modal(speaker+'　·　'+runs[side].title);
  put(pane,'p','k',title(p.ch)+'　/　'+p.name+'　·　该路线第 '+no+' 句');
  put(pane,'p','',words).id='excerpt';
+ // Stay on this playthrough. Common greetings would obscure the neighbours.
+ if(!choice&&words.length>=6){
+  const echoes=byNumber[side].filter(t=>t.id!==p.id&&same(t.row,item));
+  if(echoes.length&&echoes.length<=3){
+   const there=put(pane,'div','stops','');
+   for(const t of echoes){
+    const when=t.row[2]<no?'之前说过　':'后来又说　';
+    button(there,'reprise',when+seq[locate(t.id)].name,()=>jumpToRow(side,t.row[2]))
+   }
+  }
+ }
  const walked=visits[side],v=walked.findLastIndex(j=>j.number<=no);
  const near=put(pane,'div','stops','');
  for(const step of [-1,1]){

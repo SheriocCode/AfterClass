@@ -241,7 +241,7 @@ func capture(g):
 	if album.size()==1:
 		g.timeline=["王杰|等会儿，我先把卷儿冲出来。","陈小满|哎，帘子放下！你到底让谁等？","王杰|你俩从日历那头绕进来。红灯底下的盘儿，看见没？"]
 	elif album.size()==MAXIMUM:g.timeline=["王杰|没了。底下两张我爸留着拍全家福。","陈小满|那咱去暗房，都洗出来。"]
-	else:g.timeline=["陈小满|这回%s。"%("咱俩挨一块儿了" if pose[0] else "给它拍的是单人照")]
+	else:g.timeline=["陈小满|这回咱俩挨一块儿了。" if pose[0] else "陈小满|这回给它拍的是单人照。"]
 	done(g)
 
 func done(g):

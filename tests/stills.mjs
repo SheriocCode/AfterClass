@@ -42,6 +42,14 @@ for(const p of manifest.photos){
  assert.equal(resolve(base,to),file)
  const q=new URLSearchParams(hash)
  assert.equal(q.get('scene'),p.scene)
+ if(p.shot==='byway_shop_fourth'){
+  const [played,other]=['a','b'].map(side=>data.scans.find(r=>r.title===q.get(side)))
+  assert.ok(played.flags.photo_spoken&&!played.family&&!other.family&&!other.flags.photo_spoken&&played.flags.photo_for===other.flags.photo_for)
+  const row=played.content.studio.find(line=>'a-'+line[2]===q.get('at'))
+  assert.deepEqual(row.slice(0,2),['陈小满','那给我洗两张。'])
+  assert.ok(played.content.goodbye.some(line=>line[1]===row[1]&&line[0]===row[0]))
+  assert.ok(!other.content.goodbye.some(line=>line[1]===row[1]))
+ }
  if(q.has('note'))assert.ok(Object.values(data.notes||{}).some(c=>c.id===q.get('note')&&c.sides.some(s=>s.scene===p.scene)),p.shot+' excerpt')
  for(const side of ['a','b'])if(q.has(side)){
   assert.ok(data.scans.some(r=>r.title===q.get(side)&&r.content[p.scene]?.length),p.shot+' '+side)

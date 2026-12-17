@@ -65,6 +65,29 @@ function exercise(){
     click('close')
     ok(seq[idx].id==='apricot','side reading did not skip')
   }
+  {
+   const route=runs.findIndex(r=>r.flags.photo_spoken),words='那给我洗两张。'
+   type('a',String(route));type('b','0')
+   const first=get(route,'studio').find(row=>row[1]===words)
+   jumpToRow(route,first[2])
+   const share=new URLSearchParams(location.hash.slice(1))
+   ok(share.get('at')==='a-'+first[2]&&restoreLine(share)===route+'-'+first[2],'link to a line')
+   share.set('at','a-999999')
+   ok(restoreLine(share)===-1,'stale line')
+   for(const next of ['goodbye','studio']){
+    document.querySelector('.cell.focus').click()
+    const again=document.querySelectorAll('#text .reprise')
+    ok(again.length===1&&again[0].textContent.includes(seq[locate(next)].name),'same speaker and line')
+    again[0].click()
+    ok(!$('detail').open&&seq[idx].id===next&&document.querySelector('.cell.focus .words').textContent===words&&a===route,'return within one story')
+   }
+   type('a','0');type('b',String(route))
+   jumpToRow(route,first[2])
+   const reverse=new URLSearchParams(location.hash.slice(1))
+   ok(reverse.get('at')==='b-'+first[2]&&restoreLine(reverse)===route+'-'+first[2],'link to right column')
+   reverse.set('scene','goodbye')
+   ok(restoreLine(reverse)===-1,'cross-scene anchor')
+  }
   type('a','1')
   type('b','3')
   openPage(locate('eaves'))
