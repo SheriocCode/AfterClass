@@ -75,10 +75,22 @@ func scan(s,phases):
 			if not by_entry.has(p.entry):by_entry[p.entry]=[]
 			by_entry[p.entry].append(p)
 	var raw=file_text(SOURCE.trim_prefix("res://"))
-	require(raw.count("{{version}}")==1 and raw.count("{{notes}}")==1,"Bad guide placeholders")
+	var inserts={"version":Pack.VERSION,"notes":playbook() if failures.is_empty() else "",
+		"school_keys":pile_keys(Trail.SCHOOL),"family_keys":pile_keys(Trail.FAMILY)}
+	for field in inserts:
+		var placeholder="{{"+field+"}}"
+		require(raw.count(placeholder)==1,"Bad guide placeholder "+placeholder)
+		raw=raw.replace(placeholder,inserts[field])
+	require(not "{{" in raw,"Unsubstituted guide placeholder")
 	if failures.is_empty():
-		guide=raw.replace("{{version}}",Pack.VERSION).replace("{{notes}}",playbook()).strip_edges()+"\n"
+		guide=raw.strip_edges()+"\n"
 		write_index(s)
+
+func pile_keys(bundle):
+	match bundle.size():
+		1:return "按 1"
+		10:return "按 1 至 9 或 0"
+		_:return "按 1 至 "+str(bundle.size())
 
 func playbook():
 	var rows=PackedStringArray()

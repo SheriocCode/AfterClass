@@ -34,7 +34,6 @@ var heat=[]
 var crumb
 var seconds=.0
 var bell=.0
-var previous=-1
 var glow=[]
 var bulbs=[]
 var knots=[]
@@ -200,7 +199,6 @@ func enter(g):
 	compress=.0
 	nose=.0
 	stamp(.0)
-	previous=-1
 	bell=6.972
 	sheet.reset(g.read)
 	reset_tins(g.read)
@@ -211,7 +209,7 @@ func enter(g):
 	tick(g,.0)
 
 func label(r):
-	name_tag.text={"me":"陈小满　收","them":"爸　妈\n等我\n小满"}.get(r.get("batch_for",""),"暂 缺  一 提")
+	name_tag.text="\n".join(Paper.ADDRESS.get(r.get("batch_for",""),["暂 缺  一 提"]))
 
 func leave(g):
 	if not running:return
@@ -312,8 +310,9 @@ func tick(g,dt):
 	var here=g.player.position-P
 	if g.phase=="moonoven" and not g.locked:
 		var stop=(1 if here.x<.74 else 2) if here.z< -1.42 else (3 if here.x>=1.351 else 0)
-		if stop!=previous and (here.z< -1.5 or here.z>.392):
-			previous=stop
+		# A blank bookmark already means the shop door. Loading it must
+		# not count as a walk back from one of the three work tables.
+		if stop!=g.read.get("batch_at",0) and (here.z< -1.5 or here.z>.392):
 			g.read["batch_at"]=stop
 	bell-=dt
 	if bell<.0:

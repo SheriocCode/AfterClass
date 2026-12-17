@@ -1,6 +1,21 @@
 extends "res://tests/byway.gd"
 # Two continuous trips, from the folded map at the title to the
-# window seat and its notebook. No scene jumps or simulated outcomes.
+# window seat, baked parcel and icy New Year. Use actual album controls.
+func follow_note(id,by_mouse):
+	assert(family.opened and family.letters and family.invitation()==id)
+	var earlier=g.ui.history.duplicate(true)
+	driver.seal_visit()
+	if by_mouse:mouse(family.sketch.fit(u)*family.NEXT_VISIT.get_center())
+	else:tap(KEY_ENTER)
+	await after(id)
+	assert(g.ui.history.slice(0,earlier.size())==earlier)
+	if driver.proof:
+		assert(driver.page_start==earlier.size())
+		physics_frame.connect(driver.record_words)
+	await talk()
+	assert(g.read.lane_round and g.read.has("creek_first") and g.read.has("bean_call"))
+	assert(not u.history.any(func(h):return h[0]=="校内广播"))
+
 func test():
 	spawn()
 	g.last_bus.install(g)
@@ -24,7 +39,6 @@ func test():
 	await driver.fair_day(false)
 	await driver.town_walk(false)
 	await driver.autumn_field(false)
-	driver.read_back()
 	assert(g.phase=="homebus" and g.read.lane_round and paused)
 	assert(family.active and family.opened and family.tail and family.letters)
 	assert(g.read.lane_visits==family.story.round_trip())
@@ -49,6 +63,19 @@ func test():
 		if book.clip_names.size()>1:
 			tap(KEY_TAB)
 			assert(book.clip_names[book.film_slot]!="imagined" and not book.playing)
+	tap(KEY_RIGHT)
+	assert(book.current_leaf()=="bus")
+	await follow_note("moonoven",other)
+	await driver.share_supper()
+	assert(g.saves.read_page("moonoven").read.batch_for==("them" if other else "me"))
+	await snap("invite"+str(int(other)))
+	await follow_note("halfstorey",not other)
+	assert(g.ui.history.any(func(row):return row[1].contains("这回可得等我" if other else "远然——收！")))
+	await driver.home_for_new_year()
+	assert(g.read.lane_visits==family.story.round_trip()+["moonoven","halfstorey"])
+	assert(family.opened and family.letters and family.sketch.current_leaf()=="loft")
+	assert(g.saves.read_page("halfstorey").read.loft_exit==("pair" if other else "alone"))
+	driver.read_back()
 	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	await frames(8)

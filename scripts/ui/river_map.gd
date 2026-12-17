@@ -29,6 +29,7 @@ const FLAP=Rect2(69.,721.,438.,72.)
 const BUTTON=Rect2(1036.,632.,335.,83.)
 const AGAIN=Rect2(510.,719.,240.,65.)
 const OUT=Rect2(1151.,723.,254.,68.)
+const NEXT_VISIT=Rect2(711.,11.,659.,63.)
 const PAGE=Rect2(1107.,26.,291.,76.)
 const EXTRA=Rect2(937.,22.,164.,69.)
 const STUB=Rect2(86.,4.,325.,76.)
@@ -140,6 +141,11 @@ func collect(g):
 			if not DAYS[i] in memory.get("lane_visits",[]):
 				idx=i
 				break
+		# No missing earlier visit is hidden by a later invitation.
+		if last=="homebus" and memory.get("lane_round",false) and not memory.has("batch_for") and idx>=DAYS.find("halfstorey"):
+			idx=DAYS.find("moonoven")
+		elif last=="moonoven" and memory.has("batch_for") and not memory.has("loft_exit"):
+			idx=DAYS.find("halfstorey")
 	corners=Corners.all(memory)
 	pick_doors()
 
@@ -219,6 +225,17 @@ func collect_primary(g):
 	if day in ["apricot","homebus"] and parent_game and not parent_game.ui.title and parent_game.orchard.uphill(parent_game):key="grove"
 	main_page=key if rows.any(func(p):return p.key==key) else rows[-1].key
 
+# Only the open copy owns an invitation. The loose sheet is read-only,
+# even when opened from the other book at the end of a visit.
+func invitation():
+	if not letters or viewing:return ""
+	var leaf=sketch.current_leaf()
+	if leaf=="bus" and memory.get("lane_round",false) and not memory.has("batch_for"):
+		return "moonoven"
+	if leaf in ["bus","package"] and memory.has("batch_for") and not memory.has("loft_exit"):
+		return "halfstorey"
+	return ""
+
 func tab_name():
 	return "正篇夹页" if viewing else BINDINGS[cover]
 
@@ -295,7 +312,13 @@ func input(g,ev,k,click):
 		if viewing:show_primary(g,false)
 		else:change_cover(g)
 		return
-	if k==KEY_F or click and PAGE.has_point(p):
+	if letters and (k in [KEY_ENTER,KEY_KP_ENTER] or click and NEXT_VISIT.has_point(p)):
+		var invite=invitation()
+		if invite!="":
+			select(g,DAYS.find(invite))
+			use(g,idx)
+			return
+	if k==KEY_F or not letters and click and PAGE.has_point(p):
 		if viewing:show_primary(g,false)
 		letters=not letters
 		sketch.playing=false

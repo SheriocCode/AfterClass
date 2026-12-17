@@ -713,9 +713,12 @@ func batch_page(dye):
 		flat([829,453,1207,437,1216,552,838,575],Color("dad2b8"))
 		strokes([853,537,1199,517],Color("b28f72"),1.341)
 		strokes([844,465,1191,448],Color("ae6c55"),1.074)
-		var text="陈 小 满  收" if tag=="me" else "爸　妈　还 有 我"
-		d.print_ink(u,text,Vector2(1026,517),38,Color("394c5b"),d.hand,1,0,294)
-		if tag=="them":d.print_ink(u,"等 我",Vector2(1131,547),21,Color("854b3a"),d.hand,1)
+		var rows=preload("res://scripts/world/tying_table.gd").ADDRESS[tag]
+		for n in rows.size():
+			var centre=n==1
+			var yy=518 if rows.size()==1 else 484+n*32
+			d.print_ink(u,rows[n],Vector2(1024+n*2,yy),38 if rows.size()==1 else 28,
+				Color("854b3a") if centre else Color("394c5b"),d.hand,1,2,294)
 		if knot_side!="":
 			var y=451. if knot_side=="top" else 565.
 			strokes([807,y+5,910,y+2,994,y-1,1092,y-5,1230,y-12],Color("904338"),2.89)
@@ -859,6 +862,13 @@ func letter_page(a,p):
 				d.print_ink(u,"小满说，三秒钟够了。",Vector2(1034,566),27,INK,d.hand,1)
 				d.print_ink(u,"河湾边按 F，举起摄像机。" if not printing else "河湾桥、老院、山坡。",Vector2(1037,622),23,INK,d.hand,1)
 	if printing:return
+	var visit=a.invitation()
+	if visit!="":
+		var note="八月十四，月饼铺门口见。" if visit=="moonoven" else "元旦来三楼。梨给你留着。"
+		var tint=LIGHT if a.NEXT_VISIT.has_point(p) else CHALK
+		ink(note,1126,58,26,PAPER,2,403)
+		ink("回车   去找她",1329,58,25,tint,2,168)
+		strokes([1189,66,1264,64,1323,66,1335,64,1326,60],Color(tint,.79),1.47)
 	if not a.primary.is_empty():
 		ink("B   放回夹页" if a.viewing else "B   正篇夹页",119,65,24,LIGHT if a.STUB.has_point(p) else CHALK)
 	notebooks(a,p)

@@ -12,10 +12,22 @@ var first_marks=0
 # saves. Use history offsets as receipts, since an option can end an event.
 var proof=false
 var page_start=0
+var previous_pages=[]
 var rows=[]
 var picked={}
 var phase=""
 var next_id=""
+
+# Following an invitation reopens the same dialogue history in a new
+# SceneTree child. Only the array of newly written bookmarks starts over.
+func seal_visit():
+	if not proof:return
+	tree.physics_frame.disconnect(record_words)
+	record_words()
+	assert(g.ui.history.size()==rows.size() and picked.size()==choices)
+	previous_pages+=g.saves.written
+	phase=""
+	next_id=""
 
 func record_words():
 	if not proof:return
@@ -44,7 +56,7 @@ func read_back():
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
 	var title=("敲糖盘" if second else "举听筒") if g.ui.home.active else g.ui.epilogue
-	print("READ_END ",JSON.stringify({"title":title,"family":g.ui.home.active,"heard":g.heard,"truth":g.truth,"flags":flags,"length":rows.size(),"choices":choices,"pages":g.saves.written}))
+	print("READ_END ",JSON.stringify({"title":title,"family":g.ui.home.active,"heard":g.heard,"truth":g.truth,"flags":flags,"length":rows.size(),"choices":choices,"pages":previous_pages+g.saves.written}))
 
 func key(code,on=true):
 	var e=InputEventKey.new()
@@ -2033,7 +2045,11 @@ func share_supper():
 		await interact("batch_crumb")
 	await walk(b+3.377,3.178)
 	await interact("moonoven")
-	assert(g.phase=="halfstorey" and not g.batch.land.running and g.read.batch_for==("them" if second else "me"))
+	assert(g.read.batch_for==("them" if second else "me"))
+	if g.ui.home.active:
+		assert(g.phase=="moonoven" and g.ui.home.tail and g.ui.home.invitation()=="halfstorey")
+		return
+	assert(g.phase=="halfstorey" and not g.batch.land.running)
 	assert(g.read.has("batch_gold")!=short and g.read.has("batch_piece")!=short and g.read.has("batch_knot")!=short)
 	assert(g.ui.history.any(func(row):return row[1].contains("这回可得等我" if second else "远然——收！")))
 	print("BATCH_ROUTE_PASS ",g.read.batch_for," direct ",short)
@@ -2076,7 +2092,9 @@ func home_for_new_year():
 	assert(g.read.loft_exit==("pair" if second else "alone"))
 	assert(g.read.loft_page==([1,0,1] if second else [0,1,0]))
 	assert(g.read.get("loft_rhythm",[]).size()==(0 if second else 36))
-	assert(not g.loft.land.running and g.pe.running and g.phase=="stand")
+	if g.ui.home.active:
+		assert(g.phase=="halfstorey" and g.ui.home.tail and g.ui.home.invitation()=="")
+	else:assert(not g.loft.land.running and g.pe.running and g.phase=="stand")
 	print("LOFT_ROUTE_PASS ",g.read.loft_exit)
 
 func run(game):

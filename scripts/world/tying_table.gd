@@ -2,6 +2,8 @@ extends RefCounted
 # Real hinges round the square of cakes. All coordinates here are relative
 # to the paper, so the loose string stays put when the parcel is turned over.
 const C=Vector3(3.189,.848,-2.627)
+# Keep the handwriting on the cart, in the book and in a print identical.
+const ADDRESS={"me":["陈小满　收"],"them":["爸　妈","等我","小满"]}
 const THICK=.096
 const SPREAD=.184
 const ENDS=[Vector3.RIGHT,Vector3.BACK,Vector3.LEFT,Vector3.FORWARD]

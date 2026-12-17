@@ -269,6 +269,7 @@ func here_at_dinner():
 	await talk()
 	assert(paused and family.opened and family.letters and g.read.lane_round)
 	assert(g.read.husk_wave=="shut" and g.phase=="homebus" and not g.dorm.running)
+	assert(family.invitation()=="moonoven")
 	await snap("end")
 	tap(KEY_ESCAPE)
 	assert(family.opened and not family.letters)
