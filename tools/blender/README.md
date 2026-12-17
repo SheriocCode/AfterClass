@@ -88,6 +88,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 ## 同一个物件，隔一段日子再看
 
 - [东门](east_detail.py)读取 Classroom06 里的课桌、椅子。靠窗第三排两张桌子中心在旧楼局部横坐标 −2.795、−2.105 米，纵深 0.11 米。空教室沿 X 平移 150 米，桌面高 5 毫米。[橡皮章](../../scripts/world/desk_print.gd)和[木纹](../../shaders/enamel.gdshader)用同一处位置。改动桌面后，在两间教室分别看一次印迹。
+- [合影台上的东西](photo_steps.py)导出 ReturnSteps06。PaperFerry、OldGlass 和 ExamBag 各用一个底面原点，放到东门前排木凳上，高 0.505 米。Delayed 是三脚架上的延时灯。九月窗前桌面的纸船和六月木凳上的共用同一份网格。[票根](../../scripts/world/seat_ticket.gd)放在两层折纸之间，对光的一面留给字。摆位、相机和读档后哪些东西还在，见[毕业照](../../scripts/chapters/graduation.gd)。要调镜头请从她身边也看一次，正面看不到的灯在背面入画。
 - [钢笔帽](pen_lid.py)保留同一支 Pen 的铜夹、漆皮和磨痕，按相连的网格剔除嵌进笔帽的笔杆。开口一端在 x=0，长 45 毫米。替换 Pocket06 后请同步重建 PenLid06。
 - [盖章](borrowed.py)从 Pocket06.blend 取原尺寸的 Rubber，加右手。橡皮的红色印面接触点是原点。换口袋里的橡皮后先运行 [satchel.py](satchel.py)，再运行 borrowed.py。后者输出 InkPress06，载入时会核对模型名和脚本归属。
 - [直板手机](county_mobile.py)只导出 Handset06。屏幕、按键和右手在模型里，短信文字由[游戏](../../scripts/world/last_call.gd)按当前句子排。先看车站的灯，再看结尾窗下的亮度。

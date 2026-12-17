@@ -89,7 +89,7 @@ Invoke-GodotCheck 'paths' ($head + @('70','--script','res://tools/check_links.gd
 if ($UpdateDocs -or $CheckDocs) { return }
 function Invoke-StoryRoutes {
     param([switch] $FromSource)
-    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','FAIR_WALK_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','PEACH_ROUTE_PASS','BATCH_ROUTE_PASS','ROUTE_PASS choices=\d+')
+    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','FAIR_WALK_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','PEACH_ROUTE_PASS','BATCH_ROUTE_PASS','GATE_PORTRAIT_PASS','ROUTE_PASS choices=\d+')
     $story = $head + @('68500','--','--route','--read-through')
     Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay')) -Source:$FromSource
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
@@ -115,7 +115,9 @@ Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.g
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
     if (!$Views.Count) {
-        Invoke-GodotCheck 'other-meeting' ($head + @('68500','--','--route','--porter')) @('WAIT_ROUTE_PASS hear','ROUTE_PASS') -Source
+        Invoke-GodotCheck 'other-meeting' ($head + @('68500','--','--route','--porter','--seat-takes')) @('WAIT_ROUTE_PASS hear','WINDOW_STOP lastglass','ROUTE_PASS') -Source
+        Invoke-GodotCheck 'window-seat' ($camera + @('5200','--script','res://tests/seat_movie.gd','--','--west','--photos')) @('SEAT_MOVIE_PASS 3 visits') -Source
+        Invoke-GodotCheck 'gate-steps' ($camera + @('6200','--script','res://tests/gate_movie.gd','--','--west','--photos')) @('GATE_MOVIE_PASS') -Source
         # The photo walk sees Xiaoman off. Populate the other July bookmark on
         # this checkout as well, before reloading the captured class photo.
         Invoke-GodotCheck 'other-july' ($head + @('68500','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source

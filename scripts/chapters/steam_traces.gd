@@ -38,6 +38,9 @@ static func read(r):
 		home.append(entry("tin","玻璃底下","远然|奶奶把相框擦得透亮。看得见玻璃底下叠了三张纸，打头的是我爸那只笊篱。","三张拓片，奶奶轮着放。"))
 	if r.has("porter_signed"):
 		home.append(entry("pencil","登记簿","远然|后来我也去学校给人送过东西。笔一落到纸上，就去找那本子上的第七排。","还有半截铅笔，够签俩名。"))
+	# He has to have heard her account. Merely saving the seat is not enough.
+	if r.has("dorm_ticket") and r.has("gate_boat"):
+		desk.append(entry("hoop","玻璃里的泡","远然|我往旁边挪了挪。两只篮筐，又合成了一只。","坐在这儿，真能看见两个。"))
 	if r.get("creek_leaf")=="keep":
 		desk.append(entry("book","下半本","远然|她给我画过一本小人书。最末一页，那人把龙袍一脱，洗了两下，晾在我家巷子里。","龙袍就晾在北巷。"))
 	elif r.has("loft_page"):

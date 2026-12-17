@@ -396,7 +396,15 @@ func campaign(g,items):
 				await shot(g,"trace")
 				g.mist.leave()
 				continue
+			if id=="goodbye" and not g.ui.final and g.ui.caption=="" and g.phase=="goodbye" and not g.read.has("goodbye"):
+				assert(g.read.photo_timer and g.active=="goodbye")
+				await shot(g,"gate_talk")
+				g.use()
+				continue
 			if g.ui.caption=="" or g.ui.final: break
+			if id=="goodbye" and i==2:
+				await settle(g)
+				await shot(g,"gate_copies")
 			if i==0 or (id=="rank" and i==3): await shot(g,id+str(i))
 			if id=="looseleaf" and i==7: await shot(g,"taller")
 			if id=="exhibit" and i==2: await shot(g,"april")

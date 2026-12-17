@@ -222,7 +222,8 @@ func recall(g,id):
 	if i<0:return
 	if id.begins_with("plan_") and id.trim_prefix("plan_") in g.market.Work.RESULT:
 		g.timeline=["!clock_strike",SALE[i][0],"!clock_answer"]+SALE[i].slice(1)+g.timeline
-	if id=="goodbye":
+	if id=="camera" and i!=2:g.timeline.push_front(PHOTO[i])
+	if id=="goodbye" and i==2:
 		var at=g.scenario.anchor(g.timeline,"still_drawing")
 		if at>=0:g.timeline.insert(at,PHOTO[i])
 

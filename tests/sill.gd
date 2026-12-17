@@ -22,13 +22,16 @@ func room():
 
 func shapes():
 	var s=g.mist.sill
-	for id in ["hill","marble","potato","tin","spoon","roller","pole","bun","fruit","pencil","book","stair","pear","mail","knot","moon","seed","sun","mug","leaf"]:
+	for id in ["hoop","hill","marble","potato","tin","spoon","roller","pole","bun","fruit","pencil","book","stair","pear","mail","knot","moon","seed","sun","mug","leaf"]:
 		var tex=s.pencil.get_mask(id)
 		if hardware:
 			var rect=tex.get_image().get_used_rect()
 			assert(tex.get_width()==256 and rect.size.x>94 and not rect.has_point(Vector2i(0,0)))
 	var cold=s.Lines.read({"grove_water":6,"creek_leaf":"send"})
 	assert(cold.is_empty())
+	assert(s.Lines.read({"dorm_ticket":true}).is_empty() and s.Lines.read({"gate_boat":true}).is_empty())
+	var seats={"dorm_ticket":true,"gate_boat":true,"sill_pair":["pencil","hoop"]}
+	assert(s.Lines.valid(seats) and s.Lines.read(seats)[1][0].id=="hoop")
 	var pair=s.Lines.read({"grove_water":7,"creek_leaf":"keep"})
 	assert(pair[0][0].id=="pencil" and pair[1].size()==2)
 	assert(not s.Lines.valid({"grove_water":6,"sill_pair":["pencil","mug"]}))

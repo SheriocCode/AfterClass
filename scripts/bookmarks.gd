@@ -276,7 +276,10 @@ func restore(g,id):
 	elif id in ["blackrag","raincheck"]:g.june.enter(g,id)
 	elif id=="goodbye":
 		g.term.scene(g,"camera")
-		g.place(Vector3(101.431,0,1.543),Vector3(100.619,1.159,-1.38))
+		if g.read.has("photo_timer"):
+			g.place(g.graduation.SIDE,g.spots.goodbye[0])
+		else:
+			g.place(Vector3(101.431,0,1.543),g.spots.goodbye[0])
 	elif id in ["bags","swipe","walkout"]:g.night.enter(g,id)
 	elif id=="soda":g.stage_scene("pavilion_day")
 	elif id in ["terminal","send_17"]:g.lab.enter(g,id)

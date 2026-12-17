@@ -52,7 +52,16 @@ func run(g):
 				else:ok=ok and stop.letter.root.is_visible_in_tree() and (not page.read.has("coach_letter") or stop.letter.rules.state()==page.read.coach_letter)
 			"eaves":ok=ok and fresh.drizzle.running and fresh.drizzle.yard.root.is_visible_in_tree() and fresh.girl.visible
 			"blackrag","raincheck":ok=ok and fresh.june.running and fresh.june.root.is_visible_in_tree() and fresh.girl.visible and (page.id=="blackrag" or fresh.read.has("slate_keep"))
-			"camera","goodbye": ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible and fresh.resale.stand.root.is_visible_in_tree()
+			"camera","goodbye":
+				ok=ok and fresh.term.blocks.PhotoDay.is_visible_in_tree() and fresh.girl.visible and fresh.resale.stand.root.is_visible_in_tree()
+				if page.read.has("photo_timer"):
+					ok=ok and fresh.active=="goodbye" and fresh.ui.looking_at_face()
+					ok=ok and fresh.player.position.distance_to(fresh.graduation.SIDE)<.04
+					for id in fresh.graduation.THINGS:
+						var here=page.read.has(fresh.graduation.THINGS[id][1])
+						ok=ok and fresh.offered().has(id)==(here and not page.read.has(id))
+					ok=ok and not fresh.graduation.indicator.visible
+					print("AFTER_SHUTTER_RESTORED ",fresh.ui.action)
 			"newmate": ok=ok and fresh.term.autumn.bag.is_visible_in_tree()
 			"blink":ok=ok and fresh.sunny.running and fresh.sunny.scene.root.visible and fresh.sunny.scene.notes[0].visible==page.read.has("sunspot")
 			"duty": ok=ok and fresh.term.autumn.essay.is_visible_in_tree()
@@ -89,7 +98,10 @@ func run(g):
 				ok=ok and shop.running and shop.parts.Rack0.is_visible_in_tree() and not fresh.dorm.running and fresh.girl.visible
 				ok=ok and fresh.player.position.distance_to(at)<.05
 			"halfstorey": ok=ok and fresh.loft.land.running and fresh.loft.land.parts.StoryBook.is_visible_in_tree() and not fresh.dorm.running and fresh.girl.visible
-			"dorm": ok=ok and fresh.dorm.running and fresh.dorm.nodes.Bedsheet.is_visible_in_tree() and fresh.dorm.carried==(page.read.has("bottle") and not page.read.has("bedfoot"))
+			"dorm":
+				ok=ok and fresh.dorm.running and fresh.dorm.nodes.Bedsheet.is_visible_in_tree() and fresh.dorm.carried==(page.read.has("bottle") and not page.read.has("bedfoot"))
+				ok=ok and fresh.dorm.boat.is_visible_in_tree()==page.read.has("ferry_port")
+				ok=ok and fresh.dorm.stub.is_visible_in_tree()==page.read.has("dorm_ticket")
 			"lastdesk":
 				if fresh.read.has("recent_pixels"):
 					ok=ok and fresh.read.recent_pixels.size()==529200 and fresh.ui.journal.LastPic.photo(fresh.read).get_image().get_data()==page.read.recent_pixels

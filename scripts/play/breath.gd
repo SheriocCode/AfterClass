@@ -65,8 +65,10 @@ func resize(size):
 	last_size=size
 	var half=.815*maxf(1.27,size.x/maxf(1.,size.y))
 	for i in 2:
-		var inner=.633 if i==0 else .699
-		var w=clampf(half-inner-.018,.247,.842)
+		# The two latches are 1.11 m from the centre, on the room side
+		# of the pane. Wide screens expose more of the wall, not more glass.
+		var inner=.604 if i==0 else .633
+		var w=clampf(half-inner-.018,.247,1.167-inner)
 		panes[i].mesh.size=Vector2(w,1.13)
 		panes[i].position=Vector3((inner+w*.5)*(-1. if i==0 else 1.),-.012,.004)
 		panes[i].material_override.set_shader_parameter("aspect",1.13/w)
@@ -76,6 +78,7 @@ func chosen(i):
 
 func ink(i):
 	panes[i].material_override.set_shader_parameter("sketch",pencil.get_mask(chosen(i).id))
+	panes[i].material_override.set_shader_parameter("offset_glass",1. if chosen(i).id=="hoop" else .0)
 	elapsed[i]=.0
 
 func close(g):
@@ -136,6 +139,10 @@ func step(ui,dt):
 		var mat=panes[i].material_override
 		var age=elapsed[i]
 		var glow=1. if i==inside or i==selected else .0
+		if chosen(i).id=="hoop":
+			var offset=1.
+			if shown[i]:offset=1.-smoothstep(.34,1.47,age) if ui.bob else .0
+			mat.set_shader_parameter("offset_glass",offset)
 		mat.set_shader_parameter("hot",glow)
 		mat.set_shader_parameter("wake",minf(1.,age*(2.63 if shown[i] else 1.134)))
 		mat.set_shader_parameter("hold",maxf(.0,sin((2.83-hold)*12.96))*smoothstep(2.18,2.67,hold))
@@ -146,16 +153,22 @@ func draw(ui):
 	var h=ui.size.y
 	var n=27 if ui.large else 24
 	var voice=chosen(selected).line.get_slice("|",1) if selected>=0 else ""
-	if hold>.0:voice="记住了。等会儿夹在车票前头。"
+	if hold>.0:voice="这一张，夹在车票前头。"
 	ui.draw_texture_rect(ui.grad,Rect2(.0,h-194.,w,195.),false,Color(1.,1.,1.,.937))
 	if voice!="":
-		d.print_ink(ui,voice,Vector2(w*.5,h-89.),n+2,d.CHALK,d.hand,1,3,w*.923)
+		d.print_ink(ui,voice,Vector2(w*.5,h-103.),n+2,d.CHALK,d.hand,1,3,w*.923)
 	for i in 2:
 		var x=w*.5+h*panes[i].position.x/1.63
 		var label=chosen(i).title if shown[i] else ("家那边" if i==0 else "同桌")
 		var name=("←  "+label) if i==0 else (label+"  →")
 		var c=Color("ffe6ae") if i==selected or inside==i else Color("ede9d7")
 		d.print_ink(ui,name,Vector2(x,h*.716),n,c,d.hand,1,3,h*panes[i].mesh.size.x*.54)
-	var keys="中间画画，右键擦掉        ← →   碰一碰两边的雾       F   敲两下，留一张       E   离开"
-	if h<615. or w<1120.:keys="左画右擦       ← →   看两边       F   敲两下留一张       E   离开"
-	d.print_ink(ui,keys,Vector2(w*.5,h-34.),n-2,Color("d5dbcc"),d.hand,1,2,w*.951)
+	# The arrows belong on the glass. Keep a single invitation under
+	# the player's drawing and leave room for the answer on the line above.
+	var baseline=h-48.
+	var aside=Color(d.MILK,.88)
+	if hold<=.0:
+		var keys="左键   画两笔       右键   擦掉"
+		if selected>=0:keys="F   敲两下，留一张"
+		d.print_ink(ui,keys,Vector2(w*.5,baseline),n-2,aside,d.hand,1,2,w*.6)
+	d.print_ink(ui,"E   离开",Vector2(w*.932,baseline),n-2,aside,d.hand,2,2,w*.152)

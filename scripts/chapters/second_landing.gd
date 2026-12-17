@@ -154,12 +154,10 @@ func recall(g,id):
 				g.timeline.insert(2,"陈小满|你要能从这儿飞到那儿，自己看一眼。")
 		"bags":
 			if r.get("loft_rhythm",[]).size()>5:g.timeline+=["远然|铁栏杆轻轻响了两声。我把手揣在衣兜里。","远然|不是我敲的。"]
-		"goodbye":
+		"june_books":
 			if r.has("loft_page"):
-				var i=g.scenario.anchor(g.timeline,"still_drawing")
-				if i>=0:
-					var reply="陈小满|借书要登记。你都借了快半年了。" if r.loft_page[2]==1 else "陈小满|你没看见？那人晾衣服，后头还有半扇窗。"
-					g.timeline=g.timeline.slice(0,i)+["远然|《借一天》那本，什么时候出下册？",reply]+g.timeline.slice(i)
+				var reply="陈小满|借书要登记。你都借了快半年了。" if r.loft_page[2]==1 else "陈小满|你没看见？那人晾衣服，后头还有半扇窗。"
+				g.timeline+=["远然|《借一天》那本，什么时候出下册？",reply]
 		"mailbox":
 			if Reply.done(r,"loft_mail"):g.timeline.insert(1,"远然|收信人那栏，我从当中的陈字看起。往左看看，往右看看。")
 			elif r.has("loft_mail"):g.timeline.insert(1,"远然|这次可不能只写远方。门牌号，收信人，我一个一个念过来。")

@@ -49,6 +49,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/second_landing.gd"),
 	preload("res://scripts/chapters/last_pe.gd"),
 	preload("res://scripts/chapters/resale.gd"),
+	preload("res://scripts/chapters/graduation.gd"),
 	preload("res://scripts/chapters/june.gd"),
 	preload("res://scripts/chapters/rain_walk.gd"),
 	preload("res://scripts/chapters/first_coach.gd"),

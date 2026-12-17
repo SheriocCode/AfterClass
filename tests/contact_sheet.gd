@@ -514,12 +514,12 @@ func test():
 	await publications()
 	assert(outcome==g.read.photo_for and g.read.photo_spoken)
 	var was=g.timeline
-	g.timeline=g.story.goodbye.duplicate(true)
+	g.timeline=g.story.photo_timer.duplicate(true)
 	var total=g.timeline.size()
-	g.studio.recall(g,"goodbye")
+	g.studio.recall(g,"photo_timer")
 	var shutter=g.timeline.find("!shutter")
 	assert(shutter>=0 and total==g.timeline.size())
-	assert(g.timeline[shutter+1].contains("相机自己") and g.timeline[shutter+3].ends_with("洗两张。"))
+	assert(g.timeline[shutter+1].contains("相机自己") and g.timeline[shutter+4].ends_with("洗两张。"))
 	g.timeline=was
 	print("PRINTS_PASS ",g.read.photo_for," ",g.read.photo_roll.size())
 	await g.shutdown()

@@ -134,6 +134,7 @@ func _ready():
 	add_child(canvas)
 	canvas.add_child(ui)
 	ui.init(room)
+	ui.faces=[girl,dad]+room.copies
 	ui.journal.prepare(ui,snd.bank["paper"])
 	setup_late()
 	if girl.rig: girl.rig.tin=room.tin
@@ -682,6 +683,7 @@ func offered():
 	if lab.running:lab.offer(self,candidates)
 	if sunny.running:sunny.offer(self,candidates)
 	resale.offer(self,candidates)
+	graduation.offer(self,candidates)
 	results.candidate(self,candidates)
 	if meal.running:meal.offer(self,candidates)
 	notices.offer(self,candidates)
@@ -712,6 +714,7 @@ func update_target():
 		if north.running and not mill.visible_from(self,k):continue
 		if north.running and k in orchard.TARGETS and (k in ["grove_sign","grove_bell"])!=orchard.Bank.in_house(player.position-north.P):continue
 		if k=="shade_deck" and player.position.x>north.P.x-2.76:continue
+		if k=="dorm_ticket" and not dorm.paper_first(self):continue
 		var data=spots[k]
 		var diff=data[0]-eye.global_position
 		var alignment=-eye.global_basis.z.dot(diff.normalized())
@@ -759,6 +762,7 @@ func use():
 		advance()
 	elif west.active:west.use(self)
 	elif visitor.interact(self):return
+	elif phase=="goodbye" and graduation.answer(self,active):return
 	elif active=="walkform":ui.pocket.act(self,"route")
 	elif active==results.TAG:results.start(self)
 	elif active in term.Fan.TARGETS:term.summer.use(self)
@@ -814,12 +818,11 @@ func play_lines(id):
 	batch.recall(self,id)
 	studio.recall(self,id)
 	peach.recall(self,id)
-	if id=="goodbye" and read.has("walkout"):
+	if id=="gate_passes" and read.has("walkout"):
 		var exchange=["陈小满|你那天都走到楼梯口了，又站那儿等我。","远然|有那么明显？","陈小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["陈小满|发考试袋那天，怎么没再回一下头？","远然|你也在？","陈小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
 			exchange=["陈小满|你那天站楼梯口，又在摸校服的侧缝。","远然|这回真有兜儿。","陈小满|那你在里面装什么了？","远然|两张通校证。你的和我的。"]
-		var cut=scenario.anchor(timeline,"still_drawing")
-		timeline=timeline.slice(0,cut)+exchange+timeline.slice(cut)
+		timeline+=exchange
 	if id=="lastdesk" and read.has("bags"):
 		timeline.insert(1,"远然|包里那张通校证，是我自己的。我都毕业四年了，照片上还穿着长袖校服。" if read.has("unanswered") else "远然|我找了半天，在当年那个考试袋里找到一把钥匙。名字早蹭没了，最后那一捺还在。")
 	if id=="receipt" or id=="rewind":
@@ -890,6 +893,7 @@ func advance():
 func set_phase(id,write=true):
 	phase=id
 	if id=="studio":studio.guide(self)
+	if id=="goodbye":graduation.finish(self)
 	ui.home.visit(self,id)
 	term.stamp.sync(self)
 	route_form.table(self)
@@ -988,7 +992,7 @@ func cue(cmd):
 		"put_back":notices.restore(self)
 		"latch":room.landing.turn(self,false)
 		"punch_meal","lift_meal","settle_meal","food_back","flip_meal_card":return meal.event(self,cmd)
-		"lift306","warm306","film306","glass306","wait306","ding306","leave306":return dorm.event(self,cmd)
+		"lift306","warm306","film306","glass306","wait306","ding306","leave306","ticket306","desk306":return dorm.event(self,cmd)
 		"throw","outcome":return pe.event(self,cmd)
 		"senior_day","again_day","breakfast_day","dorm_day","stand_day","village_day","july_day","dub_day","june_day","eve_day":
 			transition(cmd)

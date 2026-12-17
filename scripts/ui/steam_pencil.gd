@@ -37,6 +37,21 @@ func smoke(x,y):
 
 func draw(id):
 	match id:
+		"hoop":
+			# The same post and hoop do double duty on the pane. The print
+			# keeps the single clear shape he saw after moving his head.
+			line([58,52,189,45,193,119,63,130,58,52],4.2)
+			line([98,111,96,81,151,78,154,105],3.2)
+			arc(130,117,37,9,3.6)
+			for j in range(5):
+				var x=98+j*16
+				line([x,122,x+6,139,x+2,153],2.36)
+			line([95,121,108,154,153,153,165,119],3.35)
+			line([78,131,83,210,99,209,98,164],4.)
+			line([38,215,141,207,215,208],3.4)
+			arc(177,184,21,21,3.82)
+			arc(142,182,37,42,2.5,-.45,.46)
+			line([163,198,189,170],2.8)
 		"hill":
 			line([14,161,51,121,66,127,97,74,129,109,168,56,238,149],4.32)
 			line([94,71,129,114,147,116,191,155],3.)

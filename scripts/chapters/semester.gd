@@ -61,12 +61,11 @@ const LINES={
  "ticket_home":["远然|十二月十四号，我爸把松了的后座卸了，说第二天下班前焊好。",
  "远然|第二天开家长会。","!winter_day"],
  "camera":["王杰|拍完了！远然，帮我给空台子也拍一张，校刊要用。","远然|取景框左边，还有个人在等。","!countdown",
- "王杰|你按的哪个？怎么灯还在闪？","远然|坏了。连着按了个延时的。","陈小满|远然，你的相机带还绕我手腕上呢。过来一下。"],
- "goodbye":["陈小满|毕业照发下来，你帮我留一张。七月一考完，我就走了。",
+ "王杰|你按的哪个？怎么灯还在闪？","远然|坏了。连着按了个延时的。","陈小满|远然，快过来。别光给我一个人照。"],
+ "goodbye":["陈小满|班里那张发下来，帮我领一下。七月一考完，我就走了。",
  "远然|去哪儿？",{"after_exams":"陈小满|去省城。考完跟我妈去趟画室，把落下的东西搬回来。"},
  {"still_drawing":"远然|你还画画吗？"},"陈小满|画啊。我妈现在逢人就把我那张分数条拿出来。说美术也算分的。",
- "!photo_reply","!shutter",{"real_shutter":"陈小满|……刚才是不是又拍了一张？"},
- "远然|嗯。",{"second_copy":"陈小满|那张也给我留着。"},"远然|我们都没问，该寄到哪里。","!june_day",
+ "!photo_reply","!turn_gate","远然|我们都没问，该寄到哪里。","!june_day",
  "远然|六月二十八，星期五。我跟陈小满道完别的第十七天。",
  "远然|上晚自习，陈小满在桌底下踢了我一脚。","陈小满|你踩着我伞了。",
  "广播|各班值日生，请立即清理黑板。请勿留下姓名、标记。","李佳|我才把那句写上去。"],
@@ -316,6 +315,7 @@ func scene(g,id):
 			g.place(Vector3(103.47,0,4.32),Vector3(104,1.68,-.21))
 			motor.light_energy=.71
 			world.env.fog_density=.012
+			g.graduation.dress(g)
 		"lastdesk":
 			world.env.fog_sun_scatter=.014
 			g.graduation.set_print(g)
@@ -415,8 +415,14 @@ func event(g,cmd):
 			else:
 				g.timeline.push_front("陈小满|后来你车后座修好了吧？我一直忘了问。")
 		"shutter":
-			g.snd.fx("tin",-7,1.74)
-			g.ui.flash=.7
+			g.graduation.start(g)
+			return true
+		"from_lens":
+			g.graduation.return_glance(g)
+			return true
+		"turn_gate":
+			g.graduation.across(g)
+			return true
 		"trace":
 			g.mist.reparent(g)
 			g.mist.position=Vector3(146.14,1.877,1.8)

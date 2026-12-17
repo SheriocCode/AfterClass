@@ -611,7 +611,7 @@ func recall(g,id):
 		"gate":
 			if seat==1:g.timeline.insert(2,"李佳|快。红笔借我一下。我把你那道绿豆粥的题印到班报上了，没署真名。")
 		"camera":
-			if seat==0:g.timeline.insert(1,"陈小满|远然，你站到我左边来。今年我自己剪的，还是剪豁了。")
+			if seat==0:g.timeline.insert(1,"陈小满|远然，站这边，给我挡着点儿。今年我自己剪的，还是剪豁了。")
 
 var aim=0
 var tip_id=""

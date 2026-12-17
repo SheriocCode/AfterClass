@@ -125,6 +125,19 @@ const sections=[
   ['byway_jan_wave','halfstorey','一左一右','J　L　E','跟小满分过一双手套，再去车棚。要是你跑一趟回楼上取砖，往南窗底下看看。'],
   ['byway_sill_pinned','lastglass','三格窗','M　9　E','四年后，再站到窗前。有些画要跟着同一本正篇走到这里才会出现。']
  ]],
+ ['合影以后',[
+  ['byway_gate_write','dorm','散场之后','正篇　三〇六','放完纸影戏，屋里有两件小事留给你。抬头看银幕，可以请一个人吃糖。低头看桌上的船，可以给另一个人留座。'],
+  ['dorm_reserve','dorm','三排　靠窗','看着纸船按 E','俩凳子都摆在前头。田昊说数来数去，不够三排。'],
+  ['byway_gate_finder','camera','这边，往左一点','M　8　E','王杰想给空台子也照一张。我往左挪了点，画面里还有人。'],
+  ['byway_gate_sound','goodbye','相机自己响的','合影台边　E','她说快过来。等第二声的时候，站在她旁边。'],
+  ['byway_gate_copies','goodbye','那给我洗两张','正篇，六月十一','去年在向阳照相馆，王杰用嘴照过一回。按 C 看她转身以前。翻到对白，点她这句话能回到去年。'],
+  ['byway_gate_stay','goodbye','她没走','E　问小满','考完去哪儿？想再等会儿，顺着木凳走几步。她还在刚才的地方。'],
+  ['byway_gate_boat','goodbye','船也来照相','贴着木凳走','田昊非要给船也拍张毕业照。三〇六那晚，摆渡到哪儿了？'],
+  ['byway_gate_two','goodbye','操场上有两个你','纸船的折缝里','那天说给她留了座，一直没问她去了没有。按 C 看看九月的票。'],
+  ['byway_gate_jar','goodbye','一只罐头瓶','再往那头走两步','在三〇六看过一场电影的人，这会儿能给小满讲讲房顶上那只鲸，或是那辆车。'],
+  ['byway_gate_passes','goodbye','两张通校证','E　收起来','摸摸校服的侧缝。这次真有兜儿。'],
+  ['byway_gate_call','goodbye','小满！','再回去问问她','去年在街对面叫过她一声。隔着校门口，远然又试了一回。']
+ ]],
  ['空教室',[
   ['both_june','lastdesk','还是那两扇窗','M　9　E','抬头看看。窗外一排树还在，教室里少了好几排椅子。'],
   ['switch_june','lastdesk','转一圈，磕一下','黑板旁边','先开到三挡。要还记得王杰说过什么，再拧一下。'],
@@ -133,6 +146,7 @@ const sections=[
   ['stamp_covered','lastdesk','她原来写的什么','九月盖过章　R','钢笔帽挡着一小块木头。按下去，再读一遍。'],
   ['stamp_now','lastdesk','还是这张桌子','摸一摸桌角　R','开学没用过那块橡皮，就没有这句回话。可以翻回去看刚盖好的那个字。'],
   ['snapshot','lastdesk','当时没拍空','从毕业照一路往下','照片里站的那个人，当年在等谁？不同走法留下的相片会不一样。'],
+  ['byway_gate_one','lastglass','玻璃里的泡','窗边　→','听小满讲过那扇窗，再走回去。隔着旧玻璃，两只篮筐慢慢合在一起。按 C 回到刚看到它的时候。'],
   ['phone_return','lastglass','没拍','不拍照，走到窗边','空着手出去，也能回一句话。'],
   ['fin','lastglass','夹在票上的一句话','走到最后','结尾排版试样。这里可以放自己在倒带时抄过的那一句，桌上有什么，得看一路上留下了什么。']
  ]],
@@ -168,6 +182,13 @@ const older=process.argv.includes('--before')
 const oldDir=resolve(root,'.test','lookbook-paper-before')
 const prior='first_stop front_cover front_resume county_arrival hem intro_day conversation fork county_pause first_settings1280 first_map1280 personal_people personal_town west_map byway_map byway_chapter byway_letter byway_reply open_pocket recall_log first_radio1280 fin near_newmate near_apricot'.split(' ')
 const pairs={
+ byway_gate_write:['dorm_sweet','抬头看银幕','低头看纸船'],
+ dorm_reserve:['byway_gate_two','到毕业那天','回三〇六'],
+ byway_gate_two:['dorm_reserve','看那张票','听她说下去'],
+ byway_gate_one:['byway_gate_double','朝这边看','往旁边挪挪'],
+ byway_gate_copies:['byway_gate_sound','看三脚架','看她转身'],
+ byway_gate_call:['byway_gate_stay','站在身边','走到对面'],
+ byway_gate_passes:['byway_gate_jar','旁边那只瓶子','收起通校证'],
  byway_shop_one:['byway_shop_tips','问王杰怎么摆','只看镜头'],
  byway_shop_pair:['byway_shop_one','还没挤进来','俩人一起'],
  byway_shop_fourth:['byway_shop_apart','隔着一个书包','人也过来呀'],
@@ -215,7 +236,7 @@ function reel(suffix){
  const film=name+'-'+suffix+'.mp4'
  return existsSync(resolve(root,'build',film))?'../'+film:''
 }
-const movie=reel('FirstDay'),borrowed=reel('Borrowed'),returnTrip=reel('ReturnTrip'),fourth=reel('Fourth')
+const movie=reel('FirstDay'),borrowed=reel('Borrowed'),returnTrip=reel('ReturnTrip'),fourth=reel('Fourth'),gate=reel('Gate'),seat=reel('Seat')
 const photos=[]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 for(const [section,pages] of sections){
@@ -233,11 +254,20 @@ for(const [section,pages] of sections){
   const pair=[...available.filter(r=>r.family===preferHome),...available.filter(r=>r.family!==preferHome)]
   const query=new URLSearchParams({scene})
   if(shot==='byway_mill_noodles'&&Object.values(data.notes||{}).some(c=>c.id==='mill_press'))query.set('note','mill_press')
-  if(shot==='byway_shop_fourth'){
+  if(shot==='byway_shop_fourth'||shot==='dorm_reserve'||shot.startsWith('byway_gate_')){
    // Only a school route can carry the exchange into graduation.
    const played=available.find(r=>!r.family&&r.flags.photo_spoken)
    const other=available.find(r=>!r.family&&!r.flags.photo_spoken&&r.flags.photo_for===played?.flags.photo_for)
-   const copy=played?.content[scene].find(row=>row[0]==='陈小满'&&row[1].length>=6&&played.content.goodbye?.some(q=>q[0]===row[0]&&q[1]===row[1]))
+   const rows=played?.content[scene]||[]
+   const copy=shot==='byway_shop_fourth'||shot==='byway_gate_copies'?
+     rows.find(row=>row[0]==='陈小满'&&row[1]==='那给我洗两张。'):
+     scene==='dorm'?rows.find(row=>row[3]==='dorm_ticket'):
+     shot==='byway_gate_two'?rows.find(row=>row[1].includes('操场上有两个你')):
+     shot==='byway_gate_one'?rows.find(row=>row[1].includes('两只篮筐')):
+     shot==='byway_gate_finder'?rows.find(row=>row[1].includes('给空台子')):
+     shot==='byway_gate_stay'?rows.find(row=>row[1].startsWith('班里那张')):
+     shot==='byway_gate_call'?rows.find(row=>row[1]==='小满！'):
+     shot==='byway_gate_sound'?rows.find(row=>row[1].includes('相机自己')):rows.find(row=>row[3]===shot.slice(6))
    assert.ok(copy&&other,'Rebuild the reading copy with the last exposure and graduation')
    pair.splice(0,2,played,other)
    query.set('at','a-'+copy[2])
@@ -250,7 +280,7 @@ for(const [section,pages] of sections){
 assert.equal(new Set(photos.map(p=>p.shot)).size,photos.length)
 const tmpl=readFileSync(resolve(root,'tools','stills.html'),'utf8')
 assert.equal(tmpl.split('@@STILLS@@').length,2)
-const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,borrowed,returnTrip,fourth,photos}).replaceAll('<','\\u003c'))
+const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,borrowed,returnTrip,fourth,gate,seat,photos}).replaceAll('<','\\u003c'))
 mkdirSync(out,{recursive:true})
 assert.ok(lstatSync(out).isDirectory())
 for(const p of photos){

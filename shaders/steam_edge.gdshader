@@ -4,6 +4,7 @@ uniform sampler2D sketch : filter_linear_mipmap, repeat_disable;
 uniform float wake = 0.;
 uniform float hot = 0.;
 uniform float seed = 0.;
+uniform float offset_glass = 0.;
 uniform float aspect = 1.35;
 uniform float hold = 0.;
 float noise2(vec2 p) {
@@ -20,7 +21,14 @@ void fragment() {
 	float cloud=1.-smoothstep(.34,.661,patch+.038*t+.027*sin(15.*q.y+seed)+.014*sin(31.*q.x));
 	cloud*=smoothstep(.0,.12,min(1.-UV.x,UV.x));
 	vec2 hand=q*1.395+.5+vec2(.004*sin(q.y*31.+seed),s*.008);
-	float ink=texture(sketch,hand).a*(1.-smoothstep(.454,.506,length(hand-.5)));
+	float ink=texture(sketch,hand).a;
+	if(offset_glass>0.001){
+		// A little oval of old glass, on the right pane alone. The
+		// player's drawing on the middle pane is never sampled here.
+		vec2 shift=offset_glass*vec2(.102,-.019);
+		ink=max(texture(sketch,hand+shift*.86).a,.84*texture(sketch,hand-shift).a);
+	}
+	ink*=1.-smoothstep(.454,.506,length(hand-.5));
 	float drip=texture(sketch,hand-vec2(.0,.033+.073*t)).a*smoothstep(.776,.954,noise2(vec2(floor(224.*q.x),seed)));
 	float streak=.069*pow(.5+.5*sin(640.*q.x+.61*sin(4.*q.y)),7.);
 	float wind=sin(11.*q.y+7.*q.x+seed);

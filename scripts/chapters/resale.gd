@@ -41,14 +41,6 @@ func recall(g,id):
 		g.timeline=["收书的阿姨|还搁这儿呢，你看。","!on_scale"]
 	if not r.has("paper_bill"):return
 	var on=r.get("paper_sold",[])
-	if id=="goodbye" and r.get("paper_seen",0)&4:
-		var says=["远然|听力题最后那个 D，你后添的吧。","陈小满|你还留着啊？"]
-		if 2 in on:says+=["远然|刚卖。连着前头两百道选择题。","陈小满|卖了多少钱？","远然|那本六毛。","陈小满|行。欠我三毛。"]
-		else:says+=["远然|我选的 D。","陈小满|那道我没念完。","远然|嗯？","陈小满|下边还有，等谁。"]
-		# Keep the exit line by the shutter. This is a chance to talk,
-		# before either person feels obliged to say goodbye.
-		var n=g.scenario.anchor(g.timeline,"still_drawing")
-		g.timeline=g.timeline.slice(0,n)+says+g.timeline.slice(n)
 	if id=="lastdesk":
 		var lines=[]
 		if r.get("paper_torn",false):
@@ -72,4 +64,9 @@ func receipt(g):
 	elif 1 in on:
 		lines+=["收书的阿姨|表上有名字啊。","远然|我刚想伸手拿回来，她已经把那页折进去了。"]
 	if 0 in on:lines+=["田昊|我那道斜面题，你看了没？","远然|你说书给我了，随我处置。","田昊|哦。那就好。昨天我又算了一遍，给你画反了。"]
+	# Let them settle the price while the books are still on the scale.
+	if g.read.get("paper_seen",0)&4:
+		lines+=["远然|听力题最后那个 D，你后添的吧。","陈小满|你还留着啊？"]
+		if 2 in on:lines+=["远然|刚卖。连着前头两百道选择题。","陈小满|卖了多少钱？","远然|那本六毛。","陈小满|行。欠我三毛。"]
+		else:lines+=["远然|我选的 D。","陈小满|那道我没念完。","远然|嗯？","陈小满|下边还有，等谁。"]
 	return lines

@@ -342,12 +342,15 @@ func action(ui):
 	var close=ui.action!=""
 	var extra=ui.pocket.offer(ui)
 	var ready=close or not extra.is_empty()
-	ui.draw_circle(mid,3.22,Color(SOOT,.54),true,-1,true)
-	ui.draw_circle(mid,2.1 if ready else 1.54,Color(CHALK,.91),true,-1,true)
+	var portrait=ui.looking_at_face()
+	if not portrait:
+		ui.draw_circle(mid,3.22,Color(SOOT,.54),true,-1,true)
+		ui.draw_circle(mid,2.1 if ready else 1.54,Color(CHALK,.91),true,-1,true)
 	if ui.clue_visible():aside(ui)
 	if ready:
-		var radius=7.8+(.7*cos(ui.intro*2.8) if ui.bob else .0)
-		ui.draw_arc(mid,radius,0,TAU,35,Color(CHALK,.81),1.28,true)
+		if not portrait:
+			var radius=7.8+(.7*cos(ui.intro*2.8) if ui.bob else .0)
+			ui.draw_arc(mid,radius,0,TAU,35,Color(CHALK,.81),1.28,true)
 		var both=close and not extra.is_empty()
 		var height=232. if both else 184.
 		ui.draw_texture_rect(ui.grad,Rect2(0,ui.size.y-height,ui.size.x,height),false,Color(1,1,1,.85))

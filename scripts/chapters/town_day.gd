@@ -115,9 +115,10 @@ func recall(g,id):
 			if r.has("town_doctor"):g.timeline+=["陈小满|两张纸我拿回去都洗烂了。八跟九，分给我俩脚丫的。","远然|……你真排过？"]
 		"goodbye":
 			if r.has("town_reply"):
-				var idx=g.timeline.find("!photo_reply")
+				var idx=g.timeline.find("!turn_gate")
 				if idx<0:return
-				var echo=["远然|我站到门对面。小满！","陈小满|哎！","远然|这回答应得正好。"] if r.town_reply=="call" else ["远然|书摊上那朵布花，线头也藏在最底下。","陈小满|过几天你还去镇上吗？给我带个话。花我看了，开得挺好。"]
+				if r.town_reply=="call":idx+=1
+				var echo=["远然|小满！","陈小满|哎！","远然|这回答应得正好。"] if r.town_reply=="call" else ["远然|书摊上那朵布花，线头也藏在最底下。","陈小满|过几天你还去镇上吗？给我带个话。花我看了，开得挺好。"]
 				g.timeline=g.timeline.slice(0,idx)+echo+g.timeline.slice(idx)
 		"husk_ledge":
 			if r.has("town_breeze"):

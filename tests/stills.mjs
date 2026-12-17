@@ -13,7 +13,7 @@ const manifest=JSON.parse(album.match(/<script type="application\/json" id="fram
 const file=resolve(root,'build','AfterClass-v'+version+'-Readthrough.html')
 const data=JSON.parse(readFileSync(file,'utf8').match(/<script id="trace" type="application\/json">(.*?)<\/script>/s)[1])
 assert.equal(version,manifest.version)
-for(const [name,suffix] of [['movie','FirstDay'],['borrowed','Borrowed'],['returnTrip','ReturnTrip'],['fourth','Fourth']]){
+for(const [name,suffix] of [['movie','FirstDay'],['borrowed','Borrowed'],['returnTrip','ReturnTrip'],['fourth','Fourth'],['gate','Gate'],['seat','Seat']]){
  if(!manifest[name])continue
  assert.equal(manifest[name],'../AfterClass-v'+version+'-'+suffix+'.mp4')
  assert.ok(statSync(resolve(base,manifest[name])).isFile())
@@ -42,13 +42,22 @@ for(const p of manifest.photos){
  assert.equal(resolve(base,to),file)
  const q=new URLSearchParams(hash)
  assert.equal(q.get('scene'),p.scene)
- if(p.shot==='byway_shop_fourth'){
+ if(['byway_shop_fourth','byway_gate_copies'].includes(p.shot)){
   const [played,other]=['a','b'].map(side=>data.scans.find(r=>r.title===q.get(side)))
   assert.ok(played.flags.photo_spoken&&!played.family&&!other.family&&!other.flags.photo_spoken&&played.flags.photo_for===other.flags.photo_for)
-  const row=played.content.studio.find(line=>'a-'+line[2]===q.get('at'))
+  const row=played.content[p.scene].find(line=>'a-'+line[2]===q.get('at'))
   assert.deepEqual(row.slice(0,2),['陈小满','那给我洗两张。'])
   assert.ok(played.content.goodbye.some(line=>line[1]===row[1]&&line[0]===row[0]))
   assert.ok(!other.content.goodbye.some(line=>line[1]===row[1]))
+ }
+ if(p.shot.startsWith('byway_gate_')||p.shot==='dorm_reserve'){
+  const reel=data.scans.find(r=>r.title===q.get('a'))
+  const match=reel.content[p.scene].find(line=>'a-'+line[2]===q.get('at'))
+  assert.ok(reel.flags.photo_spoken&&match,p.shot)
+  if(/_(boat|jar|passes)$/.test(p.shot))assert.equal(match[3],p.shot.slice(6))
+  if(p.scene==='dorm')assert.equal(match[3],'dorm_ticket')
+  if(p.shot==='byway_gate_two')assert.ok(reel.flags.dorm_ticket&&match[1].includes('操场上有两个你'))
+  if(p.scene==='lastglass')assert.ok(reel.flags.gate_boat&&match[1].includes('两只篮筐'))
  }
  if(q.has('note'))assert.ok(Object.values(data.notes||{}).some(c=>c.id===q.get('note')&&c.sides.some(s=>s.scene===p.scene)),p.shot+' excerpt')
  for(const side of ['a','b'])if(q.has(side)){
@@ -72,7 +81,7 @@ function exercise(){
    check(document.querySelectorAll('nav [aria-current]').length===1,'current chapter')
    const studio=['county_pause','first_map1280','personal_town','byway_studio_front','byway_studio_models','byway_shop_pair','byway_shop_develop'].includes(p.shot)
    const extra=['byway_shop_one','byway_shop_fourth'].includes(p.shot)
-   const film=extra?fourth:p.shot.startsWith('stamp_')||['rows_still','rows_back','rows_pause'].includes(p.shot)?borrowed:studio?returnTrip:p.section==='末班车'?movie:''
+   const film=['byway_gate_write','dorm_reserve','byway_gate_two','byway_gate_one'].includes(p.shot)?seat:p.shot.startsWith('byway_gate_')?gate:extra?fourth:p.shot.startsWith('stamp_')||['rows_still','rows_back','rows_pause'].includes(p.shot)?borrowed:studio?returnTrip:p.section==='末班车'?movie:''
    check($('film').hidden===!film&&(!film||$('film').getAttribute('href')===film),'film '+i)
    check($('compare').hidden===!p.compare,'alternate state '+i)
    if(p.compare){

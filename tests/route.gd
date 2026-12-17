@@ -50,7 +50,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","patch_rice","patch_light","patch_warm","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair","photo_for","photo_spoken","photo_turn","photo_tabs","photo_pasted","peach_name","peach_served","peach_jar","peach_out","jar_mask","jar_seen"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","patch_rice","patch_light","patch_warm","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair","dorm_ticket","wetwindow","photo_timer","gate_boat","gate_jar","gate_passes","photo_for","photo_spoken","photo_turn","photo_tabs","photo_pasted","peach_name","peach_served","peach_jar","peach_out","jar_mask","jar_seen"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -783,6 +783,16 @@ func draw_test():
 	assert(g.read.has("charcoal") and g.read.charcoal.size()>1200)
 	assert(g.read.has("drawing_pose")==(not second))
 	print("DRAW_OK ",g.read.charcoal.size())
+
+# An opt-in film takes three real states from the same run. The regular
+# checkpoint and the player's bookmarks never supply or receive these files.
+func take_for_window():
+	if not "--seat-takes" in OS.get_cmdline_user_args():return
+	assert(downstairs and not second and g.saves.prefix.begins_with("user://afterclass06_test_story_"))
+	var path=g.saves.prefix+"window_"+g.phase+".dat"
+	var saved=g.saves.Record.write(path,g.saves.snapshot(g),false)
+	assert(saved)
+	print("WINDOW_STOP ",g.phase," ",g.ui.history.size())
 
 func walk(x,z,height=null):
 	var target=Vector3(x,g.player.position.y if g.phase in ["stop","alight","stand"] else 0.,z)
@@ -2003,6 +2013,7 @@ func interact(id):
 				if id=="lastglass":
 					var sill=g.mist.sill
 					assert(sill.open and sill.rows.size()==2)
+					assert((sill.rows[1][0].id=="hoop")==(downstairs and not second))
 					# One reader walks past. Everyone else opens each memory,
 					# then taps the pair they have actually left on the pane.
 					if "--reverse-tape" not in OS.get_cmdline_user_args() or not second:
@@ -2510,7 +2521,17 @@ func run(game):
 		await walk(712.07,-.849)
 		await interact("theatre")
 		assert(g.read.has("bedfoot") and g.saves.read_page("dorm").read.ferry_port=="bridge")
+		assert("dorm_ticket" in g.offered() and g.dorm.boat.is_visible_in_tree() and not g.dorm.stub.visible)
+		if downstairs:
+			take_for_window()
+			await interact("dorm_ticket")
+			assert(g.saves.read_page("dorm").read.dorm_ticket and not g.focusing and g.dorm.stub.visible)
+			assert("dorm_ticket" not in g.offered() and not g.read.has("wetwindow"))
 	await walk(712.05,2.481)
+	if not second:
+		var overnight=g.saves.read_page("dorm")
+		assert(overnight.read.has("wetwindow") and overnight.read.has("dorm_ticket")==downstairs)
+		assert(overnight.history[-1][1]==g.ui.pedal_text and overnight.history[-1][0]=="田昊")
 	await interact("dorm")
 	await share_supper()
 	await home_for_new_year()
@@ -2546,16 +2567,44 @@ func run(game):
 	await walk(102.09,3.39)
 	await walk(102.09,.71)
 	var photo_at=g.ui.history.size()
+	var frame=g.read.get("class_print",null)
 	await interact("goodbye")
+	assert(g.phase=="goodbye" and g.active=="goodbye" and g.read.photo_timer)
+	assert(g.ui.history.size()==photo_at+3 and g.read.get("class_print",null)==frame)
+	assert(g.saves.read_page("goodbye").read.photo_timer)
+	assert(g.ui.looking_at_face() and not g.ui.action.is_empty())
+	assert(g.player.position.distance_to(g.graduation.SIDE)<.03 and not g.focusing)
+	if downstairs and not second:take_for_window()
+	if g.read.has("jar_seen") or (downstairs and not second):
+		await walk(101.435,.63)
+		for k in ["gate_boat","gate_jar","gate_passes"]:
+			if k not in g.offered():continue
+			await walk(g.spots[k][0].x,.061)
+			var before=g.player.position
+			await interact(k)
+			assert(g.phase=="goodbye" and k not in g.offered() and g.read.has(k))
+			assert(not g.ui.looking_at_face())
+			assert(g.graduation.kept_view.is_empty() and not g.focusing and g.player.position.distance_to(before)<.06)
+		assert(g.read.has("gate_jar")==g.read.has("jar_seen"))
+		assert(g.read.has("gate_boat")==g.read.has("ferry_port"))
+		assert(g.graduation.stub.is_visible_in_tree()==downstairs)
+		assert(g.ui.history.any(func(line):return line[1].contains("操场上有两个你"))==downstairs)
+		print("WINDOW_TICKET_PASS ",downstairs)
+		await walk(103.31,.54)
+		await walk(102.09,.71)
+	var talking=g.ui.history.size()
+	await interact("goodbye")
+	assert(g.ui.history.size()-talking<=22)
 	var voices=g.ui.history.slice(photo_at).map(func(row):return row[1])
 	if g.read.has("photo_spoken"):
 		var again=voices.find("……这声咔嚓，是相机自己响的？")
-		assert(again>=0 and voices.slice(again+1,again+3)==["嗯。","那给我洗两张。"])
+		assert(again==0 and voices.slice(1,3)==["嗯。","那给我洗两张。"])
 		print("TWO_COPIES_PASS 3 negatives, the same words twice")
 	else:assert(not voices.has("那给我洗两张。"))
 	for line in ["上次你说寝室的座儿满了。王杰说，其实一共就俩人。","那条鱼，你后来还演过吗？","去哪儿？"]:
 		var answer_index=voices.find(line)
 		if answer_index>=0:assert(voices[answer_index+1] in ["他光数了下铺，上铺还有俩。","就一场。下雨那天。","去省城。考完跟我妈去趟画室，把落下的东西搬回来。"])
+	print("GATE_PORTRAIT_PASS ",talking-photo_at," ",g.ui.history.size()-talking)
 	assert(g.june.running and g.phase=="blackrag")
 	await walk(2100.676,-3.331)
 	await walk(2100.08,-3.531)
@@ -2619,6 +2668,7 @@ func run(game):
 	notes(true)
 	await walk(146.47,-1.08)
 	await walk(146.47,1.79)
+	if downstairs and not second:take_for_window()
 	await interact("lastglass")
 	await return_to_market()
 	assert(g.ui.stack.pages.any(func(p):return p.key=="sill"))

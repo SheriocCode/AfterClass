@@ -20,6 +20,7 @@ var mode=2
 var talking=false
 var slide_lid=false
 var borrowed=false
+var after_show=false
 var old_key=""
 var list=[]
 var actions={}
@@ -41,6 +42,7 @@ var scope=""
 var crumbs=[]
 
 func verb(id):
+	if id=="coin" and after_show:return "给查寝的阿姨留块糖"
 	if borrowed:
 		if id=="lend":return "摸摸桌角那行字"
 		if id=="desk":return "看看桌角留下的字"
@@ -59,6 +61,7 @@ func ensure(g):
 	if modified==old_key:return
 	old_key=modified
 	borrowed=g.read.has(Notes.key("borrow"))
+	after_show=g.read.has("ferry_port")
 	var before=list.duplicate()
 	list=Notes.carry(g)
 	actions.clear()
@@ -94,6 +97,7 @@ func watch(g):
 	var best=-1.
 	for id in actions.values():
 		var def=Notes.USES[id]
+		if id=="coin" and g.dorm.paper_first(g):continue
 		if not g.west.active and g.studio.land.running and not g.studio.land.approached(g.player.position-g.studio.P,def[2]):continue
 		if not g.west.active and g.batch.land.running and not g.batch.land.approached(g.player.position-g.batch.P,def[2]):continue
 		if not g.west.active and g.loft.land.running and not g.loft.land.approached(g.player.position-g.loft.P,def[2]):continue

@@ -142,14 +142,16 @@ func recall(g,id):
 			if r.get("photo_for")=="glass":g.timeline.append("王杰|下午我爸不在，我妹站门口揽客。问人家要照多大，她说，一斤的还是半斤的？")
 			if r.has("peach_jar") and not r.has("jar_seen"):g.timeline.append("王杰|小满给咱留的罐头瓶在镜子底下。上回你照出水纹了？教教我。")
 			elif not r.has("jar_seen"):g.timeline.append("田昊|你也能演。镜子底下有个玻璃瓶，拿手电往底下一抵。")
-		"goodbye":
+		"photo_timer":
 			if r.get("photo_spoken",false):
 				# Her words are the same. This time a real shutter answers them.
 				var clicked=g.scenario.anchor(g.timeline,"real_shutter")
 				var prints=g.scenario.anchor(g.timeline,"second_copy")
 				if clicked>=0:g.timeline[clicked]="陈小满|……这声咔嚓，是相机自己响的？"
 				if prints>=0:g.timeline[prints]="陈小满|那给我洗两张。"
-			elif r.has("photo_given") and r.photo_roll[r.photo_given].pose[0]:g.timeline.push_front("陈小满|空了咱俩也去照一张。跟那俩山药蛋一样。肩膀挨着肩膀。")
+		"camera":
+			if not r.has("photo_spoken") and r.has("photo_given") and r.photo_roll[r.photo_given].pose[0]:
+				g.timeline.push_front("陈小满|空了咱俩也去照一张。跟那俩山药蛋一样。肩膀挨着肩膀。")
 
 func peek(g,from,at,fov):
 	if pose.is_empty():pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible,g.ui.dot]

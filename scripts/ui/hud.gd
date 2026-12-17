@@ -44,6 +44,7 @@ var picked := 0
 var epilogue = ""
 var fade := 0.
 var dot = true
+var faces=[]
 var intro := 0.
 var amber := Color("ffcf89")
 var white := Color("fff6e4")
@@ -123,6 +124,22 @@ func choice_rect(j):return reply.pose(self)*reply.row(self,j)
 func draw_log():replay.draw(self)
 
 func form_card(mid):reply.receipt(self,mid)
+
+# The action text is enough when we are looking straight at someone.
+# Keep the ring over their book, desk or hands when there is a second target.
+func looking_at_face():
+	if faces.is_empty():return false
+	var eye=get_viewport().get_camera_3d()
+	if not eye:return false
+	var forward=-eye.global_basis.z
+	for actor in faces:
+		if not actor.is_visible_in_tree():continue
+		var eyes=1.12 if actor.seated else 1.54
+		var to_face=actor.to_global(Vector3(0.,eyes+(.075 if actor.is_dad else .0),.083))-eye.global_position
+		var depth=to_face.dot(forward)
+		if depth>.02 and depth<3.45 and to_face.distance_squared_to(forward*depth)<.050625:
+			return true
+	return false
 
 func init(r):
 	font=r.sans

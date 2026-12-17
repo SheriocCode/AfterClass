@@ -3,8 +3,12 @@ extends RefCounted
 # never touches the lamp. Everything can be left exactly as it was found.
 const PORT=["桥洞底下","他家门口"]
 const LINE_VARIANTS={"ticket":["远然|袋里还夹了张电影票。终点，%s。",PORT]}
+const Seat=preload("res://scripts/world/seat_ticket.gd")
 const HERE=Vector3(712.,0.,0.)
+const TABLE=Vector3(.296,.819,-2.24)
+const STOOL=Vector3(.164,0,-.837)
 const TARGETS={
+	"dorm_ticket":[HERE+TABLE+Vector3(0,.083,.012),"给小满留个座儿","",2.36],
 	"jar_light":[HERE+Vector3(1.788,.984,.007),"把手电抵到玻璃瓶底下","寝室镜子下面有个旧罐头瓶。",1.879],
 	"dorm":[HERE+Vector3(-.074,1.329,3.628),"下楼等爸爸","去三〇六门口。也可以再待一会儿，窗前有人搭了个小戏台。",2.27],
 	"theatre":[HERE+Vector3(.369,1.349,-2.641),"坐下来放一场电影","",2.97],
@@ -15,6 +19,7 @@ const TARGETS={
 	"barsoap":[HERE+Vector3(2.301,1.621,-.681),"照一下镜子","",1.67],
 	"uniform":[HERE+Vector3(-1.391,1.964,-2.763),"摸摸校服干了没","",2.162]}
 const LINES={
+	"dorm_ticket":["!ticket306","田昊|你给她写的几排？","远然|第三排。靠窗。","田昊|满打满算就俩凳子，哪来的第三排？","远然|你坐上铺去。","!desk306"],
 	"jar_light":["远然|我拧开铁盖儿，放了半瓶水。里头好像还有点甜味。","王杰|别喝。我早上拿它泡的眼镜。","远然|你不戴眼镜啊？","王杰|对呀。","田昊|远然，你那副。","远然|……","王杰|来来来，先把灯关上。","!glass306"],
 	"jar_borrow":["田昊|腾个瓶子。","王杰|我刷牙呢。","远然|王杰把牙刷往耳朵上一别，倒掉半缸水。","田昊|看上头。就顶棚上那团渍，你晃一下。","!glass306"],
 	"jar_yard":["田昊|你看，我娘给我搭的短袖。","远然|你画这么小，回去了还穿得上？","田昊|念初中那会儿我娘来陪读，我磨了她半天，想买件带领儿的。","王杰|不是说住在你姑家吗？","田昊|嗯。她给我姑看孩子。表弟在院里喊一声妈，俩人一块儿答应。","田昊|那件短袖我姑给买的。买了件大号的，叫我穿完了留着给他。"],
@@ -44,6 +49,10 @@ var elapsed=0.
 var next_bell=14.
 var sound
 var after=false
+var boat
+var bounce
+var stub
+var desk_view=[]
 var water=preload("res://scripts/play/jar_light.gd").new()
 var ferry=preload("res://scripts/play/ferry.gd").new()
 var view
@@ -64,6 +73,15 @@ func build(g):
 	root.position=HERE
 	root.process_mode=Node.PROCESS_MODE_PAUSABLE
 	for m in root.find_children("*","MeshInstance3D",true,false):nodes[m.name]=m
+	Seat.load_pieces(w)
+	boat=w.module("PaperFerry",TABLE,root,Vector3(0,-.113,0))
+	stub=Seat.fold(g,boat)
+	boat.hide()
+	# A little light bounced off the loose sheets under the reading lamp.
+	bounce=w.lamp(.371,1.165,-1.99,.259,"ffdaaa",.679,root)
+	bounce.omni_attenuation=1.07
+	bounce.light_specular=0.
+	bounce.hide()
 	wall(w,Vector3(0,-.088,0),Vector3(5,.176,7.772))
 	for i in [-1,1]:
 		wall(w,Vector3(i*2.434,1.59,0),Vector3(.166,3.5,7.524))
@@ -139,6 +157,8 @@ func picture(g):
 	sheet.set_shader_parameter("film",view.get_texture())
 
 func refresh(g):
+	boat.visible=after and not ferry.on
+	bounce.visible=boat.visible
 	if not view:return
 	if g.west.active or not running:
 		view.render_target_update_mode=SubViewport.UPDATE_DISABLED
@@ -229,7 +249,13 @@ func enter(g):
 	env.background_color=Color("25314a")
 	g.ui.lens.set_shader_parameter("cold",.364)
 	g.ui.lens.set_shader_parameter("fright",0.)
-	g.place(HERE+Vector3(-.128,0,2.896),HERE+Vector3(.244,1.374,-2.481))
+	stub.visible=g.read.has("dorm_ticket")
+	# A finished screening still belongs beside the sheet. Starting on the
+	# threshold speaks Tian Hao's part before the player even moves.
+	if after and not g.read.has("wetwindow"):
+		g.place(HERE+STOOL,HERE+Vector3(.334,1.43,-2.682) if stub.visible else TARGETS.dorm_ticket[0])
+	else:
+		g.place(HERE+Vector3(-.128,0,2.896),HERE+Vector3(.244,1.374,-2.481))
 	move_flask(g)
 	water.set_jar(g)
 	refresh(g)
@@ -262,18 +288,57 @@ func walk(g,dt):
 	if g.ui.caption!="" or g.focusing:return
 	if after and not g.read.has("wetwindow") and g.player.position.z>1.61:
 		g.read["wetwindow"]=true
-		g.night.cue_voice(g,"田昊","远然，周末把船带给她。跟她说座儿满了。")
+		if g.read.has("dorm_ticket"):g.night.cue_voice(g,"田昊","哎，别把她那张票弄掉了。")
+		else:g.night.cue_voice(g,"田昊","远然，周末把船带给她。跟她说座儿满了。")
+		g.saves.save(g)
 
 func offer(g,ids):
 	if g.phase!="dorm":return
 	for k in TARGETS:
-		if k=="dorm" or (k=="bedfoot" and not carried):continue
+		if k=="dorm" or (k=="bedfoot" and not carried) or (k=="dorm_ticket" and not after):continue
 		if k=="jar_light":ids.append(k)
 		elif k=="theatre" and not g.read.has("ferry_port"):ids.append(k)
 		elif k!="theatre" and not g.read.has(k):ids.append(k)
 
+func paper_first(g):
+	# From the stool, look up to pay for the screening, down to reserve
+	# a place. The same screen direction should never buy both tickets.
+	if not after or not boat.visible:return false
+	var paper=g.eye.global_position.direction_to(TARGETS.dorm_ticket[0])
+	var film=g.eye.global_position.direction_to(TARGETS.theatre[0])
+	return -g.eye.global_basis.z.dot(paper-film)>.002
+
+func insert_ticket(g):
+	g.locked=true
+	g.ui.dot=false
+	g.focusing=true
+	desk_view=[g.eye.transform,g.eye.fov]
+	var base=boat.global_position
+	g.eye.look_at_from_position(base+Vector3(.028,.256,.416),base+Vector3(0,.084,0),Vector3.UP)
+	g.eye.fov=37.
+	var t=g.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	t.tween_interval(.25)
+	t.tween_callback(func():
+		g.snd.fx("paper",-15.,1.18,base)
+		stub.position=Seat.INSERT+Vector3(.058,.192,.051)
+		stub.show())
+	t.tween_property(stub,"position",Seat.INSERT,.369).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_interval(.32)
+	await t.finished
+	g.locked=false
+	g.ui.dot=true
+	g.advance()
+
 func event(g,cmd):
 	match cmd:
+		"ticket306":
+			insert_ticket(g)
+			return true
+		"desk306":
+			g.eye.transform=desk_view[0]
+			g.eye.fov=desk_view[1]
+			desk_view=[]
+			g.focusing=false
 		"lift306","warm306":
 			move_flask(g)
 			g.snd.fx("tin",-13,.742,kettle.global_position)
@@ -326,19 +391,20 @@ func recall(g,id):
 		g.timeline.insert(2,LINE_VARIANTS.ticket[0]%end)
 	if id=="kettle" and g.read.has("bedfoot"):
 		g.timeline=["田昊|这壶还记得你。","远然|上回顶你脚心那个？","田昊|嗯。我妈给它换了个塞子。还是跳。"]
-	if id=="goodbye" and g.read.has("ferry_port"):
+	if id=="gate_boat" and g.read.has("ferry_port"):
 		var lines=["陈小满|上次你说寝室的座儿满了。王杰说，其实一共就俩人。","远然|他光数了下铺，上铺还有俩。"] if g.read.has("wetwindow") else ["陈小满|那条鱼，你后来还演过吗？","远然|就一场。下雨那天。"]
+		if g.read.has("dorm_ticket"):
+			lines=["陈小满|你给我留的那个座儿，我坐过了。","远然|你上我们寝室去了？","陈小满|三排靠窗。你们下楼做操那天。","陈小满|那块玻璃上有个泡。隔着它看，操场上有两个你。"]
 		if g.read.get("ferry_hidden")==true:lines+=["陈小满|你关了灯以后，鱼肚子上是不是还有点亮？","远然|嗯。","陈小满|那一小块，剪的是我旧闹钟的指针。"]
 		else:lines+=["远然|查寝的也看了。","陈小满|那她收票了没？","远然|她给了块水果糖。"]
-		g.timeline=lines+g.timeline
+		g.timeline+=lines
 	if id=="jar_light":
 		if g.read.has("jar_mask"):g.timeline=["!glass306"]
 		elif not g.read.has("peach_jar"):g.timeline=LINES.jar_borrow.duplicate()
 		elif g.read.has("photo_pasted"):g.timeline.insert(1,"远然|放电影的，来。借个光。")
-	if id=="goodbye" and g.read.has("jar_seen"):
+	if id=="gate_jar" and g.read.has("jar_seen"):
 		var back={
 			"yard":["陈小满|衣裳后来干了没？","远然|干了。上铺那小子拿电扇吹了一晚上，给吹到你家绳上去了。"],
 			"bus":["陈小满|县中，下一站？","远然|咱俩再坐一站。","陈小满|再坐一站就得走着回来。","远然|嗯。","陈小满|那好。"],
 			"whale":["陈小满|王杰说你们宿舍在四楼。","远然|三楼。","陈小满|怪不得。我站在食堂门口盯着四楼，等了半天也没等到那条鲸。"]}
-		var at=g.timeline.find("!photo_reply")
-		if at>=0:g.timeline=g.timeline.slice(0,at)+back[g.read.jar_seen]+g.timeline.slice(at)
+		g.timeline+=back[g.read.jar_seen]

@@ -211,6 +211,9 @@ static func action(id,d):
 			if d.has("north_secret"):words.insert(2,"陈小满|哦，电话里那一声。")
 		"leave":
 			if d.has(key("five")):words+=ECHO.five
+		"coin":
+			if d.has("ferry_port"):
+				words=["远然|这块给查寝的阿姨。","田昊|往哪儿搁？","远然|她还得来收表。夹在门口那夹子上。","田昊|咱屋头一回往表上添个好东西。"]
 		"desk":
 			if d.has(key("borrow")):
 				words=ECHO.borrow.duplicate()
