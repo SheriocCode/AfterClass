@@ -76,7 +76,13 @@ func run(g):
 			"studio":
 				var shop=fresh.studio.land
 				ok=ok and shop.running and shop.parts.SweptCloth.is_visible_in_tree() and not fresh.north.running
-				ok=ok and fresh.player.position.distance_to(shop.P+shop.REST[page.read.get("photo_at",0)])<.05
+				# An unfinished roll stays at the workbench. Once returned,
+				# the player comes through the front door to see the print.
+				var arrival=shop.ENTRY if page.read.has("photo_given") else shop.REST[page.read.get("photo_at",0)]
+				ok=ok and fresh.player.position.distance_to(shop.P+arrival)<.05
+				if page.read.has("photo_given"):
+					ok=ok and shop.window_pic.is_visible_in_tree()==(page.read.photo_for=="door")
+				print("STUDIO_REENTRY ",page.read.get("photo_for","workbench")," ",arrival)
 			"moonoven":
 				var shop=fresh.batch.land
 				var at=shop.P+shop.START[page.read.get("batch_at",0)][0]
@@ -100,7 +106,7 @@ func run(g):
 			"window": ok=ok and fresh.dad.visible and fresh.room.parents[0].visible
 			"return": ok=ok and fresh.dad.visible and not fresh.room.yard.visible
 			"father": ok=ok and fresh.room.flakes.visible and fresh.dad.visible
-			"monday": ok=ok and fresh.room.stub.is_visible_in_tree() and not fresh.dad.visible
+			"monday": ok=ok and fresh.room.stub.is_visible_in_tree() and not fresh.dad.visible and fresh.girl.visible and fresh.girl.position==fresh.spring.rows.SEAT
 			"northyard","yardmeal":ok=ok and fresh.eve.running and fresh.yard.land.outdoors and fresh.eve.lit==(page.id=="yardmeal") and fresh.yard.land.root.is_visible_in_tree()
 			"snowcut","nightline","firelight","midnight":ok=ok and fresh.eve.running and fresh.eve.root.is_visible_in_tree() and (fresh.eve.pieces.FoldBlank.visible==(page.id=="snowcut")) and (page.id=="snowcut" or fresh.read.has("eve_paper") and fresh.eve.paper.is_visible_in_tree()) and (page.id!="firelight" or fresh.read.has("eve_message") and fresh.eve.lit)
 			"watchdesk":ok=ok and fresh.clocks.running and fresh.clocks.room.node.is_visible_in_tree() and not fresh.market.running

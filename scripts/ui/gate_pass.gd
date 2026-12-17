@@ -3,6 +3,7 @@ extends RefCounted
 const SPOT=Vector2(287,0)
 const BACK=Rect2(-256,-282,526,535)
 var echo=""
+var voice=""
 const EV=[KEY_ESCAPE,KEY_M,KEY_B,KEY_BACKSPACE,KEY_R,KEY_Q,KEY_J,KEY_F,KEY_F8]
 const K=["Esc","M","B","退格","R","Q","J","F","F8"]
 const LABEL=["继续","翻旧事","错题本","回到刚才","回到标题","退出游戏","回北巷","设置","声音与电台"]
@@ -23,6 +24,41 @@ var hover_t=-1
 var secret=false
 var admission=""
 
+# Keep the two useful coordinates. A school chapter has no place in
+# Xiaoman's childhood, or when the player is reading a separate notebook.
+func location(g,where):
+	var u=g.ui
+	var life=preload("res://scripts/chapters/seasons.gd").title(g.phase,"")
+	var pieces=PackedStringArray()
+	var used=(stamp+note).replace("（","").replace("）","").replace(" ","")
+	if u.west:
+		pieces.append(["雨廊","借阅室","广播站","暗房","乒乓球台","水房"][g.west.nearest(g)])
+	else:
+		if not u.home.active and not ("岁" in stamp or "那年" in stamp or g.phase=="oldfair") and life!="" and life not in used:
+			pieces.append(life)
+		for piece in where.replace("/"," ").split(" ",false):
+			if piece not in used and piece not in pieces:pieces.append(piece)
+		if pieces.size()>2:pieces.remove_at(1)
+	if u.side_trip:pieces.append("选读")
+	elif u.home.active:pieces.append("回北巷")
+	return "   ·   ".join(pieces)
+
+func keep_voice(u):
+	echo=""
+	voice=""
+	if u.title or secret:return
+	var line=""
+	# An answer that is still being performed has not yet entered history.
+	if u.caption!="" and u.options.is_empty():
+		voice=u.who
+		line=u.caption
+	elif not u.history.is_empty():
+		voice=u.history.back()[0]
+		line=u.history.back()[1]
+	line=line.strip_edges()
+	if line=="" or line=="……":return
+	echo="「"+line+"」"
+
 func open(g):
 	focus_line=-1
 	position=0.
@@ -37,14 +73,6 @@ func open(g):
 		if g.phase in pair[0].split(" "):
 			chapter=pair[2].strip_edges()
 			break
-	if not u.title:
-		var life=preload("res://scripts/chapters/seasons.gd").title(g.phase,"")
-		if life!="" and life not in chapter:chapter=life+"   ·   "+chapter
-	if u.west:chapter="西楼   "+["雨廊","借阅室","广播站","暗房","乒乓球台","水房"][g.west.nearest(g)]
-	if u.title:chapter="县中   末班车"
-	scene_line=chapter.replace("   ","   ·   ").replace(" / "," · ")
-	if u.side_trip:scene_line+="    /    选读"
-	elif u.home.active:scene_line+="    ·    回北巷"
 	note="乘车须知" if u.title else "下课了"
 	if u.west:note="雨还没停"
 	if u.caption!="":note="话说到一半"
@@ -57,13 +85,8 @@ func open(g):
 	actions.append(5 if u.title else 4)
 	stamp="高二（三）班" if not g.phase in ["dorm","moonoven","halfstorey","stand","bags","swipe","walkout","camera","goodbye","blackrag","raincheck","eaves","sendoff","mailbox","lastdesk","lastglass"] else "高三（三）班"
 	secret=g.phase in ["player","answer","satchel","roll","receipt","rewind"] or g.read.get("west_mix","")=="empty" and u.west or (g.phase=="walkout" and not g.read.has("returned_signal"))
-	echo=""
 	admission=""
-	if u.title:
-		admission="末班车过了县中，再往前就是老书店。"
-	elif not u.history.is_empty():
-		var words=u.history.back()[1].strip_edges()
-		if words!="" and words.length()<=25:echo="「"+words+"」"
+	if u.title:admission="末班车过了县中，再往前就是老书店。"
 	if g.phase in ["stop","alight","bus","notice","lastdesk","lastglass"]:
 		stamp="二〇〇六年   六月"
 		note="等一会儿" if not u.title and u.caption=="" else note
@@ -181,6 +204,12 @@ func open(g):
 		stamp="西教学楼"
 		admission="下课十分钟，借给你了。" if g.read.has("west_card") else "雨小点儿再走。"
 	if secret:admission="已离校    21:47" if g.phase=="walkout" else "本人尚未离校"
+	if u.exchange:
+		stamp="十二月十八日    星期一"
+		note="隔了两排"
+		chapter="高二三班"
+	scene_line=location(g,chapter)
+	keep_voice(u)
 	pos=u.get_local_mouse_position()
 
 func advance(dt):
@@ -371,10 +400,18 @@ func draw(u):
 		settings(u)
 	else:
 		var pt=mid+Vector2(590,276)
-		var words=echo if echo!="" else admission
-		var second=margin if not show_all else (admission if echo!="" else "")
-		if secret:
-			words=admission
-			second=""
-		if words!="":d.print_ink(u,words,pt-Vector2(0,47 if second!="" else 0),28,Color("efb59a") if secret else Color(milk,.91),d.hand,2,2,648)
-		if second!="":d.print_ink(u,second,pt,23,cool,d.hand,2,1,632)
+		var hearing=echo!="" and not secret
+		var words=echo if hearing else admission
+		var extra="" if secret else margin
+		var px=34 if u.large else 28
+		var rows=d.wrap_line(words,d.hand,px,630.) if words!="" else []
+		var step=px+14
+		if extra!="":
+			d.print_ink(u,extra,pt,25 if u.large else 23,cool,d.hand,2,1,632)
+			pt.y-=step
+		pt.y-=maxi(0,rows.size()-1)*step
+		if hearing and voice!="":
+			d.print_ink(u,voice.replace("   /   ","  ·  "),pt-Vector2(0,step),26 if u.large else 23,warm,d.hand,2,1,636)
+		for line in rows:
+			d.print_ink(u,line,pt,px,Color("efb59a") if secret else Color(milk,.94),d.hand,2,2,639)
+			pt.y+=step

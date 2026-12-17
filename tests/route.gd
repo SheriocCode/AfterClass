@@ -789,7 +789,14 @@ func walk(x,z,height=null):
 	if g.field.land.running:target.y=g.field.land.up.height(x-g.field.P.x)
 	var frames=0
 	key(KEY_W)
+	var restored=false
 	while g.player.position.distance_to(target)>.144:
+		# The OS can clear all held keys when another test window opens.
+		# Restore only a released W, once. Do not change collision or speed.
+		if frames>0 and not restored and not Input.is_physical_key_pressed(KEY_W):
+			restored=true
+			key(KEY_W)
+			print("WALK_REPRESS ",g.phase," ",frames," ",g.player.position)
 		var v=target-g.player.position
 		g.player.rotation.y=atan2(-v.x,-v.z)
 		await tree.physics_frame
@@ -801,6 +808,8 @@ func walk(x,z,height=null):
 			if g.town.lane.entered:
 				var feet=g.town.lane.companion
 				print("Street companion ",g.girl.position," aiming for ",feet.aim," aside ",feet.yield_spot," time ",feet.passing," velocity ",g.player.velocity)
+			print("WALK_STALLED w=",Input.is_physical_key_pressed(KEY_W)," vel=",g.player.velocity," collisions=",g.player.get_slide_collision_count()," focusing=",g.focusing," locked=",g.locked," game=",g.ui.game!=null," caption=",g.ui.caption)
+			key(KEY_W,false)
 			fail(target)
 			return
 	key(KEY_W,false)
@@ -2007,6 +2016,11 @@ func interact(id):
 			tap(KEY_E)
 			continue
 		if g.ui.home.tail or g.ui.final or g.ui.caption=="": return
+		if g.ui.exchange:
+			if not second:tap(KEY_R)
+			if downstairs:tap(KEY_R)
+			tap(KEY_E)
+			continue
 		if g.ui.options.size()>0:
 			assert(g.ui.options.size()==2)
 			if proof:picked[g.ui.history.size()]=g.ui.options.duplicate()
@@ -2445,7 +2459,7 @@ func run(game):
 	await snow_walk()
 	assert(g.phase=="monday" and not g.ui.final and g.room.stub.is_visible_in_tree())
 	assert(g.room.stub.global_position.is_equal_approx(g.spots["monday"][0]))
-	assert(not g.dad.visible and not g.girl.visible and not g.room.flakes.visible)
+	assert(not g.dad.visible and g.girl.visible and g.girl.position==g.spring.rows.SEAT and not g.room.flakes.visible)
 	await walk(-1.23,-.42)
 	await interact("monday")
 	if downstairs:

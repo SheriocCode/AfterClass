@@ -222,6 +222,7 @@ if ($Captures -or $ReviewOnly) {
         first_letter='FIRST_LETTER_PASS'
         ink_names='INK_NAMES_PASS'
         desk_stamp='DESK_PRESS_PASS'
+        two_rows='TWO_ROWS_PASS'
         afterimage='LAST_PHOTO_PASS'
         keepsakes='STILL_LIFE_PASS'
         notes='FIELD_PASS'
@@ -283,6 +284,7 @@ Invoke-GodotCheck 'five' ($head + @('2900','--script','res://tests/five.gd','--'
 Invoke-GodotCheck 'same-room' ($head + @('1500','--script','res://tests/same_room.gd','--','--west')) @('ROOM_REPRISE_PASS') -Source
 Invoke-GodotCheck 'first-letter' ($head + @('1300','--script','res://tests/first_letter.gd','--','--west')) @('FIRST_LETTER_PASS') -Source
 Invoke-GodotCheck 'ink-names' ($head + @('1300','--script','res://tests/ink_names.gd','--','--west')) @('INK_NAMES_PASS') -Source
+Invoke-GodotCheck 'two-rows' ($head + @('1800','--script','res://tests/two_rows.gd','--','--west')) @('TWO_ROWS_PASS') -Source
 Invoke-GodotCheck 'desk-stamp' ($head + @('1300','--script','res://tests/desk_stamp.gd','--','--west')) @('DESK_PRESS_PASS') -Source
 Invoke-GodotCheck 'stable' ($head + @('3800','--script','res://tests/stable.gd','--','--west')) @('STABLE_PASS') -Source
 Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd','--','--west')) @('GARDEN_PASS 10 places') -Source
@@ -306,7 +308,7 @@ Invoke-GodotCheck 'waiting2' ($head + @('5600','--script','res://tests/waiting.g
 Invoke-GodotCheck 'light' ($head + @('3400','--script','res://tests/embers.gd','--','--west')) @('EMBER_PASS false') -Source
 Invoke-GodotCheck 'light-again' ($head + @('3400','--script','res://tests/embers.gd','--','--west','--second')) @('EMBER_PASS true') -Source
 Invoke-GodotCheck 'third_pot' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west')) @('TABLE_PASS false hide note 12 spots') -Source
-Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second')) @('TABLE_PASS true return join 12 spots') -Source
+Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second','--drop-w')) @('WALK_REPRESS midnight','TABLE_PASS true return join 12 spots') -Source
 Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source
 Invoke-GodotCheck 'shrimp' ($head + @('5100','--script','res://tests/noodles.gd','--','--west','--second')) @('MILL_PASS true kid run 11 spots') -Source
 foreach ($label in @('apricots','stones','cup','high_bank','sill','folds','baking')) {

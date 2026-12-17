@@ -148,7 +148,7 @@ function show(which){
  $('words').textContent=p.note
  $('access').textContent='游戏入口　　'+p.keys
  $('read').href=p.href
- const desk=p.shot.startsWith('stamp_')
+ const desk=p.shot.startsWith('stamp_')||p.scene==='monday'&&p.shot.startsWith('rows_')
  const film=desk?borrowed:(p.section==='末班车'?movie:'')
  $('film').hidden=!film
  if(film){

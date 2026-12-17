@@ -358,6 +358,9 @@ func _input(ev):
 	if key==KEY_I and can_browse() and not ui.final:
 		ui.pocket.open(self)
 		return
+	if ui.exchange and not ui.paused and not locked and (key==KEY_R or (ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT)):
+		ui.exchange.tap(self)
+		return
 	if key==KEY_R and not ui.title and not ui.paused and not ui.final and ui.pocket.act(self):return
 	if key==KEY_B and can_browse():
 		ui.journal.open(self)
@@ -496,6 +499,7 @@ func _physics_process(dt):
 	if get_tree().paused or locked or report.dialing or mist.open or saturday.sketch.drawing or ui.title or ui.final: return
 	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
 	term.summer.step(self,dt)
+	if spring.rows.waiting:spring.rows.step(self,dt)
 	if term.stamp.showing:term.stamp.tick(self,dt)
 	if term.stamp.lid.moving and term.stamp.lid.tick(dt):advance()
 	if not west.active:magazine.tick(self,dt)
@@ -1018,7 +1022,7 @@ func cue(cmd):
 		"spindle":
 			touch.open(self,"tape")
 			return true
-		"wipe","faint","seen","old_study","unpin","close_seat","staple","pass_sketch","read_corner","both_names","surname_row","finish_names","last_period","last_bell":
+		"wipe","faint","seen","old_study","unpin","close_seat","staple","one_more","pass_sketch","read_corner","both_names","surname_row","finish_names","last_period","last_bell":
 			return spring.event(self,cmd)
 		"playback":
 			heard=true
@@ -1034,6 +1038,8 @@ func cue(cmd):
 		"pencil":
 			snd.fx("paper",-13,.88)
 			hold_view(Vector3(-2.08,0,-.414),room.stub.global_position,37.)
+		"two_rows":spring.rows.hear(self)
+		"put_pencil":spring.rows.put_away(self)
 		"afterword":
 			timeline=Memory.afterword(heard,truth)+timeline
 		"clean":
@@ -1299,6 +1305,7 @@ func transition(id):
 	advance()
 
 func stage_scene(id):
+	if id in ["yard_day","spring_day"]:spring.rows.leave(self)
 	focusing=false
 	match id:
 		"pavilion_day","seek_day": park.enter(self,id=="seek_day")
@@ -1513,6 +1520,7 @@ func stage_scene(id):
 			dad.stride=0.
 			room.switch_gate(false)
 			room.morning()
+			spring.rows.set_out(self)
 			mist.hide()
 			ui.lens.set_shader_parameter("cold",.18)
 			ui.lens.set_shader_parameter("fright",0.)

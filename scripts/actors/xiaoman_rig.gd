@@ -45,6 +45,9 @@ func update(actor,dt: float):
 		var eyes_y=1.124 if actor.seated else 1.544
 		var angle=-.148-atan2(at.y-eyes_y,maxf(distance,.35))+.065*unsure
 		tilt = lerpf(tilt,clampf(angle,-.625,.105),attend)
+	if actor.hold_item=="workbooks":
+		turn=1.355*actor.turn_back
+		tilt=lerpf(.156,-.145,actor.turn_back)
 	yaw = lerpf(yaw,turn,k)
 	pitch = lerpf(pitch,tilt,k)
 	if is_instance_valid(mitten):
@@ -53,7 +56,7 @@ func update(actor,dt: float):
 	var breath = sin(t*2.24)
 	var lean = (.124 if actor.seated else .025)+breath*.012+.039*unsure
 	orient("Spine",Basis(Vector3.RIGHT,lean*.6))
-	orient("Spine2",Basis.from_euler(Vector3(lean,yaw*.16,breath*.008)))
+	orient("Spine2",Basis.from_euler(Vector3(lean,yaw*(.29 if actor.hold_item=="workbooks" else .16),breath*.008)))
 	var nod = .024*sin(t*4.3) if actor.speaking else .012*breath
 	orient("Neck",Basis.from_euler(Vector3(pitch*.5,yaw*.55,-.02)))
 	orient("Head",Basis.from_euler(Vector3(pitch+nod,yaw,-.04+.012*breath)))
@@ -106,7 +109,9 @@ func update(actor,dt: float):
 		return
 	# Keep wrists on the desk while shoulders shift with the breath.
 	var target = Vector3(-.186,.86,.288)
-	if actor.hold_item=="book":
+	if actor.hold_item=="workbooks":
+		target=Vector3(-.149,.858+actor.pen_lift,.29)
+	elif actor.hold_item=="book":
 		target = Vector3(-.117,.890,.312)
 	elif actor.hold_item=="tin" and tin:
 		target = actor.to_local(tin.global_position)+Vector3(-.044,.073,-.108)

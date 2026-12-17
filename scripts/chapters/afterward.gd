@@ -34,6 +34,7 @@ const LINES={
 	"田昊|进来呀。通校生没见过上下铺？","远然|你们怎么不开灯？",
 	"王杰|小满给校刊剪了条鱼，咱们借来演电影。票钱一人一颗糖。","田昊|你爸来了我叫你。"]
 }
+var rows=preload("res://scripts/world/two_rows.gd").new()
 var exhibit
 var first_leaves
 var inked
@@ -120,7 +121,7 @@ func spring(g):
 	for tag in placecards: tag.show()
 	binder.show()
 	exhibit.show()
-	g.girl.position=Vector3(2.105,0,-2.183)
+	g.girl.position=rows.SEAT
 	g.girl.rotation.y=PI
 	g.girl.following=false
 	g.girl.stand(false)
@@ -154,6 +155,9 @@ func event(g,cmd):
 		"staple":
 			g.girl.following=false
 			g.snd.fx("tin",-14,.61)
+			rows.staple(g)
+		"one_more":
+			g.snd.fx("knock",-11.,1.72,binder.global_position)
 		"pass_sketch":
 			held=preload("res://scripts/world/writing.gd").new()
 			g.eye.add_child(held)

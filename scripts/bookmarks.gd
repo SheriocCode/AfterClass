@@ -14,7 +14,13 @@ var pages=[]
 var written=[]
 
 func scan(g,qa):
-	if qa:prefix="user://afterclass06_test_"
+	# Photo tests and story runs both visit the shop. A single shot must not
+	# replace tomorrow's bookmark while we are reading yesterday's route.
+	if qa:
+		prefix="user://afterclass06_test_"
+		var flags=OS.get_cmdline_user_args()
+		if "--route" in flags or "--shots" in flags or "--check-saves" in flags:
+			prefix+="story_%x_"%ProjectSettings.globalize_path("res://").hash()
 	pages.clear()
 	written.clear()
 	index=0
@@ -131,6 +137,8 @@ func read_file(path,id,brief,legacy):
 	var covered=data.read.get("covered",0)
 	var opened=data.read.get("opened",0)
 	if not covered is int or covered<0 or covered>7 or not opened is int or (opened&covered)!=opened:return {}
+	var response=data.read.get("front_reply",0)
+	if not response is int or response<0 or response>2:return {}
 	var seen=data.read.get("paper_seen",0)
 	var sold=data.read.get("paper_sold",[])
 	if not seen is int or seen<0 or seen>7 or not sold is Array or sold.size()>3:return {}

@@ -196,6 +196,7 @@ func page_date(month,day,weekday,headline):
 		calendar[k].text={"冬 日 来 信":headline,"十二月    12":month,"12":day,"星期五":weekday}[k]
 
 func scene(g,id):
+	g.spring.rows.leave(g)
 	if is_instance_valid(register):
 		register.remove()
 		register=null

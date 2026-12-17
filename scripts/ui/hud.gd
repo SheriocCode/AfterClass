@@ -23,6 +23,7 @@ var action = ""
 var hint = ""
 var hint_time = 0.
 var asked=false
+var exchange
 var title = true
 var paused = false
 var pass_card=preload("res://scripts/ui/gate_pass.gd").new()

@@ -2,6 +2,8 @@ extends "res://scripts/actors/person.gd"
 # The Blender scene is editable. GLB is loaded directly so Play.cmd works
 # before the first editor import and without a local installation of Blender.
 var detailed=false
+var turn_back=.0
+var pen_lift=.0
 var stride=0.
 var steps=0.
 var model

@@ -5,6 +5,7 @@ extends "res://tests/home_movie.gd"
 var origin
 var press_point
 var old_seat
+var old_fov
 
 func shade(to,ticks):
 	var start=u.fade
@@ -13,7 +14,7 @@ func shade(to,ticks):
 		await physics_frame
 
 func visit(day,prop):
-	if day!="newmate":await shade(1.,34)
+	if day!="newmate" and u.fade<.999:await shade(1.,34)
 	g.saves.restore(g,day)
 	var offset=g.term.summer.THEN if day=="lastdesk" else Vector3.ZERO
 	if day=="newmate":origin=g.eye.global_transform
@@ -58,6 +59,43 @@ func visit(day,prop):
 	await face(old_seat+offset,48)
 	await skip(108 if day=="lastdesk" else 74)
 
+# Carry the pencil through the cut just as we carried the stamped desk.
+func answer():
+	await face(g.spots.monday[0],38)
+	await skip(36)
+	g.update_target()
+	assert(g.active=="monday")
+	tap(KEY_E)
+	for i in 15:
+		if u.exchange:break
+		assert(u.caption!="" and u.options.is_empty())
+		stamp(u.caption)
+		lines+=1
+		await skip(clampi(51+u.caption.length()*7,118,212))
+		tap(KEY_E)
+	assert(u.exchange==g.spring.rows)
+	stamp("first row")
+	await skip(116)
+	tap(KEY_R)
+	await skip(35)
+	tap(KEY_R)
+	await skip(136)
+	assert(g.spring.rows.count==2 and g.girl.turn_back>.94)
+	stamp("third row")
+	lines+=2
+	tap(KEY_E)
+	assert(u.caption.contains("星期六") and g.read.front_reply==2)
+	stamp(u.caption)
+	lines+=1
+	await skip(176)
+	# Ellipsis before the New Year scene. Leave the winter bookmark intact.
+	await shade(1.,37)
+	u.caption=""
+	u.who=""
+	g.timeline.clear()
+	g.focusing=false
+	g.eye.fov=old_fov
+
 func test():
 	if "--west" not in OS.get_cmdline_user_args():
 		push_error("Record with a separate shelf.")
@@ -73,6 +111,8 @@ func test():
 	if OS.has_feature("movie"):assert(g.snd.audible and g.score.allowed)
 	await visit("newmate","borrow")
 	await visit("monday","lend")
+	old_fov=g.eye.fov
+	await answer()
 	await visit("lastdesk","desk")
 	tap(KEY_F)
 	await skip(122)

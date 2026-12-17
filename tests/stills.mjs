@@ -62,7 +62,7 @@ function exercise(){
    check($('read').getAttribute('href')===p.href,'wrong page '+i)
    check($('subject').textContent===p.title&&fits()&&$('access').textContent.endsWith(p.keys),'caption '+i)
    check(document.querySelectorAll('nav [aria-current]').length===1,'current chapter')
-   const film=p.shot.startsWith('stamp_')?borrowed:(p.section==='末班车'?movie:'')
+   const film=p.shot.startsWith('stamp_')||['rows_still','rows_back','rows_pause'].includes(p.shot)?borrowed:(p.section==='末班车'?movie:'')
    check($('film').hidden===!film&&(!film||$('film').getAttribute('href')===film),'film '+i)
    check($('compare').hidden===!p.compare,'alternate state '+i)
    if(p.compare){

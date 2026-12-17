@@ -164,6 +164,10 @@ func morning():
 	hour_hand.rotation.z=-.785
 	for light in tubes: light.light_energy=.22
 	# Bring back the very same pencil, with a pen barrel fitted over the bitten end.
+	if pencil_note:
+		pencil_note.show()
+		stub.show()
+		return
 	stub.reparent(self,false)
 	stub.position=Vector3(-2.084,.815,.155)
 	stub.rotation.y=-.23

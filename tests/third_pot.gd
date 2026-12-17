@@ -48,6 +48,13 @@ func stove():
 	await enter("feast_stool")
 	await walk(1.377,-1.406)
 
+func release_forward():
+	# Simulate losing the held key without disturbing the actual desktop.
+	for i in 6:await physics_frame
+	assert(Input.is_physical_key_pressed(KEY_W))
+	driver.key(KEY_W,false)
+	print("WALK_RELEASE_TEST ",g.phase)
+
 func coin():
 	await walk(1.434,-.34)
 	await enter("feast_bowl")
@@ -85,6 +92,7 @@ func coin():
 	tap(KEY_2 if other else KEY_1)
 	await talk()
 	assert(g.read.feast_luck==("return" if other else "hide") and Treat.valid(g.read))
+	if "--drop-w" in OS.get_cmdline_user_args():release_forward.call_deferred()
 	await walk(1.106,.688)
 	aim("feast_leave",g.player.position)
 	tap(KEY_E)

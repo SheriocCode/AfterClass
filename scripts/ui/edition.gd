@@ -293,7 +293,8 @@ func dialogue(ui):
 	for j in lines.size():
 		print_ink(ui,lines[j],Vector2(mid.x,first+j*(54 if ui.large else 45)),px,CHALK,face,1,2,limit)
 	var note=""
-	if ui.pocket.slide_lid:note="E   挪开笔帽"
+	if ui.exchange:note=ui.exchange.note()
+	elif ui.pocket.slide_lid:note="E   挪开笔帽"
 	elif ui.offering:note="E   接过铁盒"
 	elif ui.turning:note="A  D   翻看      E   继续"
 	elif ui.history.size()<=2:note="E    继续"
