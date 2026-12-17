@@ -63,6 +63,9 @@ func event(g,cmd):
 func landing(g):
 	var place=g.read.flight
 	if g.read.sortie>1:
+		if place=="water" and g.read.has("loft_exit"):
+			g.timeline=["陈小满|飞过了。三楼，再往下一层半。"]
+			return
 		g.timeline=["陈小满|"+{"water":"这回，飞我姥姥家去了。","north":"那栋楼后面，我还真没去过。","train":"帮我看看，靠窗还有座没？","grass":"这个近，我捡。","seat":"好嘛，又回去上课了。"}[place]]
 		return
 	var response={
@@ -71,6 +74,10 @@ func landing(g):
 		"train":["远然|上车了。","陈小满|几号车厢？","远然|三号车，三十七号。","陈小满|那是靠窗的吗？","远然|你看看就知道了。"],
 		"grass":["远然|我这个没飞多远。","陈小满|我也没扔。","远然|那黄的……","陈小满|黄的在我手里呀。刚才你跑出去捡，我还以为你反悔了。"],
 		"seat":["远然|落我桌上了。","陈小满|你说什么？","远然|三班，窗边，第三排。","陈小满|……操场上就咱们俩呀。"]}[place]
+	if place=="water" and g.read.has("loft_exit"):
+		response=["远然|过水塔了。三楼还有人晾校服。","陈小满|你看得清？","远然|一件蓝的，一件绿的。","陈小满|绿的在你身上。你低头看看。"]
+		if g.read.has("loft_two"):
+			response+=["远然|袖口那儿，一点蓝墨水。","陈小满|我洗了三遍。你还挑。"]
 	if g.read.alongside:response+=["远然|你那架跟我飞了好远。","陈小满|我从小就这么折。是你老爱跟我学。"]
 	g.timeline=response+["远然|后来下去捡，球网兜着两架纸飞机。","远然|黄的。两架都是。"]
 
@@ -83,7 +90,9 @@ func recall(g,id):
 				"pin":g.timeline+=["陈小满|你别动，袖口又扎线头了。比那盆仙人掌还扎人。","远然|她低着头，借我的拍子缠走了那根线。"]
 				"call":g.timeline+=["远然|小满，你看，开了吧。","陈小满|你学我妈那句，怎么连口音都像。","远然|我是说胶布又开了。"]
 		"shuttle":
-			if g.read.get("husk_to")=="her":
+			if g.read.get("husk_to")=="her" and g.read.has("loft_exit"):
+				g.timeline+=["陈小满|我跟李佳打过赌。那俩球掉下来以前，你给我的瓜子能发芽。","远然|搬家那天我怎么没看见那两个花盆？","陈小满|我妈头趟就给带走了。你猜猜拿什么装的？","远然|黄桃罐头。","陈小满|又是她告诉你的？"]
+			elif g.read.get("husk_to")=="her":
 				g.timeline+=["陈小满|我跟李佳打了个赌。那俩球掉下来以前，你家的向日葵就能长到这么高。","远然|出了？","陈小满|两盆全出了。我妈说搬家的时候，请你来抬上车。"]
 		"oldbib":field.pieces.OldNumber.hide()
 		"bib":

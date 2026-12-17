@@ -39,6 +39,9 @@ func _initialize():
 		var raw=FileAccess.get_file_as_string("res://"+file)
 		if file.begins_with("scripts/") and file!="scripts/chapters/old_names.gd":
 			var old=preload("res://scripts/chapters/old_names.gd")
+			if file!="scripts/bookmarks.gd":
+				for site in ["大河浦","东寨镇","忻州","七一路","少年宫","北城一中"]:
+					if raw.contains(site):invalid.append("Real or retired place in "+file+" / "+site)
 			for name in old.BEFORE:
 				if raw.contains(name):invalid.append("Earlier cast name in "+file+" / "+name)
 		for hit in path.search_all(raw):verify_path(file.get_file(),hit.get_string(1))

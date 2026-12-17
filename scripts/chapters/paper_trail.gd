@@ -427,6 +427,38 @@ const SCHOOL=[
 			"script":"play/knitting","qa":"waiting",
 			"later":"把余线拴在手套上或交给小满接续短笔，雪地里和周一早读的动作会不同。"
 		}
+	]},
+	{"name":"二楼半","notes":[
+		{
+			"id":"frozen","entry":"halfstorey","spot":"loft_pear","where":"三楼窗根",
+			"by":"陈小满","title":"最黑的那个",
+			"voice":["你看它长得不好，","我姥姥都舍不得头一个吃。"],
+			"find":"三〇二还没搬空。窗台上有三只。",
+			"hands":["按 1、2、3 或点梨，划过裂纹，空格也行。","F 一起剥。X 放回盆里，待会儿还吃这个。"],
+			"when":"loft_ate","echo":"这回两个人都咬到了核。",
+			"script":"play/thaw","qa":"loft",
+			"later":"有片叶子的、最黑的、磕过的，各有一句答话。出门前看一眼小满的手。"
+		},
+		{
+			"id":"iron","entry":"halfstorey","spot":"loft_spoon","where":"三楼扶手",
+			"by":"陈小满","title":"姥姥来接我",
+			"voice":["走得越慢，她给我开的门就越早。","三楼到一楼，数数有几根。"],
+			"find":"从床尾出门，低头看楼梯扶手。",
+			"hands":["E 拿勺。贴着栏杆走，C 慢下来。","F 暂时收起。B 选铝勺，按 R 听。"],
+			"when":"loft_rhythm","echo":"在二楼半停了一小会儿。",
+			"script":"audio/banister","qa":"loft",
+			"later":"只记最近七十二下。上下楼的音序相反，B、回忆页和跑上楼取砖的路上能再听见。"
+		},
+		{
+			"id":"little","entry":"halfstorey","spot":"loft_book","where":"转角的小课桌",
+			"by":"远然","title":"借一天",
+			"voice":["我借来上册。她借来下册。","当间那一本，我俩得自己补。"],
+			"find":"下半层楼，抽屉刚好装在窗户下面。",
+			"hands":["纸片拖到右边。1、2 落笔，E 翻页。","↑ 往回翻，X 先合上。封底按 E 带走。"],
+			"when":"loft_page","echo":"小满在扉页写了一个日期。",
+			"script":"play/borrow","qa":"loft",
+			"later":"三个位置都能改。收进书包后能从 B 重读。看毕业时远然怎么问下册的事，末班车上还有两行。"
+		}
 	]}
 ]
 
@@ -813,7 +845,7 @@ const FAMILY=[
 		{
 			"id":"willow","entry":"waterlane","spot":"creek_leafboat","where":"上游的石头",
 			"by":"远然","title":"给柳叶借条路",
-			"voice":["过了大河浦，水往哪儿走？","我正好也想知道。"],
+			"voice":["过了河湾桥，水往哪儿走？","我正好也想知道。"],
 			"find":"看见溪水往右，找三条细长的石头。",
 			"hands":["空格放叶子，按 1、2、3 或点石头转动。","卡住就地解。F 搭手，X 随时离开。"],
 			"when":"creek_leaf","echo":"她在桥上飞跑。",

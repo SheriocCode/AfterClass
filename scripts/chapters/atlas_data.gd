@@ -40,6 +40,7 @@ const PLACE=[
 	["backhill","小时候    十月","后山   爸爸的外套"],
 	["homebus","2001.07","北巷   赶车前"],
 	["dorm","2001.09.21","三〇六   下雨的晚上"],
+	["halfstorey","2002.01.01","老厂   二楼半"],
 	["stand","2002.04","西看台   体育课"],
 	["bags swipe walkout","2002.05.31    21:47","晚自习   东楼梯"],
 	["camera goodbye","2002.06","毕业照   东门"],
@@ -78,24 +79,26 @@ const PLACES=[
 		{"margin":["wedge","那块橡皮卡在窗框里。","挂钟快走到十二点了。"],"me":Vector2(29,-26),"paste":Vector2(-59,-35),"lane":[Vector2(625,538),Vector2(651,516),Vector2(684,447)]}],
 	["微机室","terminal send_17",Vector2(293,303),Vector2(-7,-39),"两张凳子，一副方向键。",
 		{"margin":["cover","圆起来，两个点就挨上了。","十七号的鼠标底下压着张纸。"],"me":Vector2(-22,25),"paste":Vector2(49,29),"lane":[Vector2(308,315),Vector2(344,317),Vector2(373,388),Vector2(557,385),Vector2(594,416)]}],
+	["家属院","halfstorey",Vector2(887,365),Vector2(8,56),"她姥姥住三楼。她住二楼半。",
+		{"margin":["shorter","四岁半，五岁。","墙上还有画一道横的地方。"],"me":Vector2(-22,-9),"paste":Vector2(-94,-93),"lane":[Vector2(843,364),Vector2(755,370),Vector2(694,410)]}],
 	["汽车站","sendoff mailbox",Vector2(900,609),Vector2(11,43),"谁先到，谁在二号站台等。",
-		{"margin":["sit","我留了两个点。","长椅上有人等一通电话。"],"me":Vector2(-28,0),"paste":Vector2(-63,-155),"lane":[Vector2(888,568),Vector2(779,526),Vector2(736,499),Vector2(699,475)]}]]
+		{"margin":["sit","我留了两个点。","长椅上有人等一通电话。"],"me":Vector2(-28,0),"paste":Vector2(-157,-98),"lane":[Vector2(888,568),Vector2(779,526),Vector2(736,499),Vector2(699,475)]}]]
 
 const THREAD=[
-	["陈小满","不顺路","newmate duty terminal palace dub snack gatehouse return noontable village apricot longstreet homebus goodbye raincheck eaves sendoff mailbox reopen"],
+	["陈小满","不顺路","newmate duty terminal palace dub snack gatehouse return noontable village apricot longstreet homebus halfstorey goodbye raincheck eaves sendoff mailbox reopen"],
 	["远然","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father northyard firelight yardmeal midnight exhibit backhill dorm lastdesk"],
 	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
 	["李佳","没署名","duty terminal breakfast rank monday exhibit camera blackrag",{"breakfast":"paw","duty":"byline"}],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
 	["小时候","过了桥","stop blink terminal player roll northyard snowcut yardmeal midnight watchdesk village apricot oldfair longstreet waterlane backhill homebus lastdesk"],
-	["小满妈妈","领她下班","snack podium window gatehouse return noontable watchdesk longstreet goodbye sendoff reopen",{"noontable":"beads"}],
+	["小满妈妈","领她下班","snack podium window gatehouse return noontable watchdesk longstreet halfstorey goodbye sendoff reopen",{"noontable":"beads"}],
 	["食堂的猫","我的理想","duty breakfast rank snack lastdesk",{"duty":"byline","breakfast":"paw"}]]
 
 # In a long thread only, write a short label on the line. The full words
 # can still be read at the top, next to the exact time and chapter.
 const SHORT={
-	"gatehouse":"传达室","dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","waterlane":"鹅巷","backhill":"后山","homebus":"赶车前","dorm":"纸影戏",
+	"gatehouse":"传达室","dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","waterlane":"鹅巷","backhill":"后山","homebus":"赶车前","dorm":"纸影戏","halfstorey":"二楼半",
 	"stand":"纸飞机","goodbye":"旧书摊","northyard":"雪院","snowcut":"剪窗花","yardmeal":"旺火","midnight":"守岁","terminal":"十七号机",
 	"palace":"画室","reopen":"北窗","breakfast":"食堂","lastdesk":"空教室",
 	"mailbox":"六角邮票","sendoff":"第一班车","player":"旧磁带","apricot":"北巷","raincheck":"等雨停","bags":"熄灯前"}
@@ -164,6 +167,7 @@ const QUESTION={
 	"backhill":"那年我爸几岁？我那时还没车帮高。",
 	"homebus":"她把书包拿开。第二排有两个挨着的座儿。",
 	"dorm":"手电拿稳了，床单后面有条河。",
+	"halfstorey":"搬家那天，姥姥还给我留了一只梨。",
 	"stand":"纸飞机飞得出操场吗？",
 	"bags":"领走自己的那份就行了。只拿一份。",
 	"swipe":"东楼梯的出门条，每人限写一个名字。",

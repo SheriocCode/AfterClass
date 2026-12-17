@@ -99,10 +99,16 @@ func unpack_log(file,name):
 		require(meta.flags.get("creek_leaf")==("keep" if answer=="wait" else "send"),"Lost leaf "+file)
 		require(meta.flags.get("creek_touch")==("sleeve" if answer=="wait" else "through"),"Lost minnow "+file)
 		require(meta.flags.get("creek_first")==("sold" if answer=="wait" else "borrow"),"Lost second question "+file)
-		require(meta.pages==FAMILY.ENTRIES,"lost a family stop in "+file)
+		require(meta.pages==FAMILY.round_trip(),"lost a family stop in "+file)
 		require(not people.has("校内广播"),"school announcement escaped into family route "+file)
 	else:
 		require(meta.get("family",false)==false and meta.get("title")==Ending.ending(meta.heard,meta.truth),"wrong title in "+file)
+		require(meta.flags.get("loft_exit") in ["alone","pair"],"Missing stairway choice "+file)
+		var alone=meta.flags.get("loft_exit")=="alone"
+		require(meta.flags.get("loft_page")==([0.,1.,0.] if alone else [1.,0.,1.]),"Lost the three pictures "+file)
+		require(meta.flags.has("loft_ate")==alone,"Unexpected pear "+file)
+		var next=meta.pages.find("dorm")
+		require(next>=0 and meta.pages.slice(next,next+3)==["dorm","halfstorey","stand"],"Missing new year "+file)
 		if name.begins_with("porter"):
 			var talk="hear" if name=="porter" else "hush"
 			require(meta.flags.get("porter_asked")==talk and "gatehouse" in meta.pages and "roll" not in meta.pages,"wrong meeting "+file)

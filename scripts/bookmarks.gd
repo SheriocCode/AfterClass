@@ -73,6 +73,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/sun_basket.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/creek_day.gd").valid(data.read):return {}
+	if not preload("res://scripts/chapters/second_landing.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/before_boarding.gd").valid(data.read,id):return {}
 	if not preload("res://scripts/chapters/late_summer.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/petals.gd").valid(data.read):return {}
@@ -161,7 +162,7 @@ func save(g):
 	write_data(g,snapshot(g))
 
 # Optional scenes may finish between two full story checkpoints.
-const MARGINS=["creek_","fair_","feast_","field_","husk_","lane_","mill_","noon_","north_","paper_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
+const MARGINS=["loft_","creek_","fair_","feast_","field_","husk_","lane_","mill_","noon_","north_","paper_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
 func remember_walk(g):
 	# Update only the margin notes of this run's last committed page. Never
 	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
@@ -257,6 +258,7 @@ func restore(g,id):
 	elif id=="longstreet":g.town.enter(g)
 	elif id=="waterlane":g.creek.land.enter(g)
 	elif id=="dorm":g.dorm.enter(g)
+	elif id=="halfstorey":g.loft.land.enter(g)
 	elif id=="stand":g.pe.enter(g)
 	elif id in ["village","apricot","hill","homebus"]:g.north.enter(g,id)
 	elif id=="blink":g.sunny.enter(g)

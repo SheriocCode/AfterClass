@@ -52,6 +52,7 @@ const DAYS=[
 	["oldfair","Sugar Rubber"],
 	["backhill","Sugar Rubber"],
 	["dorm","Sugar Pen Daily"],
+	["halfstorey","Pen Daily"],
 	["stand","Shuttle Plane Daily"],
 	["bags swipe walkout","Daily Pen Note"],
 	["camera goodbye","Film Pen Daily"],
@@ -141,6 +142,8 @@ const USES={
 	"coin":["dorm","Sugar","theatre","三〇六窗边","给下一个进来的人买张票","paper",[
 		"田昊|看了也得付一颗，睡着了也得付一颗。","远然|我想请下一个。","王杰|你先看看谁来了。",
 		"宿管阿姨|我就站着看一会儿。一会儿就走。"]],
+	"shorter":["halfstorey","Pen","loft_strip","窗沿边上的个头","也给自己画一道横","pencil",[
+		"陈小满|头发得压平。","远然|你手怎么这么凉。","陈小满|不许动。","远然|她把我画得比她矮了一点儿。","陈小满|我五岁那年，你多大？","远然|我生日小。还差四个月。","陈小满|那就对了。","远然|她给这两道横起了名字，我四岁半，她五岁。"]],
 	"bird":["stand","Shuttle","racquet","球拍旁边","补一根羽毛","tin",[
 		"田昊|我妈说少哪儿补哪儿。","远然|这羽毛哪儿来的？","田昊|后厨。你试试。","远然|打过去，球在网边拐了个弯，从底下钻回来了。"]],
 	"stairs":["bags swipe walkout","Note","latepaper","倒计时牌下","把纸条塞进板缝","paper",[

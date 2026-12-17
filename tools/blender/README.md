@@ -75,6 +75,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 
 - [第三锅](last_bowl.py)跟除夕堂屋共用原点。进门换圆桌，糖盘整体转，每一格能单独拿起。饺子绕同一个盘心摆放，各有自己的局部原点。改位置时同步[原点和机位](../../scripts/world/new_year_table.gd)。
 - [北屋](blue_kitchen.py)、[对门](kneading.py)、[躺椅和夜景](cool_night.py)、[等车长凳](waiting_stool.py)都可从河湾原路折返。先确认衣物、灯光、锅盖、院门碰撞随时间切换，再走一趟从菜地到车窗的路。
+- [家属院](half_storey.py)四趟楼梯共用两个平面投影。每半层 1.49 米。改踏步需同步 [楼层和寻路](../../scripts/world/half_storey.gd) 和 [附近地图](../../scripts/ui/nearby.gd)。三十六根栏杆按自下而上的顺序编号。[搪瓷盆](pear_ice.py)的三只梨和八片冰要留各自原点，三维投影同时用来判断鼠标落点。
 - [鹅巷](water_lane.py)用孩子的视线穿过床单。水位、扁石和[掌心](palms.py)用米，动起来时[水面](../../shaders/creek_flow.gdshader)在本地坐标里算小鱼和脚步的涟漪。改手型要同时看 X 离开、暂停松手和袖口抖动。重导街面时保留诊所凳下的绿凉鞋。
 - [馍房](flour_yard.py)隔着一条街与豆腐坊相望。跳格子看地面，给两扇窗口送馍时看树上，来回一趟都要留出两个人的位置。[坡上](hawthorn.py)沿用后山梯田的尺寸，石头墙缺口接上坡道后检查父亲停步的位置。
 

@@ -4,8 +4,8 @@ extends RefCounted
 const Route=preload("res://scripts/chapters/byway.gd")
 const Book=preload("res://scripts/bookmarks.gd")
 const Sketch=preload("res://scripts/ui/river_ink.gd")
-const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus"]
-const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程"]
+const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey"]
+const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半"]
 const CLUE=[
 	"门口支着口热锅。推门之前，先跟妹妹在雪里玩一会儿。",
 	"窗户上的鱼，还缺一片尾巴。有人从很远的地方打来电话。",
@@ -16,7 +16,8 @@ const CLUE=[
 	"桥洞里喊奶奶。猜猜看，有几个人要答应你。",
 	"长凳下有只小凉鞋。从那儿出溜下去，能到溪边。",
 	"记得是十月。爸爸的三轮一颠，小时候的事全跑出来了。",
-	"再去院里坐一小会儿。回县城的班车停在桥对面。"]
+	"再去院里坐一小会儿。回县城的班车停在桥对面。",
+	"元旦，去小满姥姥家吃冻梨。她说，二楼半还有一家。"]
 # Cover zero keeps the 0.8 preview prefix. Switching a cover only looks
 # at a different book. No page is opened for writing until the player goes.
 const SUFFIX=["bei_","bei_red_"]
@@ -129,7 +130,7 @@ func open(g,after=false):
 	collect(g)
 	swapped=false
 	t=.0
-	sketch.load_notes(memory,"",after)
+	sketch.load_notes(memory,("loft" if g.phase=="halfstorey" else "bus") if after else "",after)
 	g.ui.hint_time=.0
 	g.ui.journal.rustle()
 	g.get_tree().paused=true
@@ -156,9 +157,17 @@ func step(dt):
 
 func input(g,ev,k,click):
 	if swapped or sketch.printing:return
+	if sketch.reader.opened:
+		sketch.reader.input(g,ev,k,click)
+		return
 	var p=Vector2(-100,-100)
 	if ev is InputEventMouse:p=sketch.fit(g.ui).affine_inverse()*ev.position
 	var back=ev is InputEventMouseButton and ev.pressed and ev.button_index==MOUSE_BUTTON_RIGHT
+	if k==KEY_L:
+		letters=false
+		sketch.playing=false
+		select(g,DAYS.find("halfstorey"))
+		return
 	if k==KEY_C or click and (FLAP if letters else COVER).has_point(p):
 		change_cover(g)
 		return
@@ -253,6 +262,7 @@ func travel(g,id):
 	next.saves.prefix=stock
 	next.saves.pages=pages.duplicate()
 	next.ui.sleeve.attach(next.saves)
+	var factory=id=="halfstorey" and "halfstorey" not in memory.get("lane_visits",[])
 	var july=id=="village" and "village" not in memory.get("lane_visits",[])
 	var data=resume.duplicate(true) if resume else next.saves.snapshot(next)
 	if data.id!=id:data.read.erase("husk_again")
@@ -262,6 +272,10 @@ func travel(g,id):
 		next.north.july(next)
 		next.pending="village"
 		next.play_lines("summer_text")
+	elif factory:
+		next.saves.restore_data(next,data)
+		next.saves.save(next)
+		next.play_lines("loft_first")
 	else:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)

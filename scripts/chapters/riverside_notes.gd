@@ -147,7 +147,7 @@ static func make(r):
 	if r.has("creek_pump"):lines.append("河水从哪儿来的？奶奶也在想。")
 	if r.has("creek_cross"):lines.append("蹦了最后一下，没湿。" if r.creek_cross=="dry" else "两边裤腿都湿了。")
 	if r.has("creek_leaf"):
-		lines.append("下头是大河浦。大河浦下面呢？" if r.creek_leaf=="send" else "缺了那两页。小满说她能画上。")
+		lines.append("下头是河湾桥。河湾桥下面呢？" if r.creek_leaf=="send" else "缺了那两页。小满说她能画上。")
 	elif r.has("creek_slats"):lines.append("黄的还绊在石头中间。")
 	if r.has("creek_trees"):lines.append("我听见两声。没看见鸟。")
 	spread(out,"creek","水从哪里来","过水",lines,"willow" if r.has("creek_slats") else "ducklings","低头，热气就留在树外头了。")
@@ -186,5 +186,13 @@ static func make(r):
 	if r.has("husk_to"):lines.append("铅笔蹭下的那张，进了小满的画夹。" if r.husk_to=="her" else "相框里有一张比我年纪大的拓印。")
 	if r.has("husk_wave"):lines.append({"me":"我在第二排，自己推开了一扇窗。","both":"这扇窗涩。两个人推就开了。","shut":"玻璃起了雾。她给奶奶擦了一个小圆圈。"}[r.husk_wave])
 	spread(out,"bus","第二排靠窗","回程",lines,"latch","车开了才想起来，我忘了跟谁摆手？")
+	lines=[]
+	if r.has("loft_ate"):lines.append(["我把梨把上的叶子送给她了。","她说最黑的甜。我们俩都没松嘴。","这只磕过。小满让我去拿有豁口的杯子。"][r.loft_ate])
+	if r.has("loft_bed"):lines.append("她用土豆刻了个章，给妈妈准了一小时假。")
+	if r.has("loft_strip"):lines.append("快九岁，快十八岁。笔尖离她的头还差一点儿。")
+	if r.has("loft_page"):lines.append("她帮我把四个角磕齐。没缺的那本，留给了我。")
+	if r.has("loft_spoon"):lines.append("这勺子刚开始硌得慌，走到一楼，手心都热了。" if r.get("loft_rhythm",[]).size()>=32 else "一声，就够她听见了。")
+	if r.has("loft_exit"):lines.append("一块砖两个人抬。抬到二楼半，歇了一刻钟。" if r.loft_exit=="pair" else "三楼窗户外头，小满比手指头还小。")
+	spread(out,"loft","二楼半","家属院",lines,"iron","我姥姥住三楼。我住这儿。")
 	if out.is_empty():spread(out,"empty","我还记得","扉页",["上车的时候跟我说一声。","空着手来，回来的时候得帮我拿东西。"],"snowcap","有个帽子要带给你妹妹。")
 	return out

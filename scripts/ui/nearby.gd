@@ -17,6 +17,7 @@ const BIND=Rect2(898,580,533,92)
 const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
+	"halfstorey":"绿自行车","loft_pear":"搪瓷盆","loft_case":"画夹","loft_bed":"小票","loft_two":"晾衣绳","loft_fan":"电扇","loft_tower":"窗口","loft_spoon":"小勺","loft_strip":"身高刻度","loft_book":"小人书","loft_sill":"花盆","loft_sign":"楼层牌","loft_meter":"电表","loft_hook":"拖鞋","loft_bun":"竹篮","loft_roof":"矮屋顶","loft_mail":"信箱","loft_yard_bake":"屉笼","loft_yard_door":"车库",
 	"gatehouse":"上楼","porter_pegs":"七只手套","porter_yarn":"毛线绞","porter_girl":"陈小满","porter_log":"家长登记簿","porter_cubby":"信格","porter_gift":"烤红薯","porter_phone":"电话机","porter_steps":"窗户","porter_pump":"打气筒","porter_boot":"旧棉鞋","porter_stove":"炉火","porter_clock":"挂钟","porter_satchel":"长凳","porter_box":"回执箱","porter_card":"日历",
 	"midnight":"躺到炕上","feast_out":"回院里","feast_treat":"八格糖盘","feast_bowl":"第三锅饺子","feast_leave":"铝饭盒","feast_ring":"挂好听筒","feast_glass":"窗花","feast_stool":"扣着的碗","feast_shell":"瓜子皮","feast_news":"电视晚会","feast_drink":"举杯","feast_fire":"灶台",
 	"mill_press":"摇压面机","mill_pool":"水里的逗号","mill_bar":"辘轳","mill_feed":"小米罐子","mill_straw":"草窝里的鸡蛋","mill_halter":"马嚼子","mill_squash":"南瓜底下","mill_tag":"谁家的面","mill_towel":"干毛巾","mill_cup":"凉白开","mill_flour":"比一比手指",
@@ -76,8 +77,77 @@ var quiet=false
 var active=false
 var last_mouse=Vector2(-100,-100)
 
-func flat(point):
-	return Vector2(point.x,point.z)-anchor
+# Separate the overlapping landings on paper. Markers retain their real
+# world point for the in-game path, even when a different floor is pinned.
+var stairwell=false
+const PLAN_X=[0.,11.87,21.26]
+
+func floor_no(p,feet):
+	if feet:
+		if p.y>=4.469:return 0
+		if p.y>1.491:return 1
+		return 2
+	if p.y>4.966:return 0
+	if p.y>2.939:return 1
+	return 2
+
+func stair_plan(g):
+	anchor=Vector2(g.loft.P.x,.0)
+	room_name="家属院    "+["一楼","一楼半","二楼","二楼半","三楼","三〇二","院里"][g.loft.land.grade]
+	paper(-3.9,-7.217,33.031,20.677)
+	for j in 3:
+		var x=PLAN_X[j]
+		box(x,.195,4.03,9.157,Wall,.053)
+		for k in 11:
+			for i in [-1,1]:
+				if (j==0 and i==1) or (j==2 and i==-1):continue
+				stroke(x+i*.12,-1.32+k*.266,x+i*1.938,-1.32+k*.266,Fog,1.316)
+		stroke(x,-1.43,x,1.44,Wall,2.977)
+		stroke(x-1.336,-4.416,x+1.385,-4.416,Sage,3.282)
+		text(["三楼","二楼","一楼"][j],x,-6.899)
+		stroke(x-2.02,2.82,x-2.02,3.64,Back,4.18)
+		stroke(x+2.02,2.82,x+2.02,3.64,Back,4.18)
+		var l=x-1.
+		if j<2:
+			stroke(l,-.828,l,.869,Gold,1.568)
+			for s in [-1,1]:stroke(l,-.87,l+.214*s,-.49,Gold,1.56)
+		if j>0:
+			l=x+1.
+			stroke(l,.825,l,-.869,Gold,1.568)
+			for s in [-1,1]:stroke(l,.87,l+.214*s,.49,Gold,1.56)
+	# Windows between floors.
+	box(-.654,-3.89,1.558,.527,Wall,.137)
+	box(1.37,-3.58,.63,.741,Graphite,.281)
+	box(5.185,1.501,6.29,6.736,Wall,.084)
+	stroke(2.038,2.836,2.038,3.596,Back,4.36)
+	stroke(3.046,-1.889,5.08,-1.889,Sage,3.281)
+	box(4.,-1.477,2.04,.663,Fog,.17)
+	box(3.402,4.201,1.962,.982,Graphite,.236)
+	box(7.743,3.16,.693,2.18,Fog,.162)
+	box(6.842,-.508,1.22,.513,Wall,.132)
+	text("窗",4.814,-2.941)
+	text("二楼半",3.363,-4.093)
+	text("姥姥家",5.652,2.362)
+	stroke(PLAN_X[2]-.89,4.78,PLAN_X[2]+.89,4.78,Back,4.66)
+	box(PLAN_X[2],6.421,1.753,3.27,Fog,.112)
+	box(PLAN_X[2],10.531,12.832,4.69,Wall,.071)
+	box(PLAN_X[2]+2.931,9.531,2.021,.51,Wall,.127)
+	box(PLAN_X[2]-2.87,8.977,1.571,.894,Fog,.14)
+	text("门洞",PLAN_X[2],6.76)
+	text("一楼半",PLAN_X[2]+4.45,-3.686)
+	text("车库",PLAN_X[2]+4.47,6.712)
+	text("院里",PLAN_X[2],11.63)
+	for pair in [[1.76,-2.701,10.632,-2.766],[13.153,-3.354,19.61,-3.281]]:
+		for i in 9:
+			var x=lerpf(pair[0],pair[2],i*.111)
+			stroke(x,pair[1],x+.337,pair[3],Graphite,1.254)
+		stroke(pair[2]-.41,pair[3]-.323,pair[2],pair[3],Fog,1.42)
+		stroke(pair[2]-.41,pair[3]+.323,pair[2],pair[3],Fog,1.42)
+
+func flat(point,feet=false):
+	var xy=Vector2(point.x,point.z)-anchor
+	if stairwell:xy.x+=PLAN_X[floor_no(point,feet)]
+	return xy
 
 func world(p):
 	return origin+p.rotated(angle)*ink_scale
@@ -135,6 +205,7 @@ func draw_room(g,bare):
 func room_plan(g):
 	anchor=Vector2.ZERO
 	var phase=Things.day(g)
+	stairwell=phase=="halfstorey"
 	for label in PLACE:
 		if phase in label[0].split(" "):
 			day=preload("res://scripts/chapters/atlas_data.gd").when(label[1],g.read)
@@ -261,6 +332,7 @@ func room_plan(g):
 			for s in [-1,1]:stroke(s*2.36,.48,s*2.36,4.26)
 			text("跑 道",.0,-2.425)
 			text("还拍子",1.89,5.39)
+		"halfstorey":stair_plan(g)
 		"dorm":
 			anchor=Vector2(g.dorm.HERE.x,.0)
 			paper(-2.934,-3.94,5.868,8.)
@@ -770,7 +842,7 @@ func enter(g):
 	var pocket=g.ui.pocket
 	pocket.ensure(g)
 	pocket.watch(g)
-	fixed=flat(g.player.position)
+	fixed=flat(g.player.position,true)
 	bound=bound.expand(fixed)
 	direction=Vector2.UP.rotated(-g.player.rotation.y+angle)
 	if not quiet:
@@ -832,7 +904,7 @@ func enter(g):
 		pins.append(pos)
 		it.pin=pos
 	for point in pocket.crumbs:
-		var p=flat(point)
+		var p=flat(point,true)
 		if bound.grow(.52).has_point(p):tail.append(world(p))
 
 func choose(index):
@@ -906,14 +978,14 @@ func plan(u,a):
 	for s in lines:u.reply.pencil(u,world(s[0]),world(s[1]),s[2],s[3])
 	for entry in small:
 		var at=world(entry[1])
-		var can_write=at.x>52 and at.x<813
+		var can_write=at.x>52 and at.x<813 and (not stairwell or at.distance_to(world(fixed))>32.)
 		for slot in slots:
-			if at.distance_to(slot.pin)<38.:can_write=false
+			if at.distance_to(slot.pin)<(21. if stairwell and entry[0] in ["一楼","二楼","三楼"] else 38.):can_write=false
 		if can_write:a.mark(u,entry[0],at+Vector2(0,8),20,Color(Sage,.73),1)
 	for j in range(1,tail.size()):
 		var pos=tail[j]
 		var delta=pos-tail[j-1]
-		if delta.length()<.99:continue
+		if delta.length()<.99 or stairwell and delta.length()>3.*ink_scale:continue
 		var tint=Color(Sage,.16+.563*float(j)/tail.size())
 		var step=delta.normalized()
 		u.draw_line(pos-step*2.,pos+step*2.,tint,1.61,true)
@@ -990,6 +1062,7 @@ func draw(u,a,cursor):
 		var delta=flat(entry.at)-fixed
 		var steps=roundi(delta.length()/.644)
 		var dest="就在跟前" if steps<=2 else "隔着大约 "+str(steps)+" 步"
+		if stairwell:dest=["三楼和二楼半","二楼","一楼半和院里"][floor_no(entry.at,false)]
 		a.mark(u,dest,Vector2(803,674),20,Sage,2)
 		var help=entry.note
 		if carried:
@@ -1000,6 +1073,7 @@ func draw(u,a,cursor):
 		elif help!="" and entry.title!=help:
 			a.mark(u,help,Vector2(1393,548),24,Sage,2,464)
 		else:a.mark(u,"走近了，再看一眼。",Vector2(1393,548),23,Sage,2)
-	a.mark(u,"箭头是我，虚线是来路。" if tail.size()>2 else "箭头是我，圆圈是可以停下的地方。",Vector2(58,674),22,Sage)
+	var legend="箭头是我，虚线是来路。" if tail.size()>2 else "箭头是我，圆圈是可以停下的地方。"
+	a.mark(u,"从左往右下楼。金色小箭头朝下。" if stairwell else legend,Vector2(58,674),22,Sage)
 	var word="收起" if slots.is_empty() else ("擦掉标记" if is_pinned(u.pocket,selected) else "记住方向")
 	a.mark(u,"E    "+word,Vector2(1393,632),29,Gold if BIND.has_point(cursor) else Chalk,2)

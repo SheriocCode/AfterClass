@@ -60,6 +60,7 @@ const ROOMS={
 	"Yard06":["yard","椅阵、楼门和签字桌","world/court"],
 	"Borrowed06":["attendance","临时家长座和到会翻牌器","chapters/visiting"],
 	"Snowgate06":["snowgate","初雪、推车和校门","chapters/snow_walk"],
+	"HalfStorey08":["half_storey","元旦老厂家属院、阁窗、四折楼梯、三只冻梨、铝勺和铁栏杆","world/half_storey"],
 	"Dorm306":["dorm","三〇六床铺、挂衣和纸影戏","chapters/dormitory"],
 	"LateStudy06":["night_study","楼梯、门禁和熄灯前的窗","chapters/night_study"],
 	"ByWeight":["weight","散场旧书、收据与弹簧秤","world/salvage"],

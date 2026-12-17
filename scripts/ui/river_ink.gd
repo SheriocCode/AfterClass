@@ -10,7 +10,7 @@ const NEXT=Rect2(670,719,209,79)
 const KEEP=Rect2(893,719,256,79)
 const PLAY=Rect2(744,444,562,146)
 const CUT=Rect2(1111,590,194,77)
-const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587)]
+const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587),Vector2(1233,224)]
 const PAPER=Color("d7dfcf")
 const CHALK=Color("f3eccf")
 const BLUE=Color("8baca9")
@@ -24,6 +24,8 @@ var u
 var d
 var t=.0
 var photo
+var reader=preload("res://scripts/play/borrow.gd").new()
+var tune
 var print_card
 var summer
 var basis
@@ -74,6 +76,8 @@ func load_notes(data,match_key="",after=false):
 		expose(data,clip_names.find("imagined") if current_leaf()=="cool" and data.has("husk_shot") else first)
 
 func clear():
+	if is_instance_valid(tune):tune.queue_free()
+	reader.opened=false
 	print_card=null
 	photo=null
 	leaves.clear()
@@ -101,6 +105,9 @@ func expose(data,i):
 	playing=false
 
 func idle(dt):
+	if reader.opened:
+		reader.tick(dt)
+		return
 	if printing:return
 	age=maxf(.0,age-dt)
 	flick=move_toward(flick,.0,dt*5.59)
@@ -110,6 +117,7 @@ func idle(dt):
 
 func turn(g,by):
 	if leaves.size()<=1:return
+	if is_instance_valid(tune):tune.queue_free()
 	page=posmod(page+by,leaves.size())
 	if current_leaf()=="cool" and "imagined" in clip_names:expose(g.ui.home.memory,clip_names.find("imagined"))
 	playing=false
@@ -140,6 +148,15 @@ func taps(a):
 func handle_page(g,a,ev,k,click,p):
 	if printing:return true
 	var scroll=ev is InputEventMouseButton and ev.pressed
+	if current_leaf()=="loft":
+		if k==KEY_V or click and PLAY.has_point(p):
+			if a.memory.has("loft_page"):
+				reader.setup(g,a.memory,true)
+			return true
+		if k==KEY_Z or click and CUT.has_point(p):
+			if is_instance_valid(tune):tune.queue_free()
+			tune=preload("res://scripts/audio/banister.gd").repeat(g.snd,a.memory.get("loft_rhythm",[]),true)
+			return true
 	if k==KEY_P or click and KEEP.has_point(p):
 		keep_page(g,a)
 		return true
@@ -541,6 +558,29 @@ func underpass():
 	for j in 3:
 		line(160+16*j,522-2*j,167+15*j,521-2*j,MIST,1.868)
 
+
+func factory():
+	# Beyond the switchback on the north side of the valley.
+	path(PackedVector2Array([Vector2(984,222),Vector2(1087,214),Vector2(1114,179),Vector2(1268,172)]))
+	flat([1135,175,1141,131,1236,129,1237,172],Color("243d45"))
+	strokes([1135,175,1141,131,1236,129,1237,172,1135,175],BLUE,1.86)
+	for j in 3:
+		for k in 6:
+			var x=1147.+k*14
+			var y=137.+j*12
+			line(x,y,x+7.,y,Color(BLUE,.56) if (k!=2 or j>0) else LIGHT,6.)
+	for j in 3:line(1138,147.+j*11.,1237,144.+j*11.,Color(PAPER,.38),1.12)
+	flat([1255,110,1306,110,1303,136,1290,145,1290,171,1266,172,1267,145,1255,138],SPRUCE)
+	strokes([1266,172,1267,145,1255,137,1254,110,1306,108,1303,137,1290,145,1290,171],PAPER,1.37)
+	strokes([1253,108,1264,102,1298,102,1307,109,1253,108],BLUE,1.74)
+	line(1255,131,1303,129,Color(PAPER,.45))
+	for j in 6:line(1264,145+j*4,1272,145+j*4,BLUE,1.02)
+	for j in [1116,1129,1329,1344]:tree(j,175.,33.+.03*j-24.,true)
+	for j in 22:
+		var x=1117.+fmod(43.*j+10.*sin(t+j),241.)
+		var y=107.+fmod(16.*t+19.*j,71.)
+		knot(x,y,1.54,Color(PAPER,.5))
+
 func road_map():
 	hills()
 	path(PackedVector2Array([Vector2(42,418),Vector2(171,414),Vector2(258,413),Vector2(323,457),Vector2(417,460),Vector2(534,476),Vector2(619,473),Vector2(691,496)]))
@@ -555,6 +595,7 @@ func road_map():
 	beds()
 	garden_hill()
 	shops()
+	factory()
 	coach()
 	child(639,485,1.51,false)
 	child(657,485,1.451,true)
@@ -582,7 +623,7 @@ func badge(i,a,p):
 	elif over:line(c,y+5,c+w,y+4,PAPER,1.84)
 	if visited:knot(c-19,y-11,10.18,Color(MADDER,.883))
 	if i==a.stand:line(c-25,y+8,c-12,y+7,MADDER,2.42)
-	ink(str((i+1)%10),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
+	ink("L" if a.DAYS[i]=="halfstorey" else str((i+1)%10),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
 	d.print_ink(u,label,pos,gap,accent,d.hand,1,5)
 
 func letter_page(a,p):
@@ -623,7 +664,7 @@ func letter_page(a,p):
 	d.print_ink(u,"远然　·　"+a.BINDINGS[a.cover],Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white","loft"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="bus" and print_card:
 		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
@@ -633,7 +674,23 @@ func letter_page(a,p):
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if taps(a):
+	if section.key=="loft":
+		var rhythm=a.memory.get("loft_rhythm",[])
+		var show=a.memory.has("loft_page")
+		var row="翻翻《借一天》" if show else "窗台上，少了两页的小人书。"
+		if show and not printing:row="V   "+row
+		d.print_ink(u,row,Vector2(1022,496),29,dye if show and PLAY.has_point(p) else INK,d.hand,1)
+		if rhythm.is_empty():
+			d.print_ink(u,"她姥姥听见勺子响，才来开门。",Vector2(1032,592),24,dye,d.hand,1)
+		else:
+			for i in rhythm.size():
+				var id=rhythm[i][0]
+				var x=795+466.*i/maxi(1,rhythm.size()-1)
+				var y=574.-2.6*preload("res://scripts/audio/banister.gd").LADDER[id]
+				line(x,y-3.,x,591.,Color(INK,.34),1.5)
+				knot(x,y,3.4,dye if id%3==1 else INK)
+			d.print_ink(u,"走过四趟楼梯" if printing else "Z   再走一趟",Vector2(1250,637),24,dye,d.hand,2)
+	elif taps(a):
 		var gaps=a.memory.lane_beats
 		var tip=782.
 		line(tip,545,1258,545,Color(INK,.29),1.63)
@@ -715,7 +772,7 @@ func draw_map(a,p,can_return):
 	if a.letters:return
 	for i in LOC.size():badge(i,a,p)
 	ink("回北巷",71,96,61,CHALK)
-	ink("除夕   ·   暑假",289,77,25,BLUE)
+	ink("除夕  ·  暑假  ·  元旦",289,75,22,BLUE,0,228)
 	line(69,115,257,109,Color(PAPER,.64),1.769)
 	line(116,119,228,114,Color(PAPER,.39),1.41)
 	ink("F   看看带回来的",1355,75,27,LIGHT if a.PAGE.has_point(p) else PAPER,2)
@@ -723,7 +780,7 @@ func draw_map(a,p,can_return):
 	var same=a.stand==a.idx and not (a.tail and a.using_current())
 	var lead="接着走" if same else ("再逛逛" if a.tail and a.using_current() and a.idx==a.stand else "去这里")
 	ink(a.CLUE[a.idx],81,694,29,CHALK,0,891)
-	ink("←  →   换地方       1 — 0   选一处",80,757,23,PAPER)
+	ink("←  →   换地方     1 — 0    L   二楼半",80,757,23,PAPER)
 	if a.last!="":ink("R   上回在"+a.TITLE[a.stand],535,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER)
 	ink(a.shadow if a.shadow!="" else ("退格回正篇" if can_return else "两本分开记"),861,757,22,BLUE,1)
 	var bright=a.BUTTON.has_point(p)
@@ -737,6 +794,9 @@ func draw_map(a,p,can_return):
 	ink("Esc    "+close,1356,757,23,LIGHT if a.OUT.has_point(p) else BLUE,2)
 
 func draw(ui,a):
+	if reader.opened:
+		reader.draw(ui)
+		return
 	u=ui
 	d=u.press
 	t=a.t

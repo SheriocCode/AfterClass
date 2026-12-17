@@ -58,6 +58,7 @@ func run(g):
 			"waterlane": ok=ok and fresh.creek.land.running and fresh.creek.land.parts.WaterGlass.is_visible_in_tree() and not fresh.town.lane.entered and not fresh.girl.visible
 			"longstreet": ok=ok and fresh.town.lane.entered and fresh.town.lane.parts.BlueChina.is_visible_in_tree()
 			"village","apricot","hill","homebus": ok=ok and fresh.north.running and fresh.north.land.unlocked==(page.id!="village") and fresh.north.land.pieces.Lintel.is_visible_in_tree()
+			"halfstorey": ok=ok and fresh.loft.land.running and fresh.loft.land.parts.StoryBook.is_visible_in_tree() and not fresh.dorm.running and fresh.girl.visible
 			"dorm": ok=ok and fresh.dorm.running and fresh.dorm.nodes.Bedsheet.is_visible_in_tree() and fresh.dorm.carried==(page.read.has("bottle") and not page.read.has("bedfoot"))
 			"lastdesk":
 				if fresh.read.has("recent_pixels"):

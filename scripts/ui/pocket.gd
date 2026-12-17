@@ -83,6 +83,7 @@ func watch(g):
 	var best=-1.
 	for id in actions.values():
 		var def=Notes.USES[id]
+		if not g.west.active and g.loft.land.running and not g.loft.land.approached(g.player.position-g.loft.P,def[2]):continue
 		var p=at(g,def[2])
 		var delta=p-g.eye.global_position
 		var limit=(g.west.OBJECTS[def[2]][2] if g.west.active else g.spots[def[2]][3])+.18
@@ -110,6 +111,7 @@ func point(g):
 		pin.clear()
 		return
 	var destination=pin.at
+	if g.loft.land.running and not g.west.active:destination=g.loft.land.route(g.player.position-g.loft.P,pin.at)
 	if g.field.land.running and not g.west.active:destination=g.field.land.up.waypoint(g.player.position,pin.at)
 	if g.north.running and pin.tag.begins_with("tile_"):
 		var entry=g.north.land.Blue.ORIGIN

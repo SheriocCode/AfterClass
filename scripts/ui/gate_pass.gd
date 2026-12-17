@@ -53,7 +53,7 @@ func open(g):
 	if u.can_return: actions.append(3)
 	if not u.title:actions.append(4)
 	actions.append(5)
-	stamp="高二（三）班" if not g.phase in ["dorm","stand","bags","swipe","walkout","camera","goodbye","blackrag","raincheck","eaves","sendoff","mailbox","lastdesk","lastglass"] else "高三（三）班"
+	stamp="高二（三）班" if not g.phase in ["dorm","halfstorey","stand","bags","swipe","walkout","camera","goodbye","blackrag","raincheck","eaves","sendoff","mailbox","lastdesk","lastglass"] else "高三（三）班"
 	secret=g.phase in ["player","answer","satchel","roll","receipt","rewind"] or g.read.get("west_mix","")=="empty" and u.west or (g.phase=="walkout" and not g.read.has("returned_signal"))
 	echo=""
 	admission=""

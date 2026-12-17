@@ -222,6 +222,7 @@ func runnel(u,t):
 const Hatch=preload("res://scripts/ui/doodles.gd")
 const Items=preload("res://scripts/play/things.gd")
 const KEEPS={
+	"halfstorey":"Pen",
 	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
 	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","gatehouse":"Pen","player":"Tape","roll":"Tape",
@@ -273,7 +274,16 @@ func details(u,a):
 		pencil(u,[pt+Vector2(0,4),pt+Vector2(0,9),pt+Vector2(7,9),pt+Vector2(-7,10)],ink)
 		if col>0 and a.now.has("lab_keys"):u.draw_rect(Rect2(pt+Vector2(-6,-9),Vector2(12,9)),Color(hi,.45))
 	# Last bend in the road, the clock under the lintel and the post-box.
+	# Three floors above the dark gate. The water tower is taller than the roofs.
 	ink=hi if place==13 else shade
+	pencil(u,[Vector2(844,355),Vector2(844,297),Vector2(913,297),Vector2(913,355),Vector2(844,355)],ink)
+	for j in 3:
+		for i in 4:
+			var xy=Vector2(853.+15.*i,303.+j*14.)
+			pencil(u,[xy,xy+Vector2(7,0),xy+Vector2(7,9),xy+Vector2(0,8),xy],ink)
+	pencil(u,[Vector2(933,357),Vector2(933,308),Vector2(922,301),Vector2(922,281),Vector2(966,281),Vector2(966,301),Vector2(955,308),Vector2(955,357)],ink)
+	pencil(u,[Vector2(919,281),Vector2(935,275),Vector2(953,275),Vector2(971,281)],ink)
+	ink=hi if place==14 else shade
 	var terminal=Vector2(894,586)
 	pencil(u,[terminal+Vector2(-26,10),terminal+Vector2(-27,-17),terminal+Vector2(23,-18),terminal+Vector2(23,9)],ink)
 	pencil(u,[terminal+Vector2(-32,-16),terminal+Vector2(2,-26),terminal+Vector2(30,-17)],ink)

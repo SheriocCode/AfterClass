@@ -27,7 +27,7 @@ func test():
 	driver.read_back()
 	assert(g.phase=="homebus" and g.read.lane_round and paused)
 	assert(family.active and family.opened and family.tail and family.letters)
-	assert(g.read.lane_visits==family.story.ENTRIES)
+	assert(g.read.lane_visits==family.story.round_trip())
 	assert(g.saves.read_page("homebus").read.lane_round)
 	assert(u.history.any(func(h):return h[1].contains("留着呢" if other else "一排饺子")))
 	assert(not u.history.any(func(h):return h[0]=="校内广播"))

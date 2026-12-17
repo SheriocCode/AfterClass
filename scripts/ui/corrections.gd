@@ -36,6 +36,8 @@ var beat=-1
 var delay=0.
 var day_read={}
 var slate_chosen=3
+var comic=preload("res://scripts/play/borrow.gd").new()
+var railing
 var new_year=[]
 var flip=0.
 var ribbon=false
@@ -59,6 +61,7 @@ var clock_stub=preload("res://scripts/ui/clock_stub.gd").new()
 var trace=preload("res://scripts/ui/soft_disk.gd").new()
 
 func stop():
+	if is_instance_valid(railing):railing.queue_free()
 	trace.stop()
 	clock_stub.stop()
 	wet_note.stop()
@@ -69,6 +72,13 @@ func stop():
 	for voice in voices:voice.stop()
 
 func play(g):
+	if entries[cursor][5]=="borrowed":
+		comic.setup(g,day_read,true)
+		return
+	if entries[cursor][5]=="railing":
+		if is_instance_valid(railing):railing.queue_free()
+		else:railing=preload("res://scripts/audio/banister.gd").repeat(g.snd,day_read.loft_rhythm,true)
+		return
 	if entries[cursor][5] in ["journey","addressed"]:
 		folded_back=false
 		traveller.unfold()
@@ -309,6 +319,12 @@ func collect(g):
 	boat_port=r.get("ferry_port","")
 	if boat_port!="":
 		add("电影票","九月廿一","下雨的晚上","船从桥底下过。我们把桃儿洗干净。" if boat_port=="bridge" else "船开过了他家，他爸已经走到路口。","田昊说他看见了三条鱼。" if r.get("ferry_hidden") else "查寝的阿姨也给了一块糖。","lantern")
+	if r.has("loft_ate"):
+		add("梨把儿","元旦","谁吃了一大半",["我捞了个带叶的。","我挑了最黑的。","给我留的那个，磕过。"][r.loft_ate],"小满说我俩都咬着了核。","stem")
+	if not r.get("loft_rhythm",[]).is_empty():
+		add("铝勺","元旦","三楼到一楼","勺子一响，她姥姥就来接。","还没到楼下。小满让我走慢一点。" if r.loft_rhythm.size()<33 else "一到门口，身后的铁栏杆还在响。","railing")
+	if r.has("loft_page"):
+		add("小人书","元旦","借 一 天","她借给我整整一本。","扉页上写，借期一天。","borrowed")
 	route_dots=r.get("glide_line",[])
 	if r.has("flight"):
 		var label_to=preload("res://scripts/play/airflow.gd").NAMES[r.flight]
@@ -401,6 +417,9 @@ func select(n):
 		start=clampi(cursor if direction>0 else cursor-PAGES+1,0,maxi(0,entries.size()-PAGES)) if abs(cursor-before)>=PAGES else clampi(start,maxi(0,cursor-PAGES+1),cursor)
 		rustle()
 func input(g,ev,key,click):
+	if comic.opened:
+		comic.input(g,ev,key,click)
+		return
 	var wheel=ev.button_index if ev is InputEventMouseButton and ev.pressed else -1
 	if key==KEY_I and not g.ui.final:
 		close(g)
@@ -427,7 +446,7 @@ func input(g,ev,key,click):
 		if click:
 			if over>=0:select(over)
 			elif REMINDER.has_point(pos):reveal=not reveal
-			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain","lamp","byline","journey","addressed"]:play(g)
+			elif Rect2(494,621,228,86).has_point(pos) and entries[cursor][5] in ["duet","keyboard","clock","rain","lamp","byline","journey","addressed","borrowed","railing"]:play(g)
 			elif Rect2(-28,613,159,83).has_point(pos):select(cursor-PAGES)
 			elif Rect2(299,613,177,83).has_point(pos):select(cursor+PAGES)
 			elif ribbon:turn_over()
@@ -437,6 +456,9 @@ func row(j):
 	return Rect2(0,214+48*j,453,47)
 func advance(dt):
 	if not opened:return
+	if comic.opened:
+		comic.tick(dt)
+		return
 	turn=maxf(0.,turn-dt)
 	flip=maxf(0.,flip-dt)
 	now+=dt
@@ -492,6 +514,21 @@ func bicycle(ui,at,scale=1.):
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
 func keepsake(ui,kind,sheet):
+	if kind=="stem":
+		figures.chalk(ui,"frozen",sheet,now,Vector2(-169,-63),.974)
+		return
+	if kind in ["railing","borrowed"]:
+		figures.chalk(ui,"iron" if kind=="railing" else "little",sheet,now,Vector2(-169,-81),.974)
+		if kind=="railing":
+			var steps=day_read.loft_rhythm
+			for j in steps.size():
+				var x=-149.+303.*j/maxi(1,steps.size()-1)
+				var y=112.-3.4*preload("res://scripts/audio/banister.gd").LADDER[steps[j][0]]
+				ui.draw_line(Vector2(x,y),Vector2(x,149.),Color(TEAL,.53),1.423,true)
+				ui.draw_circle(Vector2(x,y),3.37,BLUE)
+		else:
+			label(ui,"中册　　陈小满　远然",9,119,23)
+		return
 	if kind in ["byline","receipt_cat"]:
 		fish_page.draw(ui,day_read,kind)
 		return
@@ -1003,6 +1040,9 @@ func paper(u,pos):
 	u.draw_colored_polygon(crease,Color("e0dcca"))
 
 func draw(ui):
+	if comic.opened:
+		comic.draw(ui)
+		return
 	var d=ui.press
 	var mid=ui.size*.5
 	var base=mid+SHIFT
@@ -1043,6 +1083,9 @@ func draw(ui):
 		d.print_ink(ui,"R    放回去" if traveller.hold and not folded_back else "R    "+check,Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="byline" and day_read.has("fish_grid"):
 		d.print_ink(ui,"R    看到最后" if fish_page.t>=0 else "R    从头下",Vector2(583,707),23,glow,d.hand,1,1)
+	if note[5] in ["borrowed","railing"]:
+		var replay="R    读这本书" if note[5]=="borrowed" else ("R    停在这儿" if is_instance_valid(railing) else "R    听栏杆响")
+		d.print_ink(ui,replay,Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="lamp":
 		d.print_ink(ui,"R    停在这儿" if lamp_page.t>=0 else "R    再放一遍",Vector2(583,707),23,glow,d.hand,1,1)
 	if note[5]=="rain" and not day_read.rain_beats.is_empty():

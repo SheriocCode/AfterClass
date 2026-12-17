@@ -132,6 +132,8 @@ if ($Captures -or $ReviewOnly) {
         parcels='PARCEL_PASS false'
         noodles='MILL_PASS false two hold 11 spots'
         porter_views='PORTER_VIEWS_PASS'
+        half_views='HALF_VIEWS_PASS'
+        loft='LOFT_PASS false'
         creek_views='CREEK_VIEWS_PASS'
         creek='CREEK_PASS false dorm'
         waiting='WAIT_PASS false 17 places'
@@ -239,6 +241,8 @@ Invoke-GodotCheck 'third_pot' ($head + @('3400','--script','res://tests/third_po
 Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second')) @('TABLE_PASS true return join 12 spots') -Source
 Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source
 Invoke-GodotCheck 'shrimp' ($head + @('5100','--script','res://tests/noodles.gd','--','--west','--second')) @('MILL_PASS true kid run 11 spots') -Source
+Invoke-GodotCheck 'loft' ($head + @('10400','--script','res://tests/loft.gd','--','--west')) @('LOFT_PASS false') -Source
+Invoke-GodotCheck 'loft2' ($head + @('10400','--script','res://tests/loft.gd','--','--west','--second')) @('LOFT_PASS true') -Source
 Invoke-GodotCheck 'creek' ($head + @('9800','--script','res://tests/creek.gd','--','--west')) @('CREEK_PASS false dorm hurry borrow') -Source
 Invoke-GodotCheck 'creek2' ($head + @('9800','--script','res://tests/creek.gd','--','--west','--second')) @('CREEK_PASS true homebus wait sold') -Source
 Invoke-GodotCheck 'luggage' ($head + @('9100','--script','res://tests/parcels.gd','--','--west')) @('PARCEL_PASS false at dorm') -Source

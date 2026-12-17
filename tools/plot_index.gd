@@ -82,6 +82,7 @@ func register_events():
 	cues_for("chapters/fair_day","event","fair_")
 	cues_for("chapters/town_day","event","town_")
 	cues_for("chapters/creek_day","event","creek_")
+	cues_for("chapters/second_landing","event","loft_")
 	cues_for("chapters/three_oclock","event","south_")
 	cues_for("chapters/field_day","event","field_")
 	cues_for("chapters/upper_path","event","field_")
@@ -603,7 +604,11 @@ func check_lane(s):
 	require(destinations.get("longstreet")==["backhill","waterlane"] and s.next.get("town_sandal")=="waterlane" and s.next.get("waterlane")=="longstreet","Goose lane must return to the bench")
 	require(s.lines.get("town_sandal",[]).count("!creek_day")==1 and s.lines.get("waterlane",[]).count("!creek_back")==1,"Broken creek crossing")
 	require(s.lines.get("creek_leafboat",[]).count("!creek_float")==1,"No current under leaf")
-	var joins=Valley.Route.ENTRIES.duplicate()
+	require(s.next.get("dorm")=="halfstorey" and s.next.get("halfstorey")=="stand","New Year must fit between the dorm and the last PE lesson")
+	require(s.lines.dorm[-1]=="!loft_day" and s.lines.loft_spring[0]=="!stand_day","Lost a change of season")
+	require(s.lines.halfstorey[-1].slice(2)==["loft_alone","loft_pair"],"Lost the half-landing choice")
+	require(s.lines.loft_alone[-1]=="!loft_later" and s.lines.loft_pair[-1]=="!loft_later" and s.lines.loft_there[-1]=="!loft_fold","Lost way out of the family flats")
+	var joins=Valley.Route.round_trip()
 	joins.erase("waterlane")
 	for i in joins.size()-1:
 		if joins[i]!="midnight":require(s.next.get(joins[i])==joins[i+1],"Broken north lane path after "+joins[i])
@@ -620,7 +625,7 @@ func lane_report(s):
 		var names=[]
 		for slot in Valley.Route.ENTRIES:
 			if Valley.parent(slot)==i:names.append(link(s.origins[slot],slot))
-		outputs.append("| %d | %s | %s | %s |"%[(i+1)%10,Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
+		outputs.append("| %s | %s | %s | %s |"%["L" if Valley.DAYS[i]=="halfstorey" else str((i+1)%10),Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
 	outputs.append("")
 	outputs.append("除夕电话换成姑姑从宿舍打来。递给奶奶，暑假会收到一张照片。敲糖盘，间隔留在土电话里。只听姑姑敲，也有后文。人物在书签上的留念由[手绘地图](../scripts/ui/river_ink.gd)逐项读取。")
 	outputs.append("")
@@ -628,6 +633,7 @@ func lane_report(s):
 		var variant=Valley.Route.CHAPTER[id]
 		outputs.append("- "+link(s.origins[id],id)+"　→　"+link(s.origins[variant],variant))
 	outputs.append("- 在 "+link(s.origins.homebus,"homebus")+" 把车窗推开或隔雾招手，再接 "+link(s.origins.lane_end,"lane_end")+"。正篇照旧回到九月。")
+	outputs.append("- 按 L 能单去 "+link(s.origins.halfstorey,"halfstorey")+"。走到车库，两个选择都在合上明信片后回到本子。正篇从这里接四月的体育课。")
 	outputs.append("")
 	outputs.append("两种答复都会抵达河湾桥。七月二十六日先给奶奶打电话。跟爸爸去送货，会带着他画的路在二十九日回来。换日期时还要核对奶奶的电话、庙坡的馒头铺、摄像机日期、站牌和回程。")
 
