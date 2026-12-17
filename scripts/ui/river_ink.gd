@@ -5,6 +5,7 @@ const SIZE=Vector2(1440,810)
 const Notes=preload("res://scripts/chapters/riverside_notes.gd")
 const Film=preload("res://scripts/play/three_seconds.gd")
 const AlbumPrint=preload("res://scripts/ui/album_print.gd")
+const LETTERS=Rect2(420.,11.,278.,65.)
 const PREV=Rect2(493,719,169,79)
 const NEXT=Rect2(670,719,209,79)
 const KEEP=Rect2(893,719,256,79)
@@ -23,6 +24,7 @@ const INK=Color("30434a")
 var u
 var d
 var t=.0
+var tucked=-1
 var photo
 var reader=preload("res://scripts/play/borrow.gd").new()
 var tune
@@ -82,6 +84,7 @@ func load_notes(data,match_key="",after=false):
 		expose(data,clip_names.find("imagined") if current_leaf()=="cool" and data.has("husk_shot") else first)
 
 func clear():
+	tucked=-1
 	package_back=false
 	ember_time=4.
 	source={}
@@ -151,6 +154,7 @@ func keep_page(g,a):
 		var rect=Rect2i(Vector2i((Vector2(image.get_size())-SIZE*ratio)*.5),Vector2i(SIZE*ratio))
 		image=image.get_region(rect)
 	var base="回北巷_"+a.tab_name()+"_"+leaves[page].title.replace(" ","")
+	if current_leaf()=="post":base+="_"+leaves[page].aside
 	last_print=AlbumPrint.print_page(image,base,g.testing or "--photos" in OS.get_cmdline_user_args())
 	cue="收进相册了" if last_print!="" else "没能保存，再试一次"
 	age=3.57
@@ -160,9 +164,28 @@ func keep_page(g,a):
 func taps(_a):
 	return current_leaf()=="snow" and not source.get("lane_beats",[]).is_empty()
 
+func unfold(g,a,by):
+	var list=source.lane_notes
+	var pos=list.find(leaves[page].post)
+	leaves[page]=a.Route.Words.leaf(list[posmod(pos+by,list.size())])
+	flick=signf(by)
+	g.ui.journal.rustle()
+
 func handle_page(g,a,ev,k,click,p):
 	if printing:return true
 	var scroll=ev is InputEventMouseButton and ev.pressed
+	if (k==KEY_END or click and LETTERS.has_point(p)) and not source.get("lane_notes",[]).is_empty() and leaves.size()>1:
+		if current_leaf()=="post":
+			turn(g,maxi(0,tucked)-page)
+		else:
+			tucked=page
+			turn(g,leaves.find_custom(func(s):return s.key=="post")-page)
+		return true
+	if current_leaf()=="post":
+		if k in [KEY_X,KEY_Z] or click and PLAY.has_point(p):
+			if source.lane_notes.size()>1:unfold(g,a,-1 if k==KEY_X or click and p.x<1025. else 1)
+			return true
+		if k==KEY_TAB or click and CUT.has_point(p):return true
 	if current_leaf()=="ember":
 		if k==KEY_Z or click and (PLAY.has_point(p) or CUT.has_point(p)):
 			ember_time=.0
@@ -789,10 +812,10 @@ func letter_page(a,p):
 	for j in leaves.size():
 		var x=581.+14.4*(j-leaves.size()*.5)
 		knot(x,665.-.27*j,3.8 if j==page else 2.29,dye if j==page else Color(dye,.39))
-	d.print_ink(u,("陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
+	d.print_ink(u,section.get("writer","陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["post","ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="bus" and print_card:
 		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
@@ -802,7 +825,8 @@ func letter_page(a,p):
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if section.key=="ember":fire_page(dye)
+	if section.key=="post":word_page(a,p,dye,section)
+	elif section.key=="ember":fire_page(dye)
 	elif section.key=="package":batch_page(dye)
 	elif section.key=="grove" and source.has("grove_moves"):
 		pits.draw(self,dye)
@@ -887,6 +911,11 @@ func letter_page(a,p):
 				d.print_ink(u,"小满说，三秒钟够了。",Vector2(1034,566),27,INK,d.hand,1)
 				d.print_ink(u,"河湾边按 F，举起摄像机。" if not printing else "河湾桥、老院、山坡。",Vector2(1037,622),23,INK,d.hand,1)
 	if printing:return
+	if not source.get("lane_notes",[]).is_empty() and leaves.size()>1:
+		var reverse=current_leaf()=="post"
+		var post_ink=LIGHT if LETTERS.has_point(p) else PAPER
+		envelope(461.,48.,15.7,post_ink,reverse)
+		ink("End   夹回去" if reverse else "End   捎句话",495,57,24,post_ink)
 	var visit=a.invitation()
 	if visit!="":
 		var note="八月十四，月饼铺门口见。" if visit=="moonoven" else "元旦来三楼。梨给你留着。"
@@ -903,6 +932,33 @@ func letter_page(a,p):
 		ink("→",803,770,31,LIGHT if NEXT.has_point(p) else PAPER,1)
 	ink(cue if age>.0 else "P   收进相册",1024,769,25,LIGHT if age>.0 or KEEP.has_point(p) else CHALK,1)
 	ink("F    叠起来",1338,768,28,LIGHT if a.OUT.has_point(p) else CHALK,2)
+
+func envelope(x,y,sz,tint,opened):
+	var w=sz*.84
+	var h=sz*.54
+	var edge=tint if opened else Color(tint,.79)
+	strokes([x-w,y-h,x+w,y-h-2,x+w+1,y+h,x-w,y+h+2,x-w,y-h],edge,1.8)
+	strokes([x-w,y+h,x-.25*w,y-h*.19,x+w*.32,y-h*.19,x+w,y+h],Color(edge,.55),1.38)
+	if opened:
+		strokes([x-w,y-h,x-.05*w,y-h*2.09,x+w,y-h-2],edge,1.5)
+		flat([x-w*.81,y-h*.96,x+w*.68,y-h*1.49,x+w*.85,y-h*.02,x-w*.74,y+.26*h],Color(tint,.89))
+	else:
+		flat([x-w,y-h,x+w,y-h-2,x,y+h*.32],Color(edge,.96))
+	knot(x,y+h*.25,sz*.115,MADDER)
+
+func word_page(a,p,dye,section):
+	var list=source.lane_notes
+	var post=a.Route.Words.WORDS[section.post]
+	for j in 2:line(789.,468+j*4.,1263.,467+j*4.,Color(dye,.28),1.33)
+	envelope(1026.,531.,38.,INK,true)
+	ink(post[0],1026,605,28,dye,1)
+	if not printing and list.size()>1:
+		var prev=PLAY.has_point(p) and p.x<1025.
+		var going=PLAY.has_point(p) and p.x>=1025.
+		ink("X   上一句",875,543,26,dye if prev else INK,1)
+		ink("Z   下一句",1171,543,26,dye if going else INK,1)
+		for j in list.size():
+			knot(1023.+(j-(list.size()-1)*.5)*minf(13.,396./list.size()),639.,3.88 if list[j]==section.post else 2.4,dye if list[j]==section.post else Color(dye,.37))
 
 func notebooks(a,p):
 	var hover=(a.FLAP if a.letters else a.COVER).has_point(p)
@@ -945,7 +1001,15 @@ func draw_map(a,p,can_return):
 	var lead="接着走" if same else ("再逛逛" if a.tail and a.using_current() and a.idx==a.stand else "去这里")
 	var start=81
 	var more=a.doors.size()>1
-	if more:
+	if a.message>=0:
+		var note=a.messages[a.message]
+		var sender=a.Route.Words.WORDS[note.id][0]
+		envelope(106,683,25.,LIGHT,true)
+		ink(sender,151,694,28,LIGHT,0,104)
+		if more:ink(a.Corners.NAMES[a.where()],148,657,20,BLUE,0,113)
+		start=257
+		lead="去找找"
+	elif more:
 		var title=a.Corners.NAMES[a.where()]
 		ink("↑↓",78,693,25,CHALK if a.SIDES.has_point(p) else LIGHT)
 		ink(title,131,694,29,LIGHT,0,134)
@@ -956,14 +1020,20 @@ func draw_map(a,p,can_return):
 		if not more:
 			corner(Vector2(88,682),true)
 			start=128
-	ink(a.street(),start,694,29,CHALK,0,1002-start)
+	ink(("「"+a.street()+"」") if a.message>=0 else a.street(),start,694,29,CHALK,0,1002-start)
 	if not a.corners.is_empty():
 		var letters="H   翻个折角" if a.fold<0 else "H   下一角"
 		if a.fold>=0 and a.corners.size()==1:letters="H   放平"
-		ink(letters,1049,757,23,LIGHT if a.CORNER.has_point(p) else PAPER,1,144)
-	ink("← →   1 — 0     Y 搭一炉    L 二楼半",80,757,23,PAPER,0,414)
-	if a.last!="":ink("R   上回在"+a.Corners.NAMES.get(a.last,a.TITLE[a.stand]),524,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER,0,202)
-	ink(a.shadow if a.shadow!="" else ("退格回正篇" if can_return else "两本分开记"),861,757,22,BLUE,1)
+		ink(letters,939,757,23,LIGHT if a.CORNER.has_point(p) else PAPER,1,144)
+	ink("← →  1—0     Y 搭一炉   L 二楼半",80,757,23,PAPER,0,363)
+	if a.last!="":ink("R   上回在"+a.Corners.NAMES.get(a.last,a.TITLE[a.stand]),464,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER,0,202)
+	if not a.messages.is_empty():
+		var accent=a.CALL.has_point(p) or a.message>=0
+		var tip="捎句话" if a.message<0 else ("下一句" if a.messages.size()>1 else "放回去")
+		envelope(707.,748.,15.,LIGHT if accent else PAPER,accent)
+		ink("V   "+tip,735,757,23,LIGHT if accent else PAPER,0,117)
+	var notice=a.shadow if a.shadow!="" else ("退格回正篇" if can_return else ("两本分开记" if a.last=="" else ""))
+	if not notice.is_empty():ink(notice,1106 if a.last!="" else 847,757,22,BLUE,1,161)
 	var bright=a.BUTTON.has_point(p)
 	var shift=4.*sin(t*2.916) if not bright else 9.
 	var x=1091.

@@ -806,6 +806,7 @@ func play_lines(id):
 		timeline[3]="父亲|……你在门口说到第二张，就不往下说了。"
 		timeline[4]="远然|我怕你问我纸条上写的什么。"
 	porter.recall(self,id)
+	if ui.home.active:ui.home.arrive(self,id)
 	ui.hint_time=0.
 	ui.guide=Vector2.ZERO
 	ui.action=""

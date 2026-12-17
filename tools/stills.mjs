@@ -43,6 +43,8 @@ const sections=[
  ]],
  ['长街两头',[
   ['longstreet_foot','longstreet','过街','J　8　E','沿街是豆腐坊、月饼铺和诊所。对面还有八间粉笔画的房子。'],
+  ['byway_word_clock','longstreet','捎句话','J　8　E','逛过一回长街，按 J、V 看看小满捎来的话。她为什么给红闹钟垫袜子？'],
+  ['byway_word_letter','beanmorning','会走的钟','J　F　End','哪怕没先翻过信，走到钟跟前也会记起这几句。好几张夹在一起时，按 X 或 Z 换一张。'],
   ['byway_dawn_cloud','beanmorning','四点半','J　8　E','去找红闹钟。小满才八岁的时候，每天早晨都在这儿等一个人。'],
   ['byway_dawn_pick','beanmorning','一张豆皮','J　8　E','筷子往哪边挪，翘起来的边儿就往哪边跑。留一口，还是自己先尝尝？'],
   ['byway_creek_goose','waterlane','绿凉鞋','J　8　E','长凳下头那双鞋，通往从前的鹅巷。留意小鹅往哪儿走。'],

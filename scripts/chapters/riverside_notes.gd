@@ -236,5 +236,6 @@ static func make(r):
 	if r.has("loft_spoon"):lines.append("这勺子刚开始硌得慌，走到一楼，手心都热了。" if r.get("loft_rhythm",[]).size()>=32 else "一声，就够她听见了。")
 	if r.has("loft_exit"):lines.append("一块砖两个人抬。抬到二楼半，歇了一刻钟。" if r.loft_exit=="pair" else "三楼窗户外头，小满比手指头还小。")
 	spread(out,"loft","二楼半","家属院",lines,"iron","我姥姥住三楼。我住这儿。")
+	if not r.get("lane_notes",[]).is_empty():out.append(preload("res://scripts/chapters/word_from_home.gd").leaf(r.lane_notes.back()))
 	if out.is_empty():spread(out,"empty","我还记得","扉页",["上车的时候跟我说一声。","空着手来，回来的时候得帮我拿东西。"],"snowcap","有个帽子要带给你妹妹。")
 	return out

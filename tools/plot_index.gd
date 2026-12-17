@@ -615,6 +615,16 @@ func check_lane(s):
 	for id in Valley.Corners.WORDS:
 		var paper=Valley.Corners.Trail.find(id)
 		require(not paper.is_empty() and paper.entry in Valley.Route.ENTRIES and paper.spot!="" and Valley.parent(paper.entry)>=0,"Loose corner "+id)
+	for id in Valley.Route.Words.WORDS:
+		var p=Valley.Corners.Trail.find(id)
+		if not require(not p.is_empty() and p.entry in Valley.Route.ENTRIES,"Missing address "+id):continue
+		require(Valley.Route.Words.address(p.spot)==p,"Ambiguous reply trigger "+id)
+		require(s.points.has(p.spot) and s.lines.has(p.spot) and p.when!="","Not an encounter "+id)
+		var lines=Valley.Route.Words.WORDS[id]
+		if not require(lines.size()==4 and lines.all(func(t):return t is String and t.strip_edges()!=""),"Missing message "+id):continue
+		require(lines[0].length()<=4 and lines[1].length()<=25 and not lines[1].contains("|"),"Map quote too long "+id)
+		for sentence in lines.slice(2):
+			require(sentence.count("|")==1 and not sentence.begins_with("!") and sentence.get_slice("|",0)!="" and sentence.get_slice("|",1)!="","Broken reply "+id)
 	for site in Valley.Route.ENTRIES:
 		require(s.points.has(site) and Book.PAGES.has(site) and Valley.parent(site)>=0,"Missing independent page "+site)
 	for site in Valley.Route.CHAPTER:
@@ -704,6 +714,19 @@ func lane_report(s):
 	for id in Valley.Corners.WORDS:
 		var paper=Valley.Corners.Trail.find(id)
 		outputs.append("| %s | %s | `%s` | %s |"%[link(s.origins[paper.entry],paper.entry),paper.title,paper.spot,Valley.Corners.WORDS[id]])
+	outputs.append("")
+	outputs.append("### 还有人捎话")
+	outputs.append("")
+	outputs.append("去过才会有人提。J 图上按 V 翻一句，E 自己走过去。到了物件跟前才会听见回答。自己先找着的，也会把这几句夹进 J → F 的末页。下面 %d 处取自[口信原稿](../scripts/chapters/word_from_home.gd)。试过的事和手上放到一半的事都不在这里。"%Valley.Route.Words.WORDS.size())
+	outputs.append("")
+	outputs.append("| 入口 | 谁捎来的 | 捎的话 | 走到跟前 | 落脚处 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	for id in Valley.Route.Words.WORDS:
+		var p=Valley.Corners.Trail.find(id)
+		var letter=Valley.Route.Words.WORDS[id]
+		var reply=PackedStringArray()
+		for sentence in letter.slice(2):reply.append(sentence.replace("|","　"))
+		outputs.append("| %s | %s | %s | %s | %s |"%[link(s.origins[p.entry],p.entry),letter[0],letter[1]," ／ ".join(reply),link(s.origins[p.spot],p.spot)])
 	outputs.append("")
 	outputs.append("两种答复都会抵达河湾桥。七月二十六日先给奶奶打电话。跟爸爸去送货，会带着他画的路在二十九日回来。换日期时还要核对奶奶的电话、庙坡的馒头铺、摄像机日期、站牌和回程。")
 

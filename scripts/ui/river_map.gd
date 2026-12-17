@@ -27,14 +27,18 @@ const BINDINGS=["蓝皮本","红皮本"]
 const COVER=Rect2(523.,14.,405.,76.)
 const FLAP=Rect2(69.,721.,438.,72.)
 const BUTTON=Rect2(1036.,632.,335.,83.)
-const AGAIN=Rect2(510.,719.,240.,65.)
+const AGAIN=Rect2(453.,719.,234.,65.)
+const CALL=Rect2(690.,719.,168.,68.)
 const OUT=Rect2(1151.,723.,254.,68.)
 const NEXT_VISIT=Rect2(711.,11.,659.,63.)
 const PAGE=Rect2(1107.,26.,291.,76.)
 const EXTRA=Rect2(937.,22.,164.,69.)
 const STUB=Rect2(86.,4.,325.,76.)
-const CORNER=Rect2(979.,718.,167.,69.)
+const CORNER=Rect2(860.,718.,157.,69.)
 const SIDES=Rect2(52.,641.,214.,69.)
+var messages=[]
+var message=-1
+var expected={}
 var corners=[]
 var fold=-1
 var doors=[]
@@ -146,18 +150,22 @@ func collect(g):
 			idx=DAYS.find("moonoven")
 		elif last=="moonoven" and memory.has("batch_for") and not memory.has("loft_exit"):
 			idx=DAYS.find("halfstorey")
+	messages=Route.Words.waiting(memory)
 	corners=Corners.all(memory)
 	pick_doors()
 
 func pick_doors():
+	message=-1
 	fold=-1
 	doors=Corners.doors(memory,DAYS[idx],last)
 	door=maxi(0,doors.find(last)) if idx==stand else 0
 
 func where():
+	if message>=0:return messages[message].entry
 	return corners[fold].entry if fold>=0 else doors[door]
 
 func street():
+	if message>=0:return Route.Words.WORDS[messages[message].id][1]
 	if fold>=0:return Corners.WORDS[corners[fold].id]
 	return Corners.CLUE.get(where(),CLUE[idx])
 
@@ -165,9 +173,33 @@ func folded(i):
 	return corners.any(func(note):return parent(note.entry)==i)
 
 func choose_door(g,by):
+	message=-1
 	fold=-1
 	door=posmod(door+by,doors.size())
 	g.ui.journal.rustle()
+
+# Start with the selected street. We only move the map cursor here.
+# No remote interaction, unlock or save can happen from reading a note.
+func next_message(g,by):
+	if messages.is_empty():return
+	if message>=0 and messages.size()==1:
+		message=-1
+		g.ui.journal.rustle()
+		return
+	var i=posmod(message+by,messages.size())
+	if message<0:
+		i=messages.find_custom(func(m):return m.entry==where())
+		if i<0:i=messages.find_custom(func(m):return parent(m.entry)==idx)
+		if i<0:i=0 if by>0 else messages.size()-1
+	var entry=messages[i].entry
+	idx=parent(entry)
+	pick_doors()
+	door=maxi(0,doors.find(entry))
+	message=i
+	g.ui.journal.rustle()
+
+func arrive(g,id):
+	if Route.Words.answer(g,id,expected):expected={}
 
 func follow_fold(g,by=1,only=-1):
 	if corners.is_empty():return
@@ -282,7 +314,7 @@ func close(g):
 
 func select(g,which):
 	which=posmod(which,DAYS.size())
-	if which==idx and fold<0 and doors.size()==1:return
+	if which==idx and fold<0 and message<0 and doors.size()==1:return
 	idx=which
 	pick_doors()
 	g.ui.journal.rustle()
@@ -348,6 +380,9 @@ func input(g,ev,k,click):
 	if (k==KEY_R or click and AGAIN.has_point(p)) and last!="":
 		use(g,stand,true)
 		return
+	if k==KEY_V or click and not messages.is_empty() and CALL.has_point(p):
+		next_message(g,-1 if ev.shift_pressed else 1)
+		return
 	if k==KEY_H or click and CORNER.has_point(p):
 		follow_fold(g,-1 if ev.shift_pressed else 1)
 		return
@@ -384,6 +419,8 @@ func use(g,which,again=false):
 	if which<0 or swapped:return
 	var id=last if again else where()
 	var paper=corners[fold] if not again and fold>=0 else {}
+	var delivery=message>=0 and not again
+	if delivery:paper=messages[message]
 	var slip=paper.get("id","")
 	if using_current() and not tail:
 		# Keep the exact place if we can already walk there. This includes
@@ -391,7 +428,9 @@ func use(g,which,again=false):
 		var reachable=slip!="" and g.ui.atlas.invites.reachable(g,paper,g.offered())
 		if reachable or (id==last and slip==""):
 			close(g)
-			if reachable:g.ui.atlas.invites.lead(g,slip)
+			if reachable:
+				expected=paper if delivery else {}
+				g.ui.atlas.invites.lead(g,slip)
 			return
 	swapped=true
 	g.locked=true
@@ -399,9 +438,9 @@ func use(g,which,again=false):
 		var now=g.saves.snapshot(g)
 		if not tail:g.saves.write_data(g,now)
 		if using_current():resume=now
-	travel.call_deferred(g,id,slip)
+	travel.call_deferred(g,id,slip,paper if delivery else {})
 
-func travel(g,id,slip=""):
+func travel(g,id,slip="",delivery={}):
 	var tree=g.get_tree()
 	var next=g.get_script().new()
 	next.preview_save=true
@@ -424,6 +463,7 @@ func travel(g,id,slip=""):
 	next.score.can_write=g.score.can_write
 	next.ui.home.active=true
 	next.ui.home.binding=cover
+	next.ui.home.expected=delivery
 	next.ui.home.chosen=chosen
 	next.ui.can_return=next.origin!=null
 	next.saves.prefix=stock

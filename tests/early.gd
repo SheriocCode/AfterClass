@@ -21,6 +21,10 @@ func enter():
 	await driver.interact("town_alarm")
 	assert(g.phase=="beanmorning" and g.beans.land.running and is_equal_approx(g.eye.position.y,g.beans.land.EYE))
 	assert(g.saves.read_page("beanmorning").read.town_alarm)
+	if family.active:
+		assert(g.saves.read_page("beanmorning").read.lane_notes==["wake"])
+		assert(not u.history.any(func(row):return row[1].contains("往桌子边儿上走")))
+	else:assert(not g.read.has("lane_notes"))
 	assert(g.offered().size()==17)
 	assert(not g.girl.visible and not g.beans.land.visible(g.player.position-Early.P,"bean_heat"))
 	await driver.interact("bean_lesson")

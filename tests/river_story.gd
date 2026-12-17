@@ -47,6 +47,10 @@ func test():
 	assert(not u.history.any(func(h):return h[0]=="校内广播"))
 	await snap("gather"+str(int(other)))
 	var book=family.sketch
+	assert(g.read.lane_notes.size()>3)
+	tap(KEY_END)
+	assert(book.current_leaf()=="post" and family.invitation()=="")
+	tap(KEY_END)
 	assert(book.leaves.any(func(page):return page.key=="creek" and page.rows.size()>=5))
 	assert(book.leaves.any(func(page):return page.key=="white" and page.rows.size()>=4))
 	assert(book.current_leaf()=="bus")

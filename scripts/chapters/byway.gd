@@ -20,7 +20,10 @@ static func round_trip():
 	trip.erase("moonoven")
 	return trip
 
+const Words=preload("res://scripts/chapters/word_from_home.gd")
+
 static func valid(r):
+	if not Words.valid(r):return false
 	if not preload("res://scripts/play/kitchen_beat.gd").valid(r):return false
 	if r.get("lane_reply","give") not in ["give","wait"]:return false
 	var visits=r.get("lane_visits",[])

@@ -141,7 +141,7 @@ func lead(g,id,from_backup=false):
 		var spot=visible_spot(g,p)
 		var at=pocket.at(g,spot) if use!="" else g.spots[spot][0]
 		pocket.flag(g,at,p.title,spot,use)
-		if spot in ["wrong_address","grove_latch"] and spot!=p.spot:pocket.pin["beyond"]=p.spot
+		if spot in ["wrong_address","grove_latch","shade_deck"] and spot!=p.spot:pocket.pin["beyond"]=p.spot
 	g.idle=.0
 	var hint=g.spots[visible_spot(g,p)][1] if same and g.late_summer.land.active else p.find
 	if not same and g.read.has(p.when):hint=p.echo
