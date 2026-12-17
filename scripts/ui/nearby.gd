@@ -17,6 +17,7 @@ const BIND=Rect2(898,580,533,92)
 const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
+	"grove_latch":"杏树后的铁门","grove_coat":"树杈上的校服","grove_crate":"食堂的筐","grove_slab":"弹杏核的石台","grove_cut":"树上的字","grove_path":"三只耳朵的兔子","grove_chair":"妹妹的摊儿","grove_cup":"接水的缸子","grove_bell":"蓝棚里的风铃","grove_sign":"第三垄","grove_exit":"从原路回院子",
 	"halfstorey":"绿自行车","loft_pear":"搪瓷盆","loft_case":"画夹","loft_bed":"小票","loft_two":"晾衣绳","loft_fan":"电扇","loft_tower":"窗口","loft_spoon":"小勺","loft_strip":"身高刻度","loft_book":"小人书","loft_sill":"花盆","loft_sign":"楼层牌","loft_meter":"电表","loft_hook":"拖鞋","loft_bun":"竹篮","loft_roof":"矮屋顶","loft_mail":"信箱","loft_yard_bake":"屉笼","loft_yard_door":"车库",
 	"gatehouse":"上楼","porter_pegs":"七只手套","porter_yarn":"毛线绞","porter_girl":"陈小满","porter_log":"家长登记簿","porter_cubby":"信格","porter_gift":"烤红薯","porter_phone":"电话机","porter_steps":"窗户","porter_pump":"打气筒","porter_boot":"旧棉鞋","porter_stove":"炉火","porter_clock":"挂钟","porter_satchel":"长凳","porter_box":"回执箱","porter_card":"日历",
 	"midnight":"躺到炕上","feast_out":"回院里","feast_treat":"八格糖盘","feast_bowl":"第三锅饺子","feast_leave":"铝饭盒","feast_ring":"挂好听筒","feast_glass":"窗花","feast_stool":"扣着的碗","feast_shell":"瓜子皮","feast_news":"电视晚会","feast_drink":"举杯","feast_fire":"灶台",
@@ -512,6 +513,7 @@ func room_plan(g):
 			if g.north.land.Blue.inside(g.player.position):indoors(g)
 			elif g.late_summer.land.active:evening(g)
 			elif g.mill.Yard.inside(g.player.position):red_gate()
+			elif g.orchard.uphill(g):bank_path(g)
 			else:village(g)
 		"gatehouse":
 			anchor=Vector2(g.porter.P.x,.0)
@@ -792,9 +794,47 @@ func red_gate():
 	stroke(4.523,-11.836,6.681,-11.836,Fog,2.327)
 	text("井 边",5.117,-9.46)
 
+func bank_path(g):
+	room_name="杏树背后    山那头"
+	paper(-44.1,-16.186,35.227,17.224)
+	var rail=g.orchard.Bank.BANK
+	for i in range(1,rail.size()):
+		var a=rail[i-1]
+		var b=rail[i]
+		stroke(a.x,a.y,b.x,b.y,Wall,1.491)
+	for z in [-4.292,-6.231]:stroke(-14.,z,-10.27,z)
+	stroke(-14.,-6.205,-15.837 if g.read.has("grove_latch") else -14.,-6.175 if g.read.has("grove_latch") else -4.304,Gold,2.93)
+	text("院 子",-11.972,-7.854)
+	text("上 坡",-26.711,-9.89)
+	text("蓝 棚",-35.6,-14.543)
+	text("两 棵 杏 树",-18.854,-10.803)
+	for i in range(12):
+		var t=i/11.
+		var x=-29.861+7.855*t
+		stroke(x,-7.546+1.364*t,x+.427,-6.141+1.34*t,Graphite,1.537)
+	box(-35.16,-10.77,7.51,4.28,Fog,.182)
+	for e in [-31.399,-38.943]:stroke(e,-11.545,e,-9.973,Back,3.638)
+	for j in 7:stroke(-38.+.939*j,-12.764,-38.+.939*j,-8.668,Graphite)
+	box(-19.45,-5.357,1.1,.69,Sage,.481)
+	for tree in [Vector2(-19.487,-7.839),Vector2(-16.541,-3.144),Vector2(-40.469,-9.13)]:
+		var a=tree.x
+		var b=tree.y
+		stroke(a,b+.77,a-.039,b-.584,Wall)
+		stroke(a,b+.137,a+.512,b-.467,Wall)
+		stroke(a-.035,b-.072,a-.534,b-.48,Wall)
+		for i in (2 if tree.x< -40. else 12):
+			stroke(a+.763*cos(i*.524),b+.643*sin(i*.524)-.492,a+.743*cos((i+1)*.524),b+.711*sin((i+1)*.524)-.492,Sage)
+	for i in 32:
+		var x=-41.536+i*.951
+		stroke(x,-1.526+.543*cos(i*.38),x+.95,-1.526+.543*cos((i+1)*.38),Fog)
+
 func village(g):
 	paper(-14.,-49.1 if g.phase in ["hill","homebus"] else -17.74,27.,66.5 if g.phase in ["hill","homebus"] else 35.2,PI*.5)
 	box(-7.296,-5.32,10.01,9.58,Wall,.065)
+	if g.north.land.unlocked:
+		stroke(-12.298,-6.248,-12.298,-4.275,Back,4.177)
+		for z in [-6.238,-4.237]:stroke(-12.298,z,-14.122,z,Gold,2.239)
+		text("杏 坡",-13.813,-5.241)
 	stroke(-7.037,-.535,-5.529,-.535,Back,4.172)
 	stroke(-11.866,-.427,-11.866,1.429,Wall)
 	stroke(-11.866,1.429,-3.647,1.429,Wall)
@@ -877,8 +917,10 @@ func enter(g):
 	fixed=flat(g.player.position,true)
 	bound=bound.expand(fixed)
 	direction=Vector2.UP.rotated(-g.player.rotation.y+angle)
+	var grove=g.north.running and not g.west.active and g.orchard.uphill(g)
 	if not quiet:
 		for id in pocket.actions.values():
+			if grove:continue
 			if not g.west.active and (g.late_summer.land.active or (g.north.running and g.mill.Yard.inside(g.player.position))):continue
 			var act=Things.USES[id]
 			add_mark(act[2],act[3],pocket.at(g,act[2]),id,act[1],act[4])
@@ -891,6 +933,7 @@ func enter(g):
 				add_mark(id,name,pocket.at(g,id))
 		else:
 			for id in g.offered():
+				if grove and id not in g.orchard.TARGETS:continue
 				if id=="walkform" or not g.spots.has(id):continue
 				if g.north.running and g.mill.Yard.inside(g.player.position) and id not in g.mill.TARGETS:continue
 				if g.north.running and not g.west.active and g.north.land.Blue.inside(g.player.position) and not id.begins_with("tile_") and id not in ["screen_door","shade_tile","shade_grain"]:continue
@@ -898,6 +941,7 @@ func enter(g):
 				if obj[1]=="":continue
 				var note=g.parcels.ACTION[id] if id==g.read.get("husk_again","") else obj[1]
 				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",note)
+	if grove:slots.sort_custom(func(a,b):return a.point.distance_squared_to(fixed)<b.point.distance_squared_to(fixed))
 	if g.phase=="longstreet" and not g.west.active and fixed.y>6.219:
 		var back=[]
 		var front=[]

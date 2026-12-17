@@ -30,6 +30,8 @@ var dog_speed=.0
 var dog_steps=.0
 var destination_labels=[]
 var supper=preload("res://scripts/world/after_sun.gd").new()
+const Bank=preload("res://scripts/world/high_bank.gd")
+var bank=Bank.new()
 const Blue=preload("res://scripts/world/blue_room.gd")
 var blue=Blue.new()
 var beds=preload("res://scripts/world/bean_walk.gd").new()
@@ -39,7 +41,7 @@ var companion=preload("res://scripts/world/footpath.gd").new()
 var rng=RandomNumberGenerator.new()
 
 static func height(z,x=.0):
-	return maxf(clampf((-17.-z)*.45,.0,9.9),Blue.rise(x,z))
+	return maxf(maxf(clampf((-17.-z)*.45,.0,9.9),Blue.rise(x,z)),Bank.height(x,z))
 
 func wall(w,x,z,width,depth,h=.94):
 	return w.solid(P.x+x,2.41,z,width,5.24+h*2,depth)
@@ -73,7 +75,8 @@ func roads(w):
 	wall(w,-3.932,-.535,3.218,.303)
 	wall(w,-10.037,-8.943,1.557,.298)
 	wall(w,-4.989,-8.943,6.278,.298)
-	wall(w,-10.784,-5.201,.442,7.667)
+	wall(w,-10.784,-7.571,.442,2.697)
+	wall(w,-10.784,-2.51,.442,3.559)
 	wall(w,-4.575,-2.491,.441,.519)
 	wall(w,-9.562,-1.276,1.023,1.343)
 	wall(w,-5.431,-8.245,.227,.25)
@@ -175,6 +178,7 @@ func plant(w):
 	w.repeat_module("Apricot",Vector3(-4.575,-.032,-2.491),.21,.944)
 	w.repeat_module("Apricot",Vector3(-9.561,.0,-1.269),-.371,1.167)
 	for k in range(7):
+		if k in [2,3,4]:continue
 		crop(w,-9.912+.22*sin(1.625*k),-2.577-.871*k,rng.randf_range(.948,1.425),rng.randf_range(.946,2.095))
 	for k in range(7):
 		crop(w,[-3.32,-4.013,-4.826,-7.432,-7.986,-8.553,-9.109][k],-1.087,rng.randf_range(.82,1.422),rng.randf_range(1.831,3.204))
@@ -222,13 +226,14 @@ func plant(w):
 		group(w)
 	for s in [-1,1]:
 		for i in range(6):
+			if s<0 and i<3:continue
 			var x=s*(17.227+11.01*(i%3))
 			var z=-4.526 if i<3 else 16.56
 			z+=rng.randf_range(-1.05,1.05)
 			w.repeat_module("TileHouse" if i%2 else "Porcelain",Vector3(x,-.237,z),.073 if i<3 else PI-.052,.974)
 			scatter(w,"BridgeAsh",x+3.,-.273,z+1.523,.928,1.419)
-		for j in range(6):
-			scatter(w,"RiverPoplar",s*rng.randf_range(13.779 if s>0 else 11.031,19.749),-.347,rng.randf_range(-12.241,1.024),.91,1.434)
+		for j in range(6 if s>0 else 0):
+			scatter(w,"RiverPoplar",s*rng.randf_range(13.779,19.749),-.347,rng.randf_range(-12.241,1.024),.91,1.434)
 		group(w)
 
 func lettering(w):
@@ -290,6 +295,7 @@ func hinge(t):
 func enter(g,id):
 	build(g)
 	beds.enter(g,self)
+	bank.enter(g,self)
 	blue.enter(g,self)
 	mill.build(g,self)
 	mill.reset(g)
@@ -413,6 +419,7 @@ func tick(g,dt,play=""):
 	if play=="" and not g.focusing:
 		g.player.position.y=height(foot.z,foot.x)
 		companion.walk(g,P,dt)
+	bank.tick(g,dt)
 	if play!="beans":
 		var wait=Vector3(-4.553,0,-5.328) if unlocked else Vector3(-4.169,0,-5.266)
 		if unlocked and foot.x< -3.729 and foot.z< -1.067:

@@ -66,8 +66,8 @@ func reset():
 # Return a real world binding, not just a matching chapter number.
 # Some river objects only enter the viewfinder list close to the water.
 func visible_spot(g,p):
-	if p.get("via","")=="wrong_address":
-		return p.spot if g.read.has("wrong_address") else "wrong_address"
+	if p.get("via","") in ["wrong_address","grove_latch"]:
+		return p.spot if g.read.has(p.via) else p.via
 	if p.has("via") and not g.late_summer.land.active:return p.via
 	return p.spot
 
@@ -76,6 +76,7 @@ func reachable(g,p,offered):
 	if p.spot=="":
 		return p.id=="again" and g.phase in ["lastdesk","lastglass"]
 	if not g.spots.has(p.spot):return false
+	if p.get("via","")=="grove_latch":return g.north.running and g.north.land.unlocked and not g.late_summer.land.active and (p.spot!="grove_cup" or not g.read.has(p.spot))
 	if g.late_summer.land.active or p.has("via"):return visible_spot(g,p) in offered
 	if p.spot=="walkform":return "route" in g.ui.pocket.actions.values()
 	if p.spot=="shoal":return g.north.running
@@ -137,7 +138,7 @@ func lead(g,id,from_backup=false):
 		var spot=visible_spot(g,p)
 		var at=pocket.at(g,spot) if use!="" else g.spots[spot][0]
 		pocket.flag(g,at,p.title,spot,use)
-		if spot=="wrong_address" and spot!=p.spot:pocket.pin["beyond"]=p.spot
+		if spot in ["wrong_address","grove_latch"] and spot!=p.spot:pocket.pin["beyond"]=p.spot
 	g.idle=.0
 	var hint=g.spots[visible_spot(g,p)][1] if same and g.late_summer.land.active else p.find
 	if not same and g.read.has(p.when):hint=p.echo

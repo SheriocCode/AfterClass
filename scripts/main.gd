@@ -57,6 +57,7 @@ var parcels=preload("res://scripts/chapters/before_boarding.gd").new()
 var supper=preload("res://scripts/chapters/sundown.gd").new()
 var late_summer=preload("res://scripts/chapters/late_summer.gd").new()
 var pantry=preload("res://scripts/chapters/blue_day.gd").new()
+var orchard=preload("res://scripts/chapters/behind_gate.gd").new()
 var garden=preload("res://scripts/chapters/garden.gd").new()
 var north=preload("res://scripts/chapters/north_lane.gd").new()
 var visitor=preload("res://scripts/chapters/visiting.gd").new()
@@ -604,6 +605,7 @@ func current_clue():
 	if town.lane.entered and player.position.z>10.08:return "穿过门洞或馍房回大街。背对门洞，往右手边走就有三轮。"
 	if late_summer.land.active:return "珠帘外是小桌，桌子旁边就是院门。开门能回到下午。" if north.land.Blue.inside(player.position) else late_summer.TARGETS.shade_exit[2]
 	if field.land.running and player.position.x<field.P.x-10.64:return "石头墙那头是土豆地。顺着两道弯下去，车还停在地头。"
+	if north.running and orchard.uphill(self):return orchard.hint(self)
 	if north.running and mill.Yard.inside(player.position):return "从原来的红铁门出去。巷子对面，木门是奶奶家。"
 	if north.running and north.land.Blue.inside(player.position):return "从珠帘回院里，顺着巷子往坡上走。" if phase=="apricot" else "珠帘外面是院子，沿原路回木桥。"
 	if read.get("husk_again","")==phase and phase in parcels.CLUE:return parcels.CLUE[phase]
@@ -634,6 +636,7 @@ func offered():
 	if north.running:
 		north.offer(self,candidates)
 		garden.offer(self,candidates)
+		orchard.offer(self,candidates)
 		pantry.offer(self,candidates)
 		mill.offer(self,candidates)
 		supper.offer(self,candidates)
@@ -682,6 +685,7 @@ func update_target():
 		if town.lane.entered and not town.visible_from(self,k):continue
 		if north.running and not north.land.blue.through(self,k):continue
 		if north.running and not mill.visible_from(self,k):continue
+		if north.running and k in orchard.TARGETS and (k in ["grove_sign","grove_bell"])!=orchard.Bank.in_house(player.position-north.P):continue
 		if k=="shade_deck" and player.position.x>north.P.x-2.76:continue
 		var data=spots[k]
 		var diff=data[0]-eye.global_position
@@ -707,6 +711,7 @@ func update_target():
 		if late_summer.land.active:dest=spots.shade_exit[0]
 		if north.running and north.land.Blue.inside(player.position):dest=north.land.Blue.ORIGIN+Vector3(.0,1.442,.336)
 		if north.running and mill.Yard.inside(player.position):dest=north.P+mill.Yard.GATE
+		if north.running and orchard.uphill(self):dest=orchard.guide(self,dest)
 		if field.land.running:dest=field.land.up.waypoint(player.position,dest)
 		if town.lane.entered:dest=town.south.waypoint(self,dest)
 		if beans.land.running:dest=beans.land.cross(self,dest)
@@ -742,6 +747,7 @@ func play_lines(id):
 	pe.recall(self,id)
 	north.recall(self,id)
 	garden.recall(self,id)
+	orchard.recall(self,id)
 	pantry.recall(self,id)
 	supper.recall(self,id)
 	late_summer.recall(self,id)
@@ -917,6 +923,7 @@ func cue(cmd):
 	if cmd.begins_with("husk_"):return supper.event(self,cmd.trim_prefix("husk_"))
 	if cmd.begins_with("mill_"):return mill.event(self,cmd.trim_prefix("mill_"))
 	if cmd.begins_with("tile_"):return pantry.event(self,cmd.trim_prefix("tile_"))
+	if cmd.begins_with("grove_"):return orchard.event(self,cmd.trim_prefix("grove_"))
 	if cmd.begins_with("patch_"):return garden.event(self,cmd.trim_prefix("patch_"))
 	if cmd.begins_with("north_"):return north.event(self,cmd.trim_prefix("north_"))
 	match cmd:

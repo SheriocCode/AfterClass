@@ -27,6 +27,7 @@ var photo
 var reader=preload("res://scripts/play/borrow.gd").new()
 var tune
 var source={}
+var pits=preload("res://scripts/ui/pit_album.gd").new()
 var print_card
 var summer
 var basis
@@ -60,6 +61,7 @@ func load_notes(data,match_key="",after=false):
 	clear()
 	source=data
 	leaves=Notes.make(data)
+	pits.setup(data)
 	page=leaves.size()-1 if after else 0
 	if match_key!="":
 		for i in leaves.size():
@@ -79,6 +81,7 @@ func load_notes(data,match_key="",after=false):
 
 func clear():
 	source={}
+	pits.clear()
 	if is_instance_valid(tune):tune.queue_free()
 	reader.opened=false
 	print_card=null
@@ -112,6 +115,7 @@ func idle(dt):
 		reader.tick(dt)
 		return
 	if printing:return
+	if current_leaf()=="grove":pits.tick(dt)
 	age=maxf(.0,age-dt)
 	flick=move_toward(flick,.0,dt*5.59)
 	if not playing or frames.is_empty():return
@@ -121,6 +125,7 @@ func idle(dt):
 func turn(g,by):
 	if leaves.size()<=1:return
 	if is_instance_valid(tune):tune.queue_free()
+	pits.restore()
 	page=posmod(page+by,leaves.size())
 	if current_leaf()=="cool" and "imagined" in clip_names:expose(source,clip_names.find("imagined"))
 	playing=false
@@ -151,6 +156,11 @@ func taps(_a):
 func handle_page(g,a,ev,k,click,p):
 	if printing:return true
 	var scroll=ev is InputEventMouseButton and ev.pressed
+	if current_leaf()=="grove" and source.has("grove_moves"):
+		if k==KEY_Z or click and PLAY.has_point(p):
+			pits.toggle(g)
+			return true
+		if k==KEY_TAB or click and CUT.has_point(p):return true
 	if current_leaf()=="dawn":
 		var soft=k==KEY_Z or (click and PLAY.has_point(p) and p.x<1025.)
 		var far=k==KEY_X or (click and PLAY.has_point(p) and p.x>=1025.)
@@ -685,7 +695,9 @@ func letter_page(a,p):
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if section.key=="dawn":
+	if section.key=="grove" and source.has("grove_moves"):
+		pits.draw(self,dye)
+	elif section.key=="dawn":
 		var hits=source.get("bean_song",[])
 		if hits.is_empty():
 			d.print_ink(u,"窗洞只够伸出一片叶子。",Vector2(1028,553),26,INK,d.hand,1)

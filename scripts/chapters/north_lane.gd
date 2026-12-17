@@ -6,7 +6,7 @@ const Reel=preload("res://scripts/play/three_seconds.gd")
 const P=Street.P
 const TARGETS={
 	"village":[P+Vector3(-2.197,1.214,-5.39),"试试奶奶家的锁","过小铁桥，找左手那扇木门。钥匙挂在门檐下。",2.687],
-	"apricot":[P+Vector3(-1.609,1.57,-15.833),"问小满要不要上坡","巷子最里头有块木牌。先上坡也行。赶车前还能回来，掀帘进北屋。",2.767],
+	"apricot":[P+Vector3(-1.609,1.57,-15.833),"问小满要不要上坡","巷子尽头的木牌指向庙坡。院子里穿过豆角架，是另一条上山路。赶车前还能回来。",2.767],
 	"hill":[P+Street.VIEW+Vector3(.112,.646,.063),"挨着她坐一会儿","上完石阶朝右拐。长凳上放着两瓶沙棘汁。",2.45],
 	"noon_bus":[P+Vector3(-2.87,2.898,9.535),"看看几点往回走","",3.44],
 	"parcel_shop":[P+Vector3(6.708,1.279,15.272),"替奶奶捎个包袱","",2.902],
@@ -168,7 +168,7 @@ func enter(g,id):
 	for j in 3:games.hose.patch[j].visible=(g.read.get("north_water",0)&(1<<j))!=0
 	sounds.enter(g)
 	skip_tips=2.434
-	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段","homebus":"院里有葵花盘和半副牌。过桥看长凳上的行李，还能折回三处。"}[id],5.871)
+	g.ui.tip({"village":"桥右边有个筛子。   F   拍三秒","apricot":"牵牛花旁有扇小门。两架豆角中间，还有道铁门。   F   拍三秒","hill":"长凳边能挑片子。   F   再拍一段","homebus":"院里有葵花盘和半副牌。过桥看长凳上的行李，还能折回三处。"}[id],5.871)
 	if id=="homebus":g.late_summer.land.lay_out(g)
 
 func leave(g):
@@ -363,7 +363,11 @@ func tick(g,dt):
 	if skip_tips>0.:return
 	var zone=""
 	var note=""
-	if here.z>7.28 and here.x>1.82 and here.x<5.541 and here.z<11.:
+	if g.orchard.uphill(g):
+		var place=g.orchard.aside(here)
+		zone=place[0]
+		note=place[1]
+	elif here.z>7.28 and here.x>1.82 and here.x<5.541 and here.z<11.:
 		zone="bank";note="陈小满    石头缝里有鱼！你看，岸边有个筛子。"
 	elif here.z<6.362 and here.z>2.27:
 		zone="creek";note="陈小满    这么窄啊。我还认真带了双拖鞋。"

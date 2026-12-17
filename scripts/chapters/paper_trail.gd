@@ -701,7 +701,7 @@ const FAMILY=[
 			"later":"皮儿留在橘子底下，开成八瓣花。树的一边是爸爸，另一边可以换种叫法。回到桥上，小满也有一句悄悄话。"
 		}
 	]},
-	{"name":"奶奶的北屋","notes":[
+	{"name":"院里院外","notes":[
 		{
 			"id":"airholes","entry":"apricot","spot":"tile_bowl","where":"灶台",
 			"by":"奶奶","title":"半碗蒸一碗",
@@ -731,6 +731,36 @@ const FAMILY=[
 			"when":"tile_speed","echo":"奶奶用手绢挡着，以为我俩怕凉。",
 			"script":"world/blue_room","qa":"blue",
 			"later":"两档风力和关机都有各自的声音、惯性和对话。让电扇开着，再去看桌上粘了籽的报纸。"
+		},
+		{
+			"id":"shirt","entry":"apricot","spot":"grove_coat","via":"grove_latch","where":"门外第一棵",
+			"by":"陈小满","title":"校服借我一下",
+			"voice":["你先看看领子上的线。","别把人家的名字也拆了。"],
+			"find":"从后院两架豆角中间开铁门。左手有件校服。",
+			"hands":["左右挪下摆。空格摇一下，F 请她带着。","X 放回枝杈。没兜住的，咱俩再到草里捡。"],
+			"when":"grove_share","echo":"最后一个让鸟啄走了一口。",
+			"script":"play/catch_apricots","qa":"apricots",
+			"later":"接到哪一颗都记着。给妹妹留个记号或跟小满尝一半，客车旁有人等着把筐捎给远万平。下午没兜完，赶车前还能来。"
+		},
+		{
+			"id":"rollhome","entry":"apricot","spot":"grove_slab","via":"grove_latch","where":"杏树下的石台",
+			"by":"远然","title":"一人三下",
+			"voice":["我妹说，谁赢了归谁。","小满说，都回来了才算。"],
+			"find":"后院穿过铁门，第二棵杏树下有块平石头。",
+			"hands":["指落点，或左右瞄、上下调力气。空格弹。","F 请她帮瞄，R 悔一步。X 留到下回。"],
+			"when":"grove_game","echo":"房子旁边，她还画了个放车的地方。",
+			"script":"play/apricot_stones","qa":"stones",
+			"later":"蓝红两颗各弹三回，绕过瓶盖进院子。回程看两颗杏核最后停在哪儿。J 翻相册，可以重看头一盘。"
+		},
+		{
+			"id":"ninety","entry":"apricot","spot":"grove_cup","via":"grove_latch","where":"蓝棚后头",
+			"by":"陈小满","title":"九十九",
+			"voice":["那棵最小的。","树底下还摆着一只搪瓷缸。"],
+			"find":"穿过院后的铁门上坡，蓝棚尽头有棵矮树。",
+			"hands":["拖缸子，或左右挪。F 对准，空格去浇树。","可以坐着听一会儿。X 把缸子留在这儿。"],
+			"when":"grove_water","echo":"这回我也等住了。",
+			"script":"play/waiting_water","qa":"cup",
+			"later":"接一滴就能浇。坐到小满讲完，再去镇上听八岁那年豆腐坊的布兜滴水。"
 		}
 	]},
 	{"name":"借来的夜里","notes":[

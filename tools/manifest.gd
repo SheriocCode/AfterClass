@@ -35,6 +35,7 @@ const ROOMS={
 	"ParcelSeat08":["waiting_stool","桥头长凳、红提篮、油纸包、父亲的外套与袖扣","play/pick_luggage"],
 	"Husk08":["sunflower_supper","赶车前的院子、葵花盘、黑炉灶、搪瓷盆与一筐杏","world/after_sun"],
 	"BlueRoom08":["blue_kitchen","北屋和西间、炕、蒸碗、缸底钢镚儿、门帘和风扇","world/blue_room"],
+	"HighBank08":["high_bank","院后的铁门、杏树、接水的茶缸、石台和半山的蓝棚","world/high_bank"],
 	"Garden08":["riverside_beds","河岸菜畦、三行蔬菜、牵牛花、果篮和狗窝","world/bean_walk"],
 	"NorthLane06":["north_lane","暑假北巷、河湾、十二号院、黄黄与社庙","world/village"],
 	"BusWindow06":["passing","县中站、隔离栏和修车摊","world/conductor"],
@@ -74,7 +75,7 @@ const ROOMS={
 	"ReturnDesk06":["desktop","片尾木桌、铁盒、刨花和瓶盖","ui/keepsakes"]}
 const ACTORS=["Xiaoman06","Father06","Xiaoman"]
 const FONTS=["LXGWWenKai-Medium.ttf","SmileySans-Oblique.ttf","LXGWWenKai-OFL.txt","SmileySans-OFL.txt"]
-const CHECKS=["chapters","threads","route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","sunspot","pages","soundstage"]
+const CHECKS=["chapters","threads","route","apricot_route","walk","west_walk","stations","receiver","afterimage","landing","dorm","resale","window_ride","keepsakes","visiting","sunspot","pages","soundstage"]
 
 static func scan(path,kind,items):
 	for stem in DirAccess.get_files_at("res://"+path):

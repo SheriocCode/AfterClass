@@ -11,7 +11,7 @@ const CLUE=[
 	"窗户上的鱼，还缺一片尾巴。有人从很远的地方打来电话。",
 	"煤块的尖儿冒火星。爷爷说，站高一点就能看见。",
 	"七月，跟小满借了台摄像机。先去哪儿，过桥再说。",
-	"穿过牵牛花遮着的小门。两只桃罐头的盖儿都叫人拆了。",
+	"牵牛花那边是菜地。两架豆角中间，铁门后头还有一座山。",
 	"坐在长凳上，挑三秒给别人看。也可以谁都不给。",
 	"桥洞里喊奶奶。猜猜看，有几个人要答应你。",
 	"诊所的凉鞋通着小溪。豆腐坊的红钟，通着小满的早晨。",
@@ -156,8 +156,9 @@ func collect_primary(g):
 	var rows=sketch.Notes.make(read)
 	if rows.is_empty() or rows[0].key=="empty":return
 	primary=read
-	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","homebus":"bus","midnight":"snow","oldfair":"fair"}.get(day,"")
+	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","homebus":"bus","midnight":"stay","oldfair":"hill","backhill":"ridge","apricot":"patch","village":"bridge","northyard":"snow","yardmeal":"snow","snowcut":"snow"}.get(day,"")
 	if day=="longstreet" and read.has("bean_call"):key="dawn"
+	if day in ["apricot","homebus"] and parent_game and not parent_game.ui.title and parent_game.orchard.uphill(parent_game):key="grove"
 	main_page=key if rows.any(func(p):return p.key==key) else rows[-1].key
 
 func tab_name():
@@ -185,7 +186,9 @@ func open(g,after=false):
 	collect(g)
 	swapped=false
 	t=.0
-	sketch.load_notes(memory,("loft" if g.phase=="halfstorey" else "bus") if after else "",after)
+	var leaf=("loft" if g.phase=="halfstorey" else "bus") if after else ""
+	if not after and using_current() and g.phase in ["apricot","homebus"] and g.orchard.uphill(g):leaf="grove"
+	sketch.load_notes(memory,leaf,after)
 	g.ui.hint_time=.0
 	g.ui.journal.rustle()
 	g.get_tree().paused=true

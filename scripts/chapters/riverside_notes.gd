@@ -97,6 +97,23 @@ static func make(r):
 	if r.has("patch_note"):lines.append("两股线绑在栏杆上。其实只有一根。" if r.has("patch_knot") else ("她在「然」字底下又点了四个点。" if r.patch_note=="post" else "两股线都在手里。过桥的时候记着试一试。"))
 	spread(out,"patch","隔着豆角架","菜园",lines,"cans" if r.has("patch_note") else "cuke","我站这一头，你往后，往后。")
 	lines=[]
+	if r.has("grove_latch"):lines.append("卡住的时候，踢右下角。我只教了一遍。")
+	if r.has("grove_catch"):lines.append("下回还得接。衣裳卷起来，搁在树杈上。")
+	elif r.has("grove_yield"):
+		var n=r.grove_yield.count(true)
+		lines.append(["五颗都捡回来了。","一颗兜住的，四颗捡的。","兜住两颗，剩下的在草里。","衣服里三颗，草里两颗。","四颗。还有一颗在草里。","她用肘弯儿救了第五颗。"][n])
+	if r.has("grove_share"):lines.append("那颗有眼儿的，拿高一的线系着。" if r.grove_share=="sis" else "掰了一大一小。她两边都尝了。")
+	if r.has("grove_game"):
+		lines.append({"blue":"我在院里喊她。","red":"她在门里喊我吃饭。","far":"我俩都没进门。好，再玩半天。","both":"院门一关，两个人都在里头。"}[r.grove_game])
+	elif r.has("grove_round"):lines.append("那一盘还留在石台上。")
+	if r.has("grove_chair"):lines.append("摊主有事不在。摸一下，一颗杏核。")
+	if r.has("grove_jug"):lines.append("树底下还放着半缸子水。")
+	if r.has("grove_water"):lines.append("九十八，九十九，九十九。" if r.grove_water==7 else "水落下去。树底下黑了一小圈。")
+	if r.has("grove_bell"):lines.append("蓝棚里，陈小满宣布放暑假。")
+	var image="ninety" if r.has("grove_water") else ("shirt" if r.has("grove_coat") else "apricotgate")
+	var words="等她推门了，我才喊一百。" if r.get("grove_water")==7 else ("小满在旁边给自己画了个车棚。" if r.has("grove_game") else "原来还能往山里走。")
+	spread(out,"grove","杏树背后","上坡",lines,image,words)
+	lines=[]
 	if r.has("fair_load"):lines.append("柱叔捏着两根手指头。我勾了一下。" if r.fair_load=="even" else "柱叔回来了。我手里还有半个苹果。")
 	if r.has("fair_keep"):lines.append("把手给妹妹。她分给我一小块太阳。" if r.fair_keep=="sis" else "有人在树杈上睡着了。给他留着。")
 	if r.has("field_shoe"):lines.append("爸爸还问我，鹅穿不穿那么小的鞋。")

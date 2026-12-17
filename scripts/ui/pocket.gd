@@ -100,7 +100,7 @@ func flag(g,where,words,spot,use_id=""):
 
 func arrive(g):
 	var next=pin.get("beyond","")
-	if next in g.mill.TARGETS:
+	if next in g.mill.TARGETS or next in g.orchard.TARGETS:
 		flag(g,g.spots[next][0],pin.name,next)
 		return
 	pin.clear()
@@ -130,6 +130,8 @@ func point(g):
 			elif absf(p.z+7.341)>1.034 and p.x<2.366:destination=g.north.P+Vector3(.717,1.36,-7.321)
 			elif p.x<3.62 and pin.tag!="wrong_address":destination=g.north.P+Vector3(4.122,1.273,-7.36)
 		elif g.mill.Yard.inside(g.player.position):destination=g.north.P+g.mill.Yard.GATE
+		if g.orchard.uphill(g) or pin.tag in g.orchard.TARGETS and not g.mill.Yard.inside(g.player.position):
+			destination=g.orchard.guide(g,destination)
 	var d=destination-g.eye.global_position
 	aim=wrapf(atan2(-d.x,-d.z)-g.player.rotation.y,-PI,PI)
 	var end=pin.tag

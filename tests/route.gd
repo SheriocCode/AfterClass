@@ -38,7 +38,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -216,6 +216,7 @@ func summer():
 			await walk(base-7.179,-5.421)
 		assert(g.read.north_bow and g.read.north_water==7)
 		await garden_walk()
+		await preload("res://tests/apricot_route.gd").visit(self)
 		await across_threshold()
 		await walk(base-3.71,-5.447)
 		await walk(base-.069,-5.453)
@@ -925,6 +926,38 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.orchard.jug:
+		tap(KEY_F)
+		for i in range(1021):
+			if v.bank.sip>=(1 if second else v.Bank.COUNT):break
+			await tree.physics_frame
+		assert(v.bank.sip>0)
+		for j in 21:await tree.physics_frame
+		tap(KEY_SPACE)
+		for i in 188:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.grove_water==(1 if second else v.Bank.COUNT))
+		return
+	if v==g.orchard.coat:
+		if not second:tap(KEY_F)
+		for j in 892:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.grove_yield.count(true)==(2 if second else 5))
+		return
+	if v==g.orchard.pits:
+		for j in 3:
+			if not g.ui.game:break
+			if not second:tap(KEY_F)
+			else:
+				for i in 32:tap(KEY_DOWN)
+			tap(KEY_SPACE)
+			for i in 296:
+				if not g.ui.game or (not v.done() and not v.rules.moving and v.moves.size()%2==0):break
+				await tree.physics_frame
+		assert(not g.ui.game and g.read.grove_game==("red" if second else "both"))
+		return
 	if v==g.beans.peel:
 		if second:tap(KEY_F)
 		else:key(KEY_SPACE)
@@ -2298,12 +2331,17 @@ func run(game):
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
-	# All routes visit the pennants. Longer walks examine the cloth flower, walk uphill with Dad and record a private night.
-	var total=17+3*int(not held)+3*int(downstairs)+2*int(not held)+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
-	if not held: # Full street walks include both of Xiaoman's dawn choices.
-		total+=2
+	# Count real prompts, not repeated button presses in the games. The two
+	# shorter readings deliberately miss the gate, the basin and the leaf call.
+	var total=(22 if second else 23) if held else 36
+	if downstairs:total+=3
+	if held:
+		assert(not g.read.has("bean_call") and not g.read.has("grove_share"))
+	else:
 		assert(g.read.bean_call==("name" if second else "mum"))
-	else:assert(not g.read.has("bean_call"))
+		assert(g.read.grove_share==("ours" if second else "sis"))
+		assert(g.read.grove_game==("red" if second else "both"))
+		assert(g.ui.history.any(func(h):return h[1].contains("红的蓝的你收好" if not second else "给门外那颗蓝的开门")))
 	assert(g.ui.history.any(func(r):return r[1].contains("车库前头有人吆喝" if second else "从门口跑到二楼"))==(not extra or not second))
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("我家还给你空着半间" if second else "刚买的馒头")))

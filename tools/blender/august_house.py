@@ -136,7 +136,8 @@ def house():
         p.start((x,0,z),pi if z> -1 else 0)
         brick(p,0,0,0,w,2.243,.258)
         p.box(0,2.26,0,w+.018,.082,.328,'676157',WALL)
-    for s,z,w in [(-1,-2.156,3.426),(-1,-8.686,3.854),(1,-5.324,9.709)]:
+    # A real opening at the west end of the yard for the iron orchard gate.
+    for s,z,w in [(-1,-2.156,3.426),(-1,-8.686,3.854),(1,-8.21,3.937),(1,-2.381,3.823)]:
         p.start((-14.016 if s>0 else -2.44,0,z),pi/2*s)
         brick(p,0,0,0,w,2.103,.293)
         p.box(0,2.117,0,w+.08,.135,.375,'6f6459',WALL)
@@ -201,9 +202,11 @@ def garden():
     p=Part('KitchenGarden')
     p.box(-12.226,.045,-5.21,3.284,.12,6.98,'694d39',ROAD)
     for i in range(30):
+        if -6.37<-8.55+.234*i<-4.184:continue
         p.box(-10.596,R(.016,.058),-8.55+.234*i,.16,.215,.219,pick(['986045','854d3b','a45e46']),ROAD,R(-.043,.046))
     # Teepees of climbing beans with violet flowers, and squash with amber bells.
     for i in range(5):
+        if i in (2,3):continue
         x=-11.33-i*.218;z=-7.926+i*1.128
         for s in [-1,1]:
             p.rod((x+s*.57,.033,z),(x-s*.14,2.157,z+.09),.03,"af8656",WOOD,7,.017)
@@ -222,7 +225,7 @@ def garden():
             blade(p,v,a,.189,.387,.096,-.11,pick(['778333','70823a','577038','818d46']))
         for j in range(3):
             oval(p,(-11.087+R(-.27,.149),.256,z+R(-.46,.452)),(.178,.142,.157),pick(['bc7131','eda72f','989337']),PAINT,0,10,5,.09)
-    p.rod((-11.201,1.781,-8.39),(-12.286,1.781,-2.792),.033,'99683c',WOOD)
+    p.rod((-11.201,1.781,-8.39),(-11.832,1.781,-6.472),.033,'99683c',WOOD)
     # Old excavator bucket turned upright, still holding rain.
     p.start((-12.126,0,-1.697),.727)
     for j in range(6):

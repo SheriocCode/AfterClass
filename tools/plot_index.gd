@@ -73,6 +73,7 @@ func register_events():
 	cues_for("chapters/semester","event")
 	cues_for("chapters/north_lane","event","north_")
 	cues_for("chapters/garden","event","patch_")
+	cues_for("chapters/behind_gate","event","grove_")
 	cues_for("chapters/blue_day","event","tile_")
 	cues_for("chapters/noodle_day","event","mill_")
 	cues_for("chapters/sundown","event","husk_")
@@ -605,6 +606,11 @@ func check_lane(s):
 	require(s.next.get("town_alarm")=="beanmorning" and s.next.get("beanmorning")=="longstreet","The clock must lead back to town")
 	require(s.lines.get("town_alarm",[]).count("!bean_day")==1 and s.lines.get("beanmorning",[])[-1].slice(2)==["bean_mum","bean_name"],"Lost dawn")
 	for wake in ["bean_name","bean_mum"]:require(s.lines.get(wake,[]).count("!bean_back")==1,"No return from "+wake)
+	var gate_steps={"grove_latch":"open","grove_coat":"shake","grove_slab":"play","grove_cup":"drip"}
+	for cue in gate_steps:
+		var call=gate_steps[cue]
+		require(s.points.has(cue) and s.lines.get(cue,[]).count("!grove_"+call)==1,"Missing hillside action "+cue)
+	require(s.lines.grove_take[-1].slice(2)==["grove_sis","grove_ours"],"No way to share fruit")
 	require(s.lines.get("bean_basin",[]).count("!bean_peel")==1 and s.lines.get("bean_songbook",[]).count("!bean_leaf")==1,"No leaves or milk")
 	require(destinations.get("longstreet")==["backhill","waterlane","beanmorning"] and s.next.get("town_sandal")=="waterlane" and s.next.get("waterlane")=="longstreet","Goose lane must return to the bench")
 	require(s.lines.get("town_sandal",[]).count("!creek_day")==1 and s.lines.get("waterlane",[]).count("!creek_back")==1,"Broken creek crossing")

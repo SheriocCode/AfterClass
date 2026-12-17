@@ -75,6 +75,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 
 - [第三锅](last_bowl.py)跟除夕堂屋共用原点。进门换圆桌，糖盘整体转，每一格能单独拿起。饺子绕同一个盘心摆放，各有自己的局部原点。改位置时同步[原点和机位](../../scripts/world/new_year_table.gd)。
 - [北屋](blue_kitchen.py)、[对门](kneading.py)、[躺椅和夜景](cool_night.py)、[等车长凳](waiting_stool.py)都可从河湾原路折返。先确认衣物、灯光、锅盖、院门碰撞随时间切换，再走一趟从菜地到车窗的路。
+- [杏坡主场](high_bank.py) 接在 [后院的豆角架](august_house.py) 后头。改门洞需同时导出 [北巷](north_lane.py) 和 HighBank08。西边是坡地，[蓝棚](blue_tunnel.py)、[石台和袖口](stone_game.py)、[梯田](orchard_edge.py) 分开制作。水滴和缸子的轴、插销的碰撞和坡高在 [场景脚本](../../scripts/world/high_bank.gd)，校服在 [布面着色器](../../shaders/apron.gdshader)。
 - [四点半](bean_morning.py)里屋和街面连在一起。[红钟](hours.py)也摆在 [白天的店](town_strip.py)。改钟时两处都要导出。盆沿、窗口和自行车的定位与[作坊](../../scripts/world/bean_house.gd)对应。凝结和挑起的那层皮在运行时绘制，近景先用 `tests/dawn_views.gd` 核对。
 - [家属院](half_storey.py)四趟楼梯共用两个平面投影。每半层 1.49 米。改踏步需同步 [楼层和寻路](../../scripts/world/half_storey.gd) 和 [附近地图](../../scripts/ui/nearby.gd)。三十六根栏杆按自下而上的顺序编号。[搪瓷盆](pear_ice.py)的三只梨和八片冰要留各自原点，三维投影同时用来判断鼠标落点。
 - [鹅巷](water_lane.py)用孩子的视线穿过床单。水位、扁石和[掌心](palms.py)用米，动起来时[水面](../../shaders/creek_flow.gdshader)在本地坐标里算小鱼和脚步的涟漪。改手型要同时看 X 离开、暂停松手和袖口抖动。重导街面时保留诊所凳下的绿凉鞋。

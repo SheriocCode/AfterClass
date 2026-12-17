@@ -50,6 +50,11 @@ func recall(g,id):
 		"homebus":
 			var extra=[]
 			if r.has("husk_crate"):g.timeline[1]="售票员|那两个挨着的，第二排。杏先给我。"
+			match r.get("grove_game"):
+				"both":extra+=["陈小满|红的蓝的你收好。车我可停你家院里了啊。","远然|哪天有人擦黑板，我就有点担心我们家院子。"]
+				"red":extra+=["陈小满|到家了，记着给门外那颗蓝的开门。"]
+				"blue":extra+=["远然|我把手指头弯成一个圈，红的也进来了。"]
+				"far":extra+=["陈小满|这俩还在井边上磨蹭啊。把我画的那辆车借给它俩。"]
 			if r.has("husk_step"):extra+=["远然|我也把腰弯下去，手贴在玻璃上。门口，红衣裳底下露出一小截白边。是奶奶的围裙。"]
 			if r.has("patch_knot"):extra+=["陈小满|再往下一点。白的。咱们俩拽的那一根。"]
 			elif r.get("patch_note","")=="post":extra+=["陈小满|你妹的名字怎么写？趁车还没开，我再描一遍。"]
@@ -64,7 +69,9 @@ func recall(g,id):
 		"husk_step":
 			if r.has("noon_bus"):g.timeline.push_front("陈小满|你看，我早说那是你奶奶家。")
 		"husk_crate":
-			if r.has("fruit"):g.timeline.insert(3,"陈小满|这个熟透了的，咱俩一人一半。核带给你妹妹。")
+			if r.get("grove_share")=="sis":g.timeline.insert(3,"陈小满|有眼儿的那个我分开装了。领子上的三，你怎么跟你妹交代？")
+			elif r.get("grove_share")=="ours":g.timeline.insert(3,"陈小满|你拿这头。哎，你手还是甜的。刚才洗没洗啊？")
+			elif r.has("fruit"):g.timeline.insert(3,"陈小满|这个熟透了的，咱俩一人一半。核带给你妹妹。")
 		"sendoff":
 			if r.has("husk_wave"):
 				var lines={"both":"陈小满|等会儿我自己能推得动。你就在那儿。两只手都给我空着啊。","me":"陈小满|哎，刚才抱箱子的时候还没看见。你一着急，手就攥紧了。","shut":"陈小满|要是看不清，你还擦个圆的。我在这边也擦一个。"}
