@@ -40,8 +40,13 @@ func test():
 	for j in 775:
 		if v.bank.sip>=6:break
 		await physics_frame
+	assert(v.bank.sip==6)
 	await snap("mug_ninety")
-	await skip(144)
+	# A headless screenshot advances no time. Wait for the seventh drip
+	# and its recorded line, with a separate three-second upper bound.
+	for j in 180:
+		if v.last==7:break
+		await physics_frame
 	assert(v.bank.sip==7 and u.history.any(func(h):return h[1].contains("我才喊一百")))
 	await snap("mug_hundred")
 	tap(KEY_SPACE)
