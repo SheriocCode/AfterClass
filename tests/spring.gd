@@ -57,7 +57,8 @@ func visit_landing(kept):
 	if not g.read.has("pipe_kept"):return
 	assert(g.read.pipe_later==id and Cold.valid(g.read))
 	assert(Cold.Reply.waiting(g.read)=="")
-	assert(u.history.any(func(row):return row[1]==Cold.Reply.LINES[kept][-1].get_slice("|",1)),"No reply for "+str(kept))
+	var spoken=Cold.Reply.LINES[kept].filter(func(row):return not row.begins_with("!"))
+	assert(u.history.any(func(row):return row[1]==spoken[-1].get_slice("|",1)),"No reply for "+str(kept))
 	assert(g.saves.read_page("halfstorey").read.pipe_later==id)
 	assert(u.pocket.pin.is_empty())
 

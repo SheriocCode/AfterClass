@@ -79,6 +79,7 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 - [四点半](bean_morning.py)里屋和街面连在一起。[红钟](hours.py)也摆在 [白天的店](town_strip.py)。改钟时两处都要导出。盆沿、窗口和自行车的定位与[作坊](../../scripts/world/bean_house.gd)对应。凝结和挑起的那层皮在运行时绘制，近景先用 `tests/dawn_views.gd` 核对。
 - [八月十四](oven_shift.py)沿用夏天的门脸，按秋天的人流重摆桌子。[烤箱和气压模](kiln.py)与[绳结和半块饼](moon_packets.py)分别出网格。烤盘把手朝外，每块饼跟着盘的局部坐标移动，出炉放到右后方两对木条上。抬车篷要一起看[落款镜头](../../scripts/chapters/borrowed_oven.gd)。用 [baking](../../tests/baking.gd) 跑两种写法。
 - [家属院](half_storey.py)四趟楼梯共用两个平面投影。每半层 1.49 米。改踏步需同步 [楼层和寻路](../../scripts/world/half_storey.gd) 和 [附近地图](../../scripts/ui/nearby.gd)。三十六根栏杆按自下而上的顺序编号。[搪瓷盆](pear_ice.py)的三只梨和八片冰要留各自原点，三维投影同时用来判断鼠标落点。
+- 家属院还从 [school_coats.py](school_coats.py) 取校服、晾衣杆和两只手套，从 [winter_landing.py](winter_landing.py) 取盆底的鲤鱼、屋顶的麻雀、身高刻度、电表旁的车票、信和下班时的饭盒。车票上的两个孔保留镂空。衣架绕竹竿转，纸飞机落在第二级，两个动作都依赖物体原点。动过这些部件要重新运行 `half_storey.py`，用 [landing_visit.gd](../../tests/landing_visit.gd) 验证七个机位和退回时的视角。
 - [鹅巷](water_lane.py)用孩子的视线穿过床单。水位、扁石和[掌心](palms.py)用米，动起来时[水面](../../shaders/creek_flow.gdshader)在本地坐标里算小鱼和脚步的涟漪。改手型要同时看 X 离开、暂停松手和袖口抖动。重导街面时保留诊所凳下的绿凉鞋。
 - [馍房](flour_yard.py)隔着一条街与豆腐坊相望。跳格子看地面，给两扇窗口送馍时看树上，来回一趟都要留出两个人的位置。[坡上](hawthorn.py)沿用后山梯田的尺寸，石头墙缺口接上坡道后检查父亲停步的位置。
 

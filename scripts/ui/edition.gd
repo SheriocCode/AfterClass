@@ -262,6 +262,8 @@ func typeset(words,face,px,width):
 
 func dialogue(ui):
 	var mid=ui.size*.5
+	if ui.margin_note!="":
+		print_ink(ui,ui.margin_note,Vector2(mid.x,64.),28 if ui.large else 23,CHALK,hand,1,2)
 	var h=ui.size.y
 	var drop=379 if ui.large else 304
 	ui.draw_texture_rect(ui.grad,Rect2(0,h-drop,ui.size.x,drop),false)

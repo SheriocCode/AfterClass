@@ -13,6 +13,8 @@ from north_window import lathe, cup, plant, thermos, brass_ring, wire
 from bicycles import complete
 from october import basket
 import pear_ice
+import school_coats
+import winter_landing
 
 rand=Random(20020101)
 u,pick=rand.uniform,rand.choice
@@ -177,7 +179,7 @@ def hall():
             p.box(0,2.35,4.881,2.073,.139,.233,teal,WOOD)
             for s in [-1,1]:
                 p.box(s*.922,1.184,4.91,.128,2.383,.306,teal,WOOD)
-                p.start((s*1.214,0,4.481),s*(-1.103))
+                p.start((s*1.205,0,5.284),s*1.079)
                 p.box(.0,.574,.0,.891,1.146,.098,'436860',WOOD)
                 p.box(0,1.613,0,.893,1.143,.051,'394e47',WOOD)
                 for i in range(3):p.box((i-1)*.239,1.716,.036,.175,.806,.016,'697f80')
@@ -392,17 +394,15 @@ def halfway():
     cup(p,-.063,.768,-4.023,cream)
     for i in range(6):
         p.rod((-.063,.81,-4.022),(-.063+u(-.066,.066),u(.941,1.061),-4.022+u(-.072,.071)),.006,pick([oak,red,blue,cream,iron]),WOOD,6)
-    # The marks made by a child, down at ankle level.
+    # The first pencil marks are at a toddler’s height.
     for i in range(13):
-        p.box(-1.954,.432+i*.076,-3.554,.006,.009,u(.038,.27),pick([grey,iron,umber]),PAINT,(u(-.12,.09),0,0))
+        p.box(-1.954,.631+i*.071,-3.417,.006,.009,u(.038,.27),pick([grey,iron,umber]),PAINT,(u(-.12,.09),0,0))
     p.start((1.486,3*R,-3.518),-1.29)
     p.box(.0,.238,0,.797,.48,.479,'7e673e',WOOD)
     p.box(.0,.484,0,.827,.041,.504,'91633b',WOOD)
-    p.box(.196,.521,.022,.256,.018,.256,'a0987b',FABRIC,-.173)
     for s in [-1,1]:
         p.box(.31*s,.247,.001,.025,.501,.512,slate,METAL)
         p.box(.263*s,.464,.266,.064,.096,.018,brown,METAL)
-    plant(p,-.095,.506,.033,.173)
     p.start((0,R,0))
     basket(p,1.424,.04,-3.764,.43)
     for j in range(6):
@@ -497,18 +497,7 @@ def flat():
         p.box(7.011+.093*(j-6),.428,-1.719,.073,.684,.161,'ccc1a7',METAL)
     for h in [.148,.614]:
         p.rod((6.378,h,-1.711),(8.26,h,-1.711),.027,'b4ad94')
-    p.box(7.561,2.47,1.351,.107,.074,.077,brown,WOOD)
-    p.pipe([(6.035,2.407,-1.339),(7.018,2.276,-.441),(7.561,2.47,1.351)],.008,teal,FABRIC)
-    for s,z in [(-1,-.933),(1,-.177)]:
-        x=7.079+.57*(z+.38)
-        # Folded track pants and jackets on the same length of line.
-        c=teal if s<0 else '32384c'
-        p.pipe([(x-.092,2.139,z-.182),(x,2.241,z),(x+.118,2.139,z+.182)],.010,'90623e',WOOD)
-        p.box(x,1.795,z,.119,.737,.429,c,FABRIC,(.0,.497,.0))
-        p.box(x,2.122,z,.119,.052,.437,'c6c2b6',FABRIC,(.0,.497,.0))
-        for k in [-1,1]:
-            p.box(x+.112*k,1.784,z+.239*k,.144,.718,.141,c,FABRIC,(-.103*k,.497,.026))
-            p.box(x+.112*k-.024,1.779,z+.312*k,.067,.718,.029,paper,FABRIC,(-.103*k,.497,.026))
+    school_coats.make(p)
     p.start((7.929,y,2.976),-1.571)
     piano(p,.0,.0,2.335,.737,.628)
     fan(p,7.782,y+.737,3.584)
@@ -597,10 +586,6 @@ def yard():
         wire(p,(-5.811+.74*k,8.72,-13.423),(9.167+.74*k,8.72,-13.964),.779,.017)
         wire(p,(-7.105+.68*k,8.677,8.574),(7.281+.68*k,8.677,9.7),.534,.015)
         wire(p,(7.281+.68*k,8.677,9.7),(9.167+.74*k,8.72,-13.964),1.152,.019)
-    # Roof over the old bakehouse, seen from both landings.
-    p.box(-1.107,1.8,-8.361,6.145,3.6,3.969,'946d50',WALL)
-    p.box(-1.126,3.643,-8.361,6.335,.121,4.214,grey,ROAD)
-    p.box(-1.128,3.73,-8.361,6.343,.057,4.237,snow,ROAD)
     # Window at one and a half looks onto the open air, not into the wall.
     p.start()
     for x in [7.617,-8.453]:
@@ -631,13 +616,15 @@ def outside():
         p.box(s*4.744,1.251,6.438,6.209,2.52,3.012,brick,WALL)
         for i in range(2):
             x=s*(3.241+2.994*i)
-            p.box(x,1.127,7.976,2.663,2.178,.129,'433e35',METAL)
+            gate = Part('MothersGate') if s > 0 and i == 1 else p
+            gate.box(x,1.127,7.976,2.663,2.178,.129,'433e35',METAL)
             c=['416466','696a5a','84533a','5e6b58'][i+(s+1)]
             for n in range(28):
-                p.box(x,2.053-.072*n,8.046,2.578,.063,.044,c,METAL,(.144,.0,.0))
+                gate.box(x,2.053-.072*n,8.046,2.578,.063,.044,c,METAL,(.144,.0,.0))
             for t in [-.982,.981]:
-                p.box(x+t,.251,8.079,.082,.117,.045,dark,METAL)
-                p.box(x+t,.28,8.092,.046,.031,.072,brass,METAL)
+                gate.box(x+t,.251,8.079,.082,.117,.045,dark,METAL)
+                gate.box(x+t,.28,8.092,.046,.031,.072,brass,METAL)
+            if gate is not p:gate.finish()
             p.box(x,2.247,8.095,2.879,.29,.293,'644c37',METAL)
             p.box(x,2.402,8.112,2.911,.026,.338,snow,ROAD)
     p.box(0,2.646,5.347,3.334,.192,.844,grey,WALL)
@@ -688,5 +675,6 @@ if __name__=='__main__':
     flat()
     yard()
     outside()
+    winter_landing.make()
     pear_ice.make()
     output('HalfStorey08',(-.639,7.538,2.308),(-.49,5.764,-3.871))

@@ -385,6 +385,7 @@ func _input(ev):
 	if ui.game:
 		ui.game.input(self,ev,key,click)
 		return
+	if focusing and not west.active and loft.land.running and loft.land.odds.adjust(ev,key):return
 	if key==KEY_F and can_browse() and not west.active and loft.land.running and read.has("loft_spoon"):
 		loft.pick(self)
 		saves.remember_walk(self)

@@ -41,8 +41,8 @@ const LINES={
 	"loft_case":["远然|你那么宝贝的画夹，垫汤盆？","陈小满|今天这夹子里，一张画也没有。","远然|真卖完啦？","陈小满|都送了。楼上楼下，一家留一张。不认识的，我敲门自个儿先说我是谁。","远然|我们家没分着。","陈小满|往下走半层。有一样专门给你留的。"],
 	"loft_meter":["远然|有一小截铅笔，刚够两根手指头捏。","陈小满|谁家交了电费，给谁画个勾。","远然|三〇二空着。","陈小满|这一趟是我来收的。勾画在自己手上，洗了。"],
 	"loft_spoon":["陈小满|小时候怕黑，我姥姥给我个勺。","远然|敲两下声控灯？","陈小满|压根就没装声控。铁栏杆一响，她就出来接我了。","!loft_pickup"],
-	"loft_strip":["远然|小满，七岁。八岁。快九岁。","陈小满|快九岁那条，是头上扎了个冲天辫。","远然|我给你量量现在。","陈小满|你把笔拿低点儿。","远然|她踮着脚，从我手底下站直。我在墙上写，快十八岁。"],
-	"loft_sill":["远然|这一方布，四个角上都缝了扣子。","陈小满|一扣就是个书包。","远然|你背过？","陈小满|姥姥背过。四个扣子我给缝的。里头揣上两罐酱，她下棋前来这儿卖一趟。"],
+	"loft_strip":["!loft_growth","远然|小满，七岁。八岁。快九岁。","陈小满|快九岁那条，是头上扎了个冲天辫。","远然|我给你量量现在。","陈小满|你把笔拿低点儿。","!loft_write","远然|她踮着脚，从我手底下站直。我在墙上写，快十八岁。","!loft_back"],
+	"loft_sill":["远然|这一方布，四个角上都缝了扣子。","!loft_cloth","陈小满|一扣就是个书包。","远然|你背过？","陈小满|姥姥背过。四个扣子我给缝的。里头揣上两罐酱，她下棋前来这儿卖一趟。","!loft_back"],
 	"loft_book":["远然|二楼半还真有一家。抽屉都安上了。","陈小满|进门自己拿凳子。","远然|哪儿有凳子？","陈小满|最上头一层台阶。","远然|抽屉里两本小人书，封皮一样。","陈小满|一本我的，一本咱俩的。你补几张，别都赖我。","!loft_comic"],
 	"loft_done":["远然|她把四个书角在桌子上磕磕齐。","陈小满|这回，你往后翻。","远然|最后一张纸，比别的薄。隔着纸，两个人的脸叠在一块儿。"],
 	"loft_hook":["远然|她家有几口人？","陈小满|两口。","远然|六双拖鞋。","陈小满|王姨管全楼人剪头发。轮到我，她就接根线，把电视往门口一搬。我转到哪边，她跟着我转。"],
@@ -156,7 +156,7 @@ func recall(g,id):
 	Reply.recall(g,id)
 
 func focus(g,cam,at,fov):
-	pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible]
+	if pose.is_empty():pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible]
 	g.girl.hide()
 	g.hold_view(P+cam-Vector3.UP*1.58,P+at,fov)
 	g.ui.date_time=.0
@@ -165,6 +165,7 @@ func focus(g,cam,at,fov):
 	g.ui.dot=false
 
 func back(g):
+	g.ui.margin_note=""
 	if pose.is_empty():return
 	g.player.transform=pose[0]
 	g.eye.transform=pose[1]
@@ -195,10 +196,32 @@ func event(g,id):
 			tale.begin(g)
 			return true
 		"high":focus(g,Vector3(4.388,7.526,-.958),Vector3(5.62,10.183,-19.66),43.)
-		"low":focus(g,Vector3(-1.172,3.12,-3.673),Vector3(-2.087,3.742,-6.681),49.)
-		"roll":g.snd.fx("tin",-14.,.587,P+Vector3(5.811,1.622,7.983))
-		"rattle":g.snd.fx("tin",-19.,1.272,P+Vector3(6.191,.281,7.871))
-		"back":back(g)
+		"low":focus(g,Vector3(-.737,3.476,-4.136),Vector3(-.565,2.646,-7.31),29.)
+		"growth":
+			focus(g,Vector3(-1.316,5.936,-3.108),Vector3(-1.954,5.956,-3.191),48.)
+			land.odds.view(g,"growth")
+		"cloth":
+			focus(g,Vector3(1.252,5.605,-3.44),Vector3(1.466,5.022,-3.526),43.)
+			land.odds.view(g,"cloth")
+		"write","join","call","echo","letter","folded","surname","send","ticket","shade","meal","taste":land.odds.view(g,id)
+		"roll":
+			land.odds.view(g,id)
+			g.snd.fx("tin",-14.,.587,P+Vector3(5.811,1.622,7.983))
+		"rattle":
+			land.odds.view(g,id)
+			g.snd.fx("tin",-19.,1.272,P+Vector3(6.191,.281,7.871))
+		"pocket":
+			focus(g,Vector3(6.138,7.63,-.381),Vector3(6.762,7.709,-.782),40.)
+			land.cuffs(true)
+		"pull":land.pulling=true
+		"wear":land.lift_hand(g,1)
+		"other":land.lift_hand(g,2)
+		"lower":
+			land.cuffs()
+			back(g)
+		"back":
+			land.odds.reset(g)
+			back(g)
 		"alone","pair":
 			g.read["loft_exit"]=id
 			if is_instance_valid(echo):echo.queue_free()

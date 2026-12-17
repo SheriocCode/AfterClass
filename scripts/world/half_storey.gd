@@ -26,6 +26,7 @@ var lamp
 var tower
 var grade=5
 var flat_light
+var odds=preload("res://scripts/world/landing_motion.gd").new()
 var spoon_rest
 var ringtime=.0
 
@@ -70,7 +71,7 @@ func words_on_doors(g):
 			if s<0 or j<2:label_at(g,"福",1.961*s,1.564+2.*RISE*j,3.187,.253,"e6bc5e",-s*PI*.5,.0,true)
 			label_at(g,str(j+1)+("01" if s<0 else "02"),1.921*s,2.314+2.*RISE*j,3.187,.123,"e1d8ae",-s*PI*.5)
 	for i in 6:
-		label_at(g,str(i/2+1)+("01" if i%2==0 else "02"),-1.227+(1-i%3)*.418,1.302+(1-i/3)*.398,4.487,.079,"d9cda9",PI)
+		label_at(g,str(i/2+1)+("01" if i%2==0 else "02"),-1.227+(1-i%3)*.418,1.302+(i/3)*.398,4.487,.079,"d9cda9",PI)
 	for i in 2:
 		var z=4.774
 		var y=3.958+2.*RISE*i
@@ -82,7 +83,7 @@ func words_on_doors(g):
 	label_at(g,"先   敲   两   下",-.021,2.544,5.795,.123,"a84e39")
 	label_at(g,"送    馍", -2.734,.614,9.231,.139,"edc46e",-.154,.0,true)
 	label_at(g,"一 车 间",5.522,13.795,-21.924,.501,"e1caa9")
-	for p in [[-1.938,5.553,-3.083,PI*.5,"小满   七岁"],[-1.936,5.733,-3.062,PI*.5,"八岁"],[-1.936,5.864,-3.009,PI*.5,"快九岁"]]:
+	for p in [[-1.938,5.677,-3.129,PI*.5,"小满   七岁"],[-1.936,5.819,-3.125,PI*.5,"八岁"],[-1.936,5.961,-3.129,PI*.5,"快九岁"]]:
 		label_at(g,p[4],p[0],p[1],p[2],.054,"363728",p[3],.0,true)
 
 func obstacles(w):
@@ -126,6 +127,7 @@ func build(g):
 	for part in root.find_children("*","MeshInstance3D",true,false):parts[part.name]=part
 	obstacles(w)
 	words_on_doors(g)
+	odds.settle(g,self)
 	for y in [1.49,4.47]:
 		glass(Vector3(.0,y+1.787,-4.389),2.938,1.832)
 		lit(w,Vector3(.16,y+1.524,-3.628),1.12,5.047,"c3dff6")
@@ -247,11 +249,14 @@ func enter(g):
 	friend.start(g,P,GIRL if grade==5 else friend.graph.get_point_position(where))
 	parts.LittleSpoon.transform=spoon_rest
 	parts.LittleSpoon.visible=not g.read.get("loft_carry",false)
+	odds.reset(g)
+	cuffs(g.read.get("pipe_kept")=="cuff" and not g.read.has("pipe_later"))
 	reset_pears(g.read.get("loft_ate",-1))
 	hints(g)
 
 func leave(g):
 	if not running:return
+	g.ui.margin_note=""
 	running=false
 	for b in props:b.set_deferred("disabled",true)
 	for flake in flakes:flake.emitting=false
@@ -325,8 +330,64 @@ func hints(g):
 	elif grade==3 and not g.read.has("loft_page"):g.ui.tip("窗底下有一张小课桌。",3.471)
 	elif grade==0:g.ui.tip("陈小满    你先出去，我把灯关了。",3.312)
 
+# Hangers pivot about a fixed bamboo pole. The pocket is on the left
+# of the wearer, the right of the jacket as the player sees it.
+var wearing=0
+var pulling=false
+var pull=.0
+var lift=[0.,0.]
+
+func cuffs(show_pocket=false):
+	wearing=0
+	pulling=false
+	pull=.0
+	lift=[.0,.0]
+	parts.PocketGlove.visible=show_pocket
+	parts.PocketLining.visible=show_pocket
+	pocket_glove()
+	parts.PatchLeft.hide()
+	parts.PatchRight.hide()
+
+func lift_hand(g,count):
+	wearing=count
+	parts.PocketGlove.hide()
+	parts.PocketLining.hide()
+	step_coats(g,.0)
+
+func pocket_glove():
+	var jacket=parts.GreenJacket.transform
+	parts.PocketLining.transform=jacket
+	var turned=jacket*Transform3D(Basis(Vector3.UP,-1.115),Vector3.ZERO)
+	# The fingertips slide out of the pocket before the wrist turns.
+	var f=smoothstep(.0,1.,pull)
+	var a=smoothstep(.0,.41,pull)
+	var move=Vector3(.157-.027*f,-.481+.185*f,.115+.092*a+.041*f)
+	var turn=Vector3(lerpf(-.674,.138,a),-.31*f,lerpf(2.368,2.78,f))
+	var tilt=Basis(Vector3.BACK,turn.z)*Basis(Vector3.UP,turn.y)*Basis(Vector3.RIGHT,turn.x)
+	parts.PocketGlove.transform=turned*Transform3D(tilt,move)
+
+func step_coats(g,dt):
+	var lean=.014*sin(1.57*time)+.008*sin(2.64*time)
+	parts.GreenJacket.rotation=Vector3(lean,.027*sin(1.16*time),lean*.48)
+	if parts.PocketGlove.visible:
+		if pulling:pull=minf(1.,pull+dt*1.34)
+		pocket_glove()
+	parts.BlueJacket.rotation=Vector3(-.011*sin(1.924*time),.032*sin(1.22*time+1.6),.008*cos(1.734*time))
+	for i in wearing:
+		lift[i]=minf(lift[i]+dt*1.62,1.)
+		var t=smoothstep(.0,1.,lift[i])
+		var s=1. if i else -1.
+		var mesh=parts.PatchRight if i else parts.PatchLeft
+		var sway=sin(time*2.34+i*1.84)
+		var where=Vector3(s*lerpf(.218,.088,t),lerpf(-.413,-.102,t)+.004*sway+.008*i,-.465-.092*i-.011*sway)
+		var turn=Vector3(.119+.147*i+.033*sway,s*(.17+.33*(1.-t)),-s*(.167+.258*(1.-t))+.023*sway)
+		mesh.global_transform=g.eye.global_transform*Transform3D(Basis.from_euler(turn),where)
+		mesh.show()
+
 func step_light(g,dt):
 	time+=dt
+	step_coats(g,dt)
+	odds.step(g,dt)
 	for i in bulbs.size():
 		var rel=g.player.position.y-(P.y+RISE*i)
 		var amount=1.-smoothstep(.416,2.876,absf(rel))

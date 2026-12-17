@@ -8,6 +8,7 @@ var can_return=false
 var postscript=""
 var pen
 var caption = ""
+var margin_note=""
 var riding=false
 var sketching=false
 var pedal_text=""
