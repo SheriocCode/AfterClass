@@ -150,6 +150,7 @@ if ($Captures -or $ReviewOnly) {
         sill='SILL_PASS false'
         folds='FOLDS_PASS false'
         messages='WORDS_PASS '
+        spring='SPRING_PASS '
         oven_views='OVEN_VIEWS_PASS'
         baking='BAKING_PASS false'
         dawn_views='DAWN_VIEWS_PASS'
@@ -313,6 +314,8 @@ Invoke-GodotCheck 'computer-class' ($head + @('5000','--script','res://tests/com
 Invoke-GodotCheck 'market' ($head + @('5100','--script','res://tests/noon.gd','--','--west')) @('NOON_PASS') -Source
 Invoke-GodotCheck 'copy' ($head + @('1250','--script','res://tests/walk_form.gd','--','--west')) @('CARBON_WAY_PASS') -Source
 Invoke-GodotCheck 'slips' ($head + @('4600','--script','res://tests/invitations.gd','--','--west')) @('SLIP_WALK_PASS',"INVITATIONS_PASS $($stats.invites) notes, $($stats.spots) spots") -Source
+Invoke-GodotCheck 'spring-yard' ($head + @('4600','--script','res://tests/spring.gd','--','--west')) @('SPRING_PASS ','SPRING_LINKS_PASS 7') -Source
+Invoke-GodotCheck 'spring-reverse' ($head + @('2400','--script','res://tests/spring.gd','--','--west','--second')) @('SPRING_REVERSE_PASS') -Source
 Invoke-GodotCheck 'messages' ($head + @('2900','--script','res://tests/messages.gd','--','--west')) @('WORDS_PASS ') -Source
 Invoke-GodotCheck 'all-letters' ($head + @('4300','--script','res://tests/messages.gd','--','--west','--all-letters')) @('LETTERS_PASS ') -Source
 Invoke-GodotCheck 'county-pins' ($head + @('4400','--script','res://tests/county.gd','--','--west','--all-pins')) @("PINS_PASS $([int]$stats.pages + 1)\b",'COUNTY_PASS') -Source

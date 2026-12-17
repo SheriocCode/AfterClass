@@ -2,6 +2,8 @@ extends RefCounted
 # Can be checked before loading a single mesh. References come from the
 # same constant maps used by main. No handwritten duplicate dialogue list.
 const Valley=preload("res://scripts/ui/river_map.gd")
+const Tube=preload("res://scripts/play/cold_pipe.gd")
+const Flat=preload("res://scripts/chapters/second_landing.gd")
 const Scenario=preload("res://scripts/chapters/scenario.gd")
 const Book=Scenario.Book
 const Atlas=preload("res://scripts/chapters/atlas_data.gd")
@@ -599,7 +601,28 @@ func rain_report(s):
 	outputs.append("| --- | --- |")
 	for i in Drip.LINE.size():outputs.append("| %s | %s |"%[Drip.LABELS[i],Drip.LINE[i][0].get_slice("|",1)])
 
+func check_tube(s):
+	var things=Tube.Story.THINGS
+	var places=[]
+	require(s.lines.get("tile_elbow",[]).count("!tile_scope")==1,"No open view at the stove")
+	require(s.lines.get("loft_roof",[]).count("!loft_back")==1,"Missing way down after the cat")
+	for table in [Tube.TITLES,Tube.SAID,Tube.TALK,Tube.WITH_HER,Tube.Knock.PITCH,Tube.Reply.WHERE,Tube.Reply.LINES]:
+		if not require(table.size()==things.size(),"A view has no note, pitch or reply"):return
+	require(Tube.Story.OBJECTS.size()+1==things.size() and things[-1]=="wind","Keep the opening to the empty sky")
+	for i in things.size():
+		var name=things[i]
+		var spot=Tube.Reply.waiting({"pipe_kept":name})
+		if not require(spot!="" and not spot in places and spot in Flat.TARGETS and spot in s.lines,"Lost or repeated winter reply "+name):continue
+		places.append(spot)
+		if not require(Tube.Reply.LINES.has(name) and Tube.Reply.WHERE[name].size()==4,"No winter reply "+name):continue
+		check_lines(s,"tile_elbow."+name,Tube.TALK[i]+["陈小满|"+Tube.WITH_HER[i]],"scripts/play/cold_pipe.gd")
+		check_lines(s,"pipe_later."+name,Tube.Reply.LINES[name],"scripts/chapters/spring_reply.gd")
+		require(Tube.Reply.waiting({"pipe_kept":name,spot:true})==spot,"Previous winter visit locked "+name)
+		var data={"tile_elbow":true,"pipe_taps":[],"pipe_kept":name,"pipe_later":spot,spot:true}
+		require(Tube.valid(data) and Tube.Reply.waiting(data)=="","Invalid photo after "+spot)
+
 func check_lane(s):
+	check_tube(s)
 	# The stand-alone route can change the words or cut to July, but it
 	# cannot lose the July invitation, the courtyard, or the ride back.
 	require(Valley.DAYS.size()==Valley.TITLE.size() and Valley.DAYS.size()==Valley.CLUE.size() and Valley.DAYS.size()==Valley.Sketch.LOC.size(),"Unpaired North Lane map labels")
@@ -704,6 +727,16 @@ func lane_report(s):
 	outputs.append("- 在 "+link(s.origins.homebus,"homebus")+" 把车窗推开或隔雾招手，再接 "+link(s.origins.lane_end,"lane_end")+"。正篇照旧回到九月。")
 	outputs.append("- 按 Y 单去 "+link(s.origins.moonoven,"moonoven")+"。合上包袱会回到手记。正篇从三〇六到中秋，再从这里去元旦的家属院。")
 	outputs.append("- 按 L 能单去 "+link(s.origins.halfstorey,"halfstorey")+"。走到车库，两个选择都在合上明信片后回到本子。正篇从这里接四月的体育课。")
+	outputs.append("")
+	outputs.append("### 一小圈天")
+	outputs.append("")
+	outputs.append("在 "+link(s.origins.tile_elbow,"tile_elbow")+" 选定一眼。从《回北巷》手记按回车去赴约，或继续正篇走到元旦。去过的家属楼物件也能再看。把[院里的话](../scripts/play/cold_pipe.gd)和[楼里的回答](../scripts/chapters/spring_reply.gd)放在一起校读。最后一列到达时才写进同一本手记。")
+	outputs.append("")
+	outputs.append("| 当时看见的 | 父子俩的末一句 | 小满怎么接 | 元旦去哪儿 | 写在照片旁 |")
+	outputs.append("| --- | --- | --- | --- | --- |")
+	for i in Tube.Story.THINGS.size():
+		var from=Tube.Reply.WHERE[Tube.Story.THINGS[i]]
+		outputs.append("| %s | %s | %s | %s　%s | %s |"%[Tube.TITLES[i],Tube.TALK[i][-1].replace("|","　"),Tube.WITH_HER[i],link(s.origins[from[0]],from[0]),from[2],from[3]])
 	outputs.append("")
 	outputs.append("### 没做完的事")
 	outputs.append("")

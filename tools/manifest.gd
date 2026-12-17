@@ -34,6 +34,7 @@ const ROOMS={
 	"MillYard08":["kneading","巷口红铁门、压面机、竹竿、井盆小虾与马圈里的母鸡","world/mill_yard"],
 	"ParcelSeat08":["waiting_stool","桥头长凳、红提篮、油纸包、父亲的外套与袖扣","play/pick_luggage"],
 	"Husk08":["sunflower_supper","赶车前的院子、葵花盘、黑炉灶、搪瓷盆与一筐杏","world/after_sun"],
+	"SpringPane08":["spring_pane","北屋台阶、敲响的旧炉筒、杏树纸鸢、瓦檐上的猫和那双手套","world/spring_pane"],
 	"BlueRoom08":["blue_kitchen","北屋和西间、炕、蒸碗、缸底钢镚儿、门帘和风扇","world/blue_room"],
 	"HighBank08":["high_bank","院后的铁门、杏树、接水的茶缸、石台和半山的蓝棚","world/high_bank"],
 	"Garden08":["riverside_beds","河岸菜畦、三行蔬菜、牵牛花、果篮和狗窝","world/bean_walk"],

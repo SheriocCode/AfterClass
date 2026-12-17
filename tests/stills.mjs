@@ -16,7 +16,7 @@ assert.equal(version,manifest.version)
 assert.ok(manifest.photos.length>=20)
 for(const p of manifest.photos){
  assert.match(p.shot,/^[a-z0-9_]+$/)
- const leaves={byway_ember_page0:'yardmeal',byway_word_letter:'beanmorning'}
+ const leaves={byway_pipe_kept:'apricot',byway_ember_page0:'yardmeal',byway_word_letter:'beanmorning'}
  if(Object.hasOwn(leaves,p.shot)){
   assert.equal(p.scene,leaves[p.shot])
   assert.equal(p.keys,p.shot==='byway_word_letter'?'J　F　End':'J　F　Z')

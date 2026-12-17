@@ -95,6 +95,9 @@ func unpack_log(file,name):
 	require(meta.get("choices")==choices,"choice count in "+file)
 	if not name.ends_with("-back"):
 		var called=name in ["second","porter-second","river-wait"]
+		require(meta.flags.get("pipe_kept")==("kite" if called else "cuff"),"Missing spring view "+file)
+		require(meta.flags.get("pipe_taps",[]).size()==(0 if called else 3),"Rhythm in the stovepipe "+file)
+		require(meta.flags.get("pipe_later")==("loft_strip" if called else "loft_two"),"Missing winter answer "+file)
 		require(meta.flags.get("grove_game")==("red" if called else "both"),"Apricot pits "+file)
 		require(meta.flags.get("grove_water")== (1 if called else 7),"Mug "+file)
 		require(meta.flags.get("grove_share")==("ours" if called else "sis"),"Blemished fruit "+file)

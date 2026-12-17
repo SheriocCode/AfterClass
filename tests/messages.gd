@@ -125,6 +125,7 @@ func route():
 	tap(KEY_C)
 	assert(ink.current_leaf()=="empty" and not family.memory.has("lane_notes"))
 	tap(KEY_C)
+	assert(ink.current_leaf()=="post" and ink.leaves[ink.page].post=="wake")
 	tap(KEY_F)
 	tap(KEY_8)
 	find_message("ducklings")

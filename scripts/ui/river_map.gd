@@ -4,6 +4,7 @@ extends RefCounted
 const Corners=preload("res://scripts/chapters/paper_corners.gd")
 const Route=preload("res://scripts/chapters/byway.gd")
 const Book=preload("res://scripts/bookmarks.gd")
+const Reply=preload("res://scripts/chapters/spring_reply.gd")
 const Sketch=preload("res://scripts/ui/river_ink.gd")
 const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey","moonoven"]
 const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半","搭一炉"]
@@ -68,6 +69,8 @@ var main_page=""
 var viewing=false
 var chosen=""
 var leaf_before=""
+var bookmarks={}
+var recent=""
 
 static func shortcut(i):
 	if DAYS[i]=="halfstorey":return "L"
@@ -106,9 +109,12 @@ func using_current():
 	return active and cover==binding
 
 func change_cover(g):
+	# Keep a separate place in each book, even when one has no leaves yet.
+	var leaf=sketch.current_leaf() if letters else ""
+	if letters:bookmarks[cover]=sketch.bookmark()
 	cover=1-cover
 	collect(g)
-	sketch.load_notes(memory,sketch.current_leaf() if letters else "",tail)
+	sketch.load_notes(memory,bookmarks.get(cover,leaf),tail)
 	g.ui.journal.rustle()
 
 func collect(g):
@@ -199,6 +205,7 @@ func next_message(g,by):
 	g.ui.journal.rustle()
 
 func arrive(g,id):
+	recent=id
 	if Route.Words.answer(g,id,expected):expected={}
 
 func follow_fold(g,by=1,only=-1):
@@ -262,6 +269,7 @@ func collect_primary(g):
 func invitation():
 	if not letters or viewing:return ""
 	var leaf=sketch.current_leaf()
+	if leaf=="tube" and Reply.waiting(memory)!="":return "halfstorey"
 	if leaf=="bus" and memory.get("lane_round",false) and not memory.has("batch_for"):
 		return "moonoven"
 	if leaf in ["bus","package"] and memory.has("batch_for") and not memory.has("loft_exit"):
@@ -275,11 +283,11 @@ func show_primary(g,on):
 	if on==viewing:return
 	viewing=on
 	if on:
-		leaf_before=sketch.current_leaf()
+		leaf_before=sketch.bookmark()
 		letters=true
 		sketch.load_notes(primary,main_page,false)
 	else:
-		main_page=sketch.current_leaf()
+		main_page=sketch.bookmark()
 		sketch.load_notes(memory,leaf_before,tail)
 	g.ui.journal.rustle()
 
@@ -288,6 +296,7 @@ func open(g,after=false):
 	tail=after
 	opened=true
 	letters=after
+	bookmarks.clear()
 	shelf(g)
 	collect_primary(g)
 	collect(g)
@@ -295,6 +304,8 @@ func open(g,after=false):
 	t=.0
 	var leaf={"halfstorey":"loft","moonoven":"package"}.get(g.phase,"bus") if after else ""
 	if not after and using_current() and g.phase in ["apricot","homebus"] and g.orchard.uphill(g):leaf="grove"
+	if not after and using_current() and g.north.running and memory.has("pipe_kept") and g.north.land.Blue.inside(g.player.position):leaf="tube"
+	if not after and using_current() and g.phase=="halfstorey" and memory.has("pipe_later") and memory.pipe_later==recent:leaf="tube"
 	sketch.load_notes(memory,leaf,after)
 	g.ui.hint_time=.0
 	g.ui.journal.rustle()
@@ -348,7 +359,7 @@ func input(g,ev,k,click):
 		var invite=invitation()
 		if invite!="":
 			select(g,DAYS.find(invite))
-			use(g,idx)
+			use(g,idx,false,sketch.current_leaf()=="tube")
 			return
 	if k==KEY_F or not letters and click and PAGE.has_point(p):
 		if viewing:show_primary(g,false)
@@ -415,7 +426,7 @@ func input(g,ev,k,click):
 				if again or ev.double_click:use(g,idx)
 				return
 
-func use(g,which,again=false):
+func use(g,which,again=false,from_photo=false):
 	if which<0 or swapped:return
 	var id=last if again else where()
 	var paper=corners[fold] if not again and fold>=0 else {}
@@ -428,6 +439,7 @@ func use(g,which,again=false):
 		var reachable=slip!="" and g.ui.atlas.invites.reachable(g,paper,g.offered())
 		if reachable or (id==last and slip==""):
 			close(g)
+			if from_photo:Reply.point(g)
 			if reachable:
 				expected=paper if delivery else {}
 				g.ui.atlas.invites.lead(g,slip)
@@ -438,9 +450,9 @@ func use(g,which,again=false):
 		var now=g.saves.snapshot(g)
 		if not tail:g.saves.write_data(g,now)
 		if using_current():resume=now
-	travel.call_deferred(g,id,slip,paper if delivery else {})
+	travel.call_deferred(g,id,slip,paper if delivery else {},from_photo)
 
-func travel(g,id,slip="",delivery={}):
+func travel(g,id,slip="",delivery={},from_photo=false):
 	var tree=g.get_tree()
 	var next=g.get_script().new()
 	next.preview_save=true
@@ -490,6 +502,7 @@ func travel(g,id,slip="",delivery={}):
 		if shadow!="":hint=shadow+"    ·    "+hint
 		if slip!="":next.ui.atlas.invites.lead(next,slip,shadow!="")
 		else:next.ui.tip(hint,5.5)
+	if from_photo:Reply.point(next)
 	if back_to_play:
 		primary={}
 		memory={}

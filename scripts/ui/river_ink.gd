@@ -3,6 +3,7 @@ extends RefCounted
 # stay legible under the same transform used for the hit areas.
 const SIZE=Vector2(1440,810)
 const Notes=preload("res://scripts/chapters/riverside_notes.gd")
+const Pipe=preload("res://scripts/play/cold_pipe.gd")
 const Film=preload("res://scripts/play/three_seconds.gd")
 const AlbumPrint=preload("res://scripts/ui/album_print.gd")
 const LETTERS=Rect2(420.,11.,278.,65.)
@@ -30,6 +31,7 @@ var reader=preload("res://scripts/play/borrow.gd").new()
 var tune
 var source={}
 var pits=preload("res://scripts/ui/pit_album.gd").new()
+var remembered
 var print_card
 var package_back=false
 var ember_time=4.
@@ -61,13 +63,24 @@ var north_date=""
 func current_leaf():
 	return leaves[page].key if not leaves.is_empty() else ""
 
+# Used only while the map is open. There can be two spreads with the
+# same title, and two letters you can read without turning a page.
+func bookmark():
+	return {"page":page,"tucked":tucked,"letter":leaves[page].get("post","") if current_leaf()=="post" else ""}
+
 func load_notes(data,match_key="",after=false):
 	clear()
 	source=data
 	leaves=Notes.make(data)
 	pits.setup(data)
+	remembered=Pipe.glimpse(data)
 	page=leaves.size()-1 if after else 0
-	if match_key!="":
+	if match_key is Dictionary:
+		page=clampi(match_key.page,0,leaves.size()-1)
+		tucked=match_key.tucked
+		if current_leaf()=="post" and match_key.letter in data.get("lane_notes",[]):
+			leaves[page]=preload("res://scripts/chapters/word_from_home.gd").leaf(match_key.letter)
+	elif match_key!="":
 		for i in leaves.size():
 			if leaves[i].key==match_key:
 				page=i
@@ -91,6 +104,7 @@ func clear():
 	pits.clear()
 	if is_instance_valid(tune):tune.queue_free()
 	reader.opened=false
+	remembered=null
 	print_card=null
 	photo=null
 	leaves.clear()
@@ -181,6 +195,12 @@ func handle_page(g,a,ev,k,click,p):
 			tucked=page
 			turn(g,leaves.find_custom(func(s):return s.key=="post")-page)
 		return true
+	if current_leaf()=="tube":
+		if k in [KEY_X,KEY_Z] or click and PLAY.has_point(p):
+			if is_instance_valid(tune):tune.queue_free()
+			tune=Pipe.Knock.repeat(g.snd,source.pipe_taps,k==KEY_X or click and p.x>1025.,true)
+			return true
+		if k==KEY_TAB or click and CUT.has_point(p):return true
 	if current_leaf()=="post":
 		if k in [KEY_X,KEY_Z] or click and PLAY.has_point(p):
 			if source.lane_notes.size()>1:unfold(g,a,-1 if k==KEY_X or click and p.x<1025. else 1)
@@ -810,14 +830,24 @@ func letter_page(a,p):
 		if j>=section.rows.size():continue
 		d.print_ink(u,section.rows[j],Vector2(121+offset*.47,y-1.),27 if not u.large else 31,INK,d.hand,0,0,529)
 	for j in leaves.size():
-		var x=581.+14.4*(j-leaves.size()*.5)
+		var x=545.+minf(14.4,218./maxi(1,leaves.size()))*(j-(leaves.size()-1)*.5)
 		knot(x,665.-.27*j,3.8 if j==page else 2.29,dye if j==page else Color(dye,.39))
 	d.print_ink(u,section.get("writer","陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["post","ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["tube","post","ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"tube":"开　春","post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
-	if section.key=="bus" and print_card:
+	if section.key=="tube" and remembered:
+		var points=PackedVector2Array()
+		var coords=PackedVector2Array()
+		for j in 64:
+			var corner=Vector2.from_angle(j*TAU/64.)
+			points.append(Vector2(1026,292)+corner*147.)
+			coords.append(Vector2(.5,.5)+corner*.493)
+		u.draw_colored_polygon(points,Color.WHITE,coords,remembered)
+		for j in 2:u.draw_arc(Vector2(1026+j,292-j),149.+4.*j,-1.6,.97*TAU,72,Color(INK,.84-.37*j),1.81,true)
+		flat([940,147,1024,128,1032,148,944,171],Color("c1a36385"))
+	elif section.key=="bus" and print_card:
 		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
 		u.draw_texture_rect(print_card,Rect2(885,119,270,270),false)
 		flat([872,133,916,109,924,124,880,149],Color("dcc78dae"))
@@ -825,7 +855,8 @@ func letter_page(a,p):
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if section.key=="post":word_page(a,p,dye,section)
+	if section.key=="tube":tube_page(p,dye)
+	elif section.key=="post":word_page(a,p,dye,section)
 	elif section.key=="ember":fire_page(dye)
 	elif section.key=="package":batch_page(dye)
 	elif section.key=="grove" and source.has("grove_moves"):
@@ -919,6 +950,7 @@ func letter_page(a,p):
 	var visit=a.invitation()
 	if visit!="":
 		var note="八月十四，月饼铺门口见。" if visit=="moonoven" else "元旦来三楼。梨给你留着。"
+		if section.key=="tube":note="元旦。"+Pipe.Reply.WHERE[source.pipe_kept][2]
 		var tint=LIGHT if a.NEXT_VISIT.has_point(p) else CHALK
 		ink(note,1126,58,26,PAPER,2,403)
 		ink("回车   去找她",1329,58,25,tint,2,168)
@@ -945,6 +977,32 @@ func envelope(x,y,sz,tint,opened):
 	else:
 		flat([x-w,y-h,x+w,y-h-2,x,y+h*.32],Color(edge,.96))
 	knot(x,y+h*.25,sz*.115,MADDER)
+
+func tube_page(p,dye):
+	var taps=source.pipe_taps
+	if taps.is_empty():
+		ink("我没敲。",1026,545,29,INK,1)
+		ink("她在我眼眶上轻轻比了一个圈。" if source.has("husk_pipe") else "我爸蹲在旁边，也跟着看了半天。",1026,609,23,dye,1)
+		return
+	var total=.0
+	for e in taps:total+=e[1]
+	var pen=.0
+	var scale=minf(.152,451./maxf(1.,total))
+	var start=1026.-total*scale*.5
+	var at=tune.get_playback_position()*1000. if is_instance_valid(tune) and tune.playing else -1.
+	for k in 2:line(789,518+k*15,1266,517+k*15,Color(dye,.27),1.42)
+	for e in taps:
+		pen+=e[1]
+		var y=524.-49.*(Pipe.Knock.PITCH[e[0]]-1.)
+		var active=at>=pen and at-pen<223.
+		var x=start+pen*scale
+		line(x+4.,y+1.,x+6.,y-24.,INK,1.93)
+		knot(x,y,7.6 if active else 4.65,MADDER if active else INK)
+	if printing:
+		ink("筒子拐了个弯儿，她也敲了一遍。" if source.has("husk_pipe") else "我给她留了拐弯的那一截。",1026,614,24,dye,1)
+	else:
+		ink("Z    我这头",900,584,25,dye if PLAY.has_point(p) and p.x<1025. else INK,1)
+		ink("X    她那头" if source.has("husk_pipe") else "X    拐弯那截",1152,584,25,dye if PLAY.has_point(p) and p.x>=1025. else INK,1)
 
 func word_page(a,p,dye,section):
 	var list=source.lane_notes

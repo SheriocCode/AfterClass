@@ -50,7 +50,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -192,6 +192,8 @@ func across_threshold():
 	await walk(base-5.575,-10.976)
 	await interact("tile_seeds")
 	await interact("tile_elbow")
+	assert(g.read.pipe_kept==("kite" if second else "cuff"))
+	assert(g.read.pipe_taps.size()==(0 if second else 3))
 	await interact("tile_bowl")
 	assert(g.read.tile_first==("middle" if second else "rim") and g.read.tile_coin==("white" if second else "gold"))
 	await walk(base-7.563,-10.971)
@@ -1178,6 +1180,20 @@ func small_game():
 		tap(KEY_E)
 		assert(not g.ui.game and g.read.husk_trace.count(1)>0)
 		return
+	if v==g.pantry.spring:
+		if second:
+			for j in 4:tap(KEY_TAB)
+			for j in 38:await tree.physics_frame
+		else:
+			for n in [12,23,9]:
+				tap(KEY_SPACE)
+				for j in n:await tree.physics_frame
+		tap(KEY_E)
+		for i in 70:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game)
+		return
 	if v==g.pantry.game:
 		if v.mode=="water":
 			if second:tap(KEY_RIGHT)
@@ -2085,6 +2101,13 @@ func home_for_new_year():
 		await walk(b+4.02,-.471,5.96)
 		await interact("loft_pear")
 		await interact("loft_tower")
+		if g.read.get("pipe_kept")=="cuff":
+			await walk(b+4.051,2.854,5.96)
+			await walk(b+6.485,2.893,5.96)
+			await walk(b+6.278,.238,5.96)
+			await interact("loft_two")
+			await walk(b+6.175,2.787,5.96)
+			await walk(b+4.051,2.854,5.96)
 		await walk(b+3.272,2.769,5.96)
 		await interact("loft_bed")
 	await walk(b+4.051,3.18,5.96)
@@ -2093,7 +2116,8 @@ func home_for_new_year():
 	if not second:await interact("loft_spoon")
 	await walk(b-1.05,-2.499,4.47)
 	await interact("loft_book")
-	if not second:await interact("loft_strip")
+	if not second or g.read.get("pipe_kept")=="kite":await interact("loft_strip")
+	if g.read.has("pipe_kept"):assert(g.read.get("pipe_later")==("loft_strip" if second else "loft_two"))
 	await walk(b+1.04,-2.482,4.47)
 	if not second:await interact("loft_sill")
 	await walk(b+1.04,2.537,2.98)

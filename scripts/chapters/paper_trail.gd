@@ -731,6 +731,16 @@ const FAMILY=[
 			"when":"field_name","echo":"树后头有人答应了一声。",
 			"script":"play/petals","qa":"petals",
 			"later":"皮儿留在橘子底下，开成八瓣花。树的一边是爸爸，另一边可以换种叫法。回到桥上，小满也有一句悄悄话。"
+		},
+		{
+			"id":"ninety","entry":"apricot","spot":"grove_cup","via":"grove_latch","where":"蓝棚后头",
+			"by":"陈小满","title":"九十九",
+			"voice":["那棵最小的。","树底下还摆着一只搪瓷缸。"],
+			"find":"穿过院后的铁门上坡，蓝棚尽头有棵矮树。",
+			"hands":["拖缸子，或左右挪。F 对准，空格去浇树。","可以坐着听一会儿。X 把缸子留在这儿。"],
+			"when":"grove_water","echo":"这回我也等住了。",
+			"script":"play/waiting_water","qa":"cup",
+			"later":"接一滴就能浇。坐到小满讲完，再去镇上听八岁那年豆腐坊的布兜滴水。"
 		}
 	]},
 	{"name":"院里院外","notes":[
@@ -785,14 +795,14 @@ const FAMILY=[
 			"later":"蓝红两颗各弹三回，绕过瓶盖进院子。回程看两颗杏核最后停在哪儿。J 翻相册，可以重看头一盘。"
 		},
 		{
-			"id":"ninety","entry":"apricot","spot":"grove_cup","via":"grove_latch","where":"蓝棚后头",
-			"by":"陈小满","title":"九十九",
-			"voice":["那棵最小的。","树底下还摆着一只搪瓷缸。"],
-			"find":"穿过院后的铁门上坡，蓝棚尽头有棵矮树。",
-			"hands":["拖缸子，或左右挪。F 对准，空格去浇树。","可以坐着听一会儿。X 把缸子留在这儿。"],
-			"when":"grove_water","echo":"这回我也等住了。",
-			"script":"play/waiting_water","qa":"cup",
-			"later":"接一滴就能浇。坐到小满讲完，再去镇上听八岁那年豆腐坊的布兜滴水。"
+			"id":"coldtube","entry":"apricot","spot":"tile_elbow","where":"北屋炉子上头",
+			"by":"远然","title":"一小圈天",
+			"voice":["给我留截直的。","拐弯的看不见。"],
+			"find":"过门帘往右。锅盖再往上，那根炉筒子。",
+			"hands":["移动鼠标或方向键。F 放低，空格敲一敲。","Tab 换个方向。E 记下来，X 放下。"],
+			"when":"pipe_kept","echo":"从前看得见的，装得进一个小圆圈。",
+			"script":"play/cold_pipe","qa":"spring",
+			"later":"把筒口对准谁，爸爸就跟你聊谁。回程在棚里能听小满敲回去。也能不出声，只把这一眼留着。"
 		}
 	]},
 	{"name":"借来的夜里","notes":[

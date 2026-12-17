@@ -513,7 +513,7 @@ func _physics_process(dt):
 	if town.lane.entered and not west.active:town.tick(self,dt)
 	if fair.land.running and not west.active:fair.tick(self,dt)
 	if field.land.running and not west.active:field.tick(self,dt)
-	if north.running and ui.game:north.tick(self,dt)
+	if north.running and ui.game and ui.game!=pantry.spring:north.tick(self,dt)
 	if west.active and ui.game:west.around(self,dt)
 	if ui.game:
 		ui.game.step(self,dt)

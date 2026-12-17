@@ -13,7 +13,7 @@ const TARGETS={
 	"tile_tv":[O+Vector3(2.309,.965,-4.08),"试着按一下换台键","",1.878],
 	"tile_bed":[O+Vector3(4.12,.868,-3.48),"在凉席上摁个手印","",2.164],
 	"tile_noodles":[O+Vector3(-2.091,.535,-.636),"摇一摇纸箱","",1.872],
-	"tile_elbow":[O+Vector3(4.948,2.233,-.661),"抬头看炉筒子","",2.216],
+	"tile_elbow":[O+Vector3(4.948,2.233,-.661),"抬头，透过炉筒子看一眼","",2.216],
 	"tile_hat":[O+Vector3(-4.836,1.722,-1.92),"看帽檐儿里面","",2.047]}
 const LINES={
 	"tile_bowl":["奶奶|就剩一个鸡蛋。你俩吃不吃？","远然|够了。兑点儿水，能蒸这么满。","陈小满|你小时候就爱拿手比这么大？","!tile_stir"],
@@ -25,18 +25,24 @@ const LINES={
 	"tile_tv":["!tile_knob","陈小满|电视也带锁？","远然|这不是锁，我爸塞的纸。下面那个键老往里掉。","陈小满|那换台呢？","远然|按上头那个。","陈小满|想看刚才那个怎么办？","远然|再按二十七回。"],
 	"tile_bed":["陈小满|给你看，我手心这个格子。","远然|中午要是趴着睡，下午一整个第一节课脸上都是。","陈小满|我趴着睡还有一行字。","远然|什么字？","陈小满|语文。脸上是反的，同桌照着抄一遍才认出来。"],
 	"tile_noodles":["!tile_rattle","陈小满|有一袋儿没动过，剩下的怎么全是渣？","远然|我俩小时候，在袋上开个小口，蘸着料吃。大的我妹舍不得咬。","陈小满|她把大的吃了，剩下渣？","远然|她拿去坐车。那时候我家车窗关不严，一到大路上她就得眯着眼吃。","妹妹|……哥，我听着呢。","妹妹|是你一上车就晕。我在你边上敢吧唧嘴么？"],
-	"tile_elbow":["远然|天刚一暖和，奶奶就拿白纸把被子盖住。","陈小满|怕落灰？","远然|拆下来四截。我爸双手扶着，我在底下接。","陈小满|你有那么高？","远然|接灰。我把白纸两边往里折。","陈小满|明年你还接不接？","远然|明年我就能扶上头那截了。"],
+	"tile_elbow":["远然|天刚一暖和，奶奶就拿白纸把被子盖住。","陈小满|怕落灰？","远然|拆下来四截。我爸双手扶着，我在底下接。","陈小满|你有那么高？","远然|接灰。我把白纸两边往里折。","陈小满|明年你还接不接？","远然|明年我就能扶上头那截了。","陈小满|那你手上这一截呢？","远然|我拿它看的第一眼，是我爸的一双手套。两只都是左手。","!tile_scope"],
 	"tile_hat":["陈小满|帽子里还藏了个字。","远然|你瞅瞅，毛笔写的。","陈小满|平。","远然|我爸说他下地第一天，回来头上顶着个大两圈的。","陈小满|他戴错了？","远然|村里还有个万平。两个人都说自己没戴错，一块儿晒了一天。"]}
 var game=preload("res://scripts/play/custard.gd").new()
+var spring=preload("res://scripts/play/cold_pipe.gd").new()
 var pose=[]
 
 func offer(g,ids):
 	if not g.north.land.unlocked or not Blue.inside(g.player.position):return
 	for key in TARGETS:
-		if key=="tile_fan" or not g.read.has(key):ids.append(key)
+		if key=="tile_fan" or not g.read.has(key) or key=="tile_elbow" and not g.read.has("pipe_kept"):ids.append(key)
 
 func event(g,id):
 	match id:
+		"scope":
+			spring.begin(g)
+			return true
+		"answer":
+			spring.Knock.repeat(g.snd,g.read.get("pipe_taps",[]),true)
 		"stir","breath":
 			game.begin(g,id)
 			return true
@@ -60,7 +66,7 @@ func event(g,id):
 	return false
 
 # She is pressing noodles next door when the gate opens. Any of
-# three indoor exchanges or a request for melon seeds brings her
+# four indoor exchanges or a request for melon seeds brings her
 # across the back yard. A late phone call has to acknowledge that.
 func come_in(g):
 	if g.phase=="homebus" or g.read.has("tile_flour"):return
@@ -86,6 +92,8 @@ func recall(g,id):
 				0:g.timeline=["!tile_air","陈小满|调到一。你先唱，我等它摇过来。"]
 				1:g.timeline=["!tile_air","陈小满|二挡，和我姥姥家的一个调。"]
 				2:g.timeline=["!tile_air","远然|停了。","陈小满|等会儿，你把头偏过去一点儿。","远然|她看着我。","陈小满|我想看它最后冲着谁停。"]
+		"tile_elbow":
+			if r.has("pipe_pose"):g.timeline=["远然|这一截，我还没看完。","!tile_scope"]
 		"tile_seeds":
 			if r.get("tile_speed",0)>0:g.timeline.insert(1,"远然|我得拿胳膊肘压着，电扇往这儿一转，整版的新闻都要跑。")
 		"tile_bowl":
@@ -101,10 +109,14 @@ func recall(g,id):
 		"husk_sheet":
 			if r.has("tile_seeds"):g.timeline.append("陈小满|还好，最后两位是三八。我差一点儿就替人家把这张带回县里了。")
 		"husk_pipe":
+			if r.has("pipe_kept"):
+				if not r.pipe_taps.is_empty():g.timeline+=["!tile_answer","远然|她朝拐弯儿那截敲。敲到停下来的地方，又等了那么一下。","远然|你跟谁学的？","陈小满|刚才你坐在台阶上，手还在膝盖上点呢。"]
+				else:g.timeline+=["陈小满|刚才你看见的，是不是也就这么大？","远然|她两根指头从筒口移过来，在我眼眶上轻轻比了一下。"]
 			if r.has("tile_elbow"):g.timeline.insert(1,"远然|旧的炉筒子拆成四截，放在棚里。屋里那根是后来换的。")
 		"husk_crate":
 			if r.get("tile_coin","")=="white":g.timeline.push_front("陈小满|零钱别往车窗缝里塞。我看见你干什么了。")
 		"sendoff":
+			if r.get("pipe_kept")=="wheel":g.timeline.insert(1,"陈小满|我妈下中班回来，有时候跟你妈一样，也给我留个煎蛋。")
 			if first=="rim":g.timeline.insert(1,"陈小满|我妈问过几回，你们家蛋羹上那些小洞到底怎么蒸的。我给她搅了半小时，胳膊都快掉了。")
 			elif first=="middle":g.timeline.insert(1,"陈小满|昨天我给我妈蒸了碗鸡蛋，偷吃了中间那一勺。她看见了，就说我最近胃口好。")
-	if id in ["tile_bowl","tile_jar","tile_clock"]:come_in(g)
+	if id in ["tile_bowl","tile_jar","tile_clock","tile_elbow"]:come_in(g)

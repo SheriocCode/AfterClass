@@ -3,6 +3,7 @@ extends RefCounted
 # The other flat, from the story of the telephone, is her mother's.
 const Site=preload("res://scripts/world/half_storey.gd")
 const Tune=Site.Tune
+const Reply=preload("res://scripts/chapters/spring_reply.gd")
 const P=Site.P
 const TARGETS={
 	"halfstorey":[P+Site.BIKE,"和小满推车出院子","出了门洞，左边车库前面是她的绿自行车。",2.472],
@@ -73,10 +74,11 @@ static func valid(r):
 
 func offer(g,ids):
 	if g.phase!="halfstorey" or not land.running:return
+	var return_to=Reply.waiting(g.read)
 	for id in TARGETS:
 		if id=="halfstorey" or id=="loft_spoon" and g.read.has(id):continue
 		if id=="loft_pear" and g.read.has("loft_ate"):continue
-		if id not in g.read or id in ["loft_book","loft_pear","loft_tower","loft_roof","loft_yard_door"]:ids.append(id)
+		if id==return_to or id not in g.read or id in ["loft_book","loft_pear","loft_tower","loft_roof","loft_yard_door"]:ids.append(id)
 
 func recall(g,id):
 	var r=g.read
@@ -150,6 +152,8 @@ func recall(g,id):
 		"sendoff":
 			if r.get("loft_exit")=="pair":g.timeline.insert(g.timeline.find("!coach_roll"),"陈小满|停，你把手往我这头挪一点儿。嗯。这样看得见。")
 			elif r.get("loft_exit")=="alone":g.timeline.insert(g.timeline.find("!coach_roll"),"陈小满|还记得你从三楼冲我招手吗？这回我站远点儿了。")
+
+	Reply.recall(g,id)
 
 func focus(g,cam,at,fov):
 	pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible]
