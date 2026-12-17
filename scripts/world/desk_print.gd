@@ -6,6 +6,7 @@ const WORN="7b4733"
 const ANSWER="我这学期还不用。"
 const MAY_READ=["monday","exhibit","stapler","bags","swipe","walkout","blackrag","raincheck"]
 const HERE=Vector3(-.088,.79655,.089)
+var lid=preload("res://scripts/world/pen_lid.gd").new()
 var marks=[]
 var answers=[]
 var hand
@@ -21,6 +22,7 @@ func install(g,ruins):
 	for i in 2:
 		var wood=w.seat_position(2,0)+HERE
 		if i:wood+=Vector3(50,.005,0)
+		lid.install(w,ruins if i else w,wood)
 		var seal=w.pivot(wood,ruins if i else w)
 		seal.rotation.y=.094
 		var face=w.ink("借",0,.00032,0,.0142,WORN if i else INK,0,-PI/2,seal)
@@ -75,7 +77,6 @@ func begin(g,id):
 	if id not in ["borrow","lend","desk"] or marks.is_empty():return false
 	sync(g)
 	var adult=id=="desk"
-	if adult and not marks[1].visible:return false
 	var stamp=id=="borrow" or (id=="lend" and not g.read.has("pouch_borrow"))
 	on_desk=marks[1 if adult else 0]
 	var point=on_desk.global_position
@@ -89,6 +90,7 @@ func begin(g,id):
 	g.focusing=true
 	g.eye.look_at_from_position(point+Vector3(-.025,.167,.12),point+Vector3(.001,0,.011),Vector3.UP)
 	g.eye.fov=32. if stamp else 30.
+	if adult:lid.begin(g,on_desk,g.read.has("pouch_borrow"))
 	if not stamp:return false
 	if not hand:
 		hand=g.room.load_set("InkPress06")
@@ -136,6 +138,7 @@ func tick(g,dt):
 		showing=false
 
 func listen(g):
+	if lid.active:lid.line(g)
 	if not saved.has("replies") or not g.girl.speaking:return
 	# The question comes from just outside the frame. Look up for her answer.
 	saved.replies+=1
@@ -147,6 +150,7 @@ func listen(g):
 
 func finish(g):
 	if saved.is_empty():return
+	lid.finish(g)
 	if hand:
 		hand.hide()
 		shade.hide()

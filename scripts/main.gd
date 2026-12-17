@@ -497,6 +497,7 @@ func _physics_process(dt):
 	if phase=="stop" and not ui.game:last_bus.lane.coast(self,dt)
 	term.summer.step(self,dt)
 	if term.stamp.showing:term.stamp.tick(self,dt)
+	if term.stamp.lid.moving and term.stamp.lid.tick(dt):advance()
 	if not west.active:magazine.tick(self,dt)
 	if not west.active:booth.tick(self,dt)
 	if june.running and not west.active:june.tick(self,dt)
@@ -843,6 +844,9 @@ func choose(i):
 	play_lines(to)
 
 func advance():
+	# A second tap may finish the movement, but must not skip her line.
+	if ui.pocket.slide_lid and term.stamp.lid.slide(self):return
+	if term.stamp.lid.moving:term.stamp.lid.tick(1.)
 	handset.lower()
 	girl.speaking=false
 	dad.speaking=false

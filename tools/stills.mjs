@@ -123,6 +123,8 @@ const sections=[
   ['both_june','lastdesk','还是那两扇窗','M　9　E','抬头看看。窗外一排树还在，教室里少了好几排椅子。'],
   ['switch_june','lastdesk','转一圈，磕一下','黑板旁边','先开到三挡。要还记得王杰说过什么，再拧一下。'],
   ['fan_now','lastdesk','那一年也在响','F　取景','隔着相机听风扇。翻回去看一眼，会认出同一个位置。'],
+  ['stamp_bare','lastdesk','落下来的木刺','开学没有盖过章　R','没有人往桌上盖过字。笔帽顺着划痕往过一比，差了半截小指甲。'],
+  ['stamp_covered','lastdesk','她原来写的什么','九月盖过章　R','钢笔帽挡着一小块木头。按下去，再读一遍。'],
   ['stamp_now','lastdesk','还是这张桌子','摸一摸桌角　R','开学没用过那块橡皮，就没有这句回话。可以翻回去看刚盖好的那个字。'],
   ['snapshot','lastdesk','当时没拍空','从毕业照一路往下','照片里站的那个人，当年在等谁？不同走法留下的相片会不一样。'],
   ['phone_return','lastglass','没拍','不拍照，走到窗边','空着手出去，也能回一句话。'],
@@ -162,6 +164,8 @@ const pairs={
  switch_ask:['switch_fall','放下提示','想想刚才的事'],
  stamp_touch:['stamp_new','抬起手','摁下去'],
  stamp_reply:['stamp_now','六年以后','换座以后'],
+ stamp_bare:['stamp_covered','盖过章的桌子','空桌角'],
+ stamp_covered:['stamp_now','挪开笔帽','再遮一回'],
  stamp_now:['stamp_new','刚盖完的字','回到窗边'],
  ink_offer:['ink_wall','回到黑板上','递给小满'],
  ink_name:['ink_empty','再看一眼','老师刚开口'],
@@ -191,8 +195,11 @@ function compare(shot){
  extras.set(key,path)
  return {key,other,back,width:b.readUInt32BE(16),height:b.readUInt32BE(20),sha:sha(b)}
 }
-const film=name+'-FirstDay.mp4'
-const movie=existsSync(resolve(root,'build',film))?'../'+film:''
+function reel(suffix){
+ const film=name+'-'+suffix+'.mp4'
+ return existsSync(resolve(root,'build',film))?'../'+film:''
+}
+const movie=reel('FirstDay'),borrowed=reel('Borrowed')
 const photos=[]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 for(const [section,pages] of sections){
@@ -218,7 +225,7 @@ for(const [section,pages] of sections){
 assert.equal(new Set(photos.map(p=>p.shot)).size,photos.length)
 const tmpl=readFileSync(resolve(root,'tools','stills.html'),'utf8')
 assert.equal(tmpl.split('@@STILLS@@').length,2)
-const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,photos}).replaceAll('<','\\u003c'))
+const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,borrowed,photos}).replaceAll('<','\\u003c'))
 mkdirSync(out,{recursive:true})
 assert.ok(lstatSync(out).isDirectory())
 for(const p of photos){

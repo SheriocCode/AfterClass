@@ -18,6 +18,8 @@ var prop=preload("res://scripts/ui/touchable.gd").new()
 var opened=false
 var mode=2
 var talking=false
+var slide_lid=false
+var borrowed=false
 var old_key=""
 var list=[]
 var actions={}
@@ -38,6 +40,12 @@ var fade=.0
 var scope=""
 var crumbs=[]
 
+func verb(id):
+	if borrowed:
+		if id=="lend":return "摸摸桌角那行字"
+		if id=="desk":return "看看桌角留下的字"
+	return Notes.USES[id][4]
+
 func pending(item):
 	return actions.get(item,"")
 
@@ -50,6 +58,7 @@ func ensure(g):
 	var modified=current+"."+str(g.read.size())
 	if modified==old_key:return
 	old_key=modified
+	borrowed=g.read.has(Notes.key("borrow"))
 	var before=list.duplicate()
 	list=Notes.carry(g)
 	actions.clear()
@@ -362,7 +371,7 @@ func draw(u):
 	var todo="放回里兜" if item==carried else "放在外兜"
 	if id!="":
 		var words=Notes.USES[id]
-		if id==hot:todo=words[4]
+		if id==hot:todo=verb(id)
 		elif pin.get("use")==id:todo="先不去这儿了"
 		else:todo="记住"+words[3]+"的位置"
 	p.print_ink(u,"E    "+todo,Vector2(337,354),28,Honey if ACT.has_point(mouse) or id!="" else Milk,p.hand,1,1,576)
@@ -441,7 +450,7 @@ func quick(u,at):
 	var left="I    拿近看"
 	if action!="":
 		var where=Notes.USES[action]
-		left="中键    "+(where[4] if hot==action else ("算了" if action==pin.get("use") else "记住"+where[3]))
+		left="中键    "+(verb(action) if hot==action else ("算了" if action==pin.get("use") else "记住"+where[3]))
 	d.print_ink(u,Notes.OBJECT[peek][0],at-Vector2(2,18),30 if u.large else 27,warm,d.hand,2,3,342)
 	d.print_ink(u,left,at+Vector2(-2,16),24,Milk,d.hand,2,2,367)
 
@@ -452,7 +461,7 @@ func offer(u):
 	if u.bike_talk>0. or u.form or u.band!="":return []
 	if u.action=="" and u.hint_time>0. and u.guide!=Vector2.ZERO and not u.clue_visible():return []
 	var use=Notes.USES[hot]
-	return [] if use[4]==u.action else [use[1],use[4]]
+	return [] if verb(hot)==u.action else [use[1],verb(hot)]
 
 func suggest(u,extra,at,px):
 	var d=u.press

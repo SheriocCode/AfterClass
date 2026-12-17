@@ -1,6 +1,6 @@
 // The browser's test copy in .test sits beside the original captures.
 // Verify the corresponding copies in the output by digest, independently.
-import {readFileSync} from 'node:fs'
+import {readFileSync,statSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
@@ -13,6 +13,11 @@ const manifest=JSON.parse(album.match(/<script type="application\/json" id="fram
 const file=resolve(root,'build','AfterClass-v'+version+'-Readthrough.html')
 const data=JSON.parse(readFileSync(file,'utf8').match(/<script id="trace" type="application\/json">(.*?)<\/script>/s)[1])
 assert.equal(version,manifest.version)
+for(const [name,suffix] of [['movie','FirstDay'],['borrowed','Borrowed']]){
+ if(!manifest[name])continue
+ assert.equal(manifest[name],'../AfterClass-v'+version+'-'+suffix+'.mp4')
+ assert.ok(statSync(resolve(base,manifest[name])).isFile())
+}
 assert.ok(!manifest.take||/^[a-f0-9]{7,40}(-[a-z0-9]+)?$/.test(manifest.take))
 const src=manifest.take?resolve(root,'.test','verified-'+manifest.take,'.test'):resolve(root,'.test')
 for(const area of ['bus','newmate','lastdesk','studio','dorm','peachyard','apricot','homebus','moonoven','halfstorey'])assert.ok(manifest.photos.some(p=>p.scene===area),area)
@@ -57,6 +62,8 @@ function exercise(){
    check($('read').getAttribute('href')===p.href,'wrong page '+i)
    check($('subject').textContent===p.title&&fits()&&$('access').textContent.endsWith(p.keys),'caption '+i)
    check(document.querySelectorAll('nav [aria-current]').length===1,'current chapter')
+   const film=p.shot.startsWith('stamp_')?borrowed:(p.section==='末班车'?movie:'')
+   check($('film').hidden===!film&&(!film||$('film').getAttribute('href')===film),'film '+i)
    check($('compare').hidden===!p.compare,'alternate state '+i)
    if(p.compare){
     $('compare').click()

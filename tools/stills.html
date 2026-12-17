@@ -103,7 +103,7 @@ body.large #negative:focus-visible{outline-offset:-5px}
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
-const {version,movie,photos}=JSON.parse($('frames').textContent)
+const {version,movie,borrowed,photos}=JSON.parse($('frames').textContent)
 const pad=n=>String(n).padStart(2,'0')
 const partButtons=new Map(),tiles=[]
 const setCurrent=(el,on)=>on?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current')
@@ -137,10 +137,6 @@ function compare(){
  if(photos[current].compare)turnLeaf($('compare').getAttribute('aria-pressed')!=='true')
 }
 $('compare').onclick=compare
-if(movie){
- $('film').href=movie
- $('film').hidden=false
-}
 function show(which){
  current=(which+photos.length)%photos.length
  const p=photos[current]
@@ -152,7 +148,13 @@ function show(which){
  $('words').textContent=p.note
  $('access').textContent='游戏入口　　'+p.keys
  $('read').href=p.href
- if(movie)$('film').hidden=p.section!=='末班车'
+ const desk=p.shot.startsWith('stamp_')
+ const film=desk?borrowed:(p.section==='末班车'?movie:'')
+ $('film').hidden=!film
+ if(film){
+  $('film').href=film
+  $('film').textContent=desk?'借我两年　▷　三次桌角节选':'从车站走到第三排　▷　实录'
+ }
  for(const [s,b] of partButtons)setCurrent(b,p.section===s)
  tiles.forEach((b,i)=>setCurrent(b,current===i))
  if(location.hash!=='#'+p.shot){

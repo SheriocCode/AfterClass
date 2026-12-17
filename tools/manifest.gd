@@ -40,6 +40,7 @@ const ROOMS={
 	"OldStable08":["horse_stall","水库后面的马圈、草笸箩、母鸡、鸡蛋、白白和那床蓝棉被","world/horse_stall"],
 	"Garden08":["riverside_beds","河岸菜畦、三行蔬菜、牵牛花、果篮、黄黄的窝和旧蓝棉被","world/bean_walk"],
 	"NorthLane06":["north_lane","暑假北巷、河湾、十二号院、黄黄与社庙","world/village"],
+	"PenLid06":["pen_lid","从蓝钢笔上拔下的铜夹笔帽","world/pen_lid"],
 	"InkPress06":["borrowed","一只右手和从口袋里取出的橡皮章","world/desk_print"],
 	"Handset06":["county_mobile","远然的直板手机、红绳、磨花的拨号键和握手机的手","world/last_call"],
 	"BusWindow06":["passing","县中站、隔离栏和修车摊","world/conductor"],

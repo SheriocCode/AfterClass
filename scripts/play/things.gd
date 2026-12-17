@@ -167,14 +167,14 @@ const USES={
 	"leave":["blackrag raincheck","Chalk","june_rear","后黑板","把粉笔放回槽里","tick",[
 		"远然|整整齐齐地躺着，三支。","李佳|最后一个走的人关窗。","陈小满|我刚问过了，今天可以晚走一会儿。"]],
 	"desk":["lastdesk lastglass","Pen","lastdesk","窗边课桌","拿笔帽量一道划痕","tin",[
-		"远然|笔盖抵上去，正好。","远然|我从书包带里抠出一点线头，把那根木刺拔掉了。"]],
+		"远然|比笔帽长一点儿。","远然|这道口子刮破过我的袖口。现在摸着，连木刺都没了。"]],
 	"mark":["west","Pen","card","阅览室台灯下","把铅笔印描深","pencil",[
 		"远然|纸面凹进去一点儿。笔尖沿着那一圈跑，自己写出一行字。","上一个人|要是迟到了，就说在这儿帮我搬书。","远然|我把句号也给他描上。"]],
 	"silk":["west","Tape","request","点歌单","拿带子的空白边量一量","slide",[
 		"远然|一张点歌单的长短，刚好录完一句。","广播员|你要给人留句话？","远然|我想听听前头那个人。","广播员|没说话。他就等那一声下课。"]]}
 const ECHO={
 	"moon":["远然|我手腕一转，月亮又回到那个豁口里了。"],
-	"borrow":["远然|我借过这张桌子。","远然|那时候她说，等她要的时候再还。"],
+	"borrow":["远然|我借过这张桌子。","远然|我这学期不用。","陈小满的字|我这学期还不用。"],
 	"five":["陈小满|多长？","远然|六分钟。","陈小满|这次算你写的。"],
 	"coin":["田昊|上次电影散场，阿姨把那颗糖塞我枕头下了。"],
 	"take":["远然|全班的合照，洗出来四十九张。王杰自己多洗了一张。"]}
@@ -212,8 +212,10 @@ static func action(id,d):
 		"leave":
 			if d.has(key("five")):words+=ECHO.five
 		"desk":
-			if d.has(key("borrow")):words=ECHO.borrow+words
-			if d.has(key("lend")):words.append("远然|我把笔帽压在那个借字上。还是刚好。")
+			if d.has(key("borrow")):
+				words=ECHO.borrow.duplicate()
+				words.append("远然|到今天，她也没跟我要。" if d.has(key("lend")) else "远然|这行字，我今天才看见。")
+			elif d.has(key("lend")):words.push_front("远然|换座那天盖的。没怎么褪。")
 		"mark":
 			if d.has(key("borrow")):words.append("远然|这个借字，跟我的橡皮上是一样的。")
 	return words
