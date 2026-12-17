@@ -18,6 +18,7 @@ const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
 	"grove_latch":"杏树后的铁门","grove_coat":"树杈上的校服","grove_crate":"食堂的筐","grove_slab":"弹杏核的石台","grove_cut":"树上的字","grove_path":"三只耳朵的兔子","grove_chair":"妹妹的摊儿","grove_cup":"接水的缸子","grove_bell":"蓝棚里的风铃","grove_sign":"第三垄","grove_exit":"从原路回院子",
+	"peachyard":"掩门","peach_notice":"六号","peach_curtain":"棉门帘","peach_mug":"白线缠的缸子","peach_jar":"玻璃瓶","peach_bowls":"两碗桃","peach_wash":"短袖衫","peach_well":"水池","peach_rope":"灯绳","peach_album":"相册","peach_bike":"自行车","peach_case":"小木箱","peach_seed":"西红柿","peach_pole":"那串葡萄",
 	"studio":"摄像机包","photo_form":"收片单","photo_negative":"底片袋","photo_film":"风扇","photo_date":"挂历","photo_sack":"小满的书包","photo_mirror":"梳子","photo_potato":"山药蛋","photo_wall":"空相框","photo_camera":"三脚架","photo_strip":"白大褂","photo_head":"放大机","photo_clock":"秒针","photo_drain":"水龙头","photo_tray":"显影盘","photo_clip":"木夹子","photo_shelf":"信封",
 	"moonoven":"姑父的车","batch_phone":"饭盒","batch_ledger":"新贴纸","batch_hook":"招牌","batch_crumb":"五仁","batch_two":"暖壶","batch_towel":"占座","batch_stamps":"木模","batch_dough":"面团","batch_turn":"烤盘","batch_seeds":"五样","batch_pump":"铁模","batch_ticket":"领条","batch_team":"十六号","batch_weight":"小秤","batch_wrapping":"油纸","batch_flour":"面袋","batch_tins":"糖渣",
 	"halfstorey":"绿自行车","loft_pear":"搪瓷盆","loft_case":"画夹","loft_bed":"小票","loft_two":"晾衣绳","loft_fan":"电扇","loft_tower":"窗口","loft_spoon":"小勺","loft_strip":"身高刻度","loft_book":"小人书","loft_sill":"花盆","loft_sign":"楼层牌","loft_meter":"电表","loft_hook":"拖鞋","loft_bun":"竹篮","loft_roof":"矮屋顶","loft_mail":"信箱","loft_yard_bake":"屉笼","loft_yard_door":"车库",
@@ -32,7 +33,7 @@ const TITLES={
 	"westdoor":"西楼的蓝纸通知","pinhole":"黑板报上的针眼","relay":"接力棒","lanyard":"一根挂绳",
 	"sheet":"成绩单","seat":"夹在书下的纸条","girl":"小满","clock":"挂钟","board":"黑板报","glass":"窗户","door":"前门","return":"前门",
 	"study":"小满对面的画架","extension":"绿电话","slip":"桌上的便签","tin":"铁盒","father":"等在车棚的人",
-	"invite":"栏杆边的小满","theatre":"床单后面的电影","griddle":"左边窗口","millet":"右边窗口","tofu":"中间窗口",
+	"invite":"栏杆边的小满","jar_light":"手电和玻璃瓶","theatre":"床单后面的电影","griddle":"左边窗口","millet":"右边窗口","tofu":"中间窗口",
 	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
 	"tile_bowl":"蒸蛋碗","tile_crock":"缸底","tile_tv":"电视机","tile_fan":"摇头扇","tile_jar":"酱菜瓶子","tile_bed":"炕上的凉席",
 	"tile_seeds":"南瓜籽","tile_noodles":"纸箱","tile_clock":"挂历","tile_hat":"草帽","tile_elbow":"炉筒子",
@@ -336,6 +337,29 @@ func room_plan(g):
 			for s in [-1,1]:stroke(s*2.36,.48,s*2.36,4.26)
 			text("跑 道",.0,-2.425)
 			text("还拍子",1.89,5.39)
+		"peachyard":
+			anchor=Vector2(g.peach.P.x,.0)
+			room_name="后巷六号    小满家"
+			paper(-7.62,-5.86,15.49,13.892)
+			box(.0,.224,9.788,8.756,Wall)
+			stroke(-1.13,4.605,1.142,4.605,Back,5.4)
+			for x in [-1.22,1.22]:
+				stroke(x,4.622,1.1*x,3.74,Wall,2.411)
+			stroke(-7.261,4.61,-4.85,4.61,Wall,2.6)
+			stroke(4.844,4.61,7.311,4.61,Wall,2.6)
+			stroke(-7.41,7.56,7.555,7.56,Graphite,1.7)
+			for a in [[1.674,-.781,1.771,1.128],[2.097,.376,1.104,.353],[1.211,-1.829,.671,.33],
+					[.326,-.991,.38,.749],[-2.136,2.957,.566,.389],[-3.374,2.526,.534,1.73],[-2.073,-3.831,1.306,.825],
+					[-3.735,-2.697,1.221,.96],[3.917,2.931,.96,1.422]]:
+				box(a[0],a[1],a[2],a[3],Graphite,.221)
+			for j in range(9):stroke(.626,-2.91+.62*j,4.232,-2.94+.62*j,Color(Graphite,.457),.968)
+			for x in [.655,2.331,4.273]:stroke(x,-3.,x,2.101,Color(Graphite,.627),1.731)
+			stroke(-4.427,-2.88,-3.838,2.226,Graphite,1.33)
+			text("小满家",-.203,-4.632)
+			text("葡萄架",2.381,1.762)
+			text("晾衣绳",-5.681,.457)
+			text("门",.0,4.884)
+			text("后     巷",-.1,7.053)
 		"studio":
 			anchor=Vector2(g.studio.P.x,.0)
 			room_name="向阳    照相馆"
@@ -977,7 +1001,8 @@ func enter(g):
 				if obj[1]=="":continue
 				var note=g.parcels.ACTION[id] if id==g.read.get("husk_again","") else obj[1]
 				var name=TITLES.get(id,obj[1])
-				if id=="photo_wall" and g.read.has("photo_given"):name="蓝底样片"
+				if id=="peach_bowls" and g.read.has("peach_mug"):name="两碗桃和一只缸子"
+				if id=="photo_wall":name="蓝底样片" if g.read.has("photo_given") and (g.read.get("photo_for")!="glass" or g.read.has("photo_pasted")) else "翻过来的旧样片"
 				if id=="photo_tray" and not g.read.has("photo_roll"):note="蓝布前先试光，再回来洗相片"
 				add_mark(id,name,obj[0],"","",note)
 	if grove:slots.sort_custom(func(a,b):return a.point.distance_squared_to(fixed)<b.point.distance_squared_to(fixed))

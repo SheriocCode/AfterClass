@@ -76,6 +76,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/chapters/first_milk.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/behind_gate.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/creek_day.gd").valid(data.read):return {}
+	if not preload("res://scripts/chapters/two_spoons.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/one_inch.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/borrowed_oven.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/second_landing.gd").valid(data.read):return {}
@@ -86,6 +87,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/night_table.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/custard.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/cold_pipe.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/jar_light.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pick.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/byway.gd").valid(data.read):return {}
@@ -169,7 +171,7 @@ func save(g):
 	write_data(g,snapshot(g))
 
 # Optional scenes may finish between two full story checkpoints.
-const MARGINS=["photo_","batch_","bean_","loft_","creek_","fair_","feast_","field_","grove_","husk_","lane_","mill_","noon_","north_","paper_","pipe_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
+const MARGINS=["jar_","peach_","photo_","batch_","bean_","loft_","creek_","fair_","feast_","field_","grove_","husk_","lane_","mill_","noon_","north_","paper_","pipe_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
 func margin_page(g):
 	if g.ui.side_trip or last_page=="" or not PAGES.has(last_page):return {}
 	return read_page(last_page)
@@ -278,6 +280,7 @@ func restore(g,id):
 	elif id=="waterlane":g.creek.land.enter(g)
 	elif id=="dorm":g.dorm.enter(g)
 	elif id=="studio":g.studio.arrive(g)
+	elif id=="peachyard":g.peach.land.enter(g)
 	elif id=="moonoven":g.batch.land.enter(g)
 	elif id=="halfstorey":g.loft.land.enter(g)
 	elif id=="stand":g.pe.enter(g)

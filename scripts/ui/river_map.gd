@@ -6,8 +6,8 @@ const Route=preload("res://scripts/chapters/byway.gd")
 const Book=preload("res://scripts/bookmarks.gd")
 const Reply=preload("res://scripts/chapters/spring_reply.gd")
 const Sketch=preload("res://scripts/ui/river_ink.gd")
-const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey","moonoven","studio"]
-const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半","搭一炉","照相馆"]
+const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey","moonoven","studio","peachyard"]
+const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半","搭一炉","照相馆","小满家"]
 const CLUE=[
 	"门口支着口热锅。推门之前，先跟妹妹在雪里玩一会儿。",
 	"窗户上的鱼，还缺一片尾巴。有人从很远的地方打来电话。",
@@ -21,7 +21,8 @@ const CLUE=[
 	"再去院里坐一小会儿。回县城的班车停在桥对面。",
 	"元旦，去小满姥姥家吃冻梨。她说，二楼半还有一家。",
 	"八月十四，最后一炉。小满说，一定要给她留两块糊边。",
-	"回县城还机器。王杰问，谁肯替他坐到蓝布底下？"]
+	"回县城还机器。王杰问，谁肯替他坐到蓝布底下？",
+	"小满在葡萄架底下喊我。她家窗台上摊着暑假作业。"]
 # Cover zero keeps the 0.8 preview prefix. Switching a cover only looks
 # at a different book. No page is opened for writing until the player goes.
 const SUFFIX=["bei_","bei_red_"]
@@ -76,6 +77,7 @@ var recent=""
 static func shortcut(i):
 	if DAYS[i]=="halfstorey":return "L"
 	if DAYS[i]=="studio":return "K"
+	if DAYS[i]=="peachyard":return "T"
 	if DAYS[i]=="moonoven":return "Y"
 	return str((i+1)%10)
 
@@ -261,7 +263,7 @@ func collect_primary(g):
 	var rows=sketch.Notes.make(read)
 	if rows.is_empty() or rows[0].key=="empty":return
 	primary=read
-	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","studio":"prints","moonoven":"package","homebus":"bus","midnight":"stay","oldfair":"hill","backhill":"ridge","apricot":"patch","village":"bridge","northyard":"snow","yardmeal":"snow","snowcut":"snow"}.get(day,"")
+	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","studio":"prints","peachyard":"vine","moonoven":"package","homebus":"bus","midnight":"stay","oldfair":"hill","backhill":"ridge","apricot":"patch","village":"bridge","northyard":"snow","yardmeal":"snow","snowcut":"snow"}.get(day,"")
 	if day=="longstreet" and read.has("bean_call"):key="dawn"
 	if day in ["apricot","homebus"] and parent_game and not parent_game.ui.title and parent_game.orchard.uphill(parent_game):key="grove"
 	main_page=key if rows.any(func(p):return p.key==key) else rows[-1].key
@@ -272,9 +274,11 @@ func invitation():
 	if not letters or viewing:return ""
 	var leaf=sketch.current_leaf()
 	if leaf=="tube" and Reply.pending(memory,sketch.subject()):return "halfstorey"
+	if leaf=="prints" and memory.has("photo_given") and not memory.has("peach_photo"):return "peachyard"
 	if (leaf=="bus" and memory.get("lane_round",false) or leaf=="prints" and memory.has("photo_given")) and not memory.has("batch_for"):
 		return "moonoven"
-	if leaf in ["bus","package","prints"] and memory.has("batch_for") and not memory.has("loft_exit"):
+	if leaf=="vine" and not memory.has("batch_for"):return "moonoven"
+	if leaf in ["bus","package","prints","vine"] and memory.has("batch_for") and not memory.has("loft_exit"):
 		return "halfstorey"
 	return ""
 
@@ -304,8 +308,9 @@ func open(g,after=false):
 	collect(g)
 	swapped=false
 	t=.0
-	var leaf={"halfstorey":"loft","studio":"prints","moonoven":"package"}.get(g.phase,"bus") if after else ""
+	var leaf={"halfstorey":"loft","studio":"prints","peachyard":"vine","moonoven":"package"}.get(g.phase,"bus") if after else ""
 	if not after and using_current() and g.phase=="studio":leaf="prints"
+	if not after and using_current() and g.phase=="peachyard":leaf="vine"
 	if not after and using_current() and g.phase in ["apricot","homebus"] and g.orchard.uphill(g):leaf="grove"
 	if not after and using_current() and g.north.running and memory.has("pipe_kept") and g.north.land.Blue.inside(g.player.position):leaf="tube"
 	var photo=Reply.at_place(memory,recent) if not after and using_current() and g.phase=="halfstorey" else {}
@@ -349,11 +354,11 @@ func input(g,ev,k,click):
 	if not primary.is_empty() and (k==KEY_B or (click and (STUB if letters else EXTRA).has_point(p))):
 		show_primary(g,not viewing)
 		return
-	if k in [KEY_L,KEY_Y,KEY_K]:
+	if k in [KEY_L,KEY_Y,KEY_K,KEY_T]:
 		if viewing:show_primary(g,false)
 		letters=false
 		sketch.playing=false
-		select(g,DAYS.find({KEY_L:"halfstorey",KEY_Y:"moonoven",KEY_K:"studio"}[k]))
+		select(g,DAYS.find({KEY_L:"halfstorey",KEY_Y:"moonoven",KEY_K:"studio",KEY_T:"peachyard"}[k]))
 		return
 	if k==KEY_C or click and (FLAP if letters else COVER).has_point(p):
 		if viewing:show_primary(g,false)
@@ -485,7 +490,7 @@ func travel(g,id,slip="",delivery={},from_photo=""):
 	next.saves.prefix=stock
 	next.saves.pages=pages.duplicate()
 	next.ui.sleeve.attach(next.saves)
-	var factory=id in ["halfstorey","moonoven","studio"] and id not in memory.get("lane_visits",[])
+	var factory=id in ["halfstorey","moonoven","studio","peachyard"] and id not in memory.get("lane_visits",[])
 	var july=id=="village" and "village" not in memory.get("lane_visits",[])
 	var data=resume.duplicate(true) if resume else next.saves.snapshot(next)
 	if data.id!=id:data.read.erase("husk_again")
@@ -498,7 +503,7 @@ func travel(g,id,slip="",delivery={},from_photo=""):
 	elif factory:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)
-		next.play_lines({"halfstorey":"loft_first","moonoven":"batch_first","studio":"photo_first"}[id])
+		next.play_lines({"halfstorey":"loft_first","moonoven":"batch_first","studio":"photo_first","peachyard":"peach_first"}[id])
 	else:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)

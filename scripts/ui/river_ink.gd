@@ -12,7 +12,7 @@ const NEXT=Rect2(670,719,209,79)
 const KEEP=Rect2(893,719,256,79)
 const PLAY=Rect2(744,444,562,146)
 const CUT=Rect2(1111,590,194,77)
-const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587),Vector2(1233,224),Vector2(918,449),Vector2(936,603)]
+const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587),Vector2(1233,224),Vector2(918,449),Vector2(936,603),Vector2(552,176)]
 const PAPER=Color("d7dfcf")
 const CHALK=Color("f3eccf")
 const BLUE=Color("8baca9")
@@ -719,6 +719,27 @@ func factory():
 		var y=107.+fmod(16.*t+19.*j,71.)
 		knot(x,y,1.54,Color(PAPER,.5))
 
+func house_number_six():
+	# Pencil lines double as a trellis and the two pages of the family album.
+	var x=522.
+	var y=218.
+	for i in 6:
+		strokes([x+11*i-12,y-17,x+11*i-21,y+4],Color(PAPER,.622),1.97)
+	strokes([489,222,599,222,596,226,486,226,499,203,602,202,599,222],Color(PAPER,.836),2.16)
+	for a in [495.,584.]:line(a,226.,a+2.,268.,Color(BLUE,.83),3.222)
+	for i in 31:
+		var at=462.+4.447*i
+		var h=213.+4.81*sin(i*2.246)
+		knot(at+13.,h,4.1+2.*sin(i),Color("83936b",.875))
+	for k in 3:
+		var s=501.+36.13*k
+		for j in 6:
+			knot(s+float(j%3)*5.625,224.+5.*floorf(j/3.)+sin(k),3.166,Color("bfac76"))
+		knot(s+4.432,234.,2.87,MADDER)
+	strokes([533,259,534,242,549,240,549,263,553,240,569,243,566,259,553,262,533,259],Color(LIGHT,.907),2.03)
+	line(502,267,594,266,Color(BLUE,.659),2.96)
+	strokes([501,268,478,294,464,297,460,323],Color(PAPER,.433),1.568)
+
 func road_map():
 	hills()
 	path(PackedVector2Array([Vector2(42,418),Vector2(171,414),Vector2(258,413),Vector2(323,457),Vector2(417,460),Vector2(534,476),Vector2(619,473),Vector2(691,496)]))
@@ -732,6 +753,7 @@ func road_map():
 	steps()
 	beds()
 	garden_hill()
+	house_number_six()
 	shops()
 	# A knot on the package marks the evening that follows the summer street.
 	strokes([1083,402,1064,429,1043,432,1007,425,1001,451],Color(MADDER,.68),1.81)
@@ -796,6 +818,27 @@ func badge(i,a,p):
 	if a.folded(i):
 		var area=corner_hit(i,a)
 		corner(area.get_center(),area.has_point(p) or selected and a.fold>=0)
+
+func vine_page(dye):
+	var shares=source.get("peach_portions",[])
+	var ink=Color(INK,.887)
+	var blue=Color("376264")
+	var total=3 if source.has("peach_mug") else 2
+	for i in total:
+		var x=1032.+(i-.5*(total-1))*151.
+		var r=31. if i==2 else 51.
+		var label=["小满","我","吴秋兰"][i]
+		if i==2:ring(x+34.,557.,13.,ink,2.93)
+		for j in [1.,2.]:ring(x+j,552.-j,r,Color(blue,.737),1.7)
+		d.print_ink(u,label,Vector2(x,636),24,dye,d.hand,1)
+		var n=shares.count(i)
+		for j in range(n):
+			var a=TAU*j/n+.07
+			var m=.0 if n==1 else 25.
+			var v=Vector2(x+cos(a)*m,551.+sin(a)*m)
+			flat([-16,-7,-4,-2,5,-1,14,-8,8,7,-1,10,-11,5],Color("c9873c"),v)
+			strokes([-14,-7,-5,-1,4,-1,12,-7],Color("974427"),1.8,v)
+	if shares.is_empty():d.print_ink(u,"勺子还没动。",Vector2(1027,464),24,INK,d.hand,1)
 
 func batch_page(dye):
 	var tag=source.get("batch_for","")
@@ -898,7 +941,7 @@ func letter_page(a,p):
 	d.print_ink(u,section.get("writer","陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["tube","post","ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"tube":"开　春","post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+("七月三十" if source.has("north_shift") else "七月廿七") if section.key=="vine" and source.get("photo_for")=="glass" else "夏　"+north_date if section.key not in ["tube","post","ember","snow","empty","hill","creek","white","loft","dawn","package"] else {"tube":"开　春","post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="prints":contact.draw(self,p,dye)
 	elif section.key=="tube" and remembered:
@@ -919,7 +962,8 @@ func letter_page(a,p):
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if section.key=="prints":pass
+	if section.key=="vine":vine_page(dye)
+	elif section.key=="prints":pass
 	elif section.key=="tube":tube_page(p,dye)
 	elif section.key=="post":word_page(a,p,dye,section)
 	elif section.key=="ember":fire_page(dye)
@@ -1015,6 +1059,7 @@ func letter_page(a,p):
 	var visit=a.invitation()
 	if visit!="":
 		var note="八月十四，月饼铺门口见。" if visit=="moonoven" else "元旦来三楼。梨给你留着。"
+		if visit=="peachyard":note="窗台上，给你空着一格儿。"
 		if section.key=="tube":note="元旦。"+Pipe.Reply.WHERE[subject()][2]
 		var tint=LIGHT if a.NEXT_VISIT.has_point(p) else CHALK
 		ink(note,1126,58,26,PAPER,2,403)
@@ -1184,7 +1229,7 @@ func draw_map(a,p,can_return):
 		var letters="H   翻个折角" if a.fold<0 else "H   下一角"
 		if a.fold>=0 and a.corners.size()==1:letters="H   放平"
 		ink(letters,939,757,23,LIGHT if a.CORNER.has_point(p) else PAPER,1,144)
-	ink("← →  1—0   K 照相   Y 搭炉   L 二楼半",80,757,23,PAPER,0,363)
+	ink("← →  1—0   K 照相  T 后巷  Y 搭炉  L 三楼",80,757,23,PAPER,0,363)
 	if a.last!="":ink("R   上回在"+a.Corners.NAMES.get(a.last,a.TITLE[a.stand]),464,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER,0,202)
 	if not a.messages.is_empty():
 		var accent=a.CALL.has_point(p) or a.message>=0

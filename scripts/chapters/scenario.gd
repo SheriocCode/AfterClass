@@ -43,6 +43,7 @@ const SOURCES=[
 	preload("res://scripts/chapters/late_summer.gd"),
 	preload("res://scripts/chapters/byway.gd"),
 	preload("res://scripts/chapters/one_inch.gd"),
+	preload("res://scripts/chapters/two_spoons.gd"),
 	preload("res://scripts/chapters/dormitory.gd"),
 	preload("res://scripts/chapters/borrowed_oven.gd"),
 	preload("res://scripts/chapters/second_landing.gd"),

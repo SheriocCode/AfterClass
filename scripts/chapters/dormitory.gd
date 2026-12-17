@@ -5,6 +5,7 @@ const PORT=["桥洞底下","他家门口"]
 const LINE_VARIANTS={"ticket":["远然|袋里还夹了张电影票。终点，%s。",PORT]}
 const HERE=Vector3(712.,0.,0.)
 const TARGETS={
+	"jar_light":[HERE+Vector3(1.788,.984,.007),"把手电抵到玻璃瓶底下","寝室镜子下面有个旧罐头瓶。",1.879],
 	"dorm":[HERE+Vector3(-.074,1.329,3.628),"下楼等爸爸","去三〇六门口。也可以再待一会儿，窗前有人搭了个小戏台。",2.27],
 	"theatre":[HERE+Vector3(.369,1.349,-2.641),"坐下来放一场电影","",2.97],
 	"bottle":[HERE+Vector3(1.853,1.168,-.327),"给暖壶换个地方","",1.96],
@@ -14,6 +15,11 @@ const TARGETS={
 	"barsoap":[HERE+Vector3(2.301,1.621,-.681),"照一下镜子","",1.67],
 	"uniform":[HERE+Vector3(-1.391,1.964,-2.763),"摸摸校服干了没","",2.162]}
 const LINES={
+	"jar_light":["远然|我拧开铁盖儿，放了半瓶水。里头好像还有点甜味。","王杰|别喝。我早上拿它泡的眼镜。","远然|你不戴眼镜啊？","王杰|对呀。","田昊|远然，你那副。","远然|……","王杰|来来来，先把灯关上。","!glass306"],
+	"jar_borrow":["田昊|腾个瓶子。","王杰|我刷牙呢。","远然|王杰把牙刷往耳朵上一别，倒掉半缸水。","田昊|看上头。就顶棚上那团渍，你晃一下。","!glass306"],
+	"jar_yard":["田昊|你看，我娘给我搭的短袖。","远然|你画这么小，回去了还穿得上？","田昊|念初中那会儿我娘来陪读，我磨了她半天，想买件带领儿的。","王杰|不是说住在你姑家吗？","田昊|嗯。她给我姑看孩子，表弟叫一声妈，我们俩一块儿应。姑给买了件大号的，叫我穿完了留着给他。"],
+	"jar_bus":["王杰|哎，开到哪儿了？","远然|县中，下一站……","田昊|甭报了，整条街都淹了。","远然|停电那天，我头一回听王杰喊我家那一站。","王杰|电池没了我给你换。今天我来开，谁也不用下。"],
+	"jar_whale":["王杰|原来你每天抬头看它。","田昊|我一咳嗽，它就动一下。","远然|你别咳了。","田昊|我没咳。","远然|王杰把手电倒过来。鲸往窗外游了半截，尾巴还在寝室里。"],
 	"theatre":["远然|那不是我的美术作业吗？","田昊|边儿。人家剪的是边儿。","远然|她连这个都留？",
 		"田昊|她说你知道怎么演。船得送到右边，开灯试试。","!film306"],
 	"bottle":["远然|我给你灌满了。","田昊|别，倒回去一口。","远然|你怕沉啊？","田昊|一会儿你就知道了。","!lift306"],
@@ -38,6 +44,7 @@ var elapsed=0.
 var next_bell=14.
 var sound
 var after=false
+var water=preload("res://scripts/play/jar_light.gd").new()
 var ferry=preload("res://scripts/play/ferry.gd").new()
 var view
 var mural
@@ -102,6 +109,7 @@ func build(g):
 	sound.stop()
 	sound.pitch_scale=.816
 	picture(g)
+	water.install(g,self)
 	root.hide()
 	print("DORM_306_OK ",nodes.size())
 
@@ -209,6 +217,7 @@ func enter(g):
 	g.ui.lens.set_shader_parameter("fright",0.)
 	g.place(HERE+Vector3(-.128,0,2.896),HERE+Vector3(.244,1.374,-2.481))
 	move_flask(g)
+	water.set_jar(g)
 	refresh(g)
 
 func leave(g):
@@ -245,7 +254,8 @@ func offer(g,ids):
 	if g.phase!="dorm":return
 	for k in TARGETS:
 		if k=="dorm" or (k=="bedfoot" and not carried):continue
-		if k=="theatre" and not g.read.has("ferry_port"):ids.append(k)
+		if k=="jar_light":ids.append(k)
+		elif k=="theatre" and not g.read.has("ferry_port"):ids.append(k)
 		elif k!="theatre" and not g.read.has(k):ids.append(k)
 
 func event(g,cmd):
@@ -254,6 +264,9 @@ func event(g,cmd):
 			move_flask(g)
 			g.snd.fx("tin",-13,.742,kettle.global_position)
 			if carried:g.ui.tip("田昊在左手靠门的下铺。",5.)
+		"glass306":
+			water.begin(g)
+			return true
 		"film306":
 			ferry.begin(g)
 			return true
@@ -296,3 +309,14 @@ func recall(g,id):
 		if g.read.get("ferry_hidden")==true:lines+=["陈小满|你关了灯以后，鱼肚子上是不是还有点亮？","远然|嗯。","陈小满|那一小块，剪的是我旧闹钟的指针。"]
 		else:lines+=["远然|查寝的也看了。","陈小满|那她收票了没？","远然|她给了块水果糖。"]
 		g.timeline=lines+g.timeline
+	if id=="jar_light":
+		if g.read.has("jar_mask"):g.timeline=["!glass306"]
+		elif not g.read.has("peach_jar"):g.timeline=LINES.jar_borrow.duplicate()
+		elif g.read.has("photo_pasted"):g.timeline.insert(1,"远然|放电影的，来。借个光。")
+	if id=="goodbye" and g.read.has("jar_seen"):
+		var back={
+			"yard":["陈小满|衣裳后来干了没？","远然|干了。上铺那小子拿电扇吹了一晚上，给吹到你家绳上去了。"],
+			"bus":["陈小满|县中，下一站？","远然|咱俩再坐一站。","陈小满|再坐一站就得走着回来。","远然|嗯。","陈小满|那好。"],
+			"whale":["陈小满|王杰说你们宿舍在四楼。","远然|三楼。","陈小满|怪不得。我站在食堂门口盯着四楼，等了半天也没等到那条鲸。"]}
+		var at=g.timeline.find("!photo_reply")
+		if at>=0:g.timeline=g.timeline.slice(0,at)+back[g.read.jar_seen]+g.timeline.slice(at)

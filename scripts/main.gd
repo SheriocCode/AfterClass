@@ -44,6 +44,7 @@ var saves=preload("res://scripts/bookmarks.gd").new()
 var origin
 var west=preload("res://scripts/world/west.gd").new()
 var night=preload("res://scripts/chapters/night_study.gd").new()
+var peach=preload("res://scripts/chapters/two_spoons.gd").new()
 var studio=preload("res://scripts/chapters/one_inch.gd").new()
 var batch=preload("res://scripts/chapters/borrowed_oven.gd").new()
 var loft=preload("res://scripts/chapters/second_landing.gd").new()
@@ -510,6 +511,7 @@ func _physics_process(dt):
 	if not west.active:visitor.tick(self,dt)
 	if beans.land.running and not west.active:beans.land.tick(self,dt)
 	if creek.land.running and not west.active:creek.land.tick(self,dt)
+	if peach.land.running and not west.active:peach.land.tick(self,dt)
 	if studio.land.running and not west.active:studio.land.tick(self,dt)
 	if batch.land.running and not west.active:batch.land.tick(self,dt)
 	if loft.land.running and not west.active:loft.land.step_light(self,dt)
@@ -605,6 +607,7 @@ func guide():
 	ui.tip(current_clue(),6.)
 
 func current_clue():
+	if peach.land.running:return peach.hint(self)
 	if studio.land.running:return studio.hint(self)
 	if loft.land.running:return loft.land.hint(self)
 	if beans.land.running:return beans.land.hint(self)
@@ -638,6 +641,7 @@ func offered():
 	if phase=="stop":candidates.append("seatglass")
 	if night.running:night.offer(self,candidates)
 	if dorm.running:dorm.offer(self,candidates)
+	if peach.land.running:peach.offer(self,candidates)
 	if studio.land.running:studio.offer(self,candidates)
 	if batch.land.running:batch.offer(self,candidates)
 	if loft.land.running:loft.offer(self,candidates)
@@ -689,6 +693,7 @@ func update_target():
 	var candidates=offered()
 	var best=-1.
 	for k in candidates:
+		if peach.land.running and not peach.land.visible(player.position-peach.P,k):continue
 		if studio.land.running and not studio.land.approached(player.position-studio.P,k):continue
 		if batch.land.running and not batch.land.approached(player.position-batch.P,k):continue
 		if loft.land.running and not loft.land.approached(player.position-loft.P,k):continue
@@ -727,6 +732,7 @@ func update_target():
 		if town.lane.entered:dest=town.south.waypoint(self,dest)
 		if beans.land.running:dest=beans.land.cross(self,dest)
 		if creek.land.running:dest=creek.land.back_way(self,dest)
+		if peach.land.running:dest=peach.land.route(player.position-peach.P,spots[peach.next_spot(self)][0])
 		if studio.land.running:dest=studio.land.route(player.position-studio.P,spots[studio.next_spot(self)][0])
 		if batch.land.running:dest=batch.land.route(player.position-batch.P,dest)
 		if loft.land.running:dest=loft.land.route(player.position-loft.P,dest)
@@ -795,6 +801,7 @@ func play_lines(id):
 	loft.recall(self,id)
 	batch.recall(self,id)
 	studio.recall(self,id)
+	peach.recall(self,id)
 	if id=="goodbye" and read.has("walkout"):
 		var exchange=["陈小满|你那天都走到楼梯口了，又站那儿等我。","远然|有那么明显？","陈小满|嗯。下回也这么明显点儿。"] if read.has("returned_signal") else ["陈小满|发考试袋那天，怎么没再回一下头？","远然|你也在？","陈小满|嗯。回来拿我那支蓝笔。"]
 		if read.has("returned_signal") and read.has("extension"):
@@ -927,6 +934,7 @@ func cue(cmd):
 	if cmd in ["batch_day","loft_day"]:
 		transition(cmd)
 		return true
+	if cmd.begins_with("syrup_"):return peach.event(self,cmd.trim_prefix("syrup_"))
 	if cmd.begins_with("sample_"):return studio.event(self,cmd.trim_prefix("sample_"))
 	if cmd.begins_with("batch_"):return batch.event(self,cmd.trim_prefix("batch_"))
 	if cmd.begins_with("loft_"):return loft.event(self,cmd.trim_prefix("loft_"))
@@ -962,7 +970,7 @@ func cue(cmd):
 		"put_back":notices.restore(self)
 		"latch":room.landing.turn(self,false)
 		"punch_meal","lift_meal","settle_meal","food_back","flip_meal_card":return meal.event(self,cmd)
-		"lift306","warm306","film306","wait306","ding306","leave306":return dorm.event(self,cmd)
+		"lift306","warm306","film306","glass306","wait306","ding306","leave306":return dorm.event(self,cmd)
 		"throw","outcome":return pe.event(self,cmd)
 		"senior_day","again_day","breakfast_day","dorm_day","stand_day","village_day","july_day","dub_day","june_day","eve_day":
 			transition(cmd)

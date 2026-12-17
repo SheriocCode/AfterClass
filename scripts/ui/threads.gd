@@ -100,6 +100,9 @@ static func forks(key,r):
 		"exhibit":
 			if r.has("north_shift"):return ["礼拜天再去。" if r.has("north_fare") else "留下来帮爸爸。","当天就动身。"]
 			if r.has("north_fare"):return ["当天就动身。","送完货，礼拜天去。"]
+		"peachyard":
+			if r.has("peach_name"):return ["秋兰同学。","写我妈。"] if r.peach_name=="school" else ["一人写一个字儿。","写同学。"]
+			if r.has("peach_mug"):return ["缸子也拿过来了。","两把勺子。"]
 		"studio":
 			if r.get("photo_for")=="door":return ["端着两碗黄桃。","我给王杰扶凳子。"]
 			if r.get("photo_for")=="glass":return ["我帮他撕了四块儿胶带。","一块儿给她妈看。"]

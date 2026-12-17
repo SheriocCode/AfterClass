@@ -48,19 +48,19 @@ const LINES={
 	"photo_knock":["!sample_door","陈小满|你陪我回去？那你站我跟前。","远然|行。","陈小满|门口那一段，你走我后头，院里头老太太全得跟出来看。","王杰|那你俩去吧。我妹来接我了。","陈小满|我把相片夹书里。你把机包扣好了，咱就走。"],
 	"photo_stay":["!sample_glass","王杰|我妹妹在底下扶，光顾着仰着头看我。她一踮脚，凳子也跟着踮脚。","陈小满|那你也给我留一张。我先走了。","远然|明天上哪儿给你？","陈小满|你还能找不着我？","王杰|先帮我把柜台上那个包扣上，别踩着带子。"],
 	"studio":["远然|扣子下头压着根绳儿。我把镜头盖拽出来，拴好。","!sample_leave"],
-	"photo_gate":["!sample_front","陈小满|我妈刚下班。你敲，别叫阿姨。","远然|那叫啥？","陈小满|你喊，收土豆的。","远然|我还没想好怎么喊。门缝里伸出来一只沾着水的手，顺手把我衬衫后头的领子翻好。",
-		"小满妈妈|你俩一人端一碗。别给我把罐头水洒了。","远然|门口搁着两碗黄桃，勺子一长一短。","陈小满|你都看见了？",
-		"小满妈妈|你爸像你这么大的时候，门都不敢敲。","远然|我把长勺递给她。","陈小满|妈，我说相片。","小满妈妈|噢。这个啊。","!sample_album","!sample_leave"],
-	"photo_steps":["!sample_frame","王杰|往左，你往左一点儿。","远然|我往左挪了挪凳子。","王杰|我说你脑袋。玻璃上反着你，我老以为我相片还在。","远然|他蹲下来，一点一点拿指甲刮那四小块儿胶带。",
-		"王杰|还粘。","远然|再粘回去？","王杰|粘背面。","远然|王杰在白边上写了仨小字。","王杰|『我下班』。","远然|第二天，小满骑车追到我家门口，塞给我一个纸叠的小三角。打开来，是个白领子。","陈小满|我妈让给你捎的。叫你下回也穿这件儿来。","!sample_leave"]}
+	"photo_later":["!sample_frame","王杰|你走那天，我妹搬了个小板凳过来。","远然|你还得让她替你扶着？","王杰|她自己往上一站，隔着玻璃看外头。说你俩走路，影子就一条腿。","远然|你听她瞎说。","王杰|这不，她没顾上填我的同学录。今儿写好了，你给揭开，帮我填一行。","!sample_paste"],
+	"photo_steps":["!sample_frame","王杰|往左，你往左一点儿。","远然|我往左挪了挪凳子。","王杰|我说你脑袋。玻璃上反着你，我老以为我相片还在。","远然|相片翻了个面儿，背朝外。","王杰|我妹拿我当同学录使。每回拉我填一行，填完拿胶布粘起来。","!sample_paste"],
+	"photo_straight":["王杰|还粘。","远然|再粘回去？","王杰|粘背面。","远然|王杰在白边上写了仨小字。","王杰|『我下班』。","!syrup_arrive"],
+	"photo_lean":["王杰|左边儿低。","远然|要不，换你下来瞧一眼。","王杰|……就这么着吧。","远然|他下了凳子，往左歪了歪脖子。","王杰|正好。写上，『我下班』。","!syrup_arrive"]}
 
 var land=Site.new()
 var camera=Roll.new()
 var wet=Wet.new()
+var paste=Site.Paste.new()
 var pose=[]
 
 static func valid(read):
-	return Roll.valid(read)
+	return Roll.valid(read) and Site.Paste.valid(read)
 
 func picture(item,gray):
 	return Roll.texture(item,gray)
@@ -79,6 +79,9 @@ func next_spot(g):
 	return "studio"
 
 func before(g,spot):
+	if spot=="photo_wall" and not g.read.has("photo_pasted"):
+		if not g.read.has("photo_given"):return next_spot(g)
+		if g.read.photo_for=="glass" or not g.read.has("peach_out"):return "studio"
 	if spot in ["photo_tray","photo_clip"] and not g.read.has("photo_roll"):return "photo_camera"
 	if spot=="photo_clip" and not g.read.has("photo_keep"):return "photo_tray"
 	return spot
@@ -86,7 +89,7 @@ func before(g,spot):
 func guide(g):
 	var pouch=g.ui.pocket
 	var target=pouch.pin.get("beyond","")
-	if target not in ["photo_clip","photo_tray"]:return
+	if target not in ["photo_clip","photo_tray","photo_wall"]:return
 	var spot=before(g,target)
 	if pouch.pin.tag==spot:return
 	pouch.flag(g,g.spots[spot][0],pouch.pin.name,spot)
@@ -94,6 +97,7 @@ func guide(g):
 
 func hint(g):
 	var spot=next_spot(g)
+	if spot=="studio" and g.read.get("photo_for")=="door" and g.read.has("peach_out") and not g.read.has("photo_pasted"):return "上回走得急。相框背后，王杰还藏着几个字儿。"
 	if spot=="studio":return "扣上进门左手柜台上的黑机包，就能走了。"
 	return TARGETS[spot][2]+"    赶时间也能直接还机包。"
 
@@ -119,16 +123,23 @@ func recall(g,id):
 			if not r.has("photo_roll"):g.timeline=["王杰|你把盘子晃洒了我也变不出相片儿来。","王杰|外头蓝布跟前那架相机，替我试试光。"]
 			elif r.has("photo_keep") or r.photo_roll[r.photo_pick].soak!=Vector2.ZERO:g.timeline=["!sample_bath"]
 		"photo_wall":
-			if r.has("photo_given"):g.timeline=["!sample_frame","远然|走到门外头再回头看，一眼就看见了。","王杰|你看右边儿。那儿有我的字。","!sample_back"]
+			if r.get("photo_for")=="glass" and not r.has("photo_pasted"):g.timeline=["!sample_frame","王杰|先把机包扣好。待会儿你站这儿，我上凳子。","!sample_back"]
+			elif r.get("photo_for")=="door" and not r.has("photo_pasted"):
+				if r.has("peach_out"):g.timeline=["!sample_frame","!sample_paste"] if r.has("photo_tabs") else g.story.photo_later.duplicate(true)
+				else:g.timeline=["!sample_frame","王杰|你先送她。我妹每年让我在背后写一行字，回头你来，我给你看。","!sample_back"]
+			elif r.has("photo_given"):g.timeline=["!sample_frame","远然|走到门外头再回头看，一眼就看见了。","王杰|你看右边儿。那儿有我的字。","!sample_back"]
 		"photo_clip":
 			if r.has("photo_given"):g.timeline=["!sample_look","远然|底下的水滴在我鞋尖上。","王杰|还得一会儿。给你夹在硬纸板里？","!sample_back"]
 		"studio":
-			if r.has("photo_for"):g.timeline=g.story["photo_gate" if r.photo_for=="door" else "photo_steps"].duplicate(true)
+			if r.get("photo_for")=="glass" and not r.has("photo_pasted"):
+				g.timeline=["!sample_frame","!sample_paste"] if r.has("photo_tabs") else g.story.photo_steps.duplicate(true)
+			elif r.has("photo_given"):return
 			elif r.has("photo_keep"):g.timeline.push_front("陈小满|那张先夹在绳子上吧。下回我来拿。")
 			elif r.has("photo_roll"):g.timeline.push_front("王杰|我给你把片号记下了。什么时候想洗了，过来就是。")
-		"dorm":
-			if r.get("photo_for")=="glass":g.timeline.push_front("王杰|下午我爸不在，我妹站门口揽客。问人家要照多大，她说，一斤的还是半斤的？")
-			if r.get("photo_for")=="door":g.timeline.push_front("王杰|小满说她给咱留了个罐头瓶子。等会儿你拿手电从底下往上照，她说屋顶上能看见水纹。")
+		"september":
+			if r.get("photo_for")=="glass":g.timeline.append("王杰|下午我爸不在，我妹站门口揽客。问人家要照多大，她说，一斤的还是半斤的？")
+			if r.has("peach_jar") and not r.has("jar_seen"):g.timeline.append("王杰|小满给咱留的罐头瓶在镜子底下。上回你照出水纹了？教教我。")
+			elif not r.has("jar_seen"):g.timeline.append("田昊|你也能演。镜子底下有个玻璃瓶，拿手电往底下一抵。")
 		"goodbye":
 			if r.has("photo_given") and r.photo_roll[r.photo_given].pose[0]:g.timeline.push_front("陈小满|空了咱俩也去照一张。跟那俩山药蛋一样。肩膀挨着肩膀。")
 
@@ -151,6 +162,9 @@ func event(g,id):
 		"shoot":
 			camera.begin(g)
 			return true
+		"paste":
+			paste.begin(g)
+			return true
 		"bath":
 			wet.begin(g)
 			return true
@@ -166,20 +180,13 @@ func event(g,id):
 			land.hang(g)
 		"frame":
 			peek(g,Vector3(.262,1.715,-.289),Vector3(1.376,1.791,-.556),47.)
-		"front":
-			peek(g,Vector3(-1.014,1.592,1.32),Vector3(1.231,1.721,6.162),62.)
-		"album":
-			var pair=g.read.photo_roll[g.read.photo_given].pose[0]
-			g.timeline.push_front("小满妈妈|这一张，多洗一张。我还给你姥姥捎一张。")
-			g.timeline.push_front("小满妈妈|十七岁。边上这个我刚见过。" if pair else "小满妈妈|十七岁。怎么不叫边上那位也往里挤挤？")
 		"back":back(g)
 		"leave":
 			back(g)
-			if g.ui.home.active:
+			if g.ui.home.active and (not g.read.has("photo_given") or g.read.has("peach_out")):
 				g.pending="studio"
 				g.saves.save(g)
 				g.ui.home.open(g,true)
 				return true
-			land.leave(g)
-			g.timeline=["!north_september"]
+			g.timeline=["!syrup_arrive"]
 	return false

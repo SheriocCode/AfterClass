@@ -6,6 +6,7 @@ from random import Random
 sys.path.insert(0,str(Path(__file__).parent))
 from forms import *
 from bedding import bunk, hanger, cloth_grid, padded
+from jar_light import make as torch_set
 clear()
 rng=Random(210924)
 S='58736f'
@@ -269,4 +270,5 @@ for col in [-1,1]:
                 q.add([w,w-x1-.25*y1,w-x1-y1,w-x1*.5-y1],[(0,1,2,3)],rng.choice(['1d3840','22454b','203943','343940']),FOLIAGE)
     q.rod((x,-7.,-8.254),(x,4.7,-8.242),.223,'293544',WOOD,7,.057)
 q.finish()
+torch_set()
 output("Dorm306",(.203,1.451,2.992),(.12,1.305,-1.812))

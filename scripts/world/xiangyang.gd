@@ -61,6 +61,7 @@ func build(g):
 	decorate(g,w)
 	lighting(w)
 	frames()
+	on_reverse(g,w)
 	root.hide()
 
 func decorate(g,w):
@@ -163,7 +164,8 @@ func enter(g):
 	g.ui.hint_time=.0
 	g.snd.air.volume_db=-32.
 	g.snd.hum.volume_db=-43.
-	var at=g.read.get("photo_at",0)
+	# The strip is in its sleeve now. A visitor comes through the front door.
+	var at=0 if g.read.has("photo_given") else g.read.get("photo_at",0)
 	g.place(P+REST[at],P+LOOK[at])
 	time=.0
 	position_sitters(.0,.0,.389,true,true,.0)
@@ -280,6 +282,49 @@ func frames():
 	liquid.material_override.shader=preload("res://shaders/silver.gdshader")
 	liquid.hide()
 
+const Paste=preload("res://scripts/play/sample_wall.gd")
+var tabs=[]
+var backlines=[]
+var signoff
+func on_reverse(g,w):
+	var card=parts.SampleVerso
+	var pen=g.ui.press.hand
+	w.ink("留",-.009,.229,-.164,.037,"f2dab1",-PI*.5,.0,card).font=pen
+	w.ink("我哥长大了想干啥",-.01,.231,.032,.042,"553a28",-PI*.5,.0,card).font=pen
+	for j in 4:
+		var label=w.ink(Paste.NOTES[j],-.01,.133-.094*j,.0,.032,"644234" if j<3 else "84452c",-PI*.5,.0,card)
+		label.font=pen
+		backlines.append(label)
+		tabs.append(parts["Gummed"+str(j)].transform)
+	w.ink("答完再翻",-.009,-.254,.113,.028,"83553e",-PI*.5,.0,card).font=pen
+	signoff=w.ink("我 下 班",1.363,1.403,-.433,.022,"572e24",-PI*.5,.0,root)
+	signoff.font=pen
+
+func panel(g,mask,slant,put,last=-1,elapsed=1.):
+	var back=parts.SampleVerso
+	var next=window_pic.get_parent()
+	parts.StepStool.visible=g.ui.game==g.studio.paste and g.focusing
+	back.visible=put<.494
+	back.position=Vector3(1.379-put*.116,1.779-put*.473,-.554-put*.459)
+	back.rotation.x=.113*put
+	signoff.visible=g.read.has("photo_pasted") and put>.999
+	next.visible=put>.494
+	next.position=Vector3(1.378-(1.-put)*.183,1.779-(1.-put)*.213,-.554+(1.-put)*.758)
+	next.rotation=Vector3(.0,-PI*.5,-slant*.0136)
+	for j in 4:
+		var strip=parts["Gummed"+str(j)]
+		var free=(mask & (1<<j))!=0
+		backlines[j].visible=free
+		strip.transform=tabs[j]
+		var peel=smoothstep(.0,.422,elapsed) if free and j==last else 1.
+		strip.visible=not free or peel<.999 or put>.972
+		if free and peel<.999:
+			strip.rotation.z=.74*peel
+			strip.position.x-=.073*peel
+			strip.position.y+=.107*peel
+		elif put>.972 and slant!=0:
+			strip.position+=Vector3(.0,slant*.0014*Paste.POS[j].x,slant*.0013*Paste.POS[j].y)
+
 func hang(g):
 	var r=g.read
 	for target in [window_pic,wet_pic]:
@@ -289,6 +334,8 @@ func hang(g):
 		if not r.has(key):continue
 		target.material_override.albedo_texture=g.studio.picture(r.photo_roll[r[key]],not counter)
 		if not counter:target.material_override.albedo_color=Color("db9074")
+	var hung=r.has("photo_given") and (r.get("photo_for")!="glass" or r.has("photo_pasted"))
+	panel(g,r.get("photo_tabs",0),r.get("photo_turn",0) if hung else 0,1. if hung else .0)
 
 func soak(tex):
 	liquid.material_override.set_shader_parameter("exposed",tex)

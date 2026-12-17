@@ -234,12 +234,28 @@ static func make(r):
 		var items=r.photo_roll
 		var washed=items.filter(func(item):return item.dry).size()
 		lines.append("一共照了%s张。"%["零","一","两","三"][items.size()]+("先把底片搁下了。" if washed==0 else "洗了%s张。"%["零","一","两","三"][washed]))
-	if r.get("photo_for")=="door":lines+=["她说我敲。她又没教我怎么敲。","黄桃剩下的水，最后还是她喝了。"]
-	elif r.get("photo_for")=="glass":lines+=["我扶着凳子。王杰说，往左一点儿。","第二天，纸领子里还包着一个桃核。"]
+	if r.get("photo_for")=="door":lines.append("她说我敲。她又没教我怎么敲。")
+	elif r.get("photo_for")=="glass":lines.append("我扶着凳子。王杰说，往左一点儿。" if r.has("photo_pasted") else "王杰喊我，叫我扶稳了。")
 	elif r.has("photo_keep"):lines.append("那一张先晾着。夹子上还有块儿蓝漆。")
 	elif r.has("photo_pose"):lines.append("灯挪好了。得叫它再坐一会儿。")
+	if r.has("photo_pasted") and r.photo_for=="door":lines.append("他喊了一声『我下班』，像他爸喊的一样。")
 	if lines.is_empty() and returned(r,"studio"):lines.append("机包扣好了。王师傅还给我留着灯。")
 	spread(out,"prints","一寸两块","向阳照相馆",lines,"oneinch","王杰说，他该下班了。")
+	lines=[]
+	if r.has("peach_from") or returned(r,"peachyard"):
+		lines.append("她骑车捎我。那年夏天就那一次。" if r.get("photo_for")=="glass" else "后巷六号。进门靠里，那块砖翘。")
+	if r.has("peach_wash"):lines.append("袖子贴在脸上。我们一人一块。")
+	if r.has("peach_mug"):lines.append("杯把儿上的线，先前拴在她床头。")
+	if r.has("peach_name"):
+		lines.append("秋兰同学。" if r.peach_name=="school" else "『我』是小满写的，『妈』是我写的。")
+		lines.append("她说每年添一张。十七岁这页给我俩了。" if r.has("peach_photo") and r.photo_roll[r.photo_given].pose[0] else ("十七岁的寸照，缺了一边眉毛。" if r.has("peach_photo") else "一颗衬衫扣子，替我占着今年。"))
+	if r.has("peach_served"):
+		lines.append({"apron":"红心儿那块，叫她妈喂给了她。","cup":"舀进去的那一块，她妈没再推回来。","her":"她说蓝边那只碗底儿厚。","me":"她拿一颗西红柿咬了三口。"}[r.peach_served])
+	elif r.has("peach_portions"):lines.append("勺子还在，先去拿个杯子。")
+	if r.has("peach_jar"):
+		lines.append({"yard":"晾衣绳带进寝室了。","bus":"天花板上也有一趟末班车。","whale":"把灯关掉，还有一截尾巴。"}.get(r.get("jar_seen",""),"上学得带个手电。她没告诉我为什么。"))
+	if r.has("peach_out"):lines.append("门得留一条缝，看见人拐弯再关。")
+	spread(out,"vine","两把勺子","七月  ·  小满家",lines,"yellowfruit","窗台上还有一只杯子。")
 	lines=[]
 	if r.has("batch_dough"):lines.append("她拿拳头往面上一摁，印子慢慢地平了。")
 	if r.has("batch_phone"):lines.append("饭盒里夹了张没抠干净的条。气门芯。")

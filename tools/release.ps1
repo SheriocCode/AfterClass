@@ -89,7 +89,7 @@ Invoke-GodotCheck 'paths' ($head + @('70','--script','res://tools/check_links.gd
 if ($UpdateDocs -or $CheckDocs) { return }
 function Invoke-StoryRoutes {
     param([switch] $FromSource)
-    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','FAIR_WALK_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','BATCH_ROUTE_PASS','ROUTE_PASS choices=\d+')
+    $required = @('XIAOMAN_RIG_OK','FATHER_RIG_OK','DORM_306_OK','BOOKSTALL_OK','COMPUTER_ROUTE_PASS','CAT_ROUTE_OK','SAME_BRIDGE_PASS','NORTH_ROUTE_PASS','YARD_ROUTE_PASS','FAIR_WALK_PASS','TOWN_WALK_PASS','FIELD_WALK_PASS','PEACH_ROUTE_PASS','BATCH_ROUTE_PASS','ROUTE_PASS choices=\d+')
     $story = $head + @('68500','--','--route','--read-through')
     Invoke-GodotCheck 'first' $story ($required + @('truth=true heard=true','MAY_ROUTE_PASS carry','WATCH_ROUTE_PASS -15','MAY_RETURN_PASS stay')) -Source:$FromSource
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
@@ -153,6 +153,9 @@ if ($Captures -or $ReviewOnly) {
         spring='SPRING_PASS '
         landing_visit='LANDING_VISIT_PASS 7'
         seven_prints='SEVEN_PRINTS_PASS 7'
+        peach_views='PEACH_VIEWS_PASS'
+        slices='PEACH_PASS false apron'
+        waves='JAR_LIGHT_PASS false 7 7'
         studio_views='STUDIO_VIEWS_PASS'
         contact_sheet='PRINTS_PASS door 3'
         oven_views='OVEN_VIEWS_PASS'
@@ -319,8 +322,15 @@ Invoke-GodotCheck 'market' ($head + @('5100','--script','res://tests/noon.gd','-
 Invoke-GodotCheck 'copy' ($head + @('1250','--script','res://tests/walk_form.gd','--','--west')) @('CARBON_WAY_PASS') -Source
 Invoke-GodotCheck 'slips' ($head + @('4600','--script','res://tests/invitations.gd','--','--west')) @('SLIP_WALK_PASS',"INVITATIONS_PASS $($stats.invites) notes, $($stats.spots) spots") -Source
 Invoke-GodotCheck 'landing-visit' ($head + @('2300','--script','res://tests/landing_visit.gd','--','--west')) @('LANDING_VISIT_PASS 7') -Source
-$studio = $head + @('7500','--script','res://tests/contact_sheet.gd','--','--west')
+$jar = $head + @('2860','--script','res://tests/waves.gd','--','--west')
+Invoke-GodotCheck 'jar-lamp' $jar @('JAR_LIGHT_PASS false 7 7') -Source
+Invoke-GodotCheck 'jar-borrowed' ($jar + '--second') @('JAR_LIGHT_PASS true 7 7') -Source
+$peaches = $head + @('4700','--script','res://tests/slices.gd','--','--west')
+Invoke-GodotCheck 'slices' $peaches @('PEACH_PASS false apron') -Source
+Invoke-GodotCheck 'slices-alone' ($peaches + '--second') @('PEACH_PASS true apron') -Source
+$studio = $head + @('8300','--script','res://tests/contact_sheet.gd','--','--west')
 Invoke-GodotCheck 'portraits' $studio @('PRINTS_PASS door 3') -Source
+Invoke-GodotCheck 'portraits-again' ($studio + '--visit') @('RETURN_PRINTS_PASS door straight') -Source
 Invoke-GodotCheck 'portraits-glass' ($studio + '--second') @('PRINTS_PASS glass 3') -Source
 Invoke-GodotCheck 'seven-prints' ($head + @('3600','--script','res://tests/seven_prints.gd','--','--west')) @('SEVEN_PRINTS_PASS 7') -Source
 Invoke-GodotCheck 'spring-yard' ($head + @('4600','--script','res://tests/spring.gd','--','--west')) @('SPRING_PASS ','SPRING_LINKS_PASS 7') -Source

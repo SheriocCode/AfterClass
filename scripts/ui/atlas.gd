@@ -599,6 +599,11 @@ func detail(u,id,n):
 	if id=="stand":
 		parts=[]
 		if now.has("flight"):parts=["第一志愿，"+preload("res://scripts/play/airflow.gd").NAMES[now.flight]+"。"]
+	if id=="peachyard":
+		parts=[]
+		if now.has("peach_name"):parts.append("借你的铅笔，写秋兰同学。" if now.peach_name=="school" else "妈字是我写的。")
+		if now.has("peach_jar"):parts.append("罐头瓶子带上。")
+		if now.has("peach_portions") and not now.has("peach_served"):parts.append("勺子还没拿开。")
 	if id=="studio":
 		parts=[]
 		if now.get("photo_for")=="door":parts.append("一把长勺，一把短的。")
@@ -608,6 +613,8 @@ func detail(u,id,n):
 	if id=="dorm":
 		parts=[]
 		if now.has("ferry_port"):parts=["船停在桥底下。" if now.ferry_port=="bridge" else "船到了他家门口。"]
+		if now.has("jar_seen"):parts.append({"yard":"短袖晾到了房顶上。","bus":"司机说，都不用下。","whale":"它还留了半截尾巴。"}[now.jar_seen])
+		elif now.get("jar_mask",0):parts.append("瓶子里还有半瓶水。")
 	if id=="moonoven":
 		parts=[]
 		if now.has("batch_piece"):parts.append("两个人手上都是油。")

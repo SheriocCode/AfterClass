@@ -391,6 +391,45 @@ def street():
                 oval(p,loc,(u(.648,1.325),u(.449,.912),.859),pick(['596640','68723e','7b763f','425332']),FOLIAGE,n=8,h=4,rough=.212,smooth=False)
     p.finish()
 
+def wang_jie():
+    # Last year's sample has been turned to face the wall. His sister
+    # kept a question on the back to ask him every summer.
+    p=Part('SampleVerso')
+    p.start((0.,0.,0.),-pi*.5)
+    p.slab(0,.0,0,.561,.696,.004,'c6b494',PAPER,.011,.001)
+    p.slab(.001,.001,.003,.557,.692,.003,'dac9a6',PAPER,.011,.001)
+    p.box(.0,.186,.005,.417,.002,.001,'a57054',PAPER,(.0,.0,-.012))
+    p.box(-.164,.228,.005,.068,.049,.002,'aa5440',PAPER,(.0,.0,.133))
+    for j in range(4):
+        p.box(.0,.091-.094*j,.005,.413,.0017,.001,'9f8864',PAPER,(0,0,.002))
+    for j in range(11):
+        p.box(u(-.13,.13),-.263+u(-.06,.06),.005,u(.01,.029),.001,.003,'c5b48e',PAPER,(.0,.0,u(-.25,.12)))
+    for i,(a,b) in enumerate([(-1,1),(1,1),(1,-1),(-1,-1)]):
+        # The diagonal tab curls from its inner end. Its pivot belongs
+        # to a separate strip so one folded corner can survive a save.
+        clip=Part('Gummed'+str(i))
+        clip.start((0,0,0),-pi*.5)
+        clip.transform=clip.transform@rotation((0,0,-a*b*.78)).to_4x4()
+        clip.slab(.0,.0,.0,.164,.042,.003,pick(['c3ac7a','b49e71','bfa46f']),PAPER,.003,.0006)
+        for j in range(13):
+            clip.box(u(-.061,.061),u(-.02,.02),.002,u(.005,.041),.001,.0007,pick(['cba96f','d1b77c','a98c52']),PAPER)
+        clip.box(.0,-.013,.002,.151,.003,.0008,'b69958',PAPER)
+        clip.box(.068,.0,.006,.026,.041,.002,'dec590',PAPER,(0,-.295,0))
+        clip.finish((1.361,1.779+b*.311,-.554+a*.244))
+    p.finish((1.379,1.779,-.554))
+    # A three-legged folding stool beside the register.
+    p=Part('StepStool')
+    p.start((0.,0.,0.),.185)
+    p.slab(0,.477,0,.497,.04,.327,'866144',WOOD,.023,.005)
+    for i in [-1,1]:
+        for j in [-1,1]:
+            p.rod((i*.202,0,j*.141),(i*.155,.465,-j*.124),.017,'43554f',METAL)
+            p.rod((i*.209,.0,j*.142),(i*.198,.05,j*.111),.023,'453933',METAL)
+        if i>0:p.rod((-.185,.216,.0),(.185,.216,.0),.009,'475957',METAL)
+        p.rod((i*.164,.449,.114),(i*.164,.449,-.115),.023,'6c492b',WOOD)
+        p.box(.0,.498,.147*i,.449,.002,.006,'9d7350',WOOD)
+    p.finish((.969,.0,-.568))
+
 if __name__=='__main__':
     clear()
     shop()
@@ -400,4 +439,5 @@ if __name__=='__main__':
     street()
     make_seat()
     make_darkroom()
+    wang_jie()
     output('Xiangyang08',(.233,1.681,3.206),(-1.034,1.312,-2.859))

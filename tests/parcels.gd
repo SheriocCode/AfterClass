@@ -181,15 +181,14 @@ func trip():
 	await driver.walk(x-1.013,14.806)
 	await driver.interact("homebus")
 	assert(g.phase=="studio")
-	await driver.walk(g.studio.P.x-1.932,2.917)
-	await driver.interact("studio")
+	await driver.via_shop(true)
 	assert(g.dorm.running and not g.north.running and u.history.any(func(q):return "伸手又钩上" in q[1]))
 	var d=g.saves.read_page("dorm")
 	assert(d.read.town_hop==3 and d.read.fair_hang and d.read.field_goose and not d.read.has("husk_again"))
 	assert(d.read.husk_stories==g.read.husk_stories)
 	var pages=preload("res://scripts/chapters/riverside_notes.gd").make(d.read)
 	assert(pages.any(func(page):return page.key=="seat" and page.rows.size()==4))
-	assert(pages.back().key=="bus")
+	assert(pages[-2].key=="bus" and pages.back().key=="vine")
 
 func books():
 	spawn()

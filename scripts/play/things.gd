@@ -53,6 +53,7 @@ const DAYS=[
 	["oldfair","Sugar Rubber"],
 	["backhill","Sugar Rubber"],
 	["studio","Pen Daily Ride"],
+	["peachyard","Sugar Pen Daily Ride"],
 	["dorm","Sugar Pen Daily"],
 	["moonoven halfstorey","Pen Daily"],
 	["stand","Shuttle Plane Daily"],

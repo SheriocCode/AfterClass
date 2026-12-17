@@ -114,6 +114,7 @@ func point(g):
 		pin.clear()
 		return
 	var destination=pin.at
+	if g.peach.land.running and not g.west.active:destination=g.peach.land.route(g.player.position-g.peach.P,pin.at)
 	if g.studio.land.running and not g.west.active:destination=g.studio.land.route(g.player.position-g.studio.P,pin.at)
 	if g.batch.land.running and not g.west.active:destination=g.batch.land.route(g.player.position-g.batch.P,pin.at)
 	if g.loft.land.running and not g.west.active:destination=g.loft.land.route(g.player.position-g.loft.P,pin.at)

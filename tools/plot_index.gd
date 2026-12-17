@@ -88,6 +88,7 @@ func register_events():
 	cues_for("chapters/creek_day","event","creek_")
 	cues_for("chapters/second_landing","event","loft_")
 	cues_for("chapters/one_inch","event","sample_")
+	cues_for("chapters/two_spoons","event","syrup_")
 	cues_for("chapters/borrowed_oven","event","batch_")
 	cues_for("chapters/three_oclock","event","south_")
 	cues_for("chapters/field_day","event","field_")
@@ -684,9 +685,10 @@ func check_lane(s):
 	require(destinations.get("longstreet")==["backhill","waterlane","beanmorning"] and s.next.get("town_sandal")=="waterlane" and s.next.get("waterlane")=="longstreet","Goose lane must return to the bench")
 	require(s.lines.get("town_sandal",[]).count("!creek_day")==1 and s.lines.get("waterlane",[]).count("!creek_back")==1,"Broken creek crossing")
 	require(s.lines.get("creek_leafboat",[]).count("!creek_float")==1,"No current under leaf")
-	require(s.next.get("homebus")=="studio" and s.next.get("studio")=="dorm" and s.lines.studio[-1]=="!sample_leave","Missing the shop between town and September")
+	require(s.next.get("homebus")=="studio" and s.next.get("studio")=="peachyard" and s.next.get("peachyard")=="dorm" and s.lines.studio[-1]=="!sample_leave","Missing the shop between town and September")
+	require(s.lines.peach_album[-1].slice(2)==["peach_school","peach_mum"],"Missing the two students in the album")
 	require(s.lines.photo_clip[-1].slice(2)==["photo_knock","photo_stay"],"No one to help Wang Jie")
-	for pair in [["photo_camera","!sample_shoot"],["photo_tray","!sample_bath"],["photo_gate","!sample_leave"],["photo_steps","!sample_leave"]]:
+	for pair in [["photo_camera","!sample_shoot"],["photo_tray","!sample_bath"],["photo_steps","!sample_paste"],["photo_straight","!syrup_arrive"],["photo_lean","!syrup_arrive"],["peach_bowls","!syrup_table"],["peachyard","!syrup_out"]]:
 		require(s.lines[pair[0]][-1]==pair[1],"Lost a portrait "+pair[0])
 	require(s.next.get("dorm")=="moonoven" and s.next.get("moonoven")=="halfstorey" and s.next.get("halfstorey")=="stand","New Year must fit between the dorm and the last PE lesson")
 	require(s.lines.dorm[-1]=="!batch_day" and s.lines.batch_flat==["!loft_day"] and s.lines.loft_spring[0]=="!stand_day","Lost a change of season")
@@ -730,7 +732,8 @@ func lane_report(s):
 		var variant=Valley.Route.CHAPTER[id]
 		outputs.append("- "+link(s.origins[id],id)+"　→　"+link(s.origins[variant],variant))
 	outputs.append("- 在 "+link(s.origins.homebus,"homebus")+" 把车窗推开或隔雾招手，再接 "+link(s.origins.lane_end,"lane_end")+"。正篇回县城还摄像机，再到九月。")
-	outputs.append("- 按 K 直达 "+link(s.origins.studio,"studio")+"。试光、洗印、捏夹子都能分开玩。扣好机包回手记。")
+	outputs.append("- 按 K 直达 "+link(s.origins.studio,"studio")+"。试光、洗印、捏夹子都能分开玩。选好样片可以和小满回家，或留下来替王杰扶凳子。")
+	outputs.append("- 按 T 单去 "+link(s.origins.peachyard,"peachyard")+"。正篇即使不试光也到这里。扶凳子的是次日早上到，另两种都在傍晚。小院内侧掩门后再进九月。")
 	outputs.append("- 按 Y 单去 "+link(s.origins.moonoven,"moonoven")+"。合上包袱会回到手记。正篇从三〇六到中秋，再从这里去元旦的家属院。")
 	outputs.append("- 按 L 能单去 "+link(s.origins.halfstorey,"halfstorey")+"。走到车库，两个选择都在合上明信片后回到本子。正篇从这里接四月的体育课。")
 	outputs.append("")

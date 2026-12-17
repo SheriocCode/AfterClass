@@ -24,6 +24,8 @@ const WORDS={
 	"oneinch":"领子都折好了。还没按过快门。",
 	"silver":"暗房那半张相片还泡在盘里。",
 	"inframe":"水快滴干了，绳上还有一张没取。",
+	"oldglue":"王杰手里还有半段胶布。凳子给他扶着点儿。",
+	"yellowfruit":"葡萄架底下，那把长勺还在你碗里。",
 	"hotiron":"烤盘还在架子上。要不要再烤一会儿？",
 	"bowtie":"油纸上压着我的铅笔。还有半截儿红线。"}
 const BACK={
@@ -62,6 +64,8 @@ static func left(r,id):
 		"frozen":return r.has("loft_keel") and not r.has("loft_ate")
 		"oneinch":return r.has("photo_pose") and not r.has("photo_roll")
 		"silver":return r.has("photo_roll") and r.photo_roll.any(func(shot):return not shot.dry)
+		"oldglue":return r.has("photo_tabs") and not r.has("photo_pasted")
+		"yellowfruit":return r.has("peach_portions") and not r.has("peach_served")
 		"inframe":return r.has("photo_keep") and not r.has("photo_given")
 		"hotiron":return r.has("batch_oven") and not r.has("batch_gold")
 		"bowtie":return not r.get("batch_paper",[]).is_empty() and not r.has("batch_knot")

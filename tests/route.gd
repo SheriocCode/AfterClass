@@ -50,7 +50,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair","photo_for","photo_turn","photo_tabs","photo_pasted","peach_name","peach_served","peach_jar","peach_out","jar_mask","jar_seen"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -203,6 +203,47 @@ func across_threshold():
 	assert(not g.north.land.Blue.inside(g.player.position))
 	await walk(base-6.271,-5.421)
 	print("THRESHOLD_PASS ",g.read.tile_first," ",g.read.tile_coin)
+
+func via_shop(quick):
+	var x=g.studio.P.x
+	if not quick:
+		await walk(x-.277,.635)
+		await interact("photo_camera")
+		assert(g.read.photo_roll.size()==1)
+		for p in [[.04,2.873],[2.664,2.627],[4.41,1.914],[4.41,.301],[2.461,.311],[2.464,-1.724],[3.112,-2.625],[3.878,-2.611]]:await walk(x+p[0],p[1])
+		await interact("photo_tray")
+		await walk(x+4.116,-2.411)
+		await interact("photo_clip")
+		assert(g.read.photo_given==0 and g.read.photo_for==("glass" if second else "door"))
+		for p in [[2.456,-1.657],[2.47,.309],[4.405,.306],[4.402,1.789],[2.068,2.441],[.413,2.661]]:await walk(x+p[0],p[1])
+	await walk(x-1.957,2.935)
+	await interact("studio")
+	assert(g.peach.land.running and g.phase=="peachyard" and not g.studio.land.running)
+	x=g.peach.P.x
+	await walk(x-.129,3.336)
+	if not quick:
+		assert(g.peach.land.day==second)
+		if second:assert(g.read.photo_pasted==("lean" if downstairs else "straight"))
+		await walk(x-.39,-2.677)
+		await interact("peach_curtain")
+		await walk(x-1.862,-2.564)
+		await interact("peach_album")
+		if not second:
+			await walk(x-2.66,-2.667)
+			await interact("peach_mug")
+		await walk(x-.702,-1.888)
+		await walk(x-.59,.531)
+		await walk(x+1.424,1.034)
+		await interact("peach_bowls")
+		await walk(x-.423,.584)
+		await walk(x-.313,-1.371)
+		await interact("peach_jar")
+		await walk(x-.54,.524)
+		await walk(x-.494,3.293)
+		assert(g.read.peach_name==("mum" if second else "school") and g.read.peach_photo)
+	await interact("peachyard")
+	assert(g.read.peach_out and not g.peach.land.running)
+	print("PEACH_ROUTE_PASS ",g.read.get("photo_for","bag")," ",g.read.get("peach_served","walk")," ",g.read.get("photo_pasted","-"))
 
 func summer():
 	assert(g.north.running and g.phase=="village")
@@ -646,8 +687,7 @@ func autumn_field(short):
 		assert(g.ui.home.tail and not g.dorm.running and g.phase=="homebus")
 	else:
 		assert(g.studio.land.running and g.phase=="studio" and not g.north.running)
-		await walk(g.studio.P.x-1.957,2.935)
-		await interact("studio")
+		await via_shop(short)
 		assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered and not g.studio.land.running)
 	assert(g.supper.window.in_seat==g.ui.home.active and g.read.husk_wave==("shut" if second else "both" if short else "me"))
 	if not short:assert(g.ui.history.any(func(row):return row[1].begins_with("你兜漏了。")))
@@ -950,6 +990,43 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.studio.camera:
+		if not second:tap(KEY_F)
+		elif downstairs:tap(KEY_TAB)
+		tap(KEY_SPACE)
+		for j in 96:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game)
+		return
+	if v==g.studio.wet:
+		tap(KEY_SPACE)
+		for j in 827:
+			if v.visible():break
+			await tree.physics_frame
+		assert(v.visible())
+		tap(KEY_E)
+		return
+	if v==g.studio.paste:
+		for j in 4:
+			tap(KEY_SPACE)
+			for k in 19:await tree.physics_frame
+		for j in 75:await tree.physics_frame
+		tap(KEY_RIGHT if downstairs else KEY_F)
+		tap(KEY_E)
+		return
+	if v==g.peach.dishes:
+		if not second:
+			if downstairs:tap(KEY_TAB)
+			tap(KEY_SPACE)
+			tap(KEY_UP)
+			tap(KEY_SPACE)
+		elif not downstairs:
+			tap(KEY_SPACE)
+			tap(KEY_LEFT)
+			tap(KEY_SPACE)
+		tap(KEY_E)
+		return
 	if v==g.batch.bake:
 		tap(KEY_F)
 		for j in 602:
@@ -1572,6 +1649,17 @@ func small_game():
 		else:
 			tap(KEY_E)
 			assert(not g.read.rubbed)
+		return
+	if v==g.dorm.water:
+		var pick=2 if "--reverse-tape" in OS.get_cmdline_user_args() else (1 if "--via-studio" in OS.get_cmdline_user_args() else 0)
+		for k in pick+1:tap(KEY_TAB)
+		for frame in 67:await tree.physics_frame
+		tap(KEY_SPACE)
+		for frame in 27:await tree.physics_frame
+		assert(v.caught==pick and v.mask & (1<<pick))
+		tap(KEY_E)
+		assert(g.read.jar_seen==v.TAG[pick])
+		print("JAR_OK ",g.read.jar_seen)
 		return
 	if v==g.dorm.ferry:
 		tap(KEY_1)
@@ -2366,6 +2454,8 @@ func run(game):
 	if not second:
 		await walk(712.516,-.087)
 		await interact("bottle")
+		await walk(712.802,.073)
+		await interact("jar_light")
 		await walk(711.63,.634)
 		await interact("bedfoot")
 		await walk(712.07,-.849)

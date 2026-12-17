@@ -279,7 +279,7 @@ func fold(u,p,which,has,base,age,turn):
 	var family=Trail.family(group)
 	var hello={"妹妹":"哥，","爷爷":"小然，","父亲":"小然，","奶奶":"小然，","婶子":"来，"}.get(p.by,"远然，" if p.by!="远然" else "记在手上，")
 	d.print_ink(u,hello,Vector2(75,50),28,INK,d.hand)
-	d.print_ink(u,("县 城     ·     " if p.entry=="studio" else "河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
+	d.print_ink(u,("县 城     ·     " if p.entry in ["studio","peachyard"] else "河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
 	for i in 2:
 		d.print_ink(u,p.voice[i],Vector2(98-19*i,98+42*i),29,INK,d.hand,0,0,488)
 	sketch.draw(u,p.id,tr,turn)

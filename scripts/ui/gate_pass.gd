@@ -115,11 +115,18 @@ func open(g):
 		stamp="远然    那年夏天"
 		admission={"dry":"最后那一下，刚好落在石头上。","wet":"鞋倒过来，里面还有一捧水。"}.get(g.read.get("creek_cross",""),"奶奶，我另一只鞋呢？")
 		if u.caption=="":note="在水边蹲会儿"
+	elif g.phase=="peachyard":
+		stamp="七月    后巷六号"
+		if u.caption=="":note="乘凉"
+		admission="一人一把勺子。还有一只缸子。"
+		if g.read.has("peach_name"):admission="我坐在秋兰同学旁边。" if g.read.peach_name=="school" else "这俩字，咱俩一人写一个。"
+		if u.game==g.peach.dishes:margin="空格舀。方向换碗。E 开吃，X 起身。"
 	elif g.phase=="studio":
 		stamp="七月    向阳照相馆"
 		admission="灯底下那个，能不能别动？"
 		if u.caption=="":note="试光"
-		if u.game==g.studio.camera:margin="空格拍，X 放下。F 再挤一个人。"
+		if u.game==g.studio.paste:margin="空格揭，F 帮忙。E 粘好，X 歇会儿。"
+		elif u.game==g.studio.camera:margin="空格拍，X 放下。F 再挤一个人。"
 		elif u.game==g.studio.wet:margin="晃到两边都有影儿。空格两个人一起。"
 		elif g.read.has("photo_given"):admission="我替它坐了十七年。今儿我下班了。"
 		elif g.read.has("photo_roll"):admission="片号抄好了，搁我这儿丢不了。"
@@ -159,6 +166,8 @@ func open(g):
 	elif g.phase=="dorm":
 		note="熄灯了"
 		admission="三〇六还醒着两个人。"
+		if g.read.has("jar_seen"):admission={"yard":"晾衣绳上还有一件大号的短袖。","bus":"这班车，谁也不用下。","whale":"那条鲸的尾巴还在三〇六。"}[g.read.jar_seen]
+		elif g.read.has("jar_mask"):admission="手电没拆电池，接着照。"
 	elif g.phase in ["duty","erase","soda","caps","girl","book","drawer","orange","podium","door"]:
 		admission="今天值日，等我敲两下。" if g.read.has("knock_twice") or g.read.has("duty") else "放学后请从东门出校。"
 	if u.west:

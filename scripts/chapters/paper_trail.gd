@@ -825,6 +825,16 @@ const FAMILY=[
 			"when":"husk_watch","echo":"收表的时候才五点十七。",
 			"script":"play/keep_watch","qa":"july_watch",
 			"later":"花、月亮、灯下的小满，或是睡得什么都没看见。多出来的三秒留在自己本子里。送行时可能想起手背上的错字，也可能是两节电池。"
+		},
+		{
+			"id":"ripples","entry":"dorm","spot":"jar_light","where":"三〇六的镜子下面",
+			"by":"田昊","title":"抬头，别把水洒了",
+			"voice":["那年我睡上铺，离天近。","我睡不着，就拿手电往上照。"],
+			"find":"寝室里放脸盆的桌上。没有罐头瓶也能借。",
+			"hands":["鼠标、方向或 Tab 挪动，空格晃水。","E 停住。F 一起照，X 放下。"],
+			"when":"jar_seen","echo":"瓶底有一截儿天花板。",
+			"script":"play/jar_light","qa":"waves",
+			"later":"晾衣绳、末班车和鲸各藏着一段夜话。能回头照。毕业时小满问起最后留下的那一处。"
 		}
 	]},
 	{"name":"对街的门洞","notes":[
@@ -1004,7 +1014,49 @@ const FAMILY=[
 			"hands":["靠近相片按 E。出门还是扶凳子，听完再挑。","门口扣上机包。蓝底那张留在相框里。"],
 			"when":"photo_for","echo":"角上沾的那一点水干了。",
 			"script":"chapters/one_inch","qa":"contact_sheet",
-			"later":"可以跟小满去她家，或留下陪王杰换样片。选择带到九月。J 里的两本各自保留相片和选择。"
+			"later":"可以跟小满去她家，或留下陪王杰换样片。当晚一起去，或次日她骑车来接。两条路都到小满家。"
+		},
+		{
+			"id":"oldglue","entry":"studio","via":"photo_camera","spot":"photo_wall","where":"柜台边的凳子",
+			"by":"王杰","title":"我哥长大了干啥",
+			"voice":["我妹每两年逼我填一行。","你给我扶着。胶带我来揭？"],
+			"find":"取下相片，留下就扣机包。跟小满走了，回来找相框。",
+			"hands":["空格揭角，Tab 换角。F 一起揭，X 先放下。","方向键挪正相片，E 贴好。歪一点也行。"],
+			"when":"photo_pasted","echo":"他在白边上给自己写了三个字。",
+			"script":"play/sample_wall","qa":"contact_sheet",
+			"later":"留下就替他扶凳子。先送小满回家也行，日后再到照相馆，王杰会把那页翻给你看。"
+		}
+	]},
+	{"name":"后巷六号","notes":[
+		{
+			"id":"yellowfruit","entry":"peachyard","spot":"peach_bowls","where":"葡萄架底下",
+			"by":"陈小满","title":"给我留块红心儿的",
+			"voice":["你那把勺子长，替我够一下。","我妈说不吃。缸子你还是给她拿过来吧。"],
+			"find":"进了院右边有个葡萄架，吃饭的小方桌撑好了。",
+			"hands":["鼠标或 Tab 挑。空格舀起，方向键换碗。","再按一下放下。E 吃，X 去窗台拿杯子。"],
+			"when":"peach_served","echo":"蓝沿儿的是小满的。",
+			"script":"play/peach_bowls","qa":"slices",
+			"later":"没盛好的可以先放下，已经分给谁的还搁在谁那儿。要给她妈妈留一块，去拿杯子。"
+		},
+		{
+			"id":"oldmug","entry":"peachyard","spot":"peach_mug","where":"水池跟前",
+			"by":"吴秋兰","title":"白线留着",
+			"voice":["早上起来，缸子就搁枕头边儿上。","她小时候说，拿杯子的声音比闹钟好听。"],
+			"find":"过了门帘儿往左，搪瓷杯靠着水池摆在窗台上。",
+			"hands":["E 端走。走到葡萄架下，给她分一块桃。","上键能把勺子搁到杯沿儿上。"],
+			"when":"peach_mug","echo":"杯把儿上那头线还连着床。",
+			"script":"chapters/two_spoons","qa":"slices",
+			"later":"取过杯子，元旦到姥姥家翻出压在褥子底下的假条，那根线还在。"
+		},
+		{
+			"id":"deskmates","entry":"peachyard","spot":"peach_album","where":"窗台上",
+			"by":"陈小满","title":"跟我妈当同学",
+			"voice":["夜校也留暑假作业吗？","中间这页是空的。你帮我写个名儿。"],
+			"find":"玻璃窗外头有块能翻下来的木板。暑假作业旁边。",
+			"hands":["E 看相册。你来写，或把铅笔给小满。","有寸照的话，一起夹进今年那格里。"],
+			"when":"peach_name","echo":"这页写了两个人的名字。",
+			"script":"chapters/two_spoons","qa":"slices",
+			"later":"中秋去月饼铺，打开放在自行车把上的饭盒。她还记得你写的那个字。"
 		}
 	]}
 ]

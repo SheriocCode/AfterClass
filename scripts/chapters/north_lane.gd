@@ -294,6 +294,7 @@ func event(g,id):
 		"september":
 			g.pending="dorm"
 			g.timeline=g.story["september"].duplicate(true)
+			g.studio.recall(g,"september")
 			if g.read.has("north_cut"):
 				var c=g.read.north_cut
 				var letter="放录像那会儿，你俩笑啥呢？全班跟着乐。"
