@@ -182,6 +182,21 @@ func test():
 	await start()
 	tube=u.game
 	assert(tube.aim_at==turn and tube.hits==g.read.pipe_taps)
+	# A resumed activity has both a draft and a provisional trigger.
+	# Tuning the end credits must not promote the trigger to a completed scene.
+	tap(KEY_F8)
+	await frames(37)
+	var radio=u.pass_card.tuner
+	assert(paused and radio.active)
+	tap(KEY_SPACE)
+	tap(KEY_E)
+	var saved=g.saves.read_page("apricot")
+	assert(not g.saves.recovered and saved.read.frequency==radio.mark and radio.mark>=0)
+	assert(saved.read.pipe_pose==turn and not saved.read.has("tile_elbow") and Cold.valid(saved.read))
+	tap(KEY_ESCAPE)
+	tap(KEY_ESCAPE)
+	assert(not paused and u.game==tube and g.read.tile_elbow)
+	print("PANE_RADIO_PASS ",saved.read.frequency)
 	var seen=[]
 	for j in 6:
 		tap(KEY_TAB)

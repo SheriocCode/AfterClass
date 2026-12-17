@@ -171,7 +171,7 @@ func keep(g):
 	show_time=2.82
 	redraw_deck()
 	# Only carry a note over to the active bookmark, never advance a scene.
-	g.saves.remember_walk(g)
+	g.saves.remember_note(g,"underline")
 
 func activate(g,n):
 	match n:

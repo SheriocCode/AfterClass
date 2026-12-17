@@ -89,8 +89,21 @@ func run():
 	g.read.seat_for="door"
 	save.remember_walk(g)
 	check(save.read_page("blink").read.get("seat_for")=="door","unwritten margin note")
+	# A quotation or a station can be changed before the scene ends.
+	g.read.tile_elbow=true
+	g.read.underline=["远然","空的。"]
+	save.remember_note(g,"underline")
+	var noted=save.read_page("blink")
+	check(not noted.read.has("tile_elbow") and noted.read.underline==g.read.underline and not save.recovered,"uncommitted trigger in quote")
+	g.read.erase("underline")
+	save.remember_note(g,"underline")
+	check(not save.read_page("blink").read.has("underline"),"forgot to erase quote")
+	g.read.erase("tile_elbow")
 	var original=FileAccess.get_sha256(PATH)
 	g.ui.side_trip=true
+	g.read.frequency=3
+	save.remember_note(g,"frequency")
+	g.read.erase("frequency")
 	g.read.seat_for="row"
 	save.remember_walk(g)
 	save.save(g)

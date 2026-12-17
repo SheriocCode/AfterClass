@@ -169,19 +169,27 @@ func save(g):
 
 # Optional scenes may finish between two full story checkpoints.
 const MARGINS=["batch_","bean_","loft_","creek_","fair_","feast_","field_","grove_","husk_","lane_","mill_","noon_","north_","paper_","pipe_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
+func margin_page(g):
+	if g.ui.side_trip or last_page=="" or not PAGES.has(last_page):return {}
+	return read_page(last_page)
+
+# These controls also work during dialogue or an unfinished activity.
+# Its temporary flags must never escape into the last completed checkpoint.
+func remember_note(g,key):
+	if key not in ["frequency","underline"]:return
+	var data=margin_page(g)
+	if data.is_empty():return
+	if g.read.has(key):data.read[key]=g.read[key]
+	else:data.read.erase(key)
+	write_data(g,data)
+
 func remember_walk(g,window=false):
-	# Update only the margin notes of this run's last committed page. Never
-	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
-	if g.ui.side_trip or last_page=="" or not PAGES.has(last_page):return
-	var data=read_page(last_page)
+	# Commit a finished optional activity without moving the checkpoint.
+	var data=margin_page(g)
 	if data.is_empty():return
 	if window and g.phase=="lastglass" and g.read.has("sill_pair"):
 		data.marks=g.mist.marks.get_data()
 		data.read["sill_pair"]=g.read.sill_pair
-	if g.read.has("frequency"):data.read.frequency=g.read.frequency
-	else:data.read.erase("frequency")
-	if g.read.has("underline"):data.read.underline=g.read.underline
-	else:data.read.erase("underline")
 	for field in g.read:
 		# Dict.dot and Dict["key"] can produce different key types in Godot.
 		if not (field is String or field is StringName):continue

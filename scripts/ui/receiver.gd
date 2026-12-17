@@ -145,7 +145,7 @@ func keep(g):
 	else:
 		mark=playing
 		g.read.frequency=mark
-	g.saves.remember_walk(g)
+	g.saves.remember_note(g,"frequency")
 	g.ui.journal.rustle()
 
 	glow=2.8
