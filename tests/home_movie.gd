@@ -78,6 +78,17 @@ func test():
 	g.set_process_input(false)
 	assert(not g.score.can_write and not g.read.has("wrong_address"))
 	await skip(106)
+	await visit_yard()
+	# A gentle handoff at the very end of the recording only.
+	if OS.has_feature("movie"):
+		var level=AudioServer.get_bus_volume_db(0)
+		for j in 66:
+			AudioServer.set_bus_volume_db(0,level+linear_to_db(maxf(.0001,1.-(j+1.)/66.)))
+			await physics_frame
+	print("HOME_MOVIE_PASS ",lines," lines, ",Engine.get_frames_drawn()," frames, ",Engine.get_physics_frames()," ticks")
+	await g.shutdown()
+
+func visit_yard():
 	await stroll(-.613,-5.433)
 	await stroll(.757,-7.28)
 	await touch("wrong_address")
@@ -126,11 +137,3 @@ func test():
 	assert(g.read.mill_seen=="hold" and g.read.mill_fold)
 	await face(P+Vector3(8.292,1.341,-11.666))
 	await skip(132)
-	# A gentle handoff at the very end of the recording only.
-	if OS.has_feature("movie"):
-		var level=AudioServer.get_bus_volume_db(0)
-		for j in 66:
-			AudioServer.set_bus_volume_db(0,level+linear_to_db(maxf(.0001,1.-(j+1.)/66.)))
-			await physics_frame
-	print("HOME_MOVIE_PASS ",lines," lines, ",Engine.get_frames_drawn()," frames, ",Engine.get_physics_frames()," ticks")
-	await g.shutdown()

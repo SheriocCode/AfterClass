@@ -2,7 +2,8 @@
 [CmdletBinding()]
 param(
     [string] $Console = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe',
-    [string] $Blender = 'E:\software\Blender\blender.exe'
+    [string] $Blender = 'E:\software\Blender\blender.exe',
+    [switch] $Spring
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -11,7 +12,9 @@ $godotPath = (Resolve-Path -LiteralPath $Console).Path
 $blenderPath = (Resolve-Path -LiteralPath $Blender).Path
 $project = Get-Content -LiteralPath (Join-Path $root 'project.godot') -Raw -Encoding UTF8
 if ($project -notmatch '(?m)^config/version="(\d+\.\d+\.\d+)"') { throw 'Missing project version.' }
-$name = "AfterClass-v$($Matches[1])-NorthLane.mp4"
+$scene = if ($Spring) { 'Spring' } else { 'NorthLane' }
+$test = if ($Spring) { 'res://tests/spring_movie.gd' } else { 'res://tests/home_movie.gd' }
+$name = "AfterClass-v$($Matches[1])-$scene.mp4"
 $work = '.test/record-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 $dir = Join-Path $root $work
 [void](New-Item -ItemType Directory -Path $dir)
@@ -20,10 +23,11 @@ $encodeLog = Join-Path $dir 'encode.log'
 $target = Join-Path $root "build\$name"
 Write-Host "Logs and raw movie in $dir"
 $opt = @('--path','.','--log-file',"$work/game.log",'--disable-vsync','--fixed-fps','30',
-    '--write-movie',"$work/game.avi",'--quit-after','5000','--script','res://tests/home_movie.gd','--','--west')
+    '--write-movie',"$work/game.avi",'--quit-after','6500','--script',$test,'--','--west')
 $run = Start-Process -FilePath $godotPath -WorkingDirectory $root -WindowStyle Hidden -ArgumentList $opt -Wait -PassThru
 if ($run.ExitCode -ne 0 -or !(Test-Path -LiteralPath $log) -or
     !(Select-String -LiteralPath $log -Pattern '^HOME_MOVIE_PASS ' -Quiet) -or
+    ($Spring -and !(Select-String -LiteralPath $log -Pattern '^SPRING_MOVIE_PASS ' -Quiet)) -or
     (Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR|ERROR:|WARNING:|FAIL' -Quiet)) {
     throw "Game playback failed. See $log"
 }

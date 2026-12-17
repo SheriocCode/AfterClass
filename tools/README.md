@@ -13,7 +13,7 @@
 | [课间纸条与玩家说明](activity_index.gd)、[通用说明底稿](../docs/编写/试玩说明底稿.txt) | 从游戏内纸条生成[玩法与回响](../docs/玩法与回响.md)和随包说明，关联所在章节、脚本和测试 |
 | [校读数据](readthrough.gd) 和 [阅读版式](reading.html) | 从六趟正篇与两趟《回北巷》提取对白、选择和书签。可按到访顺序校读，长街的三次到访各有入口。[分场试走](../tests/side_answers.gd)另存五处选择的两种回答，按 D 可以对读。浏览器单文件留在 build，行号通过逐字匹配获得。参见[离线校读](../docs/开发与发布.md#对着两份剧本校读) |
 | [实机取景簿](stills.mjs) 和 [版式](stills.html) | 跑完 `release.ps1 -Captures`，可用 `node tools/stills.mjs` 从本轮测试画面中选出一册。只复制清单里的 PNG，逐张校验，再链接到同版离线校读稿。`node tests/stills.mjs` 复查。取景簿不进游戏 |
-| [录下十三号院](record.ps1) · [动作](../tests/home_movie.gd) · [编码](encode_movie.py) | 从标题按 J，走到铁门，摇三把面，再挪开水里的勺子。只录游戏画面和内部混音，原始 AVI、成片与日志独立于玩家存档和发行包 |
+| [实机短片](record.ps1) · [十三号院](../tests/home_movie.gd) · [一小圈天](../tests/spring_movie.gd) · [编码](encode_movie.py) | 默认去巷里摇面，`-Spring` 进屋找炉筒，沿着留下的照片去小满姥姥家。只录游戏画面和内部混音，原始 AVI、成片与日志独立于玩家存档和发行包 |
 | [人物预览](actor_review.gd) | [启动器](../Preview-Xiaoman.cmd)和[取景测试](../tests/portraits.gd)共用，和游戏正式入口分开 |
 | [章节检查](story_index.gd)、[场次与分歧](plot_index.gd)、[构建](release.ps1) | 详见[开发与发布](../docs/开发与发布.md) |
 
