@@ -889,7 +889,7 @@ const FAMILY=[
 			"later":"一到七声，记下你换气的地方。到家属院和送别那天还能听见。回忆册的四点半那页按 Z 听小满、X 听妈妈。"
 		}
 	]},
-	{"name":"红铁门里","notes":[
+	{"name":"院墙两边","notes":[
 		{
 			"id":"handmill","entry":"apricot","via":"wrong_address","spot":"mill_press","where":"隔壁的面案",
 			"by":"陈小满","title":"等我喊三",
@@ -909,6 +909,16 @@ const FAMILY=[
 			"when":"mill_seen","echo":"我给她们挡着一点儿太阳。",
 			"script":"play/kitchen_yard","qa":"noodles",
 			"later":"勺子挪得快，小虾会弹开。手腕搁在谁手上，或是谁抽开蓝线头，过门槛或送别的时候就知道了。"
+		},
+		{
+			"id":"warmegg","entry":"apricot","via":"patch_crate","spot":"patch_stable","where":"黄黄的窝",
+			"by":"远然","title":"马圈里没有马",
+			"voice":["掀开被角，摸摸。","你手心热还是它热？"],
+			"find":"院里绕过面口袋，狗窝看两回。被子是蓝底的。",
+			"hands":["空格撒米。等它吃了，E 捡蛋。","方向键对光。E 去找白白，左右挑个地方。"],
+			"when":"patch_warm","echo":"那天早饭我吃的鸡蛋羹。",
+			"script":"play/little_sun","qa":"stable",
+			"later":"可以慢慢喂。看看泥点儿再把蛋放在小红花或爪子边。退出留折角。晚点去灶台、磨坊和小满聊。"
 		}
 	]},
 	{"name":"第三锅","notes":[

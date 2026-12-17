@@ -333,7 +333,7 @@ func last_three(g):
 	return result
 
 func tick(g,dt):
-	if not running or g.west.active:return
+	if not running or g.west.active or g.ui.game==g.garden.hatch:return
 	land.tick(g,dt,games.mode)
 	film.expose(g,dt)
 	sounds.tick(g,land,dt)

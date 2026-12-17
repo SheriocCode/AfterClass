@@ -151,6 +151,13 @@ func open(g):
 		stamp="那年十月"
 		admission="够得着那辆车了么？"
 		if u.caption=="":note="爸爸在烤山药蛋"
+	elif u.game==g.garden.hatch:
+		stamp="远然    五岁"
+		note="马圈里没有马"
+		admission="白白，你挪个地方。"
+		margin="等它吃过一粒米。X 歇会儿，J 里留折角。"
+		if u.game.phase=="raise":margin="方向键找太阳。F 举起来，E 去找白白。"
+		elif u.game.phase in ["choose","tuck","listen"]:margin="两处都暖和。E 放下，再按一回给它盖好。"
 	elif g.phase=="homebus":
 		stamp="回县城   17:40"
 		admission="奶奶还在门口站着。"

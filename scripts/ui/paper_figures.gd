@@ -288,8 +288,42 @@ func summertime(id):
 	for j in range(4):line([a+47+4*j,58,a+52+4*j,71],L)
 	line([a-22,76,a-6,66,a,85,a+10,64,a+17,83,a+21,86],R,2.83)
 
+func hatching():
+	# A free tail feather, one quick dip of the beak and a much slower
+	# sleeping dog. The last three marks are the worn thread on his mat.
+	var dip=pow(maxf(.0,sin(t*4.)),4.)
+	var eye=Vector2(95.+10.*dip,47.+46.*dip)
+	var x=eye.x
+	var y=eye.y
+	line([61,67,35,59,17,43,25,66,14,60,28,90,48,98,82,94,97,81,x+13,y+6,x+12,y-7,x+6,y-13,x-4,y-12,x-11,y-7,79,59,61,67],I,2.66)
+	line([x-11,y-9,x-16,y-22,x-6,y-17,x-5,y-25,x+4,y-18,x+10,y-23,x+12,y-7],R)
+	line([x+12,y,x+24,y+6,x+12,y+7],R)
+	ring(x+4,y-2,1.9,2.)
+	line([37,70,59,79,77,72,72,83,61,87,51,86,37,70],L)
+	for j in 2:
+		var a=54+j*23
+		line([a,97,a-2,111,a+10,115,a-1,111,a-9,117])
+	for j in 3:line([112+j*11,111-j*2,115+j*11,110-j*2],R,3.2)
+	line([160,118,176,85,339,85,358,127,204,133,160,118],T,2.9)
+	var q=3.*lean
+	line([238,69,248,45+q,265,39+q,308,41+q,325,54,332,74,322,95,288,102,256,92],I,2.77)
+	line([321,83,308,74,297,89,306,100,326,99,342,90,339,80,333,83],L)
+	line([192,78,194,56,210,44,229,44,243,56,249,76,239,89,230,96,205,96,190,86,192,78],I,2.68)
+	line([208,44,190,44,176,63,174,76,186,71,194,66],I,3.)
+	line([234,47,250,48,263,65,262,76,249,69,241,60],I,3.)
+	for v in [204,225]:line([v-6,68,v,71,v+6,68],I,3.)
+	ring(214,80,6,4,R,3.1)
+	for j in 2:ring(197+31*j,98,12,4,I)
+	for j in 5:
+		var dir=Vector2.from_angle(TAU*j/5.-.21)
+		ring(308+dir.x*9.,113+dir.y*6.,5.,3.,R)
+	line([315,116,328,119,332,116,337,117],R,1.87)
+	ring(266,108,10,14,R)
+	line([162,124,184,133,241,140,340,139],P)
+
 func sheet(id):
 	match id:
+		"warmegg":hatching()
 		"yellowfruit","oldmug","deskmates":summertime(id)
 		"oneinch","silver","inframe":proof(id)
 		"oldglue":proof("inframe")

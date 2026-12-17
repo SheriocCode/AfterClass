@@ -42,6 +42,10 @@ const sections=[
   ['byway_mill_noodles','apricot','红铁门','J　5　E','敲开对过十三号。扶着把手慢慢转，留意杆上的面。'],
   ['byway_bank_under','apricot','蓝棚底下','J　5　E','从豆角架穿过去，顺坡往上走。缸子里的水可以接一滴，也可以一直听。'],
   ['byway_pits_slab','apricot','石头上的家','J　5　E','掰两颗杏核，和小满一人一下。画出来的圈也叫家。'],
+  ['byway_stable_first','apricot','水库后头','J　5　E','牵牛花和旧面袋中间有个木箱。跟小满蹲下来看一眼，再掀一下被角。'],
+  ['byway_stable_sun','apricot','转一转','J　5　E','等它吃过一粒米。捡起来，对着门口最亮的地方照一照。'],
+  ['byway_stable_wake','apricot','白白的爪子','J　5　E','你觉得这边暖和，还是缝着红花的那边暖和？'],
+  ['byway_stable_page_1280','apricot','五岁','J　F','手记里的蛋和妹妹放下的那只，隔得有多远？'],
   ['garden_tins','apricot','两只黄桃罐头','J　5　E','把线拉开，跟小满隔着菜架说话。要是先不出声呢？']
  ]],
  ['长街两头',[

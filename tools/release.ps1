@@ -175,6 +175,8 @@ if ($Captures -or $ReviewOnly) {
         fair='FAIR_PASS 16 places, even sis 3'
         fair_views='FAIR_VIEWS_PASS'
         garden='GARDEN_PASS 10 places'
+        stable='STABLE_PASS'
+        five='FIVE_PASS'
         blue='BLUE_ROOM_PASS 11 items, sister and white'
         sundown='SUNDOWN_PASS 10 places'
         july_watch='JULY_WATCH_PASS 14 objects'
@@ -273,6 +275,8 @@ Invoke-GodotCheck 'county' ($head + @('2800','--script','res://tests/county.gd',
 Invoke-GodotCheck 'coach-rules' ($head + @('50','--script','res://tests/station_rules.gd')) @('STATION_RULES_PASS') -Source
 Invoke-GodotCheck 'ticket-book' ($head + @('2100','--script','res://tests/ticket_book.gd','--','--west')) @('TICKET_BOOK_PASS') -Source
 Invoke-GodotCheck 'receiver' ($head + @('3100','--script','res://tests/receivers.gd','--','--west')) @('PEACH_PASS') -Source
+Invoke-GodotCheck 'five' ($head + @('2900','--script','res://tests/five.gd','--','--west')) @('FIVE_PASS') -Source
+Invoke-GodotCheck 'stable' ($head + @('3800','--script','res://tests/stable.gd','--','--west')) @('STABLE_PASS') -Source
 Invoke-GodotCheck 'garden' ($head + @('2480','--script','res://tests/garden.gd','--','--west')) @('GARDEN_PASS 10 places') -Source
 Invoke-GodotCheck 'two-books' ($head + @('1800','--script','res://tests/two_covers.gd','--','--west')) @('COVERS_PASS 07.26 / 07.29') -Source
 Invoke-GodotCheck 'primary' ($head + @('1850','--script','res://tests/primary.gd','--','--west')) @('PRIMARY_PASS three pages') -Source

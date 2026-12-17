@@ -37,7 +37,7 @@ const TITLES={
 	"parcel_shop":"杂货店","clinic":"卫生所","river_rail":"小铁桥","carved":"刻过字的砖头","apricot":"坡下的路标",
 	"tile_bowl":"蒸蛋碗","tile_crock":"缸底","tile_tv":"电视机","tile_fan":"摇头扇","tile_jar":"酱菜瓶子","tile_bed":"炕上的凉席",
 	"tile_seeds":"南瓜籽","tile_noodles":"纸箱","tile_clock":"挂历","tile_hat":"草帽","tile_elbow":"炉筒子",
-	"patch_glory":"牵牛花","patch_crate":"黄黄的窝","patch_sack":"旧面口袋","patch_vine":"黄瓜架","patch_tomatoes":"西红柿","patch_cabbage":"卷心菜",
+	"patch_glory":"牵牛花","patch_crate":"黄黄的窝","patch_stable":"五岁的马圈","patch_sack":"旧面口袋","patch_vine":"黄瓜架","patch_tomatoes":"西红柿","patch_cabbage":"卷心菜",
 	"patch_tins":"土电话","patch_basket":"柳条篮子","patch_current":"水边的篱笆","patch_knot":"桥栏上的线",
 	"northyard":"进堂屋","yardmeal":"回屋守岁","yard_again":"回院里","yard_gate":"门上的对联","yard_pot":"糨糊锅","yard_mittens":"冻手套",
 	"yard_man":"堆雪人","yard_play":"打雪仗","yard_coal":"搭旺火","yard_shovel":"铁锹","yard_roof":"冰溜子","yard_tree":"杏树","yard_grandpa":"量个头",

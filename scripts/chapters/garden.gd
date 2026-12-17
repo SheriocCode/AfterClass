@@ -7,6 +7,7 @@ const TARGETS={
 	"patch_knot":[P+Bed.RAIL,"把两股线搭在桥上","",2.229],
 	"patch_glory":[P+Bed.BELL,"凑近牵牛花","",2.189],
 	"patch_crate":[P+Bed.BOX,"往狗窝里瞧瞧","",2.091],
+	"patch_stable":[P+Bed.BOX,"掀开被角，回到五岁","",2.091],
 	"patch_sack":[P+Vector3(-5.349,.958,-.833),"拍拍旧面口袋","",1.813],
 	"patch_vine":[P+Bed.BEDS[0],"和小满摘根黄瓜","",1.905],
 	"patch_tomatoes":[P+Bed.BEDS[1],"翻翻西红柿叶子","",1.912],
@@ -16,7 +17,8 @@ const TARGETS={
 	"patch_current":[P+Vector3(-5.934,.902,1.893),"隔着篱笆看河水","",2.251]}
 const LINES={
 	"patch_glory":["!patch_close","陈小满|你这花赶上我妈了。","远然|每天早起？","陈小满|先把人叫起来。等你上完早读回来，她又睡了。","远然|你妈上夜班？","陈小满|嗯。我小时候不懂，一放学就跑去拍门。","陈小满|后来我就趴楼道里描门下头的光，看她几点把灯拉开。","远然|那你在外头待多久？","陈小满|纸折成四折，画了四扇门。她开门一看，说谁搬楼上来了？","!patch_back"],
-	"patch_crate":["!patch_egg","陈小满|怎么还有一个鸡蛋？","远然|你别碰。黄黄在孵。","陈小满|啊？","远然|我五岁的时候想要只小鸡。白白睡得可好，撵都撵不走，就放了一个在它窝里。","陈小满|后来呢？","远然|后来碗里多了半碗鸡蛋羹。小孔里灌的都是醋。","远然|白白没了以后，窝给了黄黄。它一住进去，我妹妹就去灶间摸了个鸡蛋。","陈小满|她几岁？","远然|那年也是五岁。","!patch_back"],
+	"patch_crate":["!patch_egg","陈小满|怎么还有一个鸡蛋？","远然|小声点。黄黄在孵。","陈小满|你把我当几岁？","远然|五岁。","陈小满|那行。你过去，我替它坐会儿。","远然|白白不在以后，窝给了黄黄。我妹妹自己从灶间摸了一个，放到小红花边上。","陈小满|她几岁？","远然|那年也是五岁。","陈小满|也？","远然|你把被角掀开。","!patch_back"],
+	"patch_stable":["远然|以前这床被子，铺在水库后头的马圈里。","陈小满|马睡这么点儿地方？","远然|我长这么大，没在那儿见过马。","!patch_little"],
 	"patch_sack":["远然|我上小学，奶奶拿这个给我缝了个书包。","陈小满|挨着坐的要是也背这个呢？","远然|巧了。我这边写着特一。","陈小满|另一个呢？","远然|粉。","陈小满|我知道了。你俩一块儿放学吧。"],
 	"patch_current":["远然|那年发水，我奶奶站在门槛上捞了颗卷心菜上来。","陈小满|你们家种的？","远然|她把根掰开一看，说上游老马家的。","陈小满|咋认的？","远然|她回家一数，自家的一颗不少。那时候村里种这菜的就两家。"],
 	"patch_vine":["陈小满|这根还带着黄花。","远然|你别碰刺儿，我来。","!patch_curl"],
@@ -30,6 +32,7 @@ const LINES={
 	"patch_knot":["!patch_tie","远然|绳子一搭上去，小满的那截就叫风吹跑了。","陈小满|哎，别下去。","远然|她把我那根对折起来。","陈小满|一人一头，拽。","远然|这么短，再来一回就不够系了。","陈小满|我还有一整块手绢呢。","!patch_back"]}
 var game=preload("res://scripts/play/pick.gd").new()
 var phone=preload("res://scripts/play/peach_line.gd").new()
+var hatch=preload("res://scripts/play/little_sun.gd").new()
 var pose=[]
 
 func offer(g,ids):
@@ -40,7 +43,8 @@ func offer(g,ids):
 	var river=local.z> -.619
 	for key in TARGETS:
 		if key=="patch_knot" or key in g.read:continue
-		if (key in ["patch_glory","patch_sack","patch_crate"])!=river:ids.append(key)
+		if key=="patch_stable" and not g.read.has("patch_crate"):continue
+		if (key in ["patch_glory","patch_sack","patch_crate","patch_stable"])!=river:ids.append(key)
 
 func stop(g,here,look,angle):
 	pose=[g.player.transform,g.eye.transform,g.eye.fov,g.girl.visible,g.north.land.dog.visible]
@@ -59,6 +63,9 @@ func event(g,id):
 			stop(g,Vector3(1.009,1.281,4.823),Bed.RAIL-Vector3.UP*.034,44.)
 		"close":stop(g,Vector3(-7.747,1.525,-1.826),Bed.BELL,43.)
 		"look":stop(g,Vector3(-8.882,1.119,.506),Bed.BASKET,48.)
+		"little":
+			hatch.begin(g)
+			return true
 		"egg":stop(g,Vector3(-3.758,.716,-3.286),Bed.BOX,44.)
 		"hush":stop(g,Vector3(-11.171,1.085,.841),Bed.TINS,46.)
 		"double":
@@ -82,6 +89,8 @@ func recall(g,id):
 	var post=r.get("patch_note","")=="post"
 	var tied=r.has("patch_knot")
 	match id:
+		"patch_stable":
+			if r.has("patch_shell"):g.timeline=["!patch_little"]
 		"patch_glory":
 			if r.has("noontable"):
 				g.timeline[4]="远然|王姨没接你去吃饭？"

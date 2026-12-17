@@ -103,7 +103,7 @@ func flag(g,where,words,spot,use_id=""):
 func arrive(g):
 	var next=pin.get("beyond","")
 	if next in ["photo_tray","photo_clip"]:return
-	if next in g.mill.TARGETS or next in g.orchard.TARGETS or next in ["shade_cards","shade_cot"]:
+	if next in g.mill.TARGETS or next in g.orchard.TARGETS or next in ["shade_cards","shade_cot","patch_stable"]:
 		flag(g,g.spots[next][0],pin.name,next)
 		return
 	pin.clear()

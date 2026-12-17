@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
 from seeds import *
 from winter_room import ring,glaze
+from kennel_cloth import cover
 
 olive=['798840','506836','758747','61753a','637d44','779048']
 straw=['c0a065','af844e','a88a5d','927747']
@@ -290,7 +291,10 @@ def boxes():
     for j in range(85):
         p.rod((R(-.314,.303),R(.057,.129),R(-.248,.249)),(R(-.348,.341),R(.056,.127),R(-.228,.294)),.007,pick(straw),FOLIAGE,5)
     p.box(0,.132,-.351,.873,.106,.041,'80603d',WOOD)
-    oval(p,(.031,.145,-.172),(.037,.051,.039),'d4b899',PAINT,(.871,.0,.055),12,9)
+    p.start((-3.383,.132,-2.024),pi-.061)
+    cover(p,True)
+    p.start((-3.383,.013,-2.024),-.061)
+    oval(p,(.031,.214,-.172),(.037,.051,.039),'d4b899',PAINT,(.871,.0,.055),12,9)
     p.box(.011,.681,-.125,.554,.021,.281,'807558',FABRIC,(.012,.021,.054))
     ring(p,-.079,.706,-.124,.097,'483633',.009,FABRIC,20)
     for j in range(4):

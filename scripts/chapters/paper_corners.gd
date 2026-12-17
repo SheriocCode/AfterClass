@@ -10,6 +10,7 @@ const WORDS={
 	"scoop":"勺子就搁锅沿上。盛到谁了？",
 	"eight":"糖给姑姑留了一份没有？我打开看看。",
 	"steel":"刚才那一盘，筷子还搭在碗上。",
+	"warmegg":"白白还睡着，别叫醒它。你手里那个呢？",
 	"handmill":"面条还搭在隔壁的竹竿上。去喊一声。",
 	"shirt":"那件衣裳还得我兜着。小满一松手就掉。",
 	"rollhome":"石台上那盘杏核，谁也不许动。",
@@ -53,6 +54,7 @@ static func left(r,id):
 		"scoop":return not r.get("yard_bowls",[]).is_empty() and not r.has("yard_stew") and r.yard_bowls.size()<3
 		"eight":return not r.get("feast_tin",{}).is_empty() and r.feast_tin.size()<3
 		"steel":return not r.get("feast_taps",[]).is_empty() and not r.has("feast_luck")
+		"warmegg":return r.has("patch_shell")
 		"handmill":return r.get("mill_sets",0)>0 and r.mill_sets<3 and not r.has("mill_share")
 		"shirt":return r.has("grove_catch") and not r.has("grove_share")
 		"rollhome":return r.has("grove_round") and not r.has("grove_game")

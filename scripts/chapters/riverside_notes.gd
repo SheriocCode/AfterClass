@@ -109,6 +109,14 @@ static func make(r):
 	if r.has("patch_note"):lines.append("两股线绑在栏杆上。其实只有一根。" if r.has("patch_knot") else ("她在「然」字底下又点了四个点。" if r.patch_note=="post" else "两股线都在手里。过桥的时候记着试一试。"))
 	spread(out,"patch","隔着豆角架","菜园",lines,"cans" if r.has("patch_note") else "cuke","我站这一头，你往后，往后。")
 	lines=[]
+	if r.has("patch_warm"):
+		var nest=[["手指头捏了半天，捏到一粒。","手心里的两粒米都让它吃了。","喂完两粒，又往口袋里掏。"][r.patch_rice-1]]
+		if r.patch_light:nest.append("它睁着一只眼。我手一转，它也转。")
+		nest.append("白白踢了一下。还没睡醒。" if r.patch_warm=="paw" else "红的这朵有五个瓣，另一瓣叫白白咬了。")
+		nest.append("早上奶奶拿筷子一划。大半边给我。")
+		if r.has("mill_straw"):nest.append("磨坊里的草也有股棉花味。")
+		if r.has("tile_first"):nest.append({"rim":"这一勺，我往小孔里滴了醋。","middle":"小满把碗中间的小岛吃了。","sister":"我拿了两把小勺。还是不够。"}[r.tile_first])
+		spread(out,"stable","被角掀开一点","五岁",nest,"warmegg","人睡着了，脚还能跑。")
 	if r.has("grove_latch"):lines.append("卡住的时候，踢右下角。我只教了一遍。")
 	if r.has("grove_catch"):lines.append("下回还得接。衣裳卷起来，搁在树杈上。")
 	elif r.has("grove_yield"):

@@ -98,6 +98,7 @@ func unpack_log(file,name):
 		require(meta.flags.get("pipe_kept")==("kite" if called else "cuff"),"Missing spring view "+file)
 		require(meta.flags.get("pipe_taps",[]).size()==(0 if called else 3),"Rhythm in the stovepipe "+file)
 		require(meta.flags.get("pipe_later")==("loft_strip" if called else "loft_two"),"Missing winter answer "+file)
+		require(meta.flags.get("patch_warm")==("paw" if called else "flower") and meta.flags.get("patch_light")==(not called) and meta.flags.get("patch_rice")== (1 if called else 2),"Lost the egg "+file)
 		require(meta.flags.get("grove_game")==("red" if called else "both"),"Apricot pits "+file)
 		require(meta.flags.get("grove_water")== (1 if called else 7),"Mug "+file)
 		require(meta.flags.get("grove_share")==("ours" if called else "sis"),"Blemished fruit "+file)

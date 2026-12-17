@@ -16,7 +16,7 @@ assert.equal(version,manifest.version)
 for(const area of ['studio','dorm','peachyard','apricot','homebus','moonoven','halfstorey'])assert.ok(manifest.photos.some(p=>p.scene===area),area)
 for(const p of manifest.photos){
  assert.match(p.shot,/^[a-z0-9_]+$/)
- const leaves={byway_pipe_kept:['apricot','J　F　Z'],byway_ember_page0:['yardmeal','J　F　Z'],byway_word_letter:['beanmorning','J　F　End'],
+ const leaves={byway_stable_page_1280:['apricot','J　F'],byway_pipe_kept:['apricot','J　F　Z'],byway_ember_page0:['yardmeal','J　F　Z'],byway_word_letter:['beanmorning','J　F　End'],
   byway_lamp_note2:['dorm','J　F　Z'],byway_jan_roll:['apricot','J　F　Tab'],byway_jan_roll_done:['halfstorey','J　F']}
  if(Object.hasOwn(leaves,p.shot)){
   assert.deepEqual([p.scene,p.keys],leaves[p.shot])

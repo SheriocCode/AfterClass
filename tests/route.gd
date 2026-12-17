@@ -50,7 +50,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair","photo_for","photo_turn","photo_tabs","photo_pasted","peach_name","peach_served","peach_jar","peach_out","jar_mask","jar_seen"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","patch_rice","patch_light","patch_warm","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","pipe_kept","pipe_taps","pipe_later","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair","photo_for","photo_turn","photo_tabs","photo_pasted","peach_name","peach_served","peach_jar","peach_out","jar_mask","jar_seen"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -166,7 +166,15 @@ func garden_walk():
 	for part in g.north.land.beds.KEYS:assert(g.read[part]==(2 if second else 0))
 	await walk(base-6.29,.186)
 	await walk(base-6.308,-2.173)
+	await walk(base-6.226,-3.181)
+	await walk(base-3.663,-3.216)
+	await interact("patch_crate")
+	await interact("patch_stable")
+	assert(g.read.patch_rice==(1 if second else 2) and g.read.patch_warm==("paw" if second else "flower"))
+	assert(g.read.patch_light==(not second) and not g.read.has("patch_shell"))
+	await walk(base-3.701,-4.831)
 	await walk(base-6.271,-5.421)
+	print("OLD_STABLE_PASS ",g.read.patch_warm," ",g.read.patch_light)
 	print("BASKET_PASS ",g.read.patch_note)
 
 func across_threshold():
@@ -1297,6 +1305,26 @@ func small_game():
 			tap(KEY_E)
 			for i in 76:await tree.physics_frame
 		assert(not g.ui.game)
+		return
+	if v==g.garden.hatch:
+		for i in (1 if second else 2):
+			if i:tap(KEY_LEFT)
+			tap(KEY_SPACE)
+			for j in 240:
+				await tree.physics_frame
+				if v.phase=="offer":break
+			assert(v.fed==i+1)
+		tap(KEY_E)
+		if not second:
+			tap(KEY_F)
+			for j in 59:await tree.physics_frame
+			assert(v.traced)
+		tap(KEY_E)
+		if second:tap(KEY_LEFT)
+		tap(KEY_E)
+		for i in 72:await tree.physics_frame
+		assert(v.phase=="listen")
+		tap(KEY_E)
 		return
 	if v==g.garden.phone:
 		key(KEY_RIGHT)

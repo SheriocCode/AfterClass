@@ -829,6 +829,25 @@ func badge(i,a,p):
 		var area=corner_hit(i,a)
 		corner(area.get_center(),area.has_point(p) or selected and a.fold>=0)
 
+func stable_page(dye):
+	var warm=source.patch_warm=="flower"
+	var m=Vector2(1036,534)
+	for a in 4:
+		var x=m.x-166+a*112.
+		line(x-26,478,x+6,591,Color(dye,.49),1.9)
+	for a in 3:line(799,491.+a*44,1241,478.+a*44,Color(dye,.42),1.6)
+	strokes([-154,17,-127,-11,-89,-16,-73,1,-91,31,-118,33,-153,28,-154,17],INK,2.94,m)
+	for j in 3:strokes([-147+16*j,20,-143+16*j,29,-143+16*j,33],dye,2.11,m)
+	for j in 5:
+		var a=TAU*j/5.
+		ring(1149.+cos(a)*17.,537.+sin(a)*14.,11.,Color("934338"),2.64)
+	strokes([126,8,161,19,170,13,184,19,176,22],Color("934338"),1.82,m)
+	var egg=m+Vector2(76 if warm else -55,4.)
+	flat([-18,2,-12,-19,-4,-23,9,-16,15,-2,16,4,11,16,4,21,-12,17],Color("e9d9ad"),egg)
+	strokes([-18,2,-12,-19,-4,-23,9,-16,15,-2,16,4,11,16,4,21,-12,17,-18,2],INK,2.77,egg)
+	if source.patch_light:knot(egg.x+5,egg.y-9,3.7,dye)
+	d.print_ink(u,"我和妹妹挑了同一个地方。" if warm else "妹妹搁那头。我搁这头。",Vector2(1035,641),25,dye,d.hand,1)
+
 func vine_page(dye):
 	var shares=source.get("peach_portions",[])
 	var ink=Color(INK,.887)
@@ -951,7 +970,7 @@ func letter_page(a,p):
 	d.print_ink(u,section.get("writer","陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+("七月三十" if source.has("north_shift") else "七月廿七") if section.key=="vine" and source.get("photo_for")=="glass" else "夏　"+north_date if section.key not in ["tube","post","ember","snow","empty","hill","creek","white","loft","dawn","package","lamp"] else {"tube":"开　春","post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四","lamp":"九 月 廿 一"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+("七月三十" if source.has("north_shift") else "七月廿七") if section.key=="vine" and source.get("photo_for")=="glass" else "夏　"+north_date if section.key not in ["tube","post","ember","snow","empty","hill","creek","white","loft","dawn","package","lamp","stable"] else {"tube":"开　春","post":"回 来 听 见 的","ember":"年 三 十","snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四","lamp":"九 月 廿 一","stable":"那 一 天"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="prints":contact.draw(self,p,dye)
 	elif section.key=="tube" and remembered:
@@ -974,6 +993,7 @@ func letter_page(a,p):
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
 	if section.key=="vine":vine_page(dye)
 	elif section.key=="lamp":lantern.draw(self,dye)
+	elif section.key=="stable":stable_page(dye)
 	elif section.key=="prints":pass
 	elif section.key=="tube":tube_page(p,dye)
 	elif section.key=="post":word_page(a,p,dye,section)

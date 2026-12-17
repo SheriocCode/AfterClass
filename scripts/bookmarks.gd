@@ -89,6 +89,7 @@ func read_file(path,id,brief,legacy):
 	if not preload("res://scripts/play/cold_pipe.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/jar_light.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/pick.gd").valid(data.read):return {}
+	if not preload("res://scripts/play/little_sun.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/seed_face.gd").valid(data.read):return {}
 	if not preload("res://scripts/chapters/byway.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/shops.gd").valid(data.read):return {}

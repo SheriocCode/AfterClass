@@ -98,11 +98,14 @@ func recall(g,id):
 		"tile_seeds":
 			if r.get("tile_speed",0)>0:g.timeline.insert(1,"远然|我得拿胳膊肘压着，电扇往这儿一转，整版的新闻都要跑。")
 		"tile_bowl":
-			if r.has("patch_crate"):
+			if r.has("patch_light") and r.patch_light:
+				g.timeline.insert(1,"陈小满|你们家那只鸡蛋，有一个黑点儿。")
+				g.timeline.insert(2,"奶奶|哎呀，连这个也跟你说了？那一冬天他都跟我要带眼睛的。")
+			elif r.has("patch_crate"):
 				g.timeline.insert(1,"陈小满|奶奶，这个是从哪儿拿的？")
 				g.timeline.insert(2,"奶奶|跟后院儿换的。放心，狗窝里那个谁也没动。")
 		"patch_crate":
-			if first!="":g.timeline.insert(7,"陈小满|……你刚才可没跟我说。")
+			if first!="":g.timeline.insert(7,"陈小满|我刚吃的时候你怎么不说！")
 		"town_vat":
 			if r.has("tile_coin"):
 				g.timeline.push_front("陈小满|这家底下连一个钢镚儿都没有。")

@@ -106,7 +106,11 @@ func recall(g,id):
 		"mill_towel":
 			if r.has("mill_bar"):g.timeline.append("陈小满|对了。这绳子刚好够绕一圈。")
 		"mill_straw":
-			if r.has("patch_crate"):g.timeline.append("陈小满|白白那床啊！现在还在黄黄的窝里呢。")
+			if r.has("patch_warm"):
+				g.timeline=["陈小满|以前黄黄还没来，你把蛋放哪儿来着？"]
+				if r.patch_warm=="paw":g.timeline.append("远然|猜猜哪只爪。猜对了，给你踢一下。")
+				else:g.timeline.append("远然|妹妹跟我挑的一个地方。我们俩谁也没跟谁说过。")
+			elif r.has("patch_crate"):g.timeline.append("陈小满|白白那床啊！现在还在黄黄的窝里呢。")
 		"patch_crate":
 			if r.has("mill_straw"):g.timeline.append("陈小满|黄黄，那朵小红花呢？让我看看。")
 		"mill_cup":
