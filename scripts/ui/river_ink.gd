@@ -626,6 +626,19 @@ func road_map():
 		var x=838.+i*7.77
 		line(x,533.+sin(i)*5.,x+sin(i)*7.,503.+21.*sin(i*.29),Color(BLUE,.317),2.11)
 
+func corner_hit(i,a):
+	var end=a.TITLE[i].length()*(16 if i==a.idx else 15)
+	return Rect2(LOC[i]+Vector2(end-2,-53),Vector2(45,52))
+
+func corner(p,lit):
+	var c=LIGHT if lit else Color("dcb787")
+	var shift=sin(t*2.38)*1.41 if lit else .0
+	var at=p+Vector2(0,shift)
+	flat([-10,-11,7,-13,13,-8,11,12,-8,10],Color(DEEP,.786),at+Vector2(2,3))
+	flat([-10,-11,6,-13,13,-7,11,11,-8,10],c,at)
+	flat([5,-13,4,-5,13,-7],MADDER,at)
+	strokes([-5,-1,7,0,1,0,-5,0,-4,5,4,6],Color("784c3e"),1.23,at)
+
 func badge(i,a,p):
 	var pos=LOC[i]
 	var over=hit(i).has_point(p)
@@ -646,6 +659,9 @@ func badge(i,a,p):
 	if i==a.stand:line(c-25,y+8,c-12,y+7,MADDER,2.42)
 	ink("L" if a.DAYS[i]=="halfstorey" else str((i+1)%10),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
 	d.print_ink(u,label,pos,gap,accent,d.hand,1,5)
+	if a.folded(i):
+		var area=corner_hit(i,a)
+		corner(area.get_center(),area.has_point(p) or selected and a.fold>=0)
 
 func letter_page(a,p):
 	u.draw_rect(Rect2(-104,-104,1648,1018),Color("102129b9"))
@@ -825,11 +841,28 @@ func draw_map(a,p,can_return):
 	if not a.primary.is_empty():ink("B   正篇夹页",971,64,24,LIGHT if a.EXTRA.has_point(p) else BLUE)
 	ink("F   看看带回来的",1355,64,26,LIGHT if a.PAGE.has_point(p) else PAPER,2)
 	notebooks(a,p)
-	var same=a.stand==a.idx and not (a.tail and a.using_current())
+	var same=a.where()==a.last and not (a.tail and a.using_current())
 	var lead="接着走" if same else ("再逛逛" if a.tail and a.using_current() and a.idx==a.stand else "去这里")
-	ink(a.CLUE[a.idx],81,694,29,CHALK,0,891)
+	var start=81
+	var more=a.doors.size()>1
+	if more:
+		var title=a.Corners.NAMES[a.where()]
+		ink("↑↓",78,693,25,CHALK if a.SIDES.has_point(p) else LIGHT)
+		ink(title,131,694,29,LIGHT,0,134)
+		strokes([133,701,145,702,132+29.*title.length(),699],Color(LIGHT,.58))
+		start=277
+	if a.fold>=0:
+		lead="接着玩"
+		if not more:
+			corner(Vector2(88,682),true)
+			start=128
+	ink(a.street(),start,694,29,CHALK,0,1002-start)
+	if not a.corners.is_empty():
+		var letters="H   翻个折角" if a.fold<0 else "H   下一角"
+		if a.fold>=0 and a.corners.size()==1:letters="H   放平"
+		ink(letters,1049,757,23,LIGHT if a.CORNER.has_point(p) else PAPER,1,144)
 	ink("←  →   换地方     1 — 0    L   二楼半",80,757,23,PAPER)
-	if a.last!="":ink("R   上回在"+a.TITLE[a.stand],535,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER)
+	if a.last!="":ink("R   上回在"+a.Corners.NAMES.get(a.last,a.TITLE[a.stand]),524,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER,0,202)
 	ink(a.shadow if a.shadow!="" else ("退格回正篇" if can_return else "两本分开记"),861,757,22,BLUE,1)
 	var bright=a.BUTTON.has_point(p)
 	var shift=4.*sin(t*2.916) if not bright else 9.

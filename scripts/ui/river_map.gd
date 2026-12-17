@@ -1,6 +1,7 @@
 extends RefCounted
 # The route owns a separate set of regular bookmarks. Moving on this map
 # carries the latest memories forward. M retains its guest-preview semantics.
+const Corners=preload("res://scripts/chapters/paper_corners.gd")
 const Route=preload("res://scripts/chapters/byway.gd")
 const Book=preload("res://scripts/bookmarks.gd")
 const Sketch=preload("res://scripts/ui/river_ink.gd")
@@ -30,6 +31,12 @@ const OUT=Rect2(1151.,723.,254.,68.)
 const PAGE=Rect2(1107.,26.,291.,76.)
 const EXTRA=Rect2(937.,22.,164.,69.)
 const STUB=Rect2(86.,4.,325.,76.)
+const CORNER=Rect2(979.,718.,167.,69.)
+const SIDES=Rect2(52.,641.,214.,69.)
+var corners=[]
+var fold=-1
+var doors=[]
+var door=0
 var sketch=Sketch.new()
 var active=false
 var opened=false
@@ -57,9 +64,9 @@ var chosen=""
 var leaf_before=""
 
 static func parent(id):
-	if id in ["waterlane","beanmorning"]:return DAYS.find("longstreet")
-	if id=="midnight":return DAYS.find("yardmeal")
-	return 1 if id in ["nightline","firelight"] else DAYS.find(id)
+	for place in Corners.BACK:
+		if id in Corners.BACK[place]:return DAYS.find(place)
+	return DAYS.find(id)
 
 func book_for(g):
 	return g.origin.saves if is_instance_valid(g.origin) and not g.ui.home.active else g.saves
@@ -127,6 +134,51 @@ func collect(g):
 			if not DAYS[i] in memory.get("lane_visits",[]):
 				idx=i
 				break
+	corners=Corners.all(memory)
+	pick_doors()
+
+func pick_doors():
+	fold=-1
+	doors=Corners.doors(memory,DAYS[idx],last)
+	door=maxi(0,doors.find(last)) if idx==stand else 0
+
+func where():
+	return corners[fold].entry if fold>=0 else doors[door]
+
+func street():
+	if fold>=0:return Corners.WORDS[corners[fold].id]
+	return Corners.CLUE.get(where(),CLUE[idx])
+
+func folded(i):
+	return corners.any(func(note):return parent(note.entry)==i)
+
+func choose_door(g,by):
+	fold=-1
+	door=posmod(door+by,doors.size())
+	g.ui.journal.rustle()
+
+func follow_fold(g,by=1,only=-1):
+	if corners.is_empty():return
+	if only<0 and corners.size()==1 and fold==0:
+		fold=-1
+		g.ui.journal.rustle()
+		return
+	var start=fold
+	if start<0:
+		var first=corners.find_custom(func(p):return p.entry==where())
+		if first==-1:first=corners.find_custom(func(p):return parent(p.entry)==idx)
+		if first==-1:first=0 if by>0 else corners.size()-1
+		start=first-by
+	for n in corners.size():
+		var at=posmod(start+by*(n+1),corners.size())
+		var to=parent(corners[at].entry)
+		if only>=0 and only!=to:continue
+		idx=to
+		pick_doors()
+		door=maxi(0,doors.find(corners[at].entry))
+		fold=at
+		g.ui.journal.rustle()
+		return
 
 # A loose sheet beside the two stitched books. It has no write prefix,
 # cannot change the active book and is never passed to travel().
@@ -207,8 +259,9 @@ func close(g):
 
 func select(g,which):
 	which=posmod(which,DAYS.size())
-	if which==idx:return
+	if which==idx and fold<0 and doors.size()==1:return
 	idx=which
+	pick_doors()
 	g.ui.journal.rustle()
 
 func step(dt):
@@ -264,7 +317,13 @@ func input(g,ev,k,click):
 			g.ui.journal.rustle()
 		return
 	if (k==KEY_R or click and AGAIN.has_point(p)) and last!="":
-		use(g,stand)
+		use(g,stand,true)
+		return
+	if k==KEY_H or click and CORNER.has_point(p):
+		follow_fold(g,-1 if ev.shift_pressed else 1)
+		return
+	if doors.size()>1 and (k in [KEY_UP,KEY_DOWN] or click and SIDES.has_point(p)):
+		choose_door(g,-1 if k==KEY_UP else 1)
 		return
 	if k in [KEY_W,KEY_A,KEY_LEFT,KEY_UP]:
 		select(g,idx-1)
@@ -283,27 +342,37 @@ func input(g,ev,k,click):
 		return
 	if click:
 		for i in DAYS.size():
+			if folded(i) and sketch.corner_hit(i,self).has_point(p):
+				follow_fold(g,1,i)
+				return
 			if sketch.hit(i).has_point(p):
 				var again=idx==i
-				select(g,i)
+				if not again:select(g,i)
 				if again or ev.double_click:use(g,idx)
 				return
 
-func use(g,which):
+func use(g,which,again=false):
 	if which<0 or swapped:return
-	if using_current() and not tail and which==stand:
-		close(g)
-		return
+	var id=last if again else where()
+	var paper=corners[fold] if not again and fold>=0 else {}
+	var slip=paper.get("id","")
+	if using_current() and not tail:
+		# Keep the exact place if we can already walk there. This includes
+		# the hill behind the garden in both versions of the afternoon.
+		var reachable=slip!="" and g.ui.atlas.invites.reachable(g,paper,g.offered())
+		if reachable or (id==last and slip==""):
+			close(g)
+			if reachable:g.ui.atlas.invites.lead(g,slip)
+			return
 	swapped=true
 	g.locked=true
-	var id=last if which==stand else DAYS[which]
 	if active:
 		var now=g.saves.snapshot(g)
 		if not tail:g.saves.write_data(g,now)
 		if using_current():resume=now
-	travel.call_deferred(g,id)
+	travel.call_deferred(g,id,slip)
 
-func travel(g,id):
+func travel(g,id,slip=""):
 	var tree=g.get_tree()
 	var next=g.get_script().new()
 	next.preview_save=true
@@ -350,7 +419,8 @@ func travel(g,id):
 		next.saves.save(next)
 		var hint=BINDINGS[cover]+"    ·    "+("J   回北巷" if not next.origin else "J   换地方    ·    退格回正篇")
 		if shadow!="":hint=shadow+"    ·    "+hint
-		next.ui.tip(hint,5.5)
+		if slip!="":next.ui.atlas.invites.lead(next,slip,shadow!="")
+		else:next.ui.tip(hint,5.5)
 	if back_to_play:
 		primary={}
 		memory={}

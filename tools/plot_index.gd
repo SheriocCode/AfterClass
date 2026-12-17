@@ -582,6 +582,15 @@ func check_lane(s):
 	for i in Valley.DAYS.size():
 		var site=Valley.DAYS[i]
 		require(Valley.Route.ENTRIES.count(site)==1 and Valley.parent(site)==i,"Unmapped memory "+site)
+	var sides=[]
+	for place in Valley.Corners.BACK:
+		require(place in Valley.DAYS and place in Valley.Corners.NAMES,"Unmarked street "+place)
+		for room in Valley.Corners.BACK[place]:
+			require(room in Valley.Route.ENTRIES and room not in Valley.DAYS and room not in sides and room in Valley.Corners.NAMES and room in Valley.Corners.CLUE,"Bad subpage "+room)
+			sides.append(room)
+	for id in Valley.Corners.WORDS:
+		var paper=Valley.Corners.Trail.find(id)
+		require(not paper.is_empty() and paper.entry in Valley.Route.ENTRIES and paper.spot!="" and Valley.parent(paper.entry)>=0,"Loose corner "+id)
 	for site in Valley.Route.ENTRIES:
 		require(s.points.has(site) and Book.PAGES.has(site) and Valley.parent(site)>=0,"Missing independent page "+site)
 	for site in Valley.Route.CHAPTER:
@@ -641,6 +650,13 @@ func lane_report(s):
 			if Valley.parent(slot)==i:names.append(link(s.origins[slot],slot))
 		outputs.append("| %s | %s | %s | %s |"%["L" if Valley.DAYS[i]=="halfstorey" else str((i+1)%10),Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
 	outputs.append("")
+	outputs.append("同一个地点里用 ↑↓ 再选一次。以下小路要在这本里走过才能直接回去。")
+	outputs.append("")
+	for main in Valley.Corners.BACK:
+		var paths=[]
+		for place in Valley.Corners.BACK[main]:paths.append(Valley.Corners.NAMES[place])
+		outputs.append("- "+Valley.Corners.NAMES[main]+"　→　"+"、".join(paths))
+	outputs.append("")
 	outputs.append("除夕电话换成姑姑从宿舍打来。递给奶奶，暑假会收到一张照片。敲糖盘，间隔留在土电话里。只听姑姑敲，也有后文。人物在书签上的留念由[手绘地图](../scripts/ui/river_ink.gd)逐项读取。")
 	outputs.append("")
 	for id in Valley.Route.CHAPTER:
@@ -648,6 +664,16 @@ func lane_report(s):
 		outputs.append("- "+link(s.origins[id],id)+"　→　"+link(s.origins[variant],variant))
 	outputs.append("- 在 "+link(s.origins.homebus,"homebus")+" 把车窗推开或隔雾招手，再接 "+link(s.origins.lane_end,"lane_end")+"。正篇照旧回到九月。")
 	outputs.append("- 按 L 能单去 "+link(s.origins.halfstorey,"halfstorey")+"。走到车库，两个选择都在合上明信片后回到本子。正篇从这里接四月的体育课。")
+	outputs.append("")
+	outputs.append("### 没做完的事")
+	outputs.append("")
+	outputs.append("按 H 翻[折角](../scripts/chapters/paper_corners.gd)，E 去找。这里只收录手里放下的事。既没动过，也没人催。")
+	outputs.append("")
+	outputs.append("| 入口 | 纸条 | 物件 | 折角上的话 |")
+	outputs.append("| --- | --- | --- | --- |")
+	for id in Valley.Corners.WORDS:
+		var paper=Valley.Corners.Trail.find(id)
+		outputs.append("| %s | %s | `%s` | %s |"%[link(s.origins[paper.entry],paper.entry),paper.title,paper.spot,Valley.Corners.WORDS[id]])
 	outputs.append("")
 	outputs.append("两种答复都会抵达河湾桥。七月二十六日先给奶奶打电话。跟爸爸去送货，会带着他画的路在二十九日回来。换日期时还要核对奶奶的电话、庙坡的馒头铺、摄像机日期、站牌和回程。")
 

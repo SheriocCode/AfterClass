@@ -438,7 +438,7 @@ func quick(u,at):
 	d.print_ink(u,left,at+Vector2(-2,16),24,Milk,d.hand,2,2,367)
 
 func hem(u):
-	if not on_screen or list.is_empty() or not visible or (mode==0 and pin.is_empty()):return
+	if not on_screen or not visible or ((list.is_empty() or mode==0) and pin.is_empty()):return
 	var looking=remaining>.0 and peek in list
 	if mode==2 and hot=="" and pin.is_empty() and not looking:return
 	var d=u.press
@@ -450,7 +450,7 @@ func hem(u):
 	if looking:
 		shade(u,at,.78)
 		quick(u,at)
-	elif (near or mode==1) and mode!=0:
+	elif (near or mode==1) and mode!=0 and not list.is_empty():
 		shade(u,at,.48 if not near else .654)
 		var show=list.slice(0,3)
 		if near:

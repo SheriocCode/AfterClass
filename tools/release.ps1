@@ -138,6 +138,7 @@ if ($Captures -or $ReviewOnly) {
         stones='PITS_PASS false'
         cup='CUP_PASS false'
         sill='SILL_PASS false'
+        folds='FOLDS_PASS false'
         dawn_views='DAWN_VIEWS_PASS'
         early='EARLY_PASS false homebus mum'
         loft='LOFT_PASS false'
@@ -250,8 +251,8 @@ Invoke-GodotCheck 'third_pot' ($head + @('3400','--script','res://tests/third_po
 Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second')) @('TABLE_PASS true return join 12 spots') -Source
 Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source
 Invoke-GodotCheck 'shrimp' ($head + @('5100','--script','res://tests/noodles.gd','--','--west','--second')) @('MILL_PASS true kid run 11 spots') -Source
-foreach ($label in @('apricots','stones','cup','high_bank','sill')) {
-    $proof = @{apricots='APRICOT_PASS';stones='PITS_PASS';cup='CUP_PASS';high_bank='BANK_PASS';sill='SILL_PASS'}[$label]
+foreach ($label in @('apricots','stones','cup','high_bank','sill','folds')) {
+    $proof = @{apricots='APRICOT_PASS';stones='PITS_PASS';cup='CUP_PASS';high_bank='BANK_PASS';sill='SILL_PASS';folds='FOLDS_PASS'}[$label]
     $place = if ($label -eq 'high_bank') { @('apricot','homebus') } else { @('false','true') }
     $test = $head + @('6600','--script',"res://tests/$label.gd",'--','--west')
     Invoke-GodotCheck $label $test @("$proof $($place[0])") -Source

@@ -1,6 +1,7 @@
 extends RefCounted
 # An insert in the map. These invitations point back into play. They
 # never run a minigame on an empty stage or set story flags by hand.
+const Corners=preload("res://scripts/chapters/paper_corners.gd")
 const Trail=preload("res://scripts/chapters/paper_trail.gd")
 const Pen=preload("res://scripts/ui/paper_figures.gd")
 const Places=preload("res://scripts/ui/threads.gd")
@@ -111,7 +112,9 @@ func open(g,a,wanted=""):
 				var p=items[j]
 				var rank=1 if focus_id!="" and Places.root_of(p.entry)==Places.root_of(focus_id) else 0
 				if p.entry==focus_id:rank=7
-				if p.id in available:rank=maxi(rank,6 if a.here!=focus_id else 8)
+				if p.id in available:
+					rank=maxi(rank,6 if a.here!=focus_id else 8)
+					if a.here==focus_id and Corners.left(a.now,p.id):rank+=4
 				if rank>0 and not a.now.has(p.when):rank+=1
 				if rank>best:
 					best=rank
@@ -302,11 +305,13 @@ func draw(u,a,mouse):
 			u.draw_arc(at+Vector2(-23,-10),7.1,-1.,PI*1.27,10,DAWN,1.44,true)
 		if n.entry in a.saved:a.bookmark(u,at+Vector2(342,-10),n.entry)
 		a.mark(u,n.title,at,32 if on else 28,hue,0,324)
-		a.mark(u,("就在这儿    " if n.id in available else "")+n.where,at-Vector2(0,34),21,DAWN if n.id in available else Color("c7d2cf"),0,315,d.narrow)
+		var place="就在这儿    " if n.id in available else ""
+		if n.id in available and Corners.left(a.now,n.id):place="折角在这儿    "
+		a.mark(u,place+n.where,at-Vector2(0,34),21,DAWN if n.id in available else Color("c7d2cf"),0,315,d.narrow)
 	fold(u,p,leaf,a.now.has(p.when),a.takeoff(u),age,a.time)
 	u.draw_set_transform_matrix(a.takeoff(u))
 	var live=p.id in available
-	if live:a.mark(u,"H   记住方向" if p.spot!="" else "H   回到这里",Vector2(804,665),26,GOLD if HERE.has_point(mouse) else CHALK,1)
+	if live:a.mark(u,"H   接着找" if Corners.left(a.now,p.id) else ("H   记住方向" if p.spot!="" else "H   回到这里"),Vector2(804,665),26,GOLD if HERE.has_point(mouse) else CHALK,1)
 	if p.entry in a.saved:a.mark(u,"R   我的书签",Vector2(1040,665),26,GOLD if AGAIN.has_point(mouse) else DAWN,1)
 	a.mark(u,"E   选读这天",Vector2(1294,665),30,CHALK if GO.has_point(mouse) else GOLD,1)
 	if GO.has_point(mouse):d.corner(u,Vector2(1179,653),GOLD)
