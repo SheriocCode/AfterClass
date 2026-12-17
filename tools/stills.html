@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>放学以后 · 实机取景簿</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--night:#101f24;--blue:#abc3bc;--page:#efebd5;--pencil:#e3b777;--soft:#88a19f;--ink:#24373a;--red:#924539;--pen:"Kaiti SC","KaiTi","STKaiti","FangSong","Songti SC",serif}
+body{margin:0;background:var(--night);color:var(--page);font:18px/1.55 var(--pen)}
+h1,h2,p,figure{margin:0}a{color:inherit;text-decoration:none}a:hover,button:hover{color:var(--pencil)}
+button{font:inherit;background:transparent;border:0;color:inherit;padding:0;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px dashed var(--pencil);outline-offset:5px}
+body>header,main,body>footer{width:min(1480px,92%);margin:auto}
+body>header,body>footer,nav,figcaption,.commands{display:flex;justify-content:space-between;align-items:center}
+body>header{padding:23px 0 14px;border-bottom:1px solid #6c847e66;gap:20px}
+h1{font-size:clamp(22px,2.2vw,36px);font-weight:500;letter-spacing:.14em;white-space:nowrap}
+h1 small{display:inline-block;margin-left:20px;color:var(--blue);font-size:15px;letter-spacing:.11em}
+nav{gap:clamp(15px,2vw,34px);color:var(--blue);font-size:18px}
+nav button{position:relative;white-space:nowrap;padding:3px}
+nav [aria-current]{color:var(--pencil)}
+nav [aria-current]::after{content:"";position:absolute;left:5%;width:90%;bottom:-4px;transform:rotate(-2deg);border-bottom:1px solid currentColor}
+main{padding:clamp(19px,3.3vh,57px) 0 10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,24%);gap:3vw;align-items:center}
+figure{min-width:0}
+#negative{display:block;max-width:100%;margin:auto;cursor:zoom-in}
+#view{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin:auto}
+figcaption{gap:16px;padding:11px 0;color:var(--blue);font-size:16px}
+#number{font:15px/1.5 Consolas,monospace;color:var(--pencil);letter-spacing:.1em}
+aside{padding-bottom:1.35em}
+#key{font-size:16px;letter-spacing:.08em;color:var(--blue)}
+h2{font-size:clamp(27px,2.25vw,43px);font-weight:400;line-height:1.37;letter-spacing:.07em;margin:11px 0 15px}
+#words{max-width:20em;line-height:1.86;font-size:clamp(17px,1.34vw,22px)}
+#access{margin:24px 0 19px;display:inline-block;color:var(--pencil);font-size:16px;line-height:1.8;border-bottom:1px solid #af936677;transform:rotate(-1.4deg)}
+#read{font-size:16px;color:var(--blue);display:block;padding:8px 0}
+#read:hover{color:var(--pencil)}
+.commands{justify-content:flex-start;gap:31px;margin:20px 0 0;font-size:25px}
+.commands button{min-width:46px;text-align:left}
+#sheets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.3vw,22px);grid-column:1/-1;margin:8px 0 17px}
+#sheets[hidden]{display:none}
+.leaf{position:relative;text-align:left;color:var(--blue);line-height:1.4;font-size:16px}
+.leaf img{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;margin:0 0 6px;background:#0b181e}
+.leaf:hover img,.leaf[aria-current] img{outline:1px solid var(--pencil);outline-offset:3px}
+.leaf[aria-current]{color:var(--pencil)}
+.leaf small{font:13px Consolas,monospace;color:var(--soft);display:inline-block;margin-right:9px}
+body>footer{border-top:1px solid #6c847e66;margin-top:6px;padding:12px 0 25px;font-size:15px;gap:15px;color:var(--blue)}
+#browse{font-size:18px;color:var(--pencil)}
+#size{white-space:nowrap}
+body.large{overflow:hidden}
+body.large #negative{position:fixed;z-index:2;background:#091115;inset:0;display:grid;place-items:center;width:100%;height:100%;cursor:zoom-out}
+body.large #view{max-height:100%;max-width:100%;object-fit:contain;width:100%;height:100%}
+body.large #negative:focus-visible{outline-offset:-5px}
+@media(max-width:1000px){
+ body>header{gap:12px;flex-wrap:wrap;padding:16px 0}
+ nav{flex-wrap:wrap;row-gap:6px;font-size:16px}
+ #sheets{grid-template-columns:repeat(4,minmax(0,1fr))}
+ main{grid-template-columns:minmax(0,1fr) 229px}
+}
+@media(max-width:790px){
+ main{display:block;padding-top:17px}
+ h2{display:inline-block;margin:0 16px 5px 0}
+ aside{position:relative;padding:10px 0}
+ #words{max-width:100%}
+ #key{display:block;margin-bottom:4px}
+ #access{margin:14px 28px 6px 0}
+ #read{display:inline-block}
+ .commands{position:absolute;top:0;right:0;margin:0;gap:15px;font-size:25px}
+ .commands button{text-align:center}
+ body>footer{flex-wrap:wrap}
+ #sheets{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:550px){
+ nav{font-size:15px;column-gap:10px}
+ #sheets{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #help{display:none}
+}
+</style>
+</head>
+<body>
+<header><h1>放学以后<small>实机取景簿</small></h1><nav id="reels" aria-label="挑一段"></nav></header>
+<main>
+<figure>
+<button id="negative" aria-label="放大画面" aria-pressed="false"><img id="view" alt=""></button>
+<figcaption><span id="number"></span><button id="browse" aria-expanded="false" aria-controls="sheets">展开底片　＋</button></figcaption>
+</figure>
+<aside>
+<div aria-live="polite" aria-atomic="true"><p id="key"></p><h2 id="subject"></h2><p id="words"></p></div>
+<p id="access"></p>
+<a id="read" target="_blank" rel="noopener">对照这一场的台词　↗</a>
+<div class="commands"><button id="previous" aria-label="前一张">←</button><button id="next" aria-label="后一张">→</button></div>
+</aside>
+<div id="sheets" hidden></div>
+</main>
+<footer><span id="help">左右翻页　·　点照片放大　·　空格看底片</span><a id="size" target="_blank" rel="noopener"></a><span id="version"></span></footer>
+<script type="application/json" id="frames">@@STILLS@@</script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const {version,photos}=JSON.parse($('frames').textContent)
+const pad=n=>String(n).padStart(2,'0')
+const partButtons=new Map(),tiles=[]
+const setCurrent=(el,on)=>on?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current')
+const first=photos.findIndex(p=>p.shot===location.hash.slice(1))
+let current=Math.max(first,0)
+$('version').textContent='开发版　'+version+'　·　实机截图'
+function make(parent,label,click){
+ const b=document.createElement('button')
+ b.textContent=label
+ b.onclick=click
+ parent.append(b)
+ return b
+}
+function show(which){
+ current=(which+photos.length)%photos.length
+ const p=photos[current]
+ document.title=p.title+' · 放学以后'
+ $('view').src=p.shot+'.png'
+ $('view').alt=p.section+'　'+p.title
+ $('number').textContent=pad(current+1)+' / '+pad(photos.length)
+ $('key').textContent=p.section
+ $('subject').textContent=p.title
+ $('words').textContent=p.note
+ $('access').textContent='游戏入口　　'+p.keys
+ $('read').href=p.href
+ $('size').href=p.shot+'.png'
+ $('size').textContent='原图　'+p.width+' × '+p.height+'　↗'
+ for(const [s,b] of partButtons)setCurrent(b,p.section===s)
+ tiles.forEach((b,i)=>setCurrent(b,current===i))
+ if(location.hash!=='#'+p.shot){
+  try{history.replaceState(null,'','#'+p.shot)}catch(e){location.hash=p.shot}
+ }
+}
+function sheets(yes){
+ $('sheets').hidden=!yes
+ $('browse').setAttribute('aria-expanded',String(yes))
+ $('browse').textContent=yes?'合上底片　－':'展开底片　＋'
+ if(yes)tiles[current].scrollIntoView({block:'nearest'})
+ else $('negative').scrollIntoView({block:'nearest'})
+}
+function large(yes){
+ document.body.classList.toggle('large',yes)
+ $('negative').setAttribute('aria-label',yes?'缩回画面':'放大画面')
+ $('negative').setAttribute('aria-pressed',String(yes))
+ for(const el of document.querySelectorAll('header,aside,figcaption,footer,#sheets'))el.inert=yes
+ $('negative').focus({preventScroll:true})
+}
+photos.forEach((p,i)=>{
+ if(!partButtons.has(p.section))partButtons.set(p.section,make($('reels'),p.section,()=>{show(i);sheets(false)}))
+ const b=make($('sheets'),'',()=>{show(i);sheets(false);$('negative').focus({preventScroll:true})})
+ const pic=document.createElement('img'),count=document.createElement('small')
+ pic.alt=''
+ pic.loading='lazy'
+ pic.src=p.shot+'.png'
+ count.textContent=pad(i+1)
+ b.className='leaf'
+ b.append(pic,count,p.title)
+ tiles.push(b)
+})
+$('previous').onclick=()=>show(current-1)
+$('next').onclick=()=>show(current+1)
+$('browse').onclick=()=>sheets($('sheets').hidden)
+$('negative').onclick=()=>large(!document.body.classList.contains('large'))
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return
+ const big=document.body.classList.contains('large')
+ if(e.key==='ArrowRight')show(current+1)
+ else if(e.key==='ArrowLeft')show(current-1)
+ else if(e.key==='Home')show(0)
+ else if(e.key==='End')show(photos.length-1)
+ else if(e.key==='Escape'){if(big)large(false);else sheets(false)}
+ else if(!big&&e.key===' '&&e.target===document.body)sheets($('sheets').hidden)
+ else return
+ e.preventDefault()
+})
+window.addEventListener('hashchange',()=>{const n=photos.findIndex(p=>'#'+p.shot===location.hash);if(n>=0)show(n)})
+show(current)
+</script>
+</body>
+</html>

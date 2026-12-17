@@ -1,0 +1,96 @@
+// Optional local companion. Only these named Godot frames, never the
+// player's photo folder, editor captures or an entire .test directory.
+import assert from 'node:assert/strict'
+import {readFileSync, writeFileSync, mkdirSync, existsSync, lstatSync, copyFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {resolve} from 'node:path'
+import {createHash} from 'node:crypto'
+
+const root=fileURLToPath(new URL('../',import.meta.url))
+const version=readFileSync(resolve(root,'project.godot'),'utf8').match(/^config\/version="([\d.]+)"/m)[1]
+const name='AfterClass-v'+version
+const desk=name+'-Readthrough.html'
+const out=resolve(root,'build',name+'-Stills')
+const script=readFileSync(resolve(root,'build',desk),'utf8').match(/<script id="trace" type="application\/json">(.*?)<\/script>/s)
+assert.ok(script,'Build the current reading copy first')
+const data=JSON.parse(script[1])
+assert.equal(version,data.version)
+const sites=data.book.flatMap(c=>c.pages)
+const walks=data.scans
+const sections=[
+ ['放学铃',[
+  ['first_title1280','stop','末班车','E','别急着按下车铃。车窗外的栏杆上住过一个人。'],
+  ['carbon_drawing','duty','黑板上的岔路','M　2　E','画完放学的路，试着在小满落笔以前抽一回底下的纸。'],
+  ['pc17_wide','terminal','十七号机','M　2　↓ ↓　E','两个人只有一台电脑。看谁先肯把椅子挪开一点。'],
+  ['byway_porter_rack','gatehouse','七只手套','M　6　E','散会前，小满在传达室等妈妈。分到最后，暖气上怎么会剩一只？'],
+  ['chapter7_2','longstreet','四折地图','M　7','点页顶的季节。把手指放在一件事上，按 Tab，去看这一天和谁在一起。']
+ ]],
+ ['下雪那年',[
+  ['byway_map','northyard','两本手记','J','蓝皮本、红皮本各记一趟。按 C 换一本，按 F 翻到记过的那一页。'],
+  ['snowcheck_gate','northyard','门朝里开','J　1　E','先在院子里待一会儿。煤块底下压着一张纸，树底下有人藏雪球。'],
+  ['snowcheck_brush','northyard','锅刷子','J　1　E','门打开以前，得请爷爷帮着看看，哪一边朝上。'],
+  ['byway_table_sugar','midnight','八格糖盘','J　3　E','等到屋里换上圆桌。挑一件给自己，再挑一件给今天不回来的人。']
+ ]],
+ ['回村',[
+  ['north_lane','village','北巷口','J　4　E','先跟爸爸送趟货，礼拜天还可以和小满来。两次回村拿到的东西有点不同。'],
+  ['byway_mill_noodles','apricot','红铁门','J　5　E','敲开对过十三号。扶着把手慢慢转，留意杆上的面。'],
+  ['byway_bank_under','apricot','蓝棚底下','J　5　E','从豆角架穿过去，顺坡往上走。缸子里的水可以接一滴，也可以一直听。'],
+  ['byway_pits_slab','apricot','石头上的家','J　5　E','掰两颗杏核，和小满一人一下。画出来的圈也叫家。'],
+  ['garden_tins','apricot','两只黄桃罐头','J　5　E','把线拉开，跟小满隔着菜架说话。要是先不出声呢？']
+ ]],
+ ['长街两头',[
+  ['longstreet_foot','longstreet','过街','J　8　E','沿街是豆腐坊、月饼铺和诊所。对面还有八间粉笔画的房子。'],
+  ['byway_dawn_cloud','beanmorning','四点半','J　8　E','去找红闹钟。小满才八岁的时候，每天早晨都在这儿等一个人。'],
+  ['byway_dawn_pick','beanmorning','一张豆皮','J　8　E','筷子往哪边挪，翘起来的边儿就往哪边跑。留一口，还是自己先尝尝？'],
+  ['byway_creek_goose','waterlane','绿凉鞋','J　8　E','长凳下头那双鞋，通往从前的鹅巷。留意小鹅往哪儿走。'],
+  ['byway_cupped','waterlane','掌心里的鱼','J　8　E','把手沉到水里，等一等。走到对岸还有一条白狗。'],
+  ['hilltop_pathback','backhill','石墙外','J　9　E','从墙豁口过去，跟着爸爸上山。试着喊一次奶奶叫他的小名。']
+ ]],
+ ['下趟见',[
+  ['sundown_moon','homebus','借一晚上','J　0　E','坐一回躺椅，看看假如没赶上车，会在谁家吃晚饭。'],
+  ['byway_end','homebus','第二排靠窗','J　0　E','看一眼手记上沿。想赴约就按回车，想接着逛就按 F。'],
+  ['byway_moon_sky','moonoven','最后一炉','J　Y　E','中秋前一晚，镇上还有一家店开着门。小满想留两块糊边儿。'],
+  ['byway_tins_turn','moonoven','两盘饼','J　Y　E','有一边比别处先上色。把烤盘往外拉一点，转过来，再推回去。'],
+  ['byway_baking_letter','moonoven','写给谁','J　Y　E','上车之前，在包月饼的纸上留个名字。等到元旦，楼上有人记得。'],
+  ['byway_half_top','halfstorey','家属院','J　L　E','小满姥姥住三楼。拿起窗台上的勺子，试着用自己的步子敲一次楼梯。'],
+  ['byway_loft_dragon','halfstorey','借一天','J　L　E','走到二楼半，帮她把小人书里那几处空白补上。想换一张可以往回翻。'],
+  ['byway_sill_pinned','lastglass','三格窗','M　9　E','四年后，再站到窗前。有些画要跟着同一本正篇走到这里才会出现。']
+ ]]
+]
+const photos=[]
+const sha=b=>createHash('sha256').update(b).digest('hex')
+for(const [section,pages] of sections){
+ for(const [shot,scene,title,keys,note] of pages){
+  assert.match(shot,/^[a-z0-9_]+$/)
+  const path=resolve(root,'.test',shot+'.png')
+  assert.ok(lstatSync(path).isFile(),'Missing Godot frame '+shot)
+  const b=readFileSync(path)
+  assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a',shot)
+  const width=b.readUInt32BE(16),height=b.readUInt32BE(20)
+  assert.ok(width>=960&&height>=540,shot+' small')
+  assert.ok(sites.some(p=>p.id===scene),scene)
+  const preferHome=keys.startsWith('J')
+  const available=walks.filter(r=>r.content[scene]?.length)
+  const pair=[...available.filter(r=>r.family===preferHome),...available.filter(r=>r.family!==preferHome)]
+  const query=new URLSearchParams({scene})
+  if(pair[0])query.set('a',pair[0].title)
+  if(pair[1])query.set('b',pair[1].title)
+  photos.push({section,scene,title,keys,note,shot,width,height,sha:sha(b),href:'../'+desk+'#'+query})
+ }
+}
+assert.equal(new Set(photos.map(p=>p.shot)).size,photos.length)
+const tmpl=readFileSync(resolve(root,'tools','stills.html'),'utf8')
+assert.equal(tmpl.split('@@STILLS@@').length,2)
+const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,photos}).replaceAll('<','\\u003c'))
+mkdirSync(out,{recursive:true})
+assert.ok(lstatSync(out).isDirectory())
+for(const p of photos){
+ const target=resolve(out,p.shot+'.png')
+ if(existsSync(target))assert.ok(lstatSync(target).isFile())
+ copyFileSync(resolve(root,'.test',p.shot+'.png'),target)
+ assert.equal(sha(readFileSync(target)),p.sha,p.shot)
+}
+const page=resolve(out,'index.html')
+if(existsSync(page))assert.ok(lstatSync(page).isFile())
+writeFileSync(page,html)
+console.log('STILLS_OK',photos.length,'frames in',page)

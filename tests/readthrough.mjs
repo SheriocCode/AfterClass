@@ -1,25 +1,11 @@
-// Optional browser regression for the local editorial file. No server,
-// npm packages, personal profile, remote data or open browser required.
-import {readFileSync,writeFileSync,existsSync,mkdirSync} from 'node:fs'
-import {spawnSync} from 'node:child_process'
-import {fileURLToPath,pathToFileURL} from 'node:url'
+// Validate all lines, return visits, branch receipts and pairs of routes.
+import {readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
-import assert from 'node:assert/strict'
+import {review,root} from './local_review.mjs'
 
-const root = fileURLToPath(new URL('../',import.meta.url))
 const version = readFileSync(resolve(root,'project.godot'),'utf8').match(/^config\/version="([\d.]+)"/m)[1]
 const desk = readFileSync(resolve(root,'build','AfterClass-v'+version+'-Readthrough.html'),'utf8')
-const browser = [
-  process.env.AFTERCLASS_TEST_BROWSER,
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
-  '/usr/bin/chromium', '/usr/bin/google-chrome'
-].find(p=>p && existsSync(p))
-assert.ok(browser,'Set AFTERCLASS_TEST_BROWSER to a local Chromium executable')
-const local = resolve(root,'.test')
-mkdirSync(local,{recursive:true})
-const page = resolve(local,'check-script-table.html')
-const mark = '<pre id="check-done">'
+
 function exercise(){
  const result=document.createElement('pre')
  result.id='check-done'
@@ -57,6 +43,16 @@ function exercise(){
     }
    }
   }
+  const blanks=seq.find(s=>runs.filter((_,i)=>get(i,s.id).length).length>=2&&runs.filter((_,i)=>!get(i,s.id).length).length>=2)
+  const eligible=runs.map((_,i)=>i)
+  const dry=eligible.filter(i=>!get(i,blanks.id).length)
+  const heard=eligible.filter(i=>get(i,blanks.id).length)
+  type('a',dry[0]);type('b',dry[1]);openPage(locate(blanks.id))
+  ok(document.querySelectorAll('#grid .missing button').length===heard.length,'alternative readers')
+  document.querySelector('.missing button').click()
+  ok(a===heard[0]&&b===dry[1]&&!!get(a,blanks.id).length&&document.activeElement.id==='a','fill left')
+  document.querySelector('.missing button').click()
+  ok(a===heard[0]&&b===heard[1]&&!document.querySelector('.missing')&&document.activeElement.id==='b','fill right')
   type('a','1')
   type('b','3')
   openPage(locate('eaves'))
@@ -93,6 +89,24 @@ function exercise(){
   type('q','')
   click('routes')
   ok($('detail').open&&document.querySelectorAll('details').length===runs.length,'route data')
+  for(const [i,d] of document.querySelectorAll('details').entries()){
+   const links=[...d.querySelectorAll('.stops button')],order=runs[i].order;
+   ok(links.length===order.length&&links.every((el,j)=>byNumber[i][el.dataset.at].id===order[j]),'reading order '+i)
+  }
+  const farm=runs.findIndex(r=>r.family),firstStreet=visits[farm].findIndex(v=>v.id==='longstreet');
+  const back=visits[farm].findIndex(v=>v.id==='longstreet'&&v.again);
+  ok(firstStreet>0&&back>firstStreet,'visiting street twice')
+  const reprise=document.querySelectorAll('details')[farm].querySelectorAll('.stops button')[back]
+  ok(reprise.classList.contains('again'),'mark return')
+  reprise.click()
+  ok(seq[idx].id==='longstreet'&&document.querySelector('.cell.focus'),'return to second visit')
+  document.querySelector('.cell.focus').click()
+  document.querySelector('.previous-visit').click()
+  ok(seq[idx].id===visits[farm][back-1].id&&document.querySelector('.cell.focus'),'preceding memory')
+  document.querySelector('.cell.focus').click()
+  document.querySelector('.next-visit').click()
+  ok(seq[idx].id==='longstreet'&&document.querySelector('.cell.focus'),'continue after visit')
+  click('routes')
   click('join-porter')
   ok(runs[a].flags.porter_asked==='hear'&&runs[b].flags.porter_asked==='hush'&&seq[idx].id==='gatehouse'&&$('grid').textContent.includes('吴秋兰'),'day meeting')
   ok(runs[a].pages.includes('gatehouse')&&!runs[a].pages.includes('player'),'separate meeting')
@@ -104,6 +118,12 @@ function exercise(){
   click('join-creek')
   ok(runs[a].flags.creek_leaf==='send'&&runs[b].flags.creek_leaf==='keep'&&seq[idx].id==='waterlane'&&$('grid').textContent.includes('芦苇'),'willow')
   ok(runs[a].flags.creek_first==='borrow'&&runs[b].flags.creek_first==='sold','questions')
+  click('routes')
+  click('join-parcel')
+  ok(runs[a].flags.batch_for==='me'&&runs[b].flags.batch_for==='them'&&seq[idx].id==='moonoven','two addresses')
+  click('routes')
+  click('join-pear')
+  ok(seq[idx].id==='halfstorey'&&$('grid').textContent.includes('这回可得等我')&&$('grid').textContent.includes('远然——收！'),'kept promise')
   click('routes')
   click('join-river')
   ok(runs[a].family&&runs[b].family&&seq[idx].id==='nightline'&&$('grid').textContent.includes('姑姑'),'family compare')
@@ -148,14 +168,5 @@ function exercise(){
  }catch(e){result.textContent='DESK_FAIL '+String(e)}
  document.body.replaceChildren(result)
 }
-writeFileSync(page, desk.replace('</body>','<script>('+exercise.toString()+')()<\/script></body>'))
-for(const size of ['1440,900','1024,740','620,810']){
- const check=spawnSync(browser,['--headless','--no-first-run','--no-default-browser-check',
-   '--disable-sync','--disable-extensions','--disable-gpu','--disable-background-networking',
-   '--user-data-dir='+resolve(local,'desk-test-profile'),'--window-size='+size,'--dump-dom',pathToFileURL(page).href],
-   {cwd:local,encoding:'utf8',windowsHide:true,maxBuffer:5242880,timeout:45000})
- assert.equal(check.status,0,String(check.error||check.stderr).slice(-512))
- const value=(check.stdout.split(mark)[1]||'').split('</pre>')[0]
- assert.match(value,/^DESK_PASS /,value||'Check did not run')
- console.log(value)
-}
+
+review('desk',desk,exercise,/^DESK_PASS /,['1440,900','1024,740','620,810'])

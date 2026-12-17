@@ -67,6 +67,11 @@ kbd{font:13px/1.2 var(--mono);color:#63786d}
 .cell:hover,.pair.diff button.cell:hover,.cell:focus-visible{background:#fce4bb9c;outline:1px dashed #a67652;outline-offset:-3px}
 .cell:hover .idx,.cell:focus .idx{color:var(--red)}
 .pair .empty{background:repeating-linear-gradient(-40deg,#d7d5c71a,#d7d5c71a 3px,transparent 3px,transparent 9px)}
+.missing{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font:14px/1.65 var(--sans);padding:10px 15px;border-bottom:1px dashed var(--line);color:#4e635a}
+.missing .mark{margin:0;white-space:nowrap}
+.missing .mark:hover{color:var(--red)}
+.missing small{margin-left:5px;font:12px var(--mono)}
+@media print{.missing{display:none}}
 .low{font:14px/2 var(--sans);color:#5d6c62;text-align:center;padding:16px 10px}
 #foot{min-height:44px;gap:9px;border-top:1px solid var(--line);padding:9px clamp(23px,3.55vw,74px);font-size:13px;color:#495b52}
 #foot code,code{font:13px var(--mono);color:#375558;user-select:all;overflow-wrap:anywhere}
@@ -111,6 +116,13 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px 7px;t
 .fork .unseen{color:var(--red);font:14px var(--sans)}.fork .complete{color:var(--teal)}
 .fork .reply:not(.used){border-left-style:dashed}
 #detail .mark{margin-top:12px}
+.stops{display:flex;flex-wrap:wrap;gap:3px 13px;margin:12px 0 16px}
+.stops button{font:16px/1.75 var(--serif);color:var(--teal);white-space:normal;text-align:left}
+.stops button:hover{color:var(--red)}
+.stops small{margin-right:.45em;font:11px var(--sans);color:var(--ink2)}
+.stops .again{text-decoration:underline dotted;text-underline-offset:4px}
+.stops button::after{content:" ·";opacity:.5}
+.stops button:last-child::after{content:""}
 @media(max-width:760px){.tools{gap:13px;white-space:nowrap}#find{min-width:0;max-width:48%}.badge select{width:auto;max-width:99%}}
 </style>
 </head>
@@ -273,6 +285,28 @@ function showPair(aRow,bRow,delta,root){
   if(focus===side+'-'+number)cell.classList.add('focus')
  }
 }
+function otherWalks(root,id){
+ const left=!get(a,id).length,right=!get(b,id).length;
+ if(!left&&!right)return;
+ const options=runs.flatMap((path,i)=>{
+   const lines=get(i,id).length;
+   return i===a||i===b||!lines?[]:[{i,lines,path}];
+ });
+ if(!options.length)return;
+ const aside=put(root,'div','missing','');
+ const which=left?'甲':'乙';
+ put(aside,'span','',left&&right?'这两趟都没记下这场对白。先换甲栏看看。':which+'栏这趟没记下对白。把'+which+'栏换成');
+ for(const {path,lines,i} of options){
+  const pick=button(aside,'mark',path.title,()=>{
+    if(left)a=i;else b=i;
+    mode='full';scoped='';render();
+    $(left?'a':'b').focus({preventScroll:true});
+  });
+  pick.title=route(path);
+  pick.setAttribute('aria-label',which+'栏改读'+path.title+'，'+lines+'句');
+  put(pick,'small','',lines+' 句');
+ }
+}
 function context(p){
  const n=$('meta');n.replaceChildren();
  const field=name=>{const para=put(n,'p','','');put(para,'b','',name);return para};
@@ -299,10 +333,11 @@ function render(){
  $('scroll').scrollTop=0;
  const holder=$('grid');holder.replaceChildren();
  if(search){results(query);return}
+ otherWalks(holder,seq[idx].id);
  const show=current.filter(([l,r,dif])=>(mode==='full'||mode==='compare'&&dif||mode==='reply'&&(l?.[4]||r?.[4]))&&(!scoped||l?.[0]===scoped||r?.[0]===scoped));
  val('summary',show.length+' 组　·　不同 '+current.filter(row=>row[2]).length+' 组');
  if(!show.length){
-  const empty=put(holder,'div','low',current.length?'本场没有符合筛选的对白。':'两趟都没记下对白。可以看下方的互动和去向。');
+  const empty=put(holder,'div','low',current.length?'本场没有符合筛选的对白。':holder.querySelector('.missing')?'本场的入口和玩法记在下面。':'本轮试玩没有这场对白。可以看下方的互动和去向。');
   if(scoped||mode!=='full')button(empty,'mark','清除筛选',()=>{scoped='';mode='full';render()})
  }
  for(const [l,r,delta] of show)showPair(l,r,delta,holder);
@@ -360,6 +395,17 @@ const byNumber=runs.map(run=>{
  for(const [id,rows] of Object.entries(run.content))for(const row of rows)t[row[2]]={id,row};
  return t
 });
+// In the book each setting has one heading. In a walk a person may step
+// outside to the creek, return to town, and return again after a memory.
+const visits=byNumber.map(t=>{
+ const seen=new Set(),list=[];
+ for(let number=1;number<t.length;number++){
+  const id=t[number].id;
+  if(!list.length||list.at(-1).id!==id)list.push({id,number,again:seen.has(id)});
+  seen.add(id)
+ }
+ return list
+});
 function jumpToRow(route,number){
  const where=byNumber[route]?.[number];
  if(!where)return;
@@ -398,6 +444,14 @@ function inspect(item,side){
  const pane=modal(speaker+'　·　'+runs[side].title);
  put(pane,'p','k',title(p.ch)+'　/　'+p.name+'　·　该路线第 '+no+' 句');
  put(pane,'p','',words).id='excerpt';
+ const walked=visits[side],v=walked.findLastIndex(j=>j.number<=no);
+ const near=put(pane,'div','stops','');
+ for(const step of [-1,1]){
+  const neighbour=walked[v+step];
+  if(!neighbour)continue;
+  const dest=seq[locate(neighbour.id)],back=step<0;
+  button(near,back?'previous-visit':'next-visit',(back?'来时　':'后来　')+dest.name,()=>jumpToRow(side,back?walked[v].number-1:neighbour.number))
+ }
  const key=sourceKey(item),entry=data.kind[key],list=data.source[key];
  if(choice)forks(pane,entry,p,words,choice);
  const section=put(pane,'section','','');
@@ -484,34 +538,35 @@ function decisions(){
 }
 function info(){
  const host=modal('八次试玩');
- put(host,'p','k','六趟正篇从末班车走到片尾。四趟留在楼道做旧梦，两趟下楼去传达室。另两趟从「回北巷」出发，接起除夕的电话，暑假一起上车。各趟走过的地方和可选活动也有不同。');
+ put(host,'p','k','六趟正篇从末班车走到片尾。四趟留在楼道做旧梦，两趟下楼去传达室。另两趟从「回北巷」接起除夕的电话。暑假一起上车，翻过班车和包饼的两页，走到元旦。各趟走过的地方和可选活动也有不同。');
  const t=put(host,'table','',''),tr=put(t,'tr','','');
  for(const h of ['记录','散会前','校门口','雨路 / 回村','选择','句数'])put(tr,'th','',h);
  for(const r of runs){
   const row=put(t,'tr','','');
   for(const value of r.family?[r.title,'—','—',r.flags.north_shift?'周日':'当天',r.choices,r.length]:[r.title,r.flags.porter_asked?(r.heard?'等她说完':'抢先答应'):(r.heard?'听原带':'走过'),r.truth?'说明白':'没说完',({meet:'送站',mail:'寄信'})[r.flags.rain_reply]||'各自走',r.choices,r.length])put(row,'td','',value)
  }
- button(host,'mark','对读两趟回北巷',()=>{
-  $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
-  scoped='';mode='full';openPage(locate('nightline'))
- }).id='join-river';
- button(host,'mark','对读楼下的家长会',()=>{
-  $('detail').close();[a,b]=runs.map((r,i)=>r.flags.porter_asked?i:-1).filter(i=>i>=0);
-  scoped='';mode='full';openPage(locate('gatehouse'))
- }).id='join-porter';
- button(host,'mark','小满八岁的早晨',()=>{
-  $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
-  scoped='';mode='full';openPage(locate('beanmorning'))
- }).id='join-dawn';
- button(host,'mark','从鹅巷看到上车',()=>{
-  $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
-  scoped='';mode='full';openPage(locate('waterlane'))
- }).id='join-creek';
+ for(const [key,label,stage] of [
+   ['river','对读两趟回北巷','nightline'],['porter','对读楼下的家长会','gatehouse'],
+   ['dawn','小满八岁的早晨','beanmorning'],['creek','从鹅巷看到上车','waterlane'],
+   ['parcel','中秋写了谁','moonoven'],['pear','元旦谁在等','halfstorey']
+ ])button(host,'mark',label,()=>{
+  $('detail').close();[a,b]=runs.map((r,i)=>(key==='porter'?r.flags.porter_asked:r.family)?i:-1).filter(i=>i>=0);
+  scoped='';mode='full';openPage(locate(stage))
+ }).id='join-'+key;
  button(host,'mark','查看分歧表',()=>{$('detail').close();decisions()});
- put(host,'p','k','展开记录名，能看到游戏留下的部分记号。');
- runs.forEach(r=>{
+ put(host,'p','k','展开记录，按当时的顺序回看。点地名读那次进门的第一句。虚线标出折返。');
+ runs.forEach((r,i)=>{
   const d=put(host,'details','','');
   put(d,'summary','',r.title+'　·　'+r.pages.length+' 处书签');
+  const chain=put(d,'div','stops','');
+  visits[i].forEach(({id,number,again},n)=>{
+   const place=seq[locate(id)];
+   const link=button(chain,again?'again':'','',()=>jumpToRow(i,number));
+   put(link,'small','',zero(n+1));
+   link.append(place.name);
+   link.title=place.place+'　·　第 '+number+' 句';
+   link.dataset.at=number
+  });
   Object.entries(r.flags).forEach(([k,v])=>put(d,'code','',k+'  =  '+JSON.stringify(v)))
  });
  put(host,'section','k','这些记录只能说明该次试玩发生过什么。判断必要条件、未选项和可绕过的场次，请核对《场次与分歧》和对应脚本。');

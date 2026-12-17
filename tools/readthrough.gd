@@ -111,7 +111,14 @@ func unpack_log(file,name):
 		require(meta.flags.get("creek_leaf")==("keep" if answer=="wait" else "send"),"Lost leaf "+file)
 		require(meta.flags.get("creek_touch")==("sleeve" if answer=="wait" else "through"),"Lost minnow "+file)
 		require(meta.flags.get("creek_first")==("sold" if answer=="wait" else "borrow"),"Lost second question "+file)
-		require(meta.pages==FAMILY.round_trip(),"lost a family stop in "+file)
+		require(meta.pages==FAMILY.round_trip()+["moonoven","halfstorey"],"lost a family stop in "+file)
+		require(order.slice(-3)==["homebus","moonoven","halfstorey"],"album visit lost in "+file)
+		for visit in ["moonoven","halfstorey"]:
+			var dialogue=by_id.get(visit,[])
+			var opening=scene.lines["batch_first" if visit=="moonoven" else "loft_first"][0]
+			require(not dialogue.is_empty() and dialogue[0][0]+"|"+dialogue[0][1]==opening,"Missing arrival in "+visit)
+		require(meta.flags.get("batch_for")==("them" if answer=="wait" else "me"),"Missing parcel "+file)
+		require(meta.flags.get("loft_exit")==("pair" if answer=="wait" else "alone"),"Missing New Year "+file)
 		require(not people.has("校内广播"),"school announcement escaped into family route "+file)
 	else:
 		require(meta.get("family",false)==false and meta.get("title")==Ending.ending(meta.heard,meta.truth),"wrong title in "+file)

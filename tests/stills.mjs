@@ -1,0 +1,70 @@
+// The browser's test copy in .test sits beside the original captures.
+// Verify the corresponding copies in the output by digest, independently.
+import {readFileSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {createHash} from 'node:crypto'
+import assert from 'node:assert/strict'
+import {review,root} from './local_review.mjs'
+
+const version=readFileSync(resolve(root,'project.godot'),'utf8').match(/^config\/version="([\d.]+)"/m)[1]
+const base=resolve(root,'build','AfterClass-v'+version+'-Stills')
+const album=readFileSync(resolve(base,'index.html'),'utf8')
+const manifest=JSON.parse(album.match(/<script type="application\/json" id="frames">(.*?)<\/script>/s)[1])
+const file=resolve(root,'build','AfterClass-v'+version+'-Readthrough.html')
+const data=JSON.parse(readFileSync(file,'utf8').match(/<script id="trace" type="application\/json">(.*?)<\/script>/s)[1])
+assert.equal(version,manifest.version)
+assert.ok(manifest.photos.length>=20)
+for(const p of manifest.photos){
+ assert.match(p.shot,/^[a-z0-9_]+$/)
+ if(p.keys.startsWith('J　'))assert.match(p.keys,/^J　[0-9LY]　E$/)
+ for(const dir of [base,resolve(root,'.test')]){
+  const photo=readFileSync(resolve(dir,p.shot+'.png'))
+  assert.equal(createHash('sha256').update(photo).digest('hex'),p.sha,p.shot)
+ }
+ const [to,hash]=p.href.split('#')
+ assert.equal(resolve(base,to),file)
+ const q=new URLSearchParams(hash)
+ assert.equal(q.get('scene'),p.scene)
+ for(const side of ['a','b'])if(q.has(side)){
+  assert.ok(data.scans.some(r=>r.title===q.get(side)&&r.content[p.scene]?.length),p.shot+' '+side)
+ }
+}
+function exercise(){
+ const result=document.createElement('pre')
+ result.id='check-done'
+ const check=(ok,id)=>{if(!ok)throw Error(id)}
+ const key=k=>document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true}))
+ try{
+  const fits=()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1
+  const initial=document.getElementById('view')
+  check(!initial.complete||initial.naturalWidth>0,'cover failed')
+  for(let i=0;i<photos.length;i++){
+   const p=photos[i]
+   check(current===i&&initial.getAttribute('src')===p.shot+'.png','wrong image')
+   check($('read').getAttribute('href')===p.href,'wrong page '+i)
+   check($('subject').textContent===p.title&&fits()&&$('access').textContent.endsWith(p.keys),'caption '+i)
+   check(document.querySelectorAll('nav [aria-current]').length===1,'current chapter')
+   key('ArrowRight')
+  }
+  check(current===0,'wrap')
+  key('ArrowLeft')
+  check(current===photos.length-1,'back')
+  key('Home')
+  $('negative').click()
+  check(document.body.classList.contains('large')&&$('reels').parentElement.inert,'zoom')
+  key('ArrowLeft')
+  key('Escape')
+  check(!document.body.classList.contains('large')&&!$('reels').parentElement.inert,'return')
+  $('browse').click()
+  check(tiles.length===photos.length&&!$('sheets').hidden&&fits(),'sheets')
+  tiles[6].click()
+  check(current===6&&$('sheets').hidden,'choose a frame')
+  for(const b of document.querySelectorAll('nav button')){
+   b.click()
+   check($('key').textContent===b.textContent&&fits(),'section '+b.textContent)
+  }
+  result.textContent='STILLS_PASS '+photos.length+' frames at '+innerWidth
+ }catch(error){result.textContent='STILLS_FAIL '+String(error)}
+ document.body.replaceChildren(result)
+}
+review('stills',album,exercise,/^STILLS_PASS /,['1440,900','1024,768','640,780','390,740'])
