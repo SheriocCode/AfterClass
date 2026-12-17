@@ -21,6 +21,9 @@ const WORDS={
 	"cards":"那手牌给我扣在东墙根儿，别让人偷看。",
 	"frozen":"梨搁在姥姥家窗台上。冰还没揭完。",
 	"little":"小人书夹了一根毛线，翻开看看。",
+	"oneinch":"领子都折好了。还没按过快门。",
+	"silver":"暗房那半张相片还泡在盘里。",
+	"inframe":"水快滴干了，绳上还有一张没取。",
 	"hotiron":"烤盘还在架子上。要不要再烤一会儿？",
 	"bowtie":"油纸上压着我的铅笔。还有半截儿红线。"}
 const BACK={
@@ -57,6 +60,9 @@ static func left(r,id):
 		"willow":return r.has("creek_slats") and not r.has("creek_leaf")
 		"cards":return r.has("husk_hands") and not r.has("husk_guard")
 		"frozen":return r.has("loft_keel") and not r.has("loft_ate")
+		"oneinch":return r.has("photo_pose") and not r.has("photo_roll")
+		"silver":return r.has("photo_roll") and r.photo_roll.any(func(shot):return not shot.dry)
+		"inframe":return r.has("photo_keep") and not r.has("photo_given")
 		"hotiron":return r.has("batch_oven") and not r.has("batch_gold")
 		"bowtie":return not r.get("batch_paper",[]).is_empty() and not r.has("batch_knot")
 		"little":return r.has("loft_draft") and not r.has("loft_page")

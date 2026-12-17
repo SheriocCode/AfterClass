@@ -63,6 +63,7 @@ const ROOMS={
 	"Yard06":["yard","椅阵、楼门和签字桌","world/court"],
 	"Borrowed06":["attendance","临时家长座和到会翻牌器","chapters/visiting"],
 	"Snowgate06":["snowgate","初雪、推车和校门","chapters/snow_walk"],
+	"Xiangyang08":["xiangyang","向阳照相馆、样片墙、试光台、领子和花、搪瓷盆、暗房放大机与可动显影盘","world/xiangyang"],
 	"OvenShift08":["oven_shift","八月十四的镇上，两层抽盘、铁模压花、油纸、月饼和自行车饭盒","world/oven_shift"],
 	"HalfStorey08":["half_storey","元旦老厂家属院、四折楼梯、冻梨、铝勺、晾衣杆、搪瓷盆、麻雀、车票、纸飞机、车筐饭盒和朝车棚的南窗","world/half_storey"],
 	"Dorm306":["dorm","三〇六床铺、挂衣和纸影戏","chapters/dormitory"],

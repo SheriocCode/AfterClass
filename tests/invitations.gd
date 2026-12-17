@@ -56,12 +56,17 @@ func choose(i,j,by_mouse):
 	if Trail.family(i)!=Trail.family(v.group):
 		if by_mouse:press(v.OTHER.get_center())
 		else:key(KEY_TAB)
-	assert(i in v.piles())
+	for page in v.page_count():
+		if i in v.piles():break
+		if by_mouse:press(v.MORE.get_center())
+		else:key(KEY_PAGEDOWN)
+	assert(i in v.piles() and v.piles().size()<=10)
 	if by_mouse:
 		press(v.tab(i).get_center())
 		press(v.row(j).get_center())
 	else:
-		key(KEY_0 if Trail.position(i)==9 else KEY_1+Trail.position(i))
+		var index=v.piles().find(i)
+		key(KEY_0 if index==9 else KEY_1+index)
 		for n in j:key(KEY_DOWN)
 	assert(v.group==i and v.leaf==j)
 	assert(a.selected_id(u)==Trail.PILES[i].notes[j].entry)

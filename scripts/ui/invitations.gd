@@ -7,6 +7,7 @@ const Pen=preload("res://scripts/ui/paper_figures.gd")
 const Places=preload("res://scripts/ui/threads.gd")
 const Things=preload("res://scripts/play/things.gd")
 const OPEN=Rect2(183,25,148,65)
+const MORE=Rect2(24,548,254,49)
 const OTHER=Rect2(24,599,264,76)
 const BACK=Rect2(12,679,264,76)
 const GO=Rect2(1162,612,267,78)
@@ -32,14 +33,37 @@ var sketch=Pen.new()
 func row(i):
 	return Rect2(300.,138.+i*83.,420.,81.)
 
-func tab(i):
-	var n=Trail.FAMILY.size() if Trail.family(i) else Trail.SCHOOL.size()
-	var spacing=minf(58.,464./n)
-	return Rect2(25.,128.+Trail.position(i)*spacing,248.,spacing-2.)
+func sheet_of(i):
+	return floori(Trail.position(i)/float(Trail.PER_PAGE))
+
+func page_count():
+	var bundle=Trail.FAMILY if Trail.family(group) else Trail.SCHOOL
+	return ceili(bundle.size()/float(Trail.PER_PAGE))
 
 func piles():
-	if Trail.family(group):return range(Trail.SCHOOL.size(),Trail.PILES.size())
-	return range(Trail.SCHOOL.size())
+	var start=(Trail.SCHOOL.size() if Trail.family(group) else 0)+sheet_of(group)*Trail.PER_PAGE
+	var end=Trail.PILES.size() if Trail.family(group) else Trail.SCHOOL.size()
+	return range(start,mini(end,start+Trail.PER_PAGE))
+
+func tab(i):
+	var spacing=minf(58.,(418. if page_count()>1 else 464.)/piles().size())
+	return Rect2(25.,128.+(Trail.position(i)%Trail.PER_PAGE)*spacing,248.,spacing-2.)
+
+func next_sheet(g,a,by):
+	var first=Trail.SCHOOL.size() if Trail.family(group) else 0
+	select(g,a,first+posmod(sheet_of(group)+by,page_count())*Trail.PER_PAGE,0)
+
+func curl(u,a,mouse):
+	var n=page_count()
+	if n<=1:return
+	var at=sheet_of(group)
+	var prefix="下页" if at<n-1 else "上页" if n==2 else "从头"
+	var next=Trail.PILES[(Trail.SCHOOL.size() if Trail.family(group) else 0)+((at+1)%n)*Trail.PER_PAGE]
+	var color=GOLD if MORE.has_point(mouse) else CHALK
+	a.mark(u,"%d / %d"%[at+1,n],Vector2(535,84),23,CHALK,0,88,u.press.narrow)
+	u.draw_polyline(PackedVector2Array([Vector2(42,555),Vector2(84,552),Vector2(157,553),Vector2(264,549)]),Color(color,.432),1.71,true)
+	a.mark(u,"PgDn",Vector2(50,580),19,DAWN,0,45,u.press.narrow)
+	a.mark(u,prefix+" · "+next.name,Vector2(101,581),23,color,0,166,u.press.hand)
 
 func turn(g,a):
 	var shelf=int(Trail.family(group))
@@ -67,6 +91,7 @@ func reset():
 # Return a real world binding, not just a matching chapter number.
 # Some river objects only enter the viewfinder list close to the water.
 func visible_spot(g,p):
+	if p.entry=="studio":return g.studio.before(g,p.spot)
 	if p.get("via","") in ["wrong_address","grove_latch"]:
 		return p.spot if g.read.has(p.via) else p.via
 	if p.has("via") and not g.late_summer.land.active:return p.via
@@ -142,6 +167,7 @@ func lead(g,id,from_backup=false):
 		var spot=visible_spot(g,p)
 		var at=pocket.at(g,spot) if use!="" else g.spots[spot][0]
 		pocket.flag(g,at,p.title,spot,use)
+		if p.entry=="studio" and spot!=p.spot:pocket.pin["beyond"]=p.spot
 		if spot in ["wrong_address","grove_latch","shade_deck"] and spot!=p.spot:pocket.pin["beyond"]=p.spot
 	g.idle=.0
 	var hint=g.spots[visible_spot(g,p)][1] if same and g.late_summer.land.active else p.find
@@ -180,6 +206,9 @@ func input(g,a,ev,k,click):
 		if id in available:
 			a.close(g)
 			lead(g,id)
+		return
+	if page_count()>1 and (k in [KEY_PAGEUP,KEY_PAGEDOWN] or click and MORE.has_point(pos)):
+		next_sheet(g,a,-1 if k==KEY_PAGEUP else 1)
 		return
 	if k in [KEY_TAB,KEY_PAGEUP,KEY_PAGEDOWN] or click and OTHER.has_point(pos):
 		turn(g,a)
@@ -250,7 +279,7 @@ func fold(u,p,which,has,base,age,turn):
 	var family=Trail.family(group)
 	var hello={"妹妹":"哥，","爷爷":"小然，","父亲":"小然，","奶奶":"小然，","婶子":"来，"}.get(p.by,"远然，" if p.by!="远然" else "记在手上，")
 	d.print_ink(u,hello,Vector2(75,50),28,INK,d.hand)
-	d.print_ink(u,("河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
+	d.print_ink(u,("县 城     ·     " if p.entry=="studio" else "河 湾     ·     " if family and p.entry!="longstreet" else ("镇 上     ·     " if family else "三 班     ·     "))+p.where,Vector2(545,48),20,Color("536969"),d.narrow,2,0,330)
 	for i in 2:
 		d.print_ink(u,p.voice[i],Vector2(98-19*i,98+42*i),29,INK,d.hand,0,0,488)
 	sketch.draw(u,p.id,tr,turn)
@@ -265,7 +294,7 @@ func fold(u,p,which,has,base,age,turn):
 		d.print_ink(u,p.echo,Vector2.ZERO,23,RED,d.hand,2,0,488)
 		u.draw_set_transform_matrix(tr)
 	else:
-		d.print_ink(u,str(Trail.position(group)+1)+"   /   "+str(which+1),Vector2(580,532),20,Color(BLUE,.66),d.mono,2)
+		d.print_ink(u,str((Trail.position(group)+1)%Trail.PER_PAGE)+"   /   "+str(which+1),Vector2(580,532),20,Color(BLUE,.66),d.mono,2)
 
 func draw(u,a,mouse):
 	var d=u.press
@@ -284,6 +313,7 @@ func draw(u,a,mouse):
 		if on:d.corner(u,at+Vector2(-25,-8),GOLD)
 		a.mark(u,str((Trail.position(i)+1)%10),at,20,hue,0,0,d.narrow)
 		a.mark(u,Trail.PILES[i].name,at+Vector2(34,3),30 if on else 27,hue)
+	curl(u,a,mouse)
 	var tint=GOLD if OTHER.has_point(mouse) else CHALK
 	# A sticking-out corner, with the other packet's name on the flap.
 	var edge=Vector2(60,621)

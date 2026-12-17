@@ -231,6 +231,10 @@ func see_white():
 	await driver.walk(x-.273,12.536)
 	await driver.walk(x-1.013,14.806)
 	await driver.interact("homebus")
+	if not other:
+		assert(g.phase=="studio")
+		await driver.walk(g.studio.P.x-1.932,2.917)
+		await driver.interact("studio")
 	assert(g.phase==("homebus" if other else "dorm"))
 	var pages=preload("res://scripts/chapters/riverside_notes.gd").make(g.read)
 	assert(pages.any(func(page):return page.key=="creek" and page.sketch=="willow"))

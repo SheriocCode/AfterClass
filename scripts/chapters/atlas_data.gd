@@ -40,6 +40,7 @@ const PLACE=[
 	["waterlane","小时候    夏天","鹅巷   踩过水"],
 	["backhill","小时候    十月","后山   爸爸的外套"],
 	["homebus","2001.07","北巷   赶车前"],
+	["studio","2001.07","县城   向阳照相馆"],
 	["dorm","2001.09.21","三〇六   下雨的晚上"],
 	["moonoven","2001.09.30","镇上   搭一炉"],
 	["halfstorey","2002.01.01","老厂   二楼半"],
@@ -58,7 +59,7 @@ const PLACES=[
 	["县中站","stop bus",Vector2(778,526),Vector2(10,63),"听见刹车声就得跑。",
 		{"post":["县中站挪到马路对面了。","我还是在这边等了一会儿。"],
 		"margin":["moon","有人要司机停下捡月亮。","下车铃在黄杆上。"],"me":Vector2(14,-29),"paste":Vector2(66,-2),"lane":[Vector2(736,499),Vector2(699,475)]}],
-	["后街","ride palace racks dub snack",Vector2(446,605),Vector2(-12,51),"下坡。两家理发店挨着。",
+	["后街","ride palace racks dub snack studio",Vector2(446,605),Vector2(-12,51),"下坡。两家理发店挨着。",
 		{"post":["她说第二家理发店门口见。","我从上头数，她从下头数。"],
 		"margin":["lyrics","小满憋了整整一首歌。","小满说她记得前半段。"],"me":Vector2(21,-23),"paste":Vector2(50,-70),"lane":[Vector2(563,563),Vector2(598,509),Vector2(626,471)]}],
 	["东门","gatehouse father camera goodbye eaves",Vector2(692,419),Vector2(59,9),"从这儿出去才算放学。",
@@ -102,14 +103,14 @@ const PLACES=[
 		"margin":["sit","我留了两个点。","长椅上有人等一通电话。"],"me":Vector2(-28,0),"paste":Vector2(-157,-98),"lane":[Vector2(888,568),Vector2(779,526),Vector2(736,499),Vector2(699,475)]}]]
 
 const THREAD=[
-	["陈小满","不顺路","newmate duty terminal palace dub snack gatehouse return noontable village apricot longstreet beanmorning homebus moonoven halfstorey goodbye raincheck eaves sendoff mailbox reopen"],
+	["陈小满","不顺路","newmate duty terminal palace dub snack gatehouse return noontable village apricot longstreet beanmorning homebus studio moonoven halfstorey goodbye raincheck eaves sendoff mailbox reopen"],
 	["远然","我替自己答到","blink proof slip podium player roll walkout lastdesk"],
 	["爸爸","下班的铃","slip girl window roll father northyard firelight yardmeal midnight exhibit backhill dorm lastdesk"],
-	["王杰","合影少了谁","bus breakfast nightline dorm stand camera goodbye lastdesk"],
+	["王杰","合影少了谁","bus breakfast nightline studio dorm stand camera goodbye lastdesk",{"studio":"oneinch"}],
 	["李佳","没署名","duty terminal breakfast rank monday exhibit camera blackrag",{"breakfast":"paw","duty":"byline"}],
 	["田昊","不熄的灯","breakfast dorm bags blackrag"],
 	["小时候","过了桥","stop blink terminal player roll northyard snowcut yardmeal midnight watchdesk village apricot oldfair longstreet beanmorning waterlane backhill homebus lastdesk"],
-	["小满妈妈","领她下班","snack podium window gatehouse return noontable watchdesk longstreet beanmorning moonoven halfstorey goodbye sendoff reopen",{"noontable":"beads"}],
+	["小满妈妈","领她下班","snack podium window gatehouse return noontable watchdesk longstreet beanmorning studio moonoven halfstorey goodbye sendoff reopen",{"noontable":"beads","studio":"inframe"}],
 	["食堂的猫","我的理想","duty breakfast rank snack lastdesk",{"duty":"byline","breakfast":"paw"}]]
 
 # In a long thread only, write a short label on the line. The full words
@@ -144,14 +145,16 @@ static func sheets(owner,list,theme):
 
 const SHORT={
 	"firelight":"门口的火","nightline":"除夕电话","watchdesk":"修表铺","proof":"早读","window":"楼道",
-	"gatehouse":"传达室","dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","beanmorning":"四点半","waterlane":"鹅巷","backhill":"后山","homebus":"赶车前","dorm":"纸影戏","moonoven":"搭一炉","halfstorey":"二楼半",
+	"gatehouse":"传达室","dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","beanmorning":"四点半","waterlane":"鹅巷","backhill":"后山","homebus":"赶车前","studio":"照相馆","dorm":"纸影戏","moonoven":"搭一炉","halfstorey":"二楼半",
 	"stand":"纸飞机","goodbye":"旧书摊","northyard":"雪院","snowcut":"剪窗花","yardmeal":"旺火","midnight":"守岁","terminal":"十七号机",
 	"palace":"画室","reopen":"北窗","breakfast":"食堂","lastdesk":"空教室",
 	"mailbox":"六角邮票","sendoff":"第一班车","player":"旧磁带","apricot":"北巷","raincheck":"等雨停","bags":"熄灯前"}
 
 # A character may remember the same place for another reason.
 const ANGLE={
+	"王杰":{"studio":"灯泡一换，谁得去蓝布前坐着？"},
 	"小满妈妈":{
+		"studio":"每年只多洗一张。拿来干什么呢？",
 		"moonoven":"那天，谁的表拨快了五分钟？",
 		"halfstorey":"先问问，你姥姥想睡哪间？",
 		"snack":"谁的报名表上有个小手印？",
@@ -216,6 +219,7 @@ const QUESTION={
 	"waterlane":"小溪再往下流，到哪儿了？",
 	"backhill":"那年我爸几岁？我那时还没车帮高。",
 	"homebus":"她把书包拿开。第二排有两个挨着的座儿。",
+	"studio":"都是十七岁。你跟谁挤到了一张相片里？",
 	"dorm":"手电拿稳了，床单后面有条河。",
 	"moonoven":"你把蝴蝶结系在哪一面？",
 	"halfstorey":"搬家那天，姥姥还给我留了一只梨。",

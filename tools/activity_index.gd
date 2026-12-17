@@ -31,7 +31,10 @@ func chapter(p):
 	return ""
 
 func title(p):
-	return "%s　%d　%s"%["回家路上" if Trail.family(p) else "课间纸条",Trail.position(p)+1,Trail.PILES[p].name]
+	var here=Trail.position(p)
+	var tag="回家路上" if Trail.family(p) else "课间纸条"
+	if here>=Trail.PER_PAGE:tag+="　第%d页"%(floori(here/float(Trail.PER_PAGE))+1)
+	return "%s　%d　%s"%[tag,(here+1)%Trail.PER_PAGE,Trail.PILES[p].name]
 
 func scan(s,phases):
 	var seen={}
@@ -44,7 +47,10 @@ func scan(s,phases):
 		if file!="scripts/chapters/paper_trail.gd":checks.append(file_text(file))
 	var corpus="\n".join(checks)
 	var figures=file_text("scripts/ui/paper_figures.gd").split("func sheet(id):")[-1]
-	for bundle in [Trail.SCHOOL,Trail.FAMILY]:require(bundle.size() in range(1,11),"The map can display one to ten piles per bundle")
+	for bundle in [Trail.SCHOOL,Trail.FAMILY]:
+		require(not bundle.is_empty(),"Empty map packet")
+		for i in range(0,bundle.size(),Trail.PER_PAGE):
+			require(bundle.slice(i,i+Trail.PER_PAGE).size() in range(1,11),"Number shortcuts missing from map sheet")
 	for i in Trail.PILES.size():
 		var pile=Trail.PILES[i]
 		require(pile.notes.size() in range(1,7),"No room on the paper for "+pile.name)
@@ -87,6 +93,7 @@ func scan(s,phases):
 		write_index(s)
 
 func pile_keys(bundle):
+	if bundle.size()>Trail.PER_PAGE:return "PgUp / PgDn 翻页，每页按 1 至 9 或 0"
 	match bundle.size():
 		1:return "按 1"
 		10:return "按 1 至 9 或 0"
@@ -148,7 +155,7 @@ func write_index(s):
 	index.append("")
 	index.append("含剧透。共 %d 张纸条，%d 处可指方向。同一场戏可以有几张纸条。数量包括短动作和长玩法，不能当作通关任务数。"%[total,pointed])
 	index.append("")
-	index.append("按 M、V，数字选一摞，上下选一张。E 从场景入口读，R 带着当时的书签读。两种都不改正式进度。人在现场时按 H 留在本段，照提示自己找。书签保存到达时的状态，未必保留这一刻正在做的动作。")
+	index.append("按 M、V，Tab 换册，PgUp / PgDn 翻页。数字选本页的一摞，上下选一张。E 从场景入口读，R 带着当时的书签读。两种都不改正式进度。人在现场时按 H 留在本段，照提示自己找。书签保存到达时的状态，未必保留这一刻正在做的动作。")
 	index.append("")
 	index.append("登记和文案在[纸条原稿](../scripts/chapters/paper_trail.gd)。[地图](../scripts/ui/invitations.gd)和[图案](../scripts/ui/paper_figures.gd)在游戏里使用同一编号。操作说明见[随包说明](试玩说明.txt)。[入口回归](../tests/invitations.gd)逐张检查到场、方向、回读和存档隔离。")
 	index.append("")

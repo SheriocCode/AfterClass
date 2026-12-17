@@ -16,7 +16,10 @@ func choices():
 		"bean_song":[[3,0]],"creek_slats":[1,-1,1],"creek_leaf":"keep","husk_guard":"chair","loft_ate":1,"loft_page":[0,1,1]}
 	assert(Corners.all({}).is_empty() and Corners.all(full).is_empty())
 	var list=Corners.all(unfinished)
-	assert(list.size()==20)
+	assert(list.size()+3==Corners.WORDS.size())
+	assert(Corners.all({"photo_pose":[]})[0].id=="oneinch")
+	assert(Corners.all({"photo_roll":[{"dry":false}]})[0].id=="silver")
+	assert(Corners.all({"photo_keep":0})[0].id=="inframe")
 	for p in list:
 		assert(p.entry in family.Route.ENTRIES and p.spot in g.spots and p.id in Corners.WORDS)
 		assert(family.parent(p.entry)>=0)

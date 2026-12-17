@@ -52,6 +52,7 @@ const DAYS=[
 	["waterlane","Sugar Rubber"],
 	["oldfair","Sugar Rubber"],
 	["backhill","Sugar Rubber"],
+	["studio","Pen Daily Ride"],
 	["dorm","Sugar Pen Daily"],
 	["moonoven halfstorey","Pen Daily"],
 	["stand","Shuttle Plane Daily"],
@@ -140,6 +141,9 @@ const USES={
 		"远然|铅笔写的，能擦。","父亲|擦哪个？","远然|第四个点。今天只交三袋，有一袋明年还得来。","父亲|这儿空了个坑。我补个明年。"]],
 	"receipt_back":["longstreet","Pen","town_board","诊所小黑板","在票背上照着她的小字写", "pencil",[
 		"陈小满|有事去家里找。","远然|家在哪儿？","陈小满|最边上种南瓜那家。","远然|我拿出车票让她画。她把刚刚写好的「找」字描了两遍。","陈小满|我写字还是这么往右歪。"]],
+	"job":["studio","Pen","photo_form","柜台上的收片单","在职业那一格填上去","pencil",[
+		"王杰|哪有职业这格？看清楚。","远然|……职别。被摄者的。","王杰|你非得写个啥？",
+		"远然|我在头一格写了个薯字。","王杰|有了，薯假工。","远然|他没肯把底下那张还给我。"]],
 	"coin":["dorm","Sugar","theatre","三〇六窗边","给下一个进来的人买张票","paper",[
 		"田昊|看了也得付一颗，睡着了也得付一颗。","远然|我想请下一个。","王杰|你先看看谁来了。",
 		"宿管阿姨|我就站着看一会儿。一会儿就走。"]],
@@ -222,6 +226,7 @@ static func echo(g,id):
 	if id=="eve_sweet" and d.has(key("packet")):g.timeline.append("奶奶|你那火车怎么只有一个轱辘。")
 	if id=="summer_window" and d.has(key("packet")):g.timeline.append("远然|玻璃角上，那张火车票翻了个面。背后用钢笔添了个返程。")
 	if id=="eve_dinner" and d.has(key("sleeps")):g.timeline.append("远然|妹妹迷迷糊糊伸出一只手，讨她那半颗糖。")
+	if id=="camera" and d.has(key("job")):g.timeline=["王杰|你看我三脚架瘸的那条腿。","远然|脚底下垫的纸条上，还能认得出我们俩写的那三个字。薯假工。"]+g.timeline
 	if id=="stand" and d.has(key("coin")):g.timeline=ECHO.coin+g.timeline
 	if id=="lastdesk" and d.has(key("take")):g.timeline.insert(1,ECHO.take[0])
 	if id=="lastdesk" and d.has(key("last")):g.timeline.insert(1,"远然|我在窗边看见大爷拿着一块布，使劲擦我写的那个三。")

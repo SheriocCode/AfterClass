@@ -68,6 +68,10 @@ func run(g):
 			"waterlane": ok=ok and fresh.creek.land.running and fresh.creek.land.parts.WaterGlass.is_visible_in_tree() and not fresh.town.lane.entered and not fresh.girl.visible
 			"longstreet": ok=ok and fresh.town.lane.entered and fresh.town.lane.parts.BlueChina.is_visible_in_tree()
 			"village","apricot","hill","homebus": ok=ok and fresh.north.running and fresh.north.land.unlocked==(page.id!="village") and fresh.north.land.pieces.Lintel.is_visible_in_tree()
+			"studio":
+				var shop=fresh.studio.land
+				ok=ok and shop.running and shop.parts.SweptCloth.is_visible_in_tree() and not fresh.north.running
+				ok=ok and fresh.player.position.distance_to(shop.P+shop.REST[page.read.get("photo_at",0)])<.05
 			"moonoven":
 				var shop=fresh.batch.land
 				var at=shop.P+shop.START[page.read.get("batch_at",0)][0]

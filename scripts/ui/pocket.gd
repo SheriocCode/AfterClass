@@ -83,6 +83,7 @@ func watch(g):
 	var best=-1.
 	for id in actions.values():
 		var def=Notes.USES[id]
+		if not g.west.active and g.studio.land.running and not g.studio.land.approached(g.player.position-g.studio.P,def[2]):continue
 		if not g.west.active and g.batch.land.running and not g.batch.land.approached(g.player.position-g.batch.P,def[2]):continue
 		if not g.west.active and g.loft.land.running and not g.loft.land.approached(g.player.position-g.loft.P,def[2]):continue
 		var p=at(g,def[2])
@@ -101,6 +102,7 @@ func flag(g,where,words,spot,use_id=""):
 
 func arrive(g):
 	var next=pin.get("beyond","")
+	if next in ["photo_tray","photo_clip"]:return
 	if next in g.mill.TARGETS or next in g.orchard.TARGETS or next in ["shade_cards","shade_cot"]:
 		flag(g,g.spots[next][0],pin.name,next)
 		return
@@ -112,6 +114,7 @@ func point(g):
 		pin.clear()
 		return
 	var destination=pin.at
+	if g.studio.land.running and not g.west.active:destination=g.studio.land.route(g.player.position-g.studio.P,pin.at)
 	if g.batch.land.running and not g.west.active:destination=g.batch.land.route(g.player.position-g.batch.P,pin.at)
 	if g.loft.land.running and not g.west.active:destination=g.loft.land.route(g.player.position-g.loft.P,pin.at)
 	if g.field.land.running and not g.west.active:destination=g.field.land.up.waypoint(g.player.position,pin.at)

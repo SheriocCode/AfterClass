@@ -644,7 +644,11 @@ func autumn_field(short):
 	await interact("homebus")
 	if g.ui.home.active:
 		assert(g.ui.home.tail and not g.dorm.running and g.phase=="homebus")
-	else:assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered)
+	else:
+		assert(g.studio.land.running and g.phase=="studio" and not g.north.running)
+		await walk(g.studio.P.x-1.957,2.935)
+		await interact("studio")
+		assert(g.dorm.running and g.phase=="dorm" and not g.field.land.running and not g.town.lane.entered and not g.studio.land.running)
 	assert(g.supper.window.in_seat==g.ui.home.active and g.read.husk_wave==("shut" if second else "both" if short else "me"))
 	if not short:assert(g.ui.history.any(func(row):return row[1].begins_with("你兜漏了。")))
 	if not short:

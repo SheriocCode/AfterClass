@@ -974,9 +974,42 @@ const FAMILY=[
 			"script":"chapters/creek_day","qa":"creek",
 			"later":"可以问奶奶借钱那晚，或白白走的那一天。再喊一次，另一件也能问。先问的会被小满记到车上。"
 		}
+	]},
+	{"name":"向阳照相馆","notes":[
+		{
+			"id":"oneinch","entry":"studio","spot":"photo_camera","where":"三脚架",
+			"by":"王杰","title":"替我坐一会儿",
+			"voice":["我爸换灯泡了。谁去试试？","一个也行。俩人挤挤，也行。"],
+			"find":"进门就能看见一块蓝布。前面架着相机。",
+			"hands":["F 拼张合照。方向挪，AD 转脸，QE 补光。","WS 远近，Tab 换衣裳，空格拍，X 放下。"],
+			"when":"photo_roll","echo":"他往玻璃上比了比大小。",
+			"script":"play/proof_roll","qa":"contact_sheet",
+			"later":"一卷有三张。拍一张就能转进暗房。换姿势可以拍下一张。X 先放下也能接着摆。"
+		},
+		{
+			"id":"silver","entry":"studio","via":"photo_camera","spot":"photo_tray","where":"红灯底下",
+			"by":"陈小满","title":"它先睁开哪只眼",
+			"voice":["我把门帘放下了。","你看着点儿。左边还是右边先有影儿？"],
+			"find":"先试光。过挂历右边那道帘子，往左再右。",
+			"hands":["左右键或移动鼠标晃盘。空格一起晃。","Tab 换底片。E 晾起来，X 留着下回接着洗。"],
+			"when":"photo_keep","echo":"两枚夹子，捏开一枚。",
+			"script":"play/develop","qa":"contact_sheet",
+			"later":"三张都能洗。洗过的再挂上也行。用这一张跟小满商量，她选定以后仍能接着洗别的。"
+		},
+		{
+			"id":"inframe","entry":"studio","via":"photo_camera","spot":"photo_clip","where":"靠墙的晾绳",
+			"by":"陈小满","title":"给她猜是哪年",
+			"voice":["毕业，转学，办借书证。","每回剩的寸照，我妈一年夹一张。"],
+			"find":"洗好一张，用木夹子夹到暗房右手边。",
+			"hands":["靠近相片按 E。出门还是扶凳子，听完再挑。","门口扣上机包。蓝底那张留在相框里。"],
+			"when":"photo_for","echo":"角上沾的那一点水干了。",
+			"script":"chapters/one_inch","qa":"contact_sheet",
+			"later":"可以跟小满去她家，或留下陪王杰换样片。选择带到九月。J 里的两本各自保留相片和选择。"
+		}
 	]}
 ]
 
+const PER_PAGE=10
 const PILES=SCHOOL+FAMILY
 
 static func family(i):

@@ -18,6 +18,7 @@ const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
 	"grove_latch":"杏树后的铁门","grove_coat":"树杈上的校服","grove_crate":"食堂的筐","grove_slab":"弹杏核的石台","grove_cut":"树上的字","grove_path":"三只耳朵的兔子","grove_chair":"妹妹的摊儿","grove_cup":"接水的缸子","grove_bell":"蓝棚里的风铃","grove_sign":"第三垄","grove_exit":"从原路回院子",
+	"studio":"摄像机包","photo_form":"收片单","photo_negative":"底片袋","photo_film":"风扇","photo_date":"挂历","photo_sack":"小满的书包","photo_mirror":"梳子","photo_potato":"山药蛋","photo_wall":"空相框","photo_camera":"三脚架","photo_strip":"白大褂","photo_head":"放大机","photo_clock":"秒针","photo_drain":"水龙头","photo_tray":"显影盘","photo_clip":"木夹子","photo_shelf":"信封",
 	"moonoven":"姑父的车","batch_phone":"饭盒","batch_ledger":"新贴纸","batch_hook":"招牌","batch_crumb":"五仁","batch_two":"暖壶","batch_towel":"占座","batch_stamps":"木模","batch_dough":"面团","batch_turn":"烤盘","batch_seeds":"五样","batch_pump":"铁模","batch_ticket":"领条","batch_team":"十六号","batch_weight":"小秤","batch_wrapping":"油纸","batch_flour":"面袋","batch_tins":"糖渣",
 	"halfstorey":"绿自行车","loft_pear":"搪瓷盆","loft_case":"画夹","loft_bed":"小票","loft_two":"晾衣绳","loft_fan":"电扇","loft_tower":"窗口","loft_spoon":"小勺","loft_strip":"身高刻度","loft_book":"小人书","loft_sill":"花盆","loft_sign":"楼层牌","loft_meter":"电表","loft_hook":"拖鞋","loft_bun":"竹篮","loft_roof":"矮屋顶","loft_mail":"信箱","loft_yard_bake":"屉笼","loft_yard_door":"车库",
 	"gatehouse":"上楼","porter_pegs":"七只手套","porter_yarn":"毛线绞","porter_girl":"陈小满","porter_log":"家长登记簿","porter_cubby":"信格","porter_gift":"烤红薯","porter_phone":"电话机","porter_steps":"窗户","porter_pump":"打气筒","porter_boot":"旧棉鞋","porter_stove":"炉火","porter_clock":"挂钟","porter_satchel":"长凳","porter_box":"回执箱","porter_card":"日历",
@@ -335,6 +336,26 @@ func room_plan(g):
 			for s in [-1,1]:stroke(s*2.36,.48,s*2.36,4.26)
 			text("跑 道",.0,-2.425)
 			text("还拍子",1.89,5.39)
+		"studio":
+			anchor=Vector2(g.studio.P.x,.0)
+			room_name="向阳    照相馆"
+			paper(-5.948,-5.432,12.,10.871)
+			box(.07,.034,10.85,9.145,Wall)
+			stroke(-.462,4.614,1.156,4.614,Back,5.1)
+			stroke(1.525,-4.55,1.525,1.047,Wall,3.)
+			stroke(1.524,1.047,3.97,1.047,Wall,3.)
+			stroke(4.934,1.047,5.507,1.047,Wall,3.)
+			stroke(3.212,-.394,5.498,-.394,Wall,3.)
+			for a in [[-3.327,2.21,.956,3.952],[-4.893,2.169,.757,4.196],[-1.046,-3.286,2.427,1.607],
+					[-1.048,-.629,.523,.758],[-4.358,-3.211,1.041,.724],[5.093,2.647,.774,1.603],
+					[3.424,4.096,2.729,.73],[3.513,-4.015,3.979,1.101],[5.27,-2.166,.268,2.93]]:
+				box(a[0],a[1],a[2],a[3],Graphite,.156)
+			for side in [1.,-1.]:
+				stroke(-1.048+.279*side,-1.067,-1.048+.678*side,-2.136,Graphite,1.574)
+			text("蓝　布",-1.042,-3.587)
+			text("暗　房",2.842,-1.891)
+			text("还机子",-4.157,4.83)
+			text("门",.358,4.651)
 		"moonoven":
 			anchor=Vector2(g.batch.P.x,.0)
 			room_name="八月十四    月饼铺"
@@ -955,7 +976,10 @@ func enter(g):
 				var obj=g.spots[id]
 				if obj[1]=="":continue
 				var note=g.parcels.ACTION[id] if id==g.read.get("husk_again","") else obj[1]
-				add_mark(id,TITLES.get(id,obj[1]),obj[0],"","",note)
+				var name=TITLES.get(id,obj[1])
+				if id=="photo_wall" and g.read.has("photo_given"):name="蓝底样片"
+				if id=="photo_tray" and not g.read.has("photo_roll"):note="蓝布前先试光，再回来洗相片"
+				add_mark(id,name,obj[0],"","",note)
 	if grove:slots.sort_custom(func(a,b):return a.point.distance_squared_to(fixed)<b.point.distance_squared_to(fixed))
 	if g.phase=="longstreet" and not g.west.active and fixed.y>6.219:
 		var back=[]

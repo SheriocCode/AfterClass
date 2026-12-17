@@ -115,6 +115,14 @@ func open(g):
 		stamp="远然    那年夏天"
 		admission={"dry":"最后那一下，刚好落在石头上。","wet":"鞋倒过来，里面还有一捧水。"}.get(g.read.get("creek_cross",""),"奶奶，我另一只鞋呢？")
 		if u.caption=="":note="在水边蹲会儿"
+	elif g.phase=="studio":
+		stamp="七月    向阳照相馆"
+		admission="灯底下那个，能不能别动？"
+		if u.caption=="":note="试光"
+		if u.game==g.studio.camera:margin="空格拍，X 放下。F 再挤一个人。"
+		elif u.game==g.studio.wet:margin="晃到两边都有影儿。空格两个人一起。"
+		elif g.read.has("photo_given"):admission="我替它坐了十七年。今儿我下班了。"
+		elif g.read.has("photo_roll"):admission="片号抄好了，搁我这儿丢不了。"
 	elif g.phase=="moonoven":
 		stamp="八月十四    镇上"
 		admission="你把手挪开一点儿，我给你写名。"

@@ -253,7 +253,7 @@ func runnel(u,t):
 const Hatch=preload("res://scripts/ui/doodles.gd")
 const Items=preload("res://scripts/play/things.gd")
 const KEEPS={
-	"moonoven":"Pen","halfstorey":"Pen",
+	"studio":"Pen","moonoven":"Pen","halfstorey":"Pen",
 	"stop":"Ride","bus":"Pen","newmate":"Rubber","blink":"Rubber","duty":"Chalk","soda":"Cap",
 	"proof":"Rubber","rank":"Cap","breakfast":"Meal","slip":"Change","ride":"Ride","palace":"Pen","racks":"Ride",
 	"dub":"Note","snack":"Ride","girl":"Sugar","podium":"Pen","window":"Daily","gatehouse":"Pen","player":"Tape","roll":"Tape",

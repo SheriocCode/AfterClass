@@ -226,6 +226,21 @@ static func make(r):
 	if r.has("husk_wave"):lines.append({"me":"我在第二排，自己推开了一扇窗。","both":"这扇窗涩。两个人推就开了。","shut":"玻璃起了雾。她给奶奶擦了一个小圆圈。"}[r.husk_wave])
 	spread(out,"bus","第二排靠窗","回程",lines,"latch","车开了才想起来，我忘了跟谁摆手？")
 	lines=[]
+	if r.has("photo_negative"):lines.append("白头发的我，也戴这一副眼镜。")
+	if r.has("photo_sack"):lines.append("奶奶说装两个。她用手量。")
+	if r.has("photo_wall"):lines.append("报到那天，谁喊了声一寸两块。")
+	if r.has("pouch_job"):lines.append("替王杰找了个薯假工。")
+	if r.has("photo_roll"):
+		var items=r.photo_roll
+		var washed=items.filter(func(item):return item.dry).size()
+		lines.append("一共照了%s张。"%["零","一","两","三"][items.size()]+("先把底片搁下了。" if washed==0 else "洗了%s张。"%["零","一","两","三"][washed]))
+	if r.get("photo_for")=="door":lines+=["她说我敲。她又没教我怎么敲。","黄桃剩下的水，最后还是她喝了。"]
+	elif r.get("photo_for")=="glass":lines+=["我扶着凳子。王杰说，往左一点儿。","第二天，纸领子里还包着一个桃核。"]
+	elif r.has("photo_keep"):lines.append("那一张先晾着。夹子上还有块儿蓝漆。")
+	elif r.has("photo_pose"):lines.append("灯挪好了。得叫它再坐一会儿。")
+	if lines.is_empty() and returned(r,"studio"):lines.append("机包扣好了。王师傅还给我留着灯。")
+	spread(out,"prints","一寸两块","向阳照相馆",lines,"oneinch","王杰说，他该下班了。")
+	lines=[]
 	if r.has("batch_dough"):lines.append("她拿拳头往面上一摁，印子慢慢地平了。")
 	if r.has("batch_phone"):lines.append("饭盒里夹了张没抠干净的条。气门芯。")
 	if r.has("batch_pump"):lines.append("铁家伙叹一口气，月饼上就有花了。")

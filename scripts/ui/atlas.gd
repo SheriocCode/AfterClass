@@ -599,6 +599,12 @@ func detail(u,id,n):
 	if id=="stand":
 		parts=[]
 		if now.has("flight"):parts=["第一志愿，"+preload("res://scripts/play/airflow.gd").NAMES[now.flight]+"。"]
+	if id=="studio":
+		parts=[]
+		if now.get("photo_for")=="door":parts.append("一把长勺，一把短的。")
+		elif now.get("photo_for")=="glass":parts.append("我下班。那三个字在背面。")
+		elif now.has("photo_keep"):parts.append("靠墙的绳子上多了一张。")
+		elif now.has("photo_roll"):parts.append("底片上有个小白点。")
 	if id=="dorm":
 		parts=[]
 		if now.has("ferry_port"):parts=["船停在桥底下。" if now.ferry_port=="bridge" else "船到了他家门口。"]

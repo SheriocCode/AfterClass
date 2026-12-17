@@ -100,6 +100,10 @@ static func forks(key,r):
 		"exhibit":
 			if r.has("north_shift"):return ["礼拜天再去。" if r.has("north_fare") else "留下来帮爸爸。","当天就动身。"]
 			if r.has("north_fare"):return ["当天就动身。","送完货，礼拜天去。"]
+		"studio":
+			if r.get("photo_for")=="door":return ["端着两碗黄桃。","我给王杰扶凳子。"]
+			if r.get("photo_for")=="glass":return ["我帮他撕了四块儿胶带。","一块儿给她妈看。"]
+			if r.has("photo_roll"):return ["两个人挤挤。","拍张单人照。"] if r.photo_roll[r.get("photo_pick",0)].pose[0] else ["一个人坐得很端正。","往旁边让一让。"]
 		"moonoven":
 			if r.get("batch_for")=="me":return ["陈小满，收。","把三个名字都写上。"]
 			if r.get("batch_for")=="them":return ["等我。","当面喊一声。"]
