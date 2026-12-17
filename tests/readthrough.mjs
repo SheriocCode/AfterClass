@@ -48,11 +48,23 @@ function exercise(){
   const dry=eligible.filter(i=>!get(i,blanks.id).length)
   const heard=eligible.filter(i=>get(i,blanks.id).length)
   type('a',dry[0]);type('b',dry[1]);openPage(locate(blanks.id))
-  ok(document.querySelectorAll('#grid .missing button').length===heard.length,'alternative readers')
-  document.querySelector('.missing button').click()
+  ok(document.querySelectorAll('#grid .missing:not(.pickups) button').length===heard.length,'alternative readers')
+  document.querySelector('.missing:not(.pickups) button').click()
   ok(a===heard[0]&&b===dry[1]&&!!get(a,blanks.id).length&&document.activeElement.id==='a','fill left')
-  document.querySelector('.missing button').click()
-  ok(a===heard[0]&&b===heard[1]&&!document.querySelector('.missing')&&document.activeElement.id==='b','fill right')
+  document.querySelector('.missing:not(.pickups) button').click()
+  ok(a===heard[0]&&b===heard[1]&&!document.querySelector('.missing:not(.pickups)')&&document.activeElement.id==='b','fill right')
+  if(Object.keys(data.notes||{}).length){
+    openPage(locate('apricot'))
+    const tiny=document.querySelectorAll('.pickups button')
+    ok(tiny.length===2,'two neighbours')
+    tiny[0].click()
+    ok($('detail').open&&$('text').querySelector('.twice').open,'read one small scene')
+    const previous=$('text').querySelector('.twice summary').textContent
+    $('text').querySelector('.stops button').click()
+    ok($('text').querySelector('.twice summary').textContent!==previous,'change a small scene')
+    click('close')
+    ok(seq[idx].id==='apricot','side reading did not skip')
+  }
   type('a','1')
   type('b','3')
   openPage(locate('eaves'))
@@ -84,6 +96,17 @@ function exercise(){
   document.querySelector('.cell.focus').click()
   ok($('detail').open&&$('text').textContent.includes('wait_light.gd:')&&$('text').textContent.includes('填入「门房」'),'variable text')
   click('close')
+  const twice=decisionList.find(d=>d.origins.some(o=>o.from==='porter_box'))
+  ok(twice.origins.length===2,'same wording has two prompts')
+  for(const id of ['gatehouse','receipt']){
+   const hit=twice.both[0].find(r=>r.id===id)
+   jumpToRow(hit.route,hit.n)
+   document.querySelector('.cell.focus').click()
+   const lines=$('text').textContent
+   ok(lines.includes(id==='gatehouse'?'porter_sentence':'!wake')&&!lines.includes(id==='gatehouse'?'!wake':'porter_sentence'),'wrong reply source '+id)
+   ok(document.querySelectorAll('.reply .via').length===twice.both.flat().filter(r=>r.id===id).length,'sibling destinations '+id)
+   click('close')
+  }
   type('q','<script language=demo>')
   ok(!document.querySelector('#subject script')&&!document.querySelector('.hit'),'untrusted query')
   type('q','')
@@ -138,6 +161,27 @@ function exercise(){
     type('degree',n)
     const entries=[...document.querySelectorAll('.fork')]
     ok(entries.length===decisionList.filter(d=>d.seen===n).length&&entries.every(row=>Number(row.dataset.seen)===n),'degree filter')
+  }
+  if(Object.keys(data.notes||{}).length){
+    type('degree',3)
+    const cases=Object.values(data.notes)
+    ok(cases.length===5&&decisionList.every(d=>d.seen===2||d.note),'side answers missing')
+    ok(document.querySelectorAll('.fork .twice').length===cases.length,'side views')
+    for(const [key,note] of Object.entries(data.notes)){
+      type('origin-find',note.title)
+      const box=document.querySelector('.fork .twice')
+      ok(box&&document.querySelectorAll('.fork').length===1,'short scene '+note.title)
+      box.querySelector('summary').click()
+      ok(box.open&&box.querySelectorAll('.take').length===2,'two sides')
+      for(const [n,take] of note.sides.entries()){
+        ok(take.lines[take.chosen][1]===key.split('|')[n]&&take.chosen+1<take.lines.length,'answer and consequence')
+        const rows=box.querySelectorAll('.take')[n].querySelectorAll('p')
+        ok(rows.length===take.lines.length&&rows[take.chosen].classList.contains('written'),'transcript length')
+        ok([...rows].every((p,i)=>p.textContent===take.lines[i].join('')&&p.title.startsWith('scripts/')),'source labels')
+      }
+      ok($('detail').scrollWidth<=$('detail').clientWidth+1,'short scene width')
+    }
+    type('origin-find','')
   }
   type('degree',-1)
   type('origin-find','lane_knock')

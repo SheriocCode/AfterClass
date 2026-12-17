@@ -145,11 +145,92 @@ func unpack_log(file,name):
 	meta.people=people
 	return meta
 
+# These scenes begin at a map entry or the luggage bench. Keep their line
+# numbers and choices out of the eight runs that really went end to end.
+const SIDEWAYS={
+	"ice_box":["village","河湾桥边的小卖部","M　7　暑假 · 一起回村。过桥前去小卖部，把冰柜门拉开。"],
+	"mill_press":["apricot","十三号院的面案","M　7　北巷十二号。敲开对面的红铁门，进院帮忙摇三把面。"],
+	"mill_pool":["apricot","井台边的搪瓷盆","M　7　北巷十二号。敲十三号的门，到井台边用勺子等一等。"],
+	"parcel_lift":["longstreet","长街东头的三轮","J　0　E。从还没坐过三轮的那册出发，到行李凳上拿纸包。回镇上，走到街东头。"],
+	"teastall":["sendoff","车站的茶叶蛋","M　8　第一班车或六角邮票。沿站棚走到最外头，敲一敲锅沿。"]}
+
+func mark_answer(selected,key,trigger,side):
+	# The same words on the desk and in the porter's office have
+	# different consequences. Count each script entry separately.
+	var sites=origin.replies.get(key,[])
+	if sites.size()>1:sites=sites.filter(func(site):return site.from==trigger)
+	if not require(sites.size()==1 and side in [0,1],"unclear choice "+trigger+" "+key):return
+	var address=sites[0].from+"|"+key
+	selected[address]=selected.get(address,0)|(1<<side)
+
+func side_notes(folder,reads):
+	var extra={}
+	var selected={}
+	for run in reads:
+		for rows in run.content.values():
+			for line in rows:
+				if line.size()!=5:continue
+				var key="|".join(line[4])
+				mark_answer(selected,key,line[3],line[4].find(line[1]))
+	var counts=origin.count.duplicate(true)
+	for side in 2:
+		var file=folder+"/side-"+str(side+1)+".log"
+		var doc=FileAccess.open(file,FileAccess.READ)
+		if not require(doc!=null,"missing "+file):return {}
+		var seen=[]
+		var ended=false
+		while doc.get_position()<doc.get_length():
+			var s=doc.get_line()
+			if s.begins_with("SIDE_READ_PASS "):
+				require(not ended and s=="SIDE_READ_PASS %d %d"%[side+1,SIDEWAYS.size()],"wrong short walk "+file)
+				ended=true
+			if not s.begins_with("SIDE_ROWS "):continue
+			var rows=JSON.parse_string(s.trim_prefix("SIDE_ROWS "))
+			if not require(not ended and rows is Array and rows.size()>=3,"bad excerpt "+file):return {}
+			var choice=""
+			var trigger=""
+			var act=""
+			var pick=-1
+			var text=[]
+			for j in rows.size():
+				var row=rows[j]
+				if not require(row is Array and row.size() in [4,5] and SIDEWAYS.has(row[1]),"bad excerpt line "+file):return {}
+				if j==0:
+					trigger=row[1]
+					act="mailbox" if side and trigger=="teastall" else SIDEWAYS[trigger][0]
+					require(not trigger in seen,"duplicate "+trigger)
+					seen.append(trigger)
+				require(row[0]==act and row[1]==trigger,"mixed short scenes in "+file)
+				if row.size()==5:
+					if not require(pick<0 and row[4] is Array and row[4].size()==2 and row[3]==row[4][side],"unplayed option in "+file):return {}
+					choice="|".join(row[4])
+					var sites=origin.replies.get(choice,[])
+					require(sites.any(func(n):return n.from==trigger),"wrong prompt "+trigger)
+					pick=j
+				origin.index(row)
+				text.append([row[2],row[3]])
+			if not require(pick>0 and pick<rows.size()-1,"missing answer or response "+trigger):return {}
+			if not extra.has(choice):extra[choice]={"id":trigger,"title":SIDEWAYS[trigger][1],"entry":SIDEWAYS[trigger][2],"sides":[]}
+			require(extra[choice].id==trigger and extra[choice].sides.size()==side,"unpaired "+trigger)
+			extra[choice].sides.append({"scene":act,"chosen":pick,"lines":text})
+			mark_answer(selected,choice,trigger,side)
+		require(ended and seen.size()==SIDEWAYS.size(),"truncated short walk "+file)
+	for key in origin.replies:
+		for site in origin.replies[key]:
+			var address=site.from+"|"+key
+			require(selected.get(address,0)==3,"missing a response to "+address)
+	# Keep trace source links for the supplementary lines but do not add
+	# these encounters to the spoken totals for the full routes.
+	origin.count=counts
+	if not failed:print("SIDE_CHECK_OK ",extra.size()," scenes, ",origin.replies.size()," pairs at ",selected.size()," prompts")
+	return extra
+
 func _initialize():
 	var args=OS.get_cmdline_user_args()
 	var check=RegEx.new()
 	check.compile("^release-[0-9]{8}-[0-9]{6}-[0-9]{3}$")
-	if not require(args.size()==1 and check.search(args[0])!=null,"needs the current local QA folder"):
+	var with_sides=args.size()==2 and args[1]=="--sides"
+	if not require((args.size()==1 or with_sides) and check.search(args[0])!=null,"needs the current local QA folder"):
 		quit(2)
 		return
 	scene.load_chapters()
@@ -171,6 +252,7 @@ func _initialize():
 	if failed:
 		quit(2)
 		return
+	var extra=side_notes("res://.test/"+args[0],reads) if with_sides else {}
 	for reason in origin.invalid:require(false,reason)
 	var found=origin.count.dialogue+origin.count.pair+origin.count.words+origin.count.choice
 	require(found+origin.count.template==total,"Untraced spoken lines")
@@ -180,7 +262,7 @@ func _initialize():
 	if failed:
 		quit(2)
 		return
-	var data={"version":Catalog.VERSION,"book":blocks,"scans":reads,"replies":origin.replies,"source":origin.used,"kind":origin.detail,"forms":origin.count,"count":total,"exact":found}
+	var data={"version":Catalog.VERSION,"book":blocks,"scans":reads,"notes":extra,"replies":origin.replies,"source":origin.used,"kind":origin.detail,"forms":origin.count,"count":total,"exact":found}
 	var clean=JSON.stringify(data).replace("<","\\u003c").replace(">","\\u003e").replace("&","\\u0026")
 	var out=OUT%Catalog.VERSION
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://build"))

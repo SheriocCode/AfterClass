@@ -25,6 +25,7 @@ for(const p of manifest.photos){
  assert.equal(resolve(base,to),file)
  const q=new URLSearchParams(hash)
  assert.equal(q.get('scene'),p.scene)
+ if(q.has('note'))assert.ok(Object.values(data.notes||{}).some(c=>c.id===q.get('note')&&c.sides.some(s=>s.scene===p.scene)),p.shot+' excerpt')
  for(const side of ['a','b'])if(q.has(side)){
   assert.ok(data.scans.some(r=>r.title===q.get(side)&&r.content[p.scene]?.length),p.shot+' '+side)
  }

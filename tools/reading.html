@@ -112,6 +112,16 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px 7px;t
 .choices-tools{position:sticky;top:-1px;display:flex;align-items:center;gap:18px;background:#f9f6e8;border-bottom:1px solid var(--teal);padding:12px 0}
 .choices-tools input{flex:1;min-width:0;background:none;color:var(--ink);border:0;font-size:16px}
 .choices-tools select{max-width:54%;font-size:14px}
+.twice{border-block:1px dashed var(--line);margin:14px 0 20px;padding:9px 0;color:var(--teal)}
+.twice summary{cursor:pointer;font:17px/1.8 var(--hand)}
+.twice summary:hover{color:var(--red)}
+.takes{display:grid;grid-template-columns:1fr 1fr;gap:18px;color:var(--ink)}
+.take h5{margin:5px 0;font:14px/1.8 var(--sans);color:var(--red)}
+.take p{font:16px/1.68 var(--serif);padding:5px 8px;margin:0}
+.take span{font:14px/1.6 var(--hand);color:var(--teal);margin-right:9px}
+.take .written{background:#efe1c4;color:#8b3729}
+.take+.take .written{background:#dce6d9}
+@media(max-width:610px){.takes{grid-template-columns:1fr}.take p{padding-inline:1px}}
 .fork .asked{font:20px/1.68 var(--hand);color:var(--ink);margin:8px 0}
 .fork .unseen{color:var(--red);font:14px var(--sans)}.fork .complete{color:var(--teal)}
 .fork .reply:not(.used){border-left-style:dashed}
@@ -285,6 +295,26 @@ function showPair(aRow,bRow,delta,root){
   if(focus===side+'-'+number)cell.classList.add('focus')
  }
 }
+function shortRead(id){
+ const cases=Object.values(data.notes||{});
+ const note=cases.find(c=>c.id===id);
+ if(!note)return;
+ const pane=modal('分场试走');
+ const section=sideSheet(pane,note);
+ section.open=true;
+ put(pane,'p','k','这两次从入口单独走起。没有接到甲乙两栏的时间线上。');
+ const row=put(pane,'div','stops','');
+ for(const c of cases){
+  if(c!==note)button(row,'',c.title,()=>shortRead(c.id))
+ }
+}
+function scenePicks(root,id){
+ const cases=Object.values(data.notes||{}).filter(c=>c.sides.some(t=>t.scene===id));
+ if(!cases.length)return;
+ const aside=put(root,'div','missing pickups','');
+ put(aside,'span','','另走了两遍');
+ for(const c of cases)button(aside,'mark',c.title,()=>shortRead(c.id))
+}
 function otherWalks(root,id){
  const left=!get(a,id).length,right=!get(b,id).length;
  if(!left&&!right)return;
@@ -333,11 +363,12 @@ function render(){
  $('scroll').scrollTop=0;
  const holder=$('grid');holder.replaceChildren();
  if(search){results(query);return}
+ scenePicks(holder,seq[idx].id);
  otherWalks(holder,seq[idx].id);
  const show=current.filter(([l,r,dif])=>(mode==='full'||mode==='compare'&&dif||mode==='reply'&&(l?.[4]||r?.[4]))&&(!scoped||l?.[0]===scoped||r?.[0]===scoped));
  val('summary',show.length+' 组　·　不同 '+current.filter(row=>row[2]).length+' 组');
  if(!show.length){
-  const empty=put(holder,'div','low',current.length?'本场没有符合筛选的对白。':holder.querySelector('.missing')?'本场的入口和玩法记在下面。':'本轮试玩没有这场对白。可以看下方的互动和去向。');
+  const empty=put(holder,'div','low',current.length?'本场没有符合筛选的对白。':holder.querySelector('.missing:not(.pickups)')?'本场的入口和玩法记在下面。':'本轮试玩没有这场对白。可以看下方的互动和去向。');
   if(scoped||mode!=='full')button(empty,'mark','清除筛选',()=>{scoped='';mode='full';render()})
  }
  for(const [l,r,delta] of show)showPair(l,r,delta,holder);
@@ -413,8 +444,13 @@ function jumpToRow(route,number){
  if($('detail').open)$('detail').close();
  scoped='';mode='full';openPage(locate(where.id),route+'-'+number)
 }
-function forks(pane,entry,p,words,choice){
- const paths=entry.decisions;
+function originFor(origins,spot){
+ return origins.length<2?origins[0]:origins.find(path=>path.from===spot)
+}
+function forks(pane,entry,p,words,choice,exact){
+ const side=data.notes?.[choice.join('|')];
+ if(side)sideSheet(pane,side);
+ const paths=exact?[exact]:entry.decisions;
  for(const path of paths){
   const s=put(pane,'section','decisions','');
   put(s,'p','k','从 '+path.from+' 出发　·　点记录名看当时发生的下一句');
@@ -427,11 +463,12 @@ function forks(pane,entry,p,words,choice){
    for(const [route,r] of runs.entries()){
     for(const picked of (r.content[p.id]||[])){
      if(!picked[4]||picked[1]!==txt||picked[4][0]!==choice[0]||picked[4][1]!==choice[1])continue;
+     if(entry.decisions.length>1&&picked[3]!==path.from)continue;
      const no=picked[2]+1;
      if(byNumber[route][no])button(choices,'via',r.title+'  ↗',()=>jumpToRow(route,no))
     }
    }
-   if(!choices.childElementCount)put(choices,'span','k','本轮没有人这样选');
+   if(!choices.childElementCount)put(choices,'span','k',side?'见上方分场试走':'本轮没有人这样选');
    const code=put(group,'details','branch','');
    put(code,'summary','','台本　'+dest.id);
    put(code,'code','',dest.file);
@@ -452,8 +489,10 @@ function inspect(item,side){
   const dest=seq[locate(neighbour.id)],back=step<0;
   button(near,back?'previous-visit':'next-visit',(back?'来时　':'后来　')+dest.name,()=>jumpToRow(side,back?walked[v].number-1:neighbour.number))
  }
- const key=sourceKey(item),entry=data.kind[key],list=data.source[key];
- if(choice)forks(pane,entry,p,words,choice);
+ const key=sourceKey(item),entry=data.kind[key];
+ const exact=choice&&originFor(entry.decisions,spot);
+ const list=exact?exact.at:data.source[key];
+ if(choice)forks(pane,entry,p,words,choice,exact);
  const section=put(pane,'section','','');
  put(section,'p','k','场次　'+p.id+(spot&&spot!==p.id?'　·　上一次互动　'+spot:''));
  const names={dialogue:'人物和原句',pair:'分别写下的说话人和原话',words:'文字相同，另查说话人',choice:'两个回答所在的位置',template:'随玩法变化的句子'};
@@ -477,7 +516,7 @@ const decisionList=Object.entries(data.replies).map(([key,origins])=>{
    for(const row of rows){
     if(!row[4]||row[4].join('|')!==key)continue;
     const which=options.indexOf(row[1]);
-    both[which].push({route,n:row[2],id:place});
+    both[which].push({route,n:row[2],id:place,spot:row[3]});
     earliest=Math.min(earliest,locate(place))
    }
   }
@@ -485,31 +524,57 @@ const decisionList=Object.entries(data.replies).map(([key,origins])=>{
  const seen=both.filter(v=>v.length).length;
  const context=origins.map(o=>[o.from,o.prompt,...o.at,...o.to.flatMap(d=>[d.id,d.file,d.lead,...d.actions])].join(' '));
  const places=[...new Set(both.flat().map(h=>h.id))];
- const find=[key,...context,...places.flatMap(id=>[id,seq[locate(id)].place,seq[locate(id)].name])].join(' ').toLowerCase();
- return {key,options,both,seen,origins,places,find,earliest}
+ const note=data.notes?.[key];
+ const find=[key,note?.title,note?.entry,...context,...places.flatMap(id=>[id,seq[locate(id)].place,seq[locate(id)].name])].join(' ').toLowerCase();
+ return {key,options,both,seen,origins,places,find,earliest,note}
 }).sort((l,r)=>l.earliest-r.earliest||l.origins[0].at[0].localeCompare(r.origins[0].at[0],'zh',{numeric:true}));
+function sideSheet(host,note){
+ const box=put(host,'details','twice','');
+ put(box,'summary','',note.title+'　·　两次分场试走');
+ put(box,'p','k',note.entry);
+ const panels=put(box,'div','takes','');
+ for(const [j,take] of note.sides.entries()){
+  const page=put(panels,'div','take','');
+  put(page,'h5','',(j?'选第二句':'选第一句')+'　·　'+seq[locate(take.scene)].name);
+  for(const [k,[who,words]] of take.lines.entries()){
+   const row=put(page,'p',k===take.chosen?'written':'','');
+   put(row,'span','',who);
+   row.append(words);
+   const source=who+'|'+words+(k===take.chosen?'|?'+note.sides.map(t=>t.lines[t.chosen][1]).join('|'):'');
+   row.title=(data.source[source]||[]).join('　')
+  }
+ }
+ return box
+}
 function decisions(){
  const pane=modal('分歧表');
  const count=seen=>decisionList.filter(d=>d.seen===seen).length;
  put(pane,'p','k','按两句选项归在一起。数字只统计这八次试玩亲手选过的回答。按键小游戏、悄悄绕开的路和没开口的决定另看《玩法与回响》。');
+ const extras=decisionList.filter(d=>d.note);
+ if(extras.length){
+   const prompts=decisionList.reduce((n,d)=>n+d.origins.length,0);
+   put(pane,'p','k','另走 '+extras.length+' 处，选「分场试走」对读。连同这些独立片段，'+prompts+' 处提问的两个回答都已走到。相同选项可出现在不同地方。')
+ }
  const line=put(pane,'div','choices-tools','');
  const find=put(line,'input','','');find.type='search';find.id='origin-find';find.placeholder='搜提问、回答、脚本或去向';find.setAttribute('aria-label','查找分歧');
  const filter=put(line,'select','','');filter.id='degree';filter.setAttribute('aria-label','按试玩情况筛选');
  options(filter,[['全部 · '+decisionList.length,-1],['都没选过 · '+count(0),0],['只见一边 · '+count(1),1],['两边都见过 · '+count(2),2]]);
+ if(extras.length)options(filter,[['分场试走 · '+extras.length,3]]);
  const report=put(pane,'p','k','');report.setAttribute('aria-live','polite');
  const list=put(pane,'div','decisions','');
  function draw(){
   list.replaceChildren();
   const term=find.value.trim().toLowerCase();
   const degree=Number(filter.value);
-  const parts=decisionList.filter(p=>(degree===-1||p.seen===degree)&&p.find.includes(term));
-  report.textContent=parts.length?'这里有 '+parts.length+' 处分歧。点路线名回到那一次作答。':'没找着。试试人名、地方或选项里的几个字。';
+  const parts=decisionList.filter(p=>(degree===3?p.note:degree===-1||p.seen===degree)&&p.find.includes(term));
+  report.textContent=parts.length&&degree===3?'点开地名。上下文和当时说的话都在。':parts.length?'这里有 '+parts.length+' 处分歧。点路线名回到那一次作答。':'没找着。试试人名、地方或选项里的几个字。';
   for(const d of parts){
    const entry=put(list,'section','fork','');
    entry.dataset.seen=d.seen;
    const places=d.places.map(id=>seq[locate(id)].name);
    const meta=put(entry,'p','k',(places.join('、')||d.origins[0].from)+'　·　');
    put(meta,'span',d.seen===2?'complete':'unseen',['这八次都没选过','还有一边没选过','两种回答都有记录'][d.seen]);
+   if(d.note)sideSheet(entry,d.note);
    const asks=[...new Set(d.origins.map(o=>o.prompt).filter(Boolean))];
    if(asks.length)put(entry,'h4','asked',asks.map(p=>p.replace('|','　')).join(' ／ '));
    for(const j of [0,1]){
@@ -520,10 +585,11 @@ function decisions(){
     if(leads.length)put(row,'p','lead','台本　'+leads.map(p=>p.replace('|','　')).join(' ／ '));
     const trail=put(row,'div','trail','');
     for(const h of sightings){
-     const v=button(trail,'via',runs[h.route].title+' · '+h.n+' ↗',()=>jumpToRow(h.route,h.n));
+     const label=d.origins.length>1?seq[locate(h.id)].name+' · ':'';
+     const v=button(trail,'via',label+runs[h.route].title+' · '+h.n+' ↗',()=>jumpToRow(h.route,h.n));
      v.title='到第 '+h.n+' 句查看这个选择'
     }
-    if(!sightings.length)put(trail,'span','unseen','这次没走到这边');
+    if(!sightings.length)put(trail,'span',d.note?'complete':'unseen',d.note?'见上方分场试走':'这次没走到这边');
    }
    const src=put(entry,'details','branch','');
    put(src,'summary','',(d.origins.length>1?'多处同文，请对照上下句　':'')+'脚本及去向　'+d.origins.map(o=>o.from).join('、'));
@@ -623,6 +689,7 @@ document.addEventListener('keydown',e=>{
  if(e.key.toLowerCase()==='n')forward()
 });
 val('ver','v'+data.version);render();
+if(original.has('note'))shortRead(original.get('note'));
 </script>
 </body>
 </html>

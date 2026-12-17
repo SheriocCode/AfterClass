@@ -100,8 +100,11 @@ function Invoke-StoryRoutes {
     $family = $head + @('67500','--script','res://tests/river_story.gd','--','--west','--read-through')
     Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','ORCHARD_WALK_PASS sis both 7','FIRST_BATCH_PASS mum nibble edge','CREEK_ROUTE_PASS cloth send call','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','ORCHARD_WALK_PASS ours red 1','FIRST_BATCH_PASS name keep middle','CREEK_ROUTE_PASS food keep wait','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
+    $side = $head + @('8000','--script','res://tests/side_answers.gd','--','--west')
+    Invoke-GodotCheck 'side-1' $side @('SIDE_READ_PASS 1 ') -Source
+    Invoke-GodotCheck 'side-2' ($side + '--second') @('SIDE_READ_PASS 2 ') -Source
     $job = Split-Path -Path $run -Leaf
-    Invoke-GodotCheck 'read-through' ($head + @('200','--script','res://tools/readthrough.gd','--', $job)) @('READ_THROUGH_OK') -Source
+    Invoke-GodotCheck 'read-through' ($head + @('200','--script','res://tools/readthrough.gd','--', $job,'--sides')) @('SIDE_CHECK_OK','READ_THROUGH_OK') -Source
 }
 if ($ReadThroughOnly) {
     Invoke-StoryRoutes -FromSource

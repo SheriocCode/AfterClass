@@ -73,6 +73,7 @@ for(const [section,pages] of sections){
   const available=walks.filter(r=>r.content[scene]?.length)
   const pair=[...available.filter(r=>r.family===preferHome),...available.filter(r=>r.family!==preferHome)]
   const query=new URLSearchParams({scene})
+  if(shot==='byway_mill_noodles'&&Object.values(data.notes||{}).some(c=>c.id==='mill_press'))query.set('note','mill_press')
   if(pair[0])query.set('a',pair[0].title)
   if(pair[1])query.set('b',pair[1].title)
   photos.push({section,scene,title,keys,note,shot,width,height,sha:sha(b),href:'../'+desk+'#'+query})
