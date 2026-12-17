@@ -169,7 +169,31 @@ def hall():
 
                     p.box(x-.008*side,yy+.054,z,.029,.141,.305,'555551',ROAD)
                 p.rod((x-.009*side,t+1.13,side*1.35),(x-.009*side,t+R+1.13,-side*1.35),.014,'527264',WALL,4)
-        if j>0:
+        if j==2:
+            # The neighbour opens this casement for large things on moving
+            # day. It faces the bicycle and the garages, not the stairwell.
+            for s in [-1,1]:
+                p.start((s*1.613,y,4.882),pi);plaster(p,.894,2*R)
+            p.start((0,y,4.882),pi);plaster(p,2.342,.908,False)
+            p.box(0,2.778,0,2.36,.424,.211,lime,WALL)
+            p.start((0,y+.908,4.882),pi)
+            oldglass(p,2.368,1.671,1,'685641')
+            # Side-hung halves with the stained white paint rubbed away by
+            # the latch. Keep the centre clear for the downward view.
+            for s in [-1,1]:
+                p.start((s*1.11,y+.952,4.902),-pi*.5-s*.23)
+                p.box(.565,.817,0,1.121,1.585,.068,'6b7774',WALL)
+                p.box(.565,.663,0,1.033,1.161,.079,'748b90')
+                p.box(.565,1.416,0,1.033,.246,.079,'8f9997')
+                for j in range(3):
+                    p.box((.024,.553,1.106)[j],.81,0,.043,1.573,.089,cream,WOOD)
+                for a in (.057,1.257,1.567):
+                    p.box(.565,a,0,1.122,.053,.094,cream,WOOD)
+                p.box(1.086,.634,.063*s,.038,.196,.067,iron,METAL)
+                p.box(1.044,.688,.117*s,.126,.029,.066,brass,METAL)
+            p.start()
+            p.box(.0,6.862,5.109,2.452,.024,.193,snow,ROAD)
+        elif j==1:
             p.start((0,y,4.882),pi);plaster(p,4.111,2*R)
         else:
             for s in [-1,1]:

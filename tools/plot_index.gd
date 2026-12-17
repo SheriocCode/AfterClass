@@ -730,7 +730,7 @@ func lane_report(s):
 	outputs.append("")
 	outputs.append("### 一小圈天")
 	outputs.append("")
-	outputs.append("在 "+link(s.origins.tile_elbow,"tile_elbow")+" 选定一眼。从《回北巷》手记按回车去赴约，或继续正篇走到元旦。去过的家属楼物件也能再看。把[院里的话](../scripts/play/cold_pipe.gd)和[楼里的回答](../scripts/chapters/spring_reply.gd)放在一起校读。最后一列到达时才写进同一本手记。")
+	outputs.append("在 "+link(s.origins.tile_elbow,"tile_elbow")+" 反复拿起炉筒，同一本最多留七张。从《回北巷》手记点一张小样，按回车去赴约，或继续正篇走到元旦。去过的家属楼物件也能再看。把[院里的话](../scripts/play/cold_pipe.gd)和[楼里的回答](../scripts/chapters/spring_reply.gd)放在一起校读。最后一列到达时才写进同一本手记。")
 	outputs.append("")
 	outputs.append("| 当时看见的 | 父子俩的末一句 | 小满怎么接 | 元旦去哪儿 | 写在照片旁 |")
 	outputs.append("| --- | --- | --- | --- | --- |")

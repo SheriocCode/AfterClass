@@ -269,7 +269,7 @@ func collect_primary(g):
 func invitation():
 	if not letters or viewing:return ""
 	var leaf=sketch.current_leaf()
-	if leaf=="tube" and Reply.waiting(memory)!="":return "halfstorey"
+	if leaf=="tube" and Reply.pending(memory,sketch.subject()):return "halfstorey"
 	if leaf=="bus" and memory.get("lane_round",false) and not memory.has("batch_for"):
 		return "moonoven"
 	if leaf in ["bus","package"] and memory.has("batch_for") and not memory.has("loft_exit"):
@@ -305,8 +305,9 @@ func open(g,after=false):
 	var leaf={"halfstorey":"loft","moonoven":"package"}.get(g.phase,"bus") if after else ""
 	if not after and using_current() and g.phase in ["apricot","homebus"] and g.orchard.uphill(g):leaf="grove"
 	if not after and using_current() and g.north.running and memory.has("pipe_kept") and g.north.land.Blue.inside(g.player.position):leaf="tube"
-	if not after and using_current() and g.phase=="halfstorey" and memory.has("pipe_later") and memory.pipe_later==recent:leaf="tube"
+	var photo=Reply.at_place(memory,recent) if not after and using_current() and g.phase=="halfstorey" else {}
 	sketch.load_notes(memory,leaf,after)
+	if photo.has("pipe_later"):sketch.show_subject(photo.pipe_kept)
 	g.ui.hint_time=.0
 	g.ui.journal.rustle()
 	g.get_tree().paused=true
@@ -359,7 +360,7 @@ func input(g,ev,k,click):
 		var invite=invitation()
 		if invite!="":
 			select(g,DAYS.find(invite))
-			use(g,idx,false,sketch.current_leaf()=="tube")
+			use(g,idx,false,sketch.subject())
 			return
 	if k==KEY_F or not letters and click and PAGE.has_point(p):
 		if viewing:show_primary(g,false)
@@ -426,7 +427,7 @@ func input(g,ev,k,click):
 				if again or ev.double_click:use(g,idx)
 				return
 
-func use(g,which,again=false,from_photo=false):
+func use(g,which,again=false,from_photo=""):
 	if which<0 or swapped:return
 	var id=last if again else where()
 	var paper=corners[fold] if not again and fold>=0 else {}
@@ -439,7 +440,7 @@ func use(g,which,again=false,from_photo=false):
 		var reachable=slip!="" and g.ui.atlas.invites.reachable(g,paper,g.offered())
 		if reachable or (id==last and slip==""):
 			close(g)
-			if from_photo:Reply.point(g)
+			if from_photo!="":Reply.point(g,from_photo)
 			if reachable:
 				expected=paper if delivery else {}
 				g.ui.atlas.invites.lead(g,slip)
@@ -452,7 +453,7 @@ func use(g,which,again=false,from_photo=false):
 		if using_current():resume=now
 	travel.call_deferred(g,id,slip,paper if delivery else {},from_photo)
 
-func travel(g,id,slip="",delivery={},from_photo=false):
+func travel(g,id,slip="",delivery={},from_photo=""):
 	var tree=g.get_tree()
 	var next=g.get_script().new()
 	next.preview_save=true
@@ -502,7 +503,7 @@ func travel(g,id,slip="",delivery={},from_photo=false):
 		if shadow!="":hint=shadow+"    ·    "+hint
 		if slip!="":next.ui.atlas.invites.lead(next,slip,shadow!="")
 		else:next.ui.tip(hint,5.5)
-	if from_photo:Reply.point(next)
+	if from_photo!="":Reply.point(next,from_photo)
 	if back_to_play:
 		primary={}
 		memory={}

@@ -44,6 +44,9 @@ func stay(key):
 			if action=="taste":assert(objects.MothersBike.visible and objects.WorkersTin.visible and objects.FirstMouthful.visible)
 			if action=="cloth":assert(not objects.ButtonCloth.visible)
 			await snap("jan_"+action)
+		if key=="basin" and "俩小孩儿" in u.caption:
+			assert(g.focusing and not objects.ButtonCloth.visible)
+			await snap("jan_carp")
 		if key=="cuff" and g.focusing:
 			var label="worn"+str(room.wearing) if room.wearing else ("pull" if room.pulling else "pocket")
 			if not label in others:

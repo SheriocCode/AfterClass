@@ -3,6 +3,8 @@ var tin: Node3D
 var receiver: Node3D
 var eye_material := ShaderMaterial.new()
 var walking=false
+var waving_for=.0
+var mitten:Node3D
 
 func attach(actor, room) -> bool:
 	var doc := GLTFDocument.new()
@@ -45,6 +47,9 @@ func update(actor,dt: float):
 		tilt = lerpf(tilt,clampf(angle,-.625,.105),attend)
 	yaw = lerpf(yaw,turn,k)
 	pitch = lerpf(pitch,tilt,k)
+	if is_instance_valid(mitten):
+		waving_for+=dt
+		pitch=lerpf(pitch,-.646,k)
 	var breath = sin(t*2.24)
 	var lean = (.124 if actor.seated else .025)+breath*.012+.039*unsure
 	orient("Spine",Basis(Vector3.RIGHT,lean*.6))
@@ -73,7 +78,17 @@ func update(actor,dt: float):
 				orient(side+"Leg",Basis(Vector3.RIGHT,(-.314*swing+.368*flex)*stride))
 				orient(side+"Foot",Basis(Vector3.RIGHT,(.248*flex-.063*swing)*stride))
 			actor.model.position.y=(-.016-.022*pow(cos(actor.steps),2))*stride
-		if is_instance_valid(receiver):
+		if is_instance_valid(mitten):
+			# Keep the right cuff on the wrist as she raises her arm from the yard.
+			var f=smoothstep(.129,.824,waving_for)
+			var sway_hand=sin(maxf(.0,waving_for-.603)*6.382)
+			var goal=Vector3(-.336+f*.07*sway_hand,lerpf(1.106,1.716,f),.172+.168*sin(PI*f))
+			var angle=Basis.from_euler(Vector3(.873*(1.-f)+.277,.0,.187-.381*sway_hand*f))
+			reach("Right",-1.,goal,angle.y,angle.z)
+			var at=skeleton.to_global(skeleton.get_bone_global_pose(ids.RightHand).origin)
+			mitten.global_transform=Transform3D(actor.global_basis*angle*Basis.from_scale(Vector3(1.11,1.074,1.313)),at)
+			mitten.show()
+		elif is_instance_valid(receiver):
 			var can=actor.to_local(receiver.to_global(Vector3.UP*.089))-actor.model.position
 			reach("Left",1.,can+Vector3(.101,-.101,-.051),Vector3(-.25,.873,.454),Vector3.LEFT)
 			reach("Right",-1.,can+Vector3(-.109,-.078,-.073),Vector3(.144,.552,.821),Vector3.RIGHT)

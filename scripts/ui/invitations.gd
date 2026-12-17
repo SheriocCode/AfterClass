@@ -81,7 +81,7 @@ func reachable(g,p,offered):
 	if g.late_summer.land.active or p.has("via"):return visible_spot(g,p) in offered
 	if p.spot=="walkform":return "route" in g.ui.pocket.actions.values()
 	if p.spot=="shoal":return g.north.running
-	if p.spot=="tile_elbow":return g.north.running and g.north.land.unlocked and not g.read.has("pipe_kept")
+	if p.spot=="tile_elbow":return g.north.running and g.north.land.unlocked
 	if p.spot.begins_with("tile_"):return g.north.running and g.north.land.unlocked and (p.spot=="tile_fan" or not g.read.has(p.spot))
 	if p.spot.begins_with("patch_"):return g.north.running and g.north.land.unlocked and not g.read.has(p.spot)
 	if p.spot=="husk_seeds":return g.phase=="homebus" and not g.read.has(p.spot)

@@ -32,6 +32,7 @@ var tune
 var source={}
 var pits=preload("res://scripts/ui/pit_album.gd").new()
 var remembered
+var pictures={}
 var print_card
 var package_back=false
 var ember_time=4.
@@ -60,6 +61,39 @@ var last_print=""
 var flick=.0
 var north_date=""
 
+func subject():
+	if current_leaf()!="tube":return ""
+	return leaves[page].photo
+
+func set_picture():
+	remembered=null
+	if current_leaf()!="tube":return
+	# Never keep a reference to a different cover, even when page numbers match.
+	if pictures.is_empty():
+		for shot in Pipe.Reply.shots(source):
+			pictures[shot.pipe_kept]=Pipe.glimpse(shot)
+	remembered=pictures.get(subject())
+
+func show_subject(name):
+	var at=leaves.find_custom(func(leaf):return leaf.get("photo","")==name)
+	if at<0:return
+	page=at
+	set_picture()
+
+func strip_hit(i):
+	return Rect2(1199.+i*1.27,166.+46.*i,77.,46.)
+
+func switch_shot(g,i):
+	var current=subject()
+	var names=pictures.keys()
+	if names.is_empty() or current=="":return
+	var to=names[posmod(i,names.size())]
+	if current==to:return
+	if is_instance_valid(tune):tune.queue_free()
+	show_subject(to)
+	flick=.41
+	g.ui.journal.rustle()
+
 func current_leaf():
 	return leaves[page].key if not leaves.is_empty() else ""
 
@@ -73,7 +107,6 @@ func load_notes(data,match_key="",after=false):
 	source=data
 	leaves=Notes.make(data)
 	pits.setup(data)
-	remembered=Pipe.glimpse(data)
 	page=leaves.size()-1 if after else 0
 	if match_key is Dictionary:
 		page=clampi(match_key.page,0,leaves.size()-1)
@@ -85,6 +118,7 @@ func load_notes(data,match_key="",after=false):
 			if leaves[i].key==match_key:
 				page=i
 				break
+	set_picture()
 	if data.has("husk_to"):print_card=preload("res://scripts/world/after_sun.gd").rubbing(data.husk_trace)
 	for key in Film.SUBJECTS:
 		var strip=data.get("north_reel",{}).get(key,[])
@@ -105,6 +139,7 @@ func clear():
 	if is_instance_valid(tune):tune.queue_free()
 	reader.opened=false
 	remembered=null
+	pictures.clear()
 	print_card=null
 	photo=null
 	leaves.clear()
@@ -151,6 +186,7 @@ func turn(g,by):
 	package_back=false
 	ember_time=4.
 	page=posmod(page+by,leaves.size())
+	set_picture()
 	if current_leaf()=="cool" and "imagined" in clip_names:expose(source,clip_names.find("imagined"))
 	playing=false
 	flick=signf(by)
@@ -168,6 +204,7 @@ func keep_page(g,a):
 		var rect=Rect2i(Vector2i((Vector2(image.get_size())-SIZE*ratio)*.5),Vector2i(SIZE*ratio))
 		image=image.get_region(rect)
 	var base="回北巷_"+a.tab_name()+"_"+leaves[page].title.replace(" ","")
+	if current_leaf()=="tube":base+="_"+leaves[page].sub
 	if current_leaf()=="post":base+="_"+leaves[page].aside
 	last_print=AlbumPrint.print_page(image,base,g.testing or "--photos" in OS.get_cmdline_user_args())
 	cue="收进相册了" if last_print!="" else "没能保存，再试一次"
@@ -196,9 +233,17 @@ func handle_page(g,a,ev,k,click,p):
 			turn(g,leaves.find_custom(func(s):return s.key=="post")-page)
 		return true
 	if current_leaf()=="tube":
+		if k==KEY_TAB and pictures.size()>1:
+			switch_shot(g,pictures.keys().find(subject())+(-1 if ev.shift_pressed else 1))
+			return true
+		if click and pictures.size()>1:
+			for i in pictures.size():
+				if strip_hit(i).has_point(p):
+					switch_shot(g,i)
+					return true
 		if k in [KEY_X,KEY_Z] or click and PLAY.has_point(p):
 			if is_instance_valid(tune):tune.queue_free()
-			tune=Pipe.Knock.repeat(g.snd,source.pipe_taps,k==KEY_X or click and p.x>1025.,true)
+			tune=Pipe.Knock.repeat(g.snd,Pipe.Reply.find_shot(source,subject()).pipe_taps,k==KEY_X or click and p.x>1025.,true)
 			return true
 		if k==KEY_TAB or click and CUT.has_point(p):return true
 	if current_leaf()=="post":
@@ -950,7 +995,7 @@ func letter_page(a,p):
 	var visit=a.invitation()
 	if visit!="":
 		var note="八月十四，月饼铺门口见。" if visit=="moonoven" else "元旦来三楼。梨给你留着。"
-		if section.key=="tube":note="元旦。"+Pipe.Reply.WHERE[source.pipe_kept][2]
+		if section.key=="tube":note="元旦。"+Pipe.Reply.WHERE[subject()][2]
 		var tint=LIGHT if a.NEXT_VISIT.has_point(p) else CHALK
 		ink(note,1126,58,26,PAPER,2,403)
 		ink("回车   去找她",1329,58,25,tint,2,168)
@@ -978,8 +1023,44 @@ func envelope(x,y,sz,tint,opened):
 		flat([x-w,y-h,x+w,y-h-2,x,y+h*.32],Color(edge,.96))
 	knot(x,y+h*.25,sz*.115,MADDER)
 
+func draw_strip(mouse,dye):
+	if pictures.size()<2:return
+	var here=subject()
+	# A strip tucked under the tape on the right. Leave the punched edges
+	# visible, along with the red pencil tick after the trip upstairs.
+	var h=pictures.size()*46.
+	flat([1208,164,1274,161,1281+h*.027,173+h,1215+h*.027,175+h],Color("53342047"))
+	flat([1204,159,1272,156,1272+h*.027,170+h,1204+h*.027,173+h],Color("53473a"))
+	var names=pictures.keys()
+	for i in names.size():
+		var box=strip_hit(i)
+		var pos=box.get_center()
+		var tex=pictures[names[i]]
+		var hot=not printing and box.has_point(mouse)
+		var pick=here==names[i]
+		var radius=20.5 if hot or pick else 18.8
+		for side in [-1.,1.]:
+			for k in 4:
+				u.draw_rect(Rect2(pos+Vector2(side*29.-1.5,k*11.-17.),Vector2(3.6,5.6)),Color("cabc9d"))
+		u.draw_circle(pos,radius+1.5,Color("e8cf96") if pick or hot else Color("302a25"),true,-1,true)
+		if tex:
+			u.draw_texture_rect(tex,Rect2(pos-Vector2.ONE*radius,Vector2.ONE*2.*radius),false)
+		else:
+			ink(str(i+1),pos.x,pos.y+8.,20,PAPER,1)
+		if pick or hot:
+			u.draw_arc(pos,radius+2.,-.372,TAU-.41,34,MADDER if pick else LIGHT,2.9,true)
+			strokes([pos.x-52.,pos.y+2.,pos.x-40.,pos.y-.6,pos.x-46.,pos.y-5.],MADDER,2.2)
+		if Pipe.Reply.find_shot(source,names[i]).has("pipe_later"):
+			strokes([pos.x+34.,pos.y+5.,pos.x+40.,pos.y+8.,pos.x+51.,pos.y-6.],MADDER,2.11)
+	flat([1195,154,1261,148,1267,163,1198,171],Color("bc995a8f"))
+	if printing:
+		ink("第 %d 张"%(names.find(here)+1),1227,631,22,dye,1)
+	else:
+		ink("Tab   换一张",1026,649,23,dye,1)
+
 func tube_page(p,dye):
-	var taps=source.pipe_taps
+	draw_strip(p,dye)
+	var taps=Pipe.Reply.find_shot(source,subject()).pipe_taps
 	if taps.is_empty():
 		ink("我没敲。",1026,545,29,INK,1)
 		ink("她在我眼眶上轻轻比了一个圈。" if source.has("husk_pipe") else "我爸蹲在旁边，也跟着看了半天。",1026,609,23,dye,1)

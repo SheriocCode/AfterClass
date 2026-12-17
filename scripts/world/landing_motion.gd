@@ -29,7 +29,7 @@ func reset(g):
 	until=.0
 	store(g)
 	# The pair of marks stays on the wall after the close shot.
-	update_marks(g.read.has("loft_strip"),g.read.get("pipe_later")=="loft_strip")
+	update_marks(g.read.has("loft_strip"),g.loft.Reply.done(g.read,"loft_strip"))
 	p.MarkingPencil.hide()
 	p.ButtonCloth.visible=not g.read.has("loft_sill")
 	p.ButtonCloth.transform=rest.ButtonCloth
@@ -123,13 +123,13 @@ func store(g):
 		p[key].transform=rest[key]
 		p[key].visible=key=="MothersGate"
 	day.text="07  29" if g.read.get("north_shift",false) else "07  26"
-	var sent=g.read.get("pipe_later")=="loft_mail"
+	var sent=g.loft.Reply.done(g.read,"loft_mail")
 	p.FarLetter.rotation=Vector3(.169,PI,.071)
 	p.FarLetter.visible=not sent
 	middle.show()
 	p.FlyingChen.visible=sent
 	p.FlyingChen.rotation=Vector3(.023,-.134,-.047)
-	p.SummerTicket.visible=g.read.get("pipe_kept")=="wind" and not g.read.has("pipe_later")
+	p.SummerTicket.visible=g.loft.Reply.pending(g.read,"wind")
 	p.SummerTicket.rotation=Vector3(.0,PI*.5,.308)
 
 func prop_at(g,obj,pos,rot):

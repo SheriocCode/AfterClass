@@ -34,7 +34,7 @@ var pose=[]
 func offer(g,ids):
 	if not g.north.land.unlocked or not Blue.inside(g.player.position):return
 	for key in TARGETS:
-		if key=="tile_fan" or not g.read.has(key) or key=="tile_elbow" and not g.read.has("pipe_kept"):ids.append(key)
+		if key in ["tile_fan","tile_elbow"] or not g.read.has(key):ids.append(key)
 
 func event(g,id):
 	match id:
@@ -93,7 +93,8 @@ func recall(g,id):
 				1:g.timeline=["!tile_air","陈小满|二挡，和我姥姥家的一个调。"]
 				2:g.timeline=["!tile_air","远然|停了。","陈小满|等会儿，你把头偏过去一点儿。","远然|她看着我。","陈小满|我想看它最后冲着谁停。"]
 		"tile_elbow":
-			if r.has("pipe_pose"):g.timeline=["远然|这一截，我还没看完。","!tile_scope"]
+			if r.has("pipe_pose") or r.has("pipe_draft"):g.timeline=["远然|这一截，我还没看完。","!tile_scope"]
+			elif r.has("pipe_kept"):g.timeline=["!tile_scope"]
 		"tile_seeds":
 			if r.get("tile_speed",0)>0:g.timeline.insert(1,"远然|我得拿胳膊肘压着，电扇往这儿一转，整版的新闻都要跑。")
 		"tile_bowl":
@@ -116,7 +117,7 @@ func recall(g,id):
 		"husk_crate":
 			if r.get("tile_coin","")=="white":g.timeline.push_front("陈小满|零钱别往车窗缝里塞。我看见你干什么了。")
 		"sendoff":
-			if r.get("pipe_kept")=="wheel":g.timeline.insert(1,"陈小满|我妈下中班回来，有时候跟你妈一样，也给我留个煎蛋。")
+			if not spring.Reply.find_shot(r,"wheel").is_empty():g.timeline.insert(1,"陈小满|我妈下中班回来，有时候跟你妈一样，也给我留个煎蛋。")
 			if first=="rim":g.timeline.insert(1,"陈小满|我妈问过几回，你们家蛋羹上那些小洞到底怎么蒸的。我给她搅了半小时，胳膊都快掉了。")
 			elif first=="middle":g.timeline.insert(1,"陈小满|昨天我给我妈蒸了碗鸡蛋，偷吃了中间那一勺。她看见了，就说我最近胃口好。")
 	if id in ["tile_bowl","tile_jar","tile_clock","tile_elbow"]:come_in(g)

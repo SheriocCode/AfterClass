@@ -41,7 +41,7 @@ const CLUE={
 static func left(r,id):
 	match id:
 		"snowcap":return r.get("yard_roll",0)>0 and not r.has("yard_hat")
-		"coldtube":return r.has("pipe_pose") and not r.has("pipe_kept")
+		"coldtube":return r.has("pipe_pose") or r.has("pipe_draft")
 		"couplet":return r.get("yard_pastes",0)>0 and not r.has("yard_word")
 		"tower":return r.get("yard_rows",0)>0 and not r.has("yard_coal") and r.yard_rows<3
 		"scoop":return not r.get("yard_bowls",[]).is_empty() and not r.has("yard_stew") and r.yard_bowls.size()<3

@@ -53,7 +53,7 @@ const LINES={
 	"loft_yard_bake":["远然|大爷，您原来在这一片卖过馒头没？","卖馍的|我原来上早班。轮到你姨下夜班，她帮我捎回来。","陈小满|大爷，是我。","卖馍的|你俩往边上站站。你看你俩把热气挡的，楼上都看不见我了。","远然|小满把我拽到一边，自己又往前挪了半步。"],
 	"loft_yard_door":["!loft_roll","远然|铁皮门那头，屋里落了一样东西。","陈小满|我从前听见这个，就背起书包往楼下跑。","远然|钥匙响？","陈小满|我妈把车往墙上一靠。左边那个脚蹬子老掉。","!loft_rattle","陈小满|这回是她。"],
 	"halfstorey":["吴秋兰|小满，水池底下那块儿砖给我扒拉出来。","远然|屋里还有东西？","陈小满|我小时候够不着水龙头，垫着洗手的。","吴秋兰|别给人家留个绊脚的。","远然|我拎着空暖壶，把自行车扶正。","陈小满|车给我。你也没戴手套。",["我跑一趟，给你取下来。","咱俩一块儿回去。","loft_alone","loft_pair"]],
-	"loft_alone":["!loft_alone","远然|我一步跨两级，跑到三楼才想起来，我也不知道是哪块。","陈小满|窗根底下长的那块！","远然|我打开窗，往下看。","陈小满|你把窗开这么大干吗，冷不冷！","远然|我冲她摇了摇手，摇了好半天。她笑得往后退了一步。","陈小满|早知道你上去，我就站远点儿。","!loft_later"],
+	"loft_alone":["!loft_alone","远然|我一步跨两级，跑到三楼才想起来，我也不知道是哪块。","陈小满|窗根底下长的那块！","!loft_south","远然|我打开窗，往下看。","陈小满|你把窗开这么大干吗，冷不冷！","远然|我冲她摇了摇手，摇了好半天。她笑得往后退了一步。","陈小满|早知道你上去，我就站远点儿。","!loft_later"],
 	"loft_pair":["!loft_pair","远然|我们俩一人拿一头，抬到二楼半。","陈小满|我歇会儿。","远然|砖有多重。","陈小满|你管呢。","远然|歇到第二回有人上楼，她把手往我这头挪了一寸。","陈小满|暖和点儿没？","!loft_later"],
 	"loft_spring":["!stand_day","体育老师|高三体委，拍子交西看台。下礼拜开始，这节课给你们自己用。","陈小满|远然，咱们一共借了多少个？","远然|一副拍。","陈小满|我问的球。","远然|……最后那一个，挂树上了。","陈小满|还剩两分钟。哎，看桌上。敢不敢跟我比比？"],
 	"loft_there":["远然|元旦刚过，收到两张明信片。","远然|一张寄给我，一张写着远方。都是小满画的。","陈小满|咱们换个地方写，省得你下回找不着。","!loft_fold"]}
@@ -74,11 +74,11 @@ static func valid(r):
 
 func offer(g,ids):
 	if g.phase!="halfstorey" or not land.running:return
-	var return_to=Reply.waiting(g.read)
+	var return_to=Reply.shots(g.read).map(Reply.waiting)
 	for id in TARGETS:
 		if id=="halfstorey" or id=="loft_spoon" and g.read.has(id):continue
 		if id=="loft_pear" and g.read.has("loft_ate"):continue
-		if id==return_to or id not in g.read or id in ["loft_book","loft_pear","loft_tower","loft_roof","loft_yard_door"]:ids.append(id)
+		if id in return_to or id not in g.read or id in ["loft_book","loft_pear","loft_tower","loft_roof","loft_yard_door"]:ids.append(id)
 
 func recall(g,id):
 	var r=g.read
@@ -116,6 +116,7 @@ func recall(g,id):
 				g.timeline.insert(4,"远然|翻到那一片柳叶的地方，正好缺了中间那本。")
 				g.timeline.insert(5,"陈小满|我画在你手心里那几个小人，你给它们洗掉了没？" if r.has("husk_ledge") else "陈小满|我给你补上了。")
 		"loft_done":
+			if Reply.done(r,"loft_sill"):g.timeline.append("远然|我把纸朝亮处一立，才看清他俩骑的是条大鲤鱼。")
 			var middle=[
 				["陈小满|他要提着馒头往上爬，手里还怎么拿伞？","远然|衣裳借给馒头披。"],
 				["陈小满|你把这盏灯画得跟一颗梨似的。","远然|我按上头那只画的。"]]
@@ -126,15 +127,28 @@ func recall(g,id):
 			if r.has("loft_bun"):g.timeline.insert(2,"远然|那馍是您给搁在篮子里的吗？")
 			if r.get("north_shift",false):g.timeline.push_front("陈小满|你给我拍的那扇门，开了。")
 		"halfstorey":
-			if r.has("pouch_shorter"):g.timeline.insert(2,"陈小满|咱俩画上去的那两道杠，明天也不知道还在不在。")
+			if Reply.done(r,"loft_two"):
+				g.timeline[-2]="陈小满|你左边，我右边。咱俩把车把分了。"
+				g.timeline.insert(g.timeline.size()-1,"远然|空着的那两只手，刚好一人揣一个兜。")
+			if r.has("pouch_shorter"):g.timeline.insert(3,"陈小满|你四岁半，我五岁。那两道杠怎么办，也给人家擦了？")
+			elif Reply.done(r,"loft_strip"):g.timeline.insert(3,"陈小满|哎，墙上那一横，有没有法子也揭下来？")
 			if r.has("loft_mail"):g.timeline.insert(1,"吴秋兰|你同学那个远方，是不是这孩子？")
 			if r.has("loft_ate"):
-				g.timeline.insert(g.timeline.size()-1,"远然|她手背上沾了一小点梨汁。我也是。")
+				g.timeline.insert(g.timeline.size()-3 if Reply.done(r,"loft_two") else g.timeline.size()-1,"远然|她手背上沾了一小点梨汁。我也是。")
 		"loft_pair":
-			if r.has("loft_page"):g.timeline.insert(g.timeline.size()-2,"远然|我看见抽屉还开着。这回谁也没提那本书。")
+			if Reply.done(r,"loft_two"):
+				g.timeline[1]="远然|怕弄脏手套，我俩都拿光着的手去抬。这么别扭着走到二楼半。"
+				g.timeline[-3]="远然|第二回有人上楼，她才把手套摘下来，给我垫在手底下。"
+			if r.has("loft_page"):g.timeline.insert(g.timeline.size()-3,"远然|我看见抽屉还开着。这回谁也没提那本书。")
 		"loft_alone":
+			if Reply.done(r,"loft_two"):
+				g.timeline[-3]="远然|我朝楼下举起左手。车棚边上，那只补过五个指头的右手也举了起来。"
+				g.timeline.insert(g.timeline.size()-3,"!loft_wave")
 			if r.get("loft_rhythm",[]).size()>2:g.timeline.insert(2,"远然|刚一停，那几声还追在我后头。")
 		"folding":
+			if Reply.done(r,"loft_mail") and not r.has("flight"):
+				g.timeline.insert(2,"远然|中间那道折痕，照旧？")
+				g.timeline.insert(3,"陈小满|嗯。写正点。上次才飞了两级台阶。")
 			if r.has("loft_tower") and not r.has("flight"):
 				g.timeline.insert(1,"远然|水塔跟前还有没有地方晾衣裳？")
 				g.timeline.insert(2,"陈小满|你要能从这儿飞到那儿，自己看一眼。")
@@ -147,9 +161,11 @@ func recall(g,id):
 					var reply="陈小满|借书要登记。你都借了快半年了。" if r.loft_page[2]==1 else "陈小满|你没看见？那人晾衣服，后头还有半扇窗。"
 					g.timeline=g.timeline.slice(0,i)+["远然|《借一天》那本，什么时候出下册？",reply]+g.timeline.slice(i)
 		"mailbox":
-			if r.has("pouch_shorter"):g.timeline.insert(2,"陈小满|咱俩画上去的那两道杠，明天也不知道还在不在。")
-			if r.has("loft_mail"):g.timeline.insert(1,"远然|这次可不能只写远方。门牌号，收信人，我一个一个念过来。")
+			if Reply.done(r,"loft_mail"):g.timeline.insert(1,"远然|收信人那栏，我从当中的陈字看起。往左看看，往右看看。")
+			elif r.has("loft_mail"):g.timeline.insert(1,"远然|这次可不能只写远方。门牌号，收信人，我一个一个念过来。")
 		"sendoff":
+			if Reply.done(r,"loft_meter"):
+				g.timeline.insert(g.timeline.find("!adult_day"),"远然|车玻璃上，她举着一小片纸。两个挨着的光点，一个一闪一闪，一个一直亮着。")
 			if r.get("loft_exit")=="pair":g.timeline.insert(g.timeline.find("!coach_roll"),"陈小满|停，你把手往我这头挪一点儿。嗯。这样看得见。")
 			elif r.get("loft_exit")=="alone":g.timeline.insert(g.timeline.find("!coach_roll"),"陈小满|还记得你从三楼冲我招手吗？这回我站远点儿了。")
 
@@ -229,7 +245,15 @@ func event(g,id):
 				focus(g,Vector3(-.821,7.557,2.967),Vector3(-.841,5.854,-3.871),61.)
 				echo=Tune.repeat(g.snd,g.read.get("loft_rhythm",[]).slice(-9))
 			else:focus(g,Vector3(.184,5.811,-2.122),PAPER_FOCUS,57.)
+		"south":
+			focus(g,Vector3(-.342,7.763,5.036),Vector3(2.181,1.043,10.26),31.6)
+			land.yard_view(g)
+		"wave":
+			land.lift_hand(g,1)
+			land.answer(g)
 		"later":
+			land.end_wave(g)
+			land.cuffs()
 			back(g)
 			g.timeline=g.story["loft_there" if g.ui.home.active else "loft_spring"].duplicate()
 		"fold":

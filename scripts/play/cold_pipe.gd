@@ -48,20 +48,64 @@ var saving=false
 var taking=false
 var since=.0
 var pending=-1
+var subjects=[]
 var move_to=-1
 var mark=-1
 
+const PHOTO_FIELDS=["pipe_kept","pipe_print","pipe_taps","pipe_later"]
+
+static func clean_pose(angle):
+	return angle is Vector2 and angle.is_finite() and absf(angle.x)<=Story.LIMIT.x and absf(angle.y)<=Story.LIMIT.y
+
+static func proof(r,shot):
+	if not shot.get("pipe_kept") is String or shot.pipe_kept not in Story.THINGS:return false
+	if shot.has("pipe_print") and (not shot.pipe_print is PackedByteArray or shot.pipe_print.size()!=SIZE*SIZE*3):return false
+	return Reply.valid(r,shot) and Knock.valid(shot.get("pipe_taps"))
+
 static func valid(r):
-	if not Reply.valid(r):return false
-	if r.has("pipe_print"):
-		if not r.has("pipe_kept") or not r.pipe_print is PackedByteArray or r.pipe_print.size()!=SIZE*SIZE*3:return false
-	if r.has("pipe_pose"):
-		if r.has("pipe_kept") or r.has("tile_elbow") or not r.pipe_pose is Vector2:return false
-		if not r.pipe_pose.is_finite() or absf(r.pipe_pose.x)>Story.LIMIT.x or absf(r.pipe_pose.y)>Story.LIMIT.y:return false
-	if r.has("pipe_kept"):
-		if not r.get("tile_elbow") is bool or not r.get("tile_elbow",false) or not r.pipe_kept is String or r.pipe_kept not in Story.THINGS:return false
-	if r.has("pipe_pose") or r.has("pipe_kept"):return Knock.valid(r.get("pipe_taps"))
-	return not r.has("pipe_taps")
+	if not r.has("pipe_kept"):
+		for k in ["pipe_print","pipe_later","pipe_earlier","pipe_draft"]:
+			if r.has(k):return false
+		if r.has("pipe_pose"):return not r.has("tile_elbow") and clean_pose(r.pipe_pose) and Knock.valid(r.get("pipe_taps"))
+		return not r.has("pipe_taps")
+	if not r.get("tile_elbow") is bool or not r.tile_elbow or r.has("pipe_pose") or not proof(r,r):return false
+	if r.has("pipe_draft"):
+		var draft=r.pipe_draft
+		if not draft is Dictionary or draft.size()!=2 or not clean_pose(draft.get("look")) or not Knock.valid(draft.get("hits")):return false
+	var list=r.get("pipe_earlier",[])
+	if not list is Array or list.size()>=Story.THINGS.size():return false
+	var subjects=[r.pipe_kept]
+	for shot in list:
+		if not shot is Dictionary or shot.size()>PHOTO_FIELDS.size() or not proof(r,shot):return false
+		if shot.pipe_kept in subjects or not shot.keys().all(func(k):return k in PHOTO_FIELDS):return false
+		subjects.append(shot.pipe_kept)
+	return true
+
+static func retain(r,subject,taps,image):
+	var earlier=r.get("pipe_earlier",[])
+	var exists=Reply.find_shot(r,subject)
+	if r.has("pipe_kept") and r.pipe_kept!=subject:
+		if not exists.is_empty():earlier.erase(exists)
+		var old={}
+		for k in PHOTO_FIELDS:
+			if r.has(k):
+				old[k]=r[k]
+				r.erase(k)
+		earlier.push_front(old)
+		r["pipe_earlier"]=earlier
+	r.erase("pipe_pose")
+	r.erase("pipe_draft")
+	r["tile_elbow"]=true
+	# Looking at an old photograph brings it to the front. Hearing a
+	# different beat in the yard must not overwrite the one we kept.
+	if exists.is_empty():
+		r["pipe_kept"]=subject
+		r["pipe_taps"]=taps.duplicate(true)
+		if not image.is_empty():r["pipe_print"]=image
+	elif not r.has("pipe_kept"):
+		for k in PHOTO_FIELDS:
+			if exists.has(k):r[k]=exists[k]
+	if not r.has("pipe_print") and not image.is_empty():r["pipe_print"]=image
 
 static func glimpse(r):
 	if not r.has("pipe_print"):return null
@@ -80,9 +124,11 @@ func begin(g):
 	g.ui.dot=false
 	cancel_press()
 	Knock.prepare(g.snd)
-	posed=g.read.has("pipe_pose")
-	aim_at=g.read.get("pipe_pose",Vector2(.0,3.67))
-	hits=g.read.get("pipe_taps",[]).duplicate(true)
+	subjects=Reply.shots(g.read).map(func(shot):return shot.pipe_kept)
+	var draft=g.read.get("pipe_draft",{})
+	posed=g.read.has("pipe_pose") or not draft.is_empty()
+	aim_at=draft.get("look",g.read.get("pipe_pose",Vector2(.0,3.67)))
+	hits=(g.read.pipe_taps if g.read.has("pipe_pose") else draft.get("hits",[])).duplicate(true)
 	gap=2.
 	peek=false
 	heard=-1
@@ -135,6 +181,7 @@ func input(g,e,k,click):
 	elif k==KEY_R:
 		cancel_press()
 		hits.clear()
+		mark=-1
 		aim_at=Vector2(.0,3.67)
 		change=.0
 		gap=2.
@@ -178,6 +225,7 @@ func step(g,dt):
 			capture(g)
 
 func capture(g):
+	var pixels=PackedByteArray()
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
 		if not is_instance_valid(g) or not g.is_inside_tree() or g.ui.game!=self:return
@@ -192,10 +240,10 @@ func capture(g):
 			var cut=image.get_region(Rect2i((w-edge)/2,(h-edge)/2,edge,edge))
 			cut.resize(SIZE,SIZE,Image.INTERPOLATE_LANCZOS)
 			cut.convert(Image.FORMAT_RGB8)
-			g.read["pipe_print"]=cut.get_data()
-	finish(g,true)
+			pixels=cut.get_data()
+	finish(g,true,pixels)
 
-func finish(g,kept):
+func finish(g,kept,pixels=PackedByteArray()):
 	cancel_press()
 	saving=false
 	taking=false
@@ -208,17 +256,18 @@ func finish(g,kept):
 	g.focusing=false
 	pose.clear()
 	if kept:
-		g.read.erase("pipe_pose")
-		g.read["pipe_kept"]=Story.THINGS[pending]
-		g.read["pipe_taps"]=hits.duplicate(true)
+		retain(g.read,Story.THINGS[pending],hits,pixels)
 		g.timeline=TALK[pending].duplicate()+["陈小满|"+WITH_HER[pending]]
-		if g.read.has("husk_pipe") and not hits.is_empty():
+		if g.read.has("husk_pipe") and not g.read.pipe_taps.is_empty():
 			g.timeline+=["!tile_answer","远然|刚才棚里那一截响的，就是这个。","陈小满|我敲早了？","远然|没。我那时候就听见了。"]
 	else:
-		g.read.erase("tile_elbow")
-		if posed or not hits.is_empty():
-			g.read["pipe_pose"]=aim_at
-			g.read["pipe_taps"]=hits.duplicate(true)
+		if subjects.is_empty():
+			g.read.erase("tile_elbow")
+			if posed or not hits.is_empty():
+				g.read["pipe_pose"]=aim_at
+				g.read["pipe_taps"]=hits.duplicate(true)
+		elif posed or not hits.is_empty():
+			g.read["pipe_draft"]={"look":aim_at,"hits":hits.duplicate(true)}
 		g.timeline=[]
 	if not g.testing:Input.mouse_mode=Input.MOUSE_MODE_CAPTURED
 	g.advance()
@@ -233,7 +282,12 @@ func draw(u):
 	if peek:text="远然    拿远了，院子又一下子变大了。"
 	elif change>.0:text=SAID[heard]
 	elif land.clock>5.15:text=""
-	var info="鼠标或方向键 转一转     空格 敲一下     F "+("举起来" if peek else "放低")+"     E 留这一眼     X 搁下"
+	var here=land.nearest(aim_at)
+	var familiar=Story.THINGS[here] in subjects
+	var info="鼠标或方向键 转一转     空格 敲一下     F "+("举起来" if peek else "放低")+"     E "+("再听那天" if familiar else "留这一眼")+"     X 搁下"
+	if not subjects.is_empty() and not peek and change<=.0:
+		var leaf=TITLES[here]+("    ·    夹在本里了" if familiar else "")
+		u.press.print_ink(u,leaf,Vector2(41*s,50*s),22 if u.large else 19,INK,u.press.hand,0,2,width*.439)
 	if change>.0 and gap<.8:
 		var beat=gap/.8
 		u.draw_arc(Vector2(x,base*.5),base*(.338+beat*.019),-2.071,-1.071,48,Color(INK,.49*(1.-beat)),2.32*s,true)

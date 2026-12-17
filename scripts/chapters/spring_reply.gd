@@ -18,27 +18,55 @@ const LINES={
 	"bird":["!loft_letter","远然|她踮脚够了半天。信封卡在箱子顶上了。上头写着远方。她向我借来折了架飞机。","!loft_folded","陈小满|歪。你这名儿一边轻。","!loft_surname","远然|她拿笔在折缝正当中写了个陈字。","陈小满|你到楼梯那头去，胳膊张开。","!loft_send","远然|飞机停在第二级。她自个儿跑了过来。","!loft_back"],
 	"wind":["陈小满|门关上，别挡着玻璃。","!loft_ticket","远然|她从电表后头抽出张车票，抵住窗户。","陈小满|夏天那趟车。你睡着了，售票员打了两个挨着的孔。","!loft_shade","远然|两个光点落在手背上。她拿一粒圆扣子盖住一个，慢慢地挪。半个月亮，一弯月牙。","陈小满|你爸那个得剪指甲。这个不用。","!loft_back"]}
 
+# A first exposure from the early 0.8 builds stays at the top level.
+# Every other leaf contains only its own photograph, rhythm and reply.
+# Records are referenced directly here so a reply reaches the right leaf.
+static func shots(r):
+	if not r.has("pipe_kept"):return []
+	return [r]+r.get("pipe_earlier",[])
+
+static func find_shot(r,key):
+	for shot in shots(r):
+		if shot.pipe_kept==key:return shot
+	return {}
+
+static func at_place(r,id):
+	if id=="" or not id.begins_with("loft_"):return {}
+	for shot in shots(r):
+		if WHERE[shot.pipe_kept][0]==id:return shot
+	return {}
+
+static func done(r,id):
+	return at_place(r,id).has("pipe_later")
+
+static func pending(r,key):
+	return waiting(find_shot(r,key))!=""
+
 static func waiting(r):
 	if r.has("pipe_later"):return ""
 	return WHERE[r.pipe_kept][0] if WHERE.has(r.get("pipe_kept","")) else ""
 
-static func valid(r):
-	if not r.has("pipe_later"):return true
-	var view=r.get("pipe_kept","")
-	return WHERE.has(view) and r.pipe_later is String and r.pipe_later==WHERE[view][0] and r.get(r.pipe_later) is bool and r.get(r.pipe_later,false)
+static func valid(r,shot=null):
+	if shot==null:shot=r
+	if not shot.has("pipe_later"):return true
+	var view=shot.get("pipe_kept","")
+	return WHERE.has(view) and shot.pipe_later is String and shot.pipe_later==WHERE[view][0] and r.get(shot.pipe_later) is bool and r.get(shot.pipe_later,false)
 
-static func point(g):
-	var id=waiting(g.read)
+static func point(g,key=""):
+	var shot=find_shot(g.read,key) if key!="" else g.read
+	var id=waiting(shot)
 	if id=="" or g.phase!="halfstorey" or not g.loft.land.running:return
-	var here=WHERE[g.read.pipe_kept]
+	var here=WHERE[shot.pipe_kept]
 	g.ui.pocket.ensure(g)
 	g.ui.pocket.flag(g,g.spots[id][0],here[1],id)
 	g.ui.tip(here[2],6.7)
 
 static func recall(g,id):
-	if g.phase!="halfstorey" or id!=waiting(g.read) or id=="":return
-	var picked=g.read.pipe_kept
-	g.read["pipe_later"]=id
+	if g.phase!="halfstorey":return
+	var shot=at_place(g.read,id)
+	if shot.is_empty() or waiting(shot)=="":return
+	var picked=shot.pipe_kept
+	shot["pipe_later"]=id
 	# Stay up on tiptoe until the person below answers.
 	var at=g.timeline.find("!loft_back")
 	if at<0:g.timeline+=LINES[picked]

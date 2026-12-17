@@ -16,10 +16,10 @@ assert.equal(version,manifest.version)
 assert.ok(manifest.photos.length>=20)
 for(const p of manifest.photos){
  assert.match(p.shot,/^[a-z0-9_]+$/)
- const leaves={byway_pipe_kept:'apricot',byway_ember_page0:'yardmeal',byway_word_letter:'beanmorning'}
+ const leaves={byway_pipe_kept:['apricot','J　F　Z'],byway_ember_page0:['yardmeal','J　F　Z'],byway_word_letter:['beanmorning','J　F　End'],
+  byway_jan_roll:['apricot','J　F　Tab'],byway_jan_roll_done:['halfstorey','J　F']}
  if(Object.hasOwn(leaves,p.shot)){
-  assert.equal(p.scene,leaves[p.shot])
-  assert.equal(p.keys,p.shot==='byway_word_letter'?'J　F　End':'J　F　Z')
+  assert.deepEqual([p.scene,p.keys],leaves[p.shot])
  }else if(p.keys.startsWith('J　'))assert.match(p.keys,/^J　[0-9LY]　E$/)
  for(const dir of [base,resolve(root,'.test')]){
   const photo=readFileSync(resolve(dir,p.shot+'.png'))

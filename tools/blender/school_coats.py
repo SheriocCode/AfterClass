@@ -276,6 +276,9 @@ def pair():
 
 
 def make(p):
+    mitten = Part("MendedRight")
+    mended(mitten,-1)
+    mitten.finish((7.214,6.411,-.925))
     rail(p)
     for j in range(2):
         jacket(j)

@@ -62,6 +62,16 @@ const sections=[
   ['byway_baking_letter','moonoven','写给谁','J　Y　E','上车之前，在包月饼的纸上留个名字。等到元旦，楼上有人记得。'],
   ['byway_half_top','halfstorey','家属院','J　L　E','小满姥姥住三楼。拿起窗台上的勺子，试着用自己的步子敲一次楼梯。'],
   ['byway_loft_dragon','halfstorey','借一天','J　L　E','走到二楼半，帮她把小人书里那几处空白补上。想换一张可以往回翻。'],
+  ['byway_jan_roll','apricot','夹在练习本里','J　F　Tab','回北屋，多留几张。最早留的那张也还在。翻到想带给小满看的，按回车。'],
+  ['byway_jan_roll_done','halfstorey','从那边收到的','J　F','照片旁边什么时候添了一小个红钩？翻回这一页，看看她写在哪行。'],
+  ['byway_jan_worn2','halfstorey','凑齐一双','J　L　E','留下铁丝上的手套，三楼再去摸衣兜。各戴一只，车把也可以分。'],
+  ['byway_jan_carp','halfstorey','空出来的地方','J　L　E','留下脸盆。到二楼半，轻轻揭开葱盆上那块有四颗扣子的布。'],
+  ['byway_jan_echo','halfstorey','东东','J　L　E','留猫。看一楼半窗外的雪，听见了，先别说话。'],
+  ['byway_jan_join','halfstorey','还有我','J　L　E','留风筝。墙上的个头是照着谁的身高画的？把铅笔往旁边挪一挪。'],
+  ['byway_jan_taste','halfstorey','这口先给你','J　L　E','留下车轮。站在楼下等吴姨回来，饭盒搁在车筐里。'],
+  ['byway_jan_surname','halfstorey','中间那个字','J　L　E','留住纸飞机。信箱里有一封写给远方的信。'],
+  ['byway_jan_shade','halfstorey','七月的月亮','J　L　E','只留一片天，去三楼看电表。按住方向键或用鼠标挪一挪，靠着票上的小孔，能看见月牙。'],
+  ['byway_jan_wave','halfstorey','一左一右','J　L　E','跟小满分过一双手套，再去车棚。要是你跑一趟回楼上取砖，往南窗底下看看。'],
   ['byway_sill_pinned','lastglass','三格窗','M　9　E','四年后，再站到窗前。有些画要跟着同一本正篇走到这里才会出现。']
  ]]
 ]

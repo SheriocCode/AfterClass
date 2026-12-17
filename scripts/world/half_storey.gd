@@ -143,6 +143,7 @@ func build(g):
 	lit(w,Vector3(6.34,8.146,3.278),.903,4.501,"ffd896")
 	lit(w,Vector3(6.915,7.56,-1.358),.789,3.62,"a6c2d4")
 	lit(w,Vector3(.0,1.881,5.162),.738,4.01,"adbcc7")
+	lit(w,Vector3(.73,3.047,9.156),1.076,4.538,"e4edfb")
 	lit(w,Vector3(-2.716,2.62,8.326),1.279,5.402,"f3ae65")
 	tower=DirectionalLight3D.new()
 	tower.rotation_degrees=Vector3(-28.3,151.277,.0)
@@ -155,6 +156,7 @@ func build(g):
 	root.add_child(tower)
 	snow(w,Vector3(.0,10.394,-8.018),Vector3(10.,1.,3.114))
 	snow(w,Vector3(1.5,7.521,10.95),Vector3(9.,2.22,2.033))
+	parts.MendedRight.hide()
 	parts.PearWater.material_override=clear_coat(Color("5382929b"))
 	for j in 8:
 		var shard=parts["IcePetal"+str(j)]
@@ -250,7 +252,7 @@ func enter(g):
 	parts.LittleSpoon.transform=spoon_rest
 	parts.LittleSpoon.visible=not g.read.get("loft_carry",false)
 	odds.reset(g)
-	cuffs(g.read.get("pipe_kept")=="cuff" and not g.read.has("pipe_later"))
+	cuffs(g.loft.Reply.pending(g.read,"cuff"))
 	reset_pears(g.read.get("loft_ate",-1))
 	hints(g)
 
@@ -258,6 +260,7 @@ func leave(g):
 	if not running:return
 	g.ui.margin_note=""
 	running=false
+	end_wave(g)
 	for b in props:b.set_deferred("disabled",true)
 	for flake in flakes:flake.emitting=false
 	root.hide()
@@ -332,10 +335,37 @@ func hints(g):
 
 # Hangers pivot about a fixed bamboo pole. The pocket is on the left
 # of the wearer, the right of the jacket as the player sees it.
+var waving=[]
 var wearing=0
 var pulling=false
 var pull=.0
 var lift=[0.,0.]
+
+func yard_view(g):
+	if not waving.is_empty():return
+	var girl=g.girl
+	waving=[girl.transform,girl.stride,girl.hold_item]
+	girl.global_position=P+Vector3(1.666,.0,10.461)
+	girl.rotation.y=-2.883
+	girl.stride=.0
+	girl.show()
+	girl.update_contact()
+
+func answer(g):
+	if g.girl.rig:
+		g.girl.rig.waving_for=.0
+		g.girl.rig.mitten=parts.MendedRight
+
+func end_wave(g):
+	if waving.is_empty():return
+	var girl=g.girl
+	if girl.rig:girl.rig.mitten=null
+	parts.MendedRight.hide()
+	girl.transform=waving[0]
+	girl.stride=waving[1]
+	girl.hold_item=waving[2]
+	girl.update_contact()
+	waving.clear()
 
 func cuffs(show_pocket=false):
 	wearing=0
@@ -381,6 +411,10 @@ func step_coats(g,dt):
 		var sway=sin(time*2.34+i*1.84)
 		var where=Vector3(s*lerpf(.218,.088,t),lerpf(-.413,-.102,t)+.004*sway+.008*i,-.465-.092*i-.011*sway)
 		var turn=Vector3(.119+.147*i+.033*sway,s*(.17+.33*(1.-t)),-s*(.167+.258*(1.-t))+.023*sway)
+		if not waving.is_empty():
+			where.x-=.11+.022*sin(time*5.21)
+			where.z-=.374
+			turn.z+=.208*sin(time*5.21)
 		mesh.global_transform=g.eye.global_transform*Transform3D(Basis.from_euler(turn),where)
 		mesh.show()
 

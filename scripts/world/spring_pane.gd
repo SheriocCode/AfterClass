@@ -36,6 +36,8 @@ func build(g):
 		if i==0:at+=Vector3(.0,-.471,.0)
 		if i==4:at+=Vector3(-.566,-.269,.0)
 		marks.append(Vector2(rad_to_deg(atan2(at.x,-at.z)),rad_to_deg(atan2(at.y,Vector2(at.x,at.z).length()))))
+	# The seventh direction is clear sky. It must be reachable with keys alone.
+	marks.append(Vector2(-54.,42.))
 
 func enter(g):
 	build(g)

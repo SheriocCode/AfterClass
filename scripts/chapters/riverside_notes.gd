@@ -92,11 +92,13 @@ static func make(r):
 	spread(out,"kitchen","珠帘后头","北屋",lines,room,{"change":"只要不说话，两扇窗户一会儿就回来。","airholes":"我小时候用的也是这只碗。","summerair":"转过来，唱一句。转回去，我接着唱。"}[room])
 	if r.has("pipe_kept"):
 		var pipe=preload("res://scripts/play/cold_pipe.gd")
-		var pick=pipe.Story.THINGS.find(r.pipe_kept)
-		var comments=["灶上的旧炉筒，卸下来四截。","我爸给我留了一截直的。","",pipe.SAID[pick],pipe.TALK[pick][-1].get_slice("|",1)]
-		comments.append("我一声也没敲。" if r.pipe_taps.is_empty() else "咚。那头照我的样子，又来了一遍。" if r.has("husk_pipe") else "小满说，拐弯那截留给她。")
-		if r.has("pipe_later"):comments.append(pipe.Reply.WHERE[r.pipe_kept][3])
-		spread(out,"tube","一小圈天",pipe.TITLES[pick],comments,"coldtube","开春。还没上学。")
+		for shot in pipe.Reply.shots(r):
+			var pick=pipe.Story.THINGS.find(shot.pipe_kept)
+			var comments=["灶上的旧炉筒，卸下来四截。","我爸给我留了一截直的。","",pipe.SAID[pick],pipe.TALK[pick][-1].get_slice("|",1)]
+			comments.append("我一声也没敲。" if shot.pipe_taps.is_empty() else "咚。那头照我的样子，又来了一遍。" if r.has("husk_pipe") else "小满说，拐弯那截留给她。")
+			if shot.has("pipe_later"):comments.append(pipe.Reply.WHERE[shot.pipe_kept][3])
+			spread(out,"tube","一小圈天",pipe.TITLES[pick],comments,"coldtube","开春。还没上学。")
+			out[-1]["photo"]=shot.pipe_kept
 	lines=[]
 	if r.has("patch_glory"):lines.append("小满在楼道里，画过妈妈的四扇门。")
 	if r.has("patch_crate"):lines.append("黄黄的窝里，也藏了个鸡蛋。")
