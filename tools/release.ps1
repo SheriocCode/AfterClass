@@ -90,6 +90,8 @@ function Invoke-StoryRoutes {
     Invoke-GodotCheck 'second' ($story + '--second') ($required + @('truth=false heard=false','MAY_ROUTE_PASS nap','WATCH_ROUTE_PASS no pin','MAY_RETURN_PASS send')) -Source:$FromSource
     Invoke-GodotCheck 'first-back' ($story + '--reverse-tape') ($required + @('truth=true heard=false','MAY_ROUTE_PASS teach','WATCH_ROUTE_PASS 0','MAY_RETURN_PASS stay','UMBRELLA_ROUTE_PASS meet','COACH_ROUTE_PASS meet','SEAT_PASS door 48','NOTE_PASS 2 opened=0')) -Source:$FromSource
     Invoke-GodotCheck 'second-back' ($story + @('--second','--reverse-tape')) ($required + @('truth=false heard=true','MAY_ROUTE_PASS post','WATCH_ROUTE_PASS 15','MAY_RETURN_PASS pass','UMBRELLA_ROUTE_PASS mail','COACH_ROUTE_PASS mail','SEAT_PASS row 49','NOTE_PASS 2 opened=2')) -Source:$FromSource
+    Invoke-GodotCheck 'porter' ($story + '--porter') ($required + @('WAIT_ROUTE_PASS hear','truth=true heard=true','MAY_ROUTE_PASS carry')) -Source:$FromSource
+    Invoke-GodotCheck 'porter-second' ($story + @('--second','--porter')) ($required + @('WAIT_ROUTE_PASS hush','truth=false heard=false','MAY_ROUTE_PASS nap')) -Source:$FromSource
     $family = $head + @('34700','--script','res://tests/river_story.gd','--','--west','--read-through')
     Invoke-GodotCheck 'river-give' $family @('RIVER_STORY_PASS false','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
     Invoke-GodotCheck 'river-wait' ($family + '--second') @('RIVER_STORY_PASS true','FAIR_WALK_PASS','FIELD_WALK_PASS') -Source
@@ -104,6 +106,7 @@ Test-ReleaseFolder
 Invoke-GodotCheck 'paper-cuts' @('--headless','--script','res://tests/patterns.gd') @('EIGHTHS_PASS 262144') -Source
 if ($Captures -or $ReviewOnly) {
     $camera = @('--disable-vsync','--fixed-fps','60','--quit-after')
+    Invoke-GodotCheck 'other-meeting' ($head + @('56000','--','--route','--porter')) @('WAIT_ROUTE_PASS hear','ROUTE_PASS') -Source
     # The photo walk sees Xiaoman off. Populate the other July bookmark on
     # this checkout as well, before reloading the captured class photo.
     Invoke-GodotCheck 'other-july' ($head + @('56000','--','--route','--second','--reverse-tape')) @('COACH_ROUTE_PASS mail','ROUTE_PASS') -Source
@@ -128,6 +131,8 @@ if ($Captures -or $ReviewOnly) {
         flour='FLOUR_PASS 14 places'
         parcels='PARCEL_PASS false'
         noodles='MILL_PASS false two hold 11 spots'
+        porter_views='PORTER_VIEWS_PASS'
+        waiting='WAIT_PASS false 17 places'
         third_pot='TABLE_PASS false hide note 12 spots'
         tailboard='TAILBOARD_PASS pair'
         flags='PENNANTS_PASS brick mask 7'
@@ -202,7 +207,7 @@ foreach ($file in $files) {
     if ((Get-Item -LiteralPath (Join-Path $folder $file)).Length -le 0) { throw "Empty $file" }
 }
 # The working directory for these launches contains neither assets nor project.godot.
-# The four full routes intentionally share only the QA prefix. Restore before other tests.
+# The six full routes intentionally share only the QA prefix. Restore before other tests.
 Invoke-StoryRoutes
 Invoke-GodotCheck 'restore' ($head + @('34000','--','--check-saves')) $restoreCheck
 Invoke-GodotCheck 'map' ($head + @('8500','--script','res://tests/stations.gd','--','--west')) @("ROUTE_BOOK_PASS $($stats.stops)\b",'STATION_RETURN_PASS')
@@ -226,6 +231,8 @@ Invoke-GodotCheck 'ride-alone' ($head + @('2400','--script','res://tests/tailboa
 Invoke-GodotCheck 'album' ($head + @('2100','--script','res://tests/album.gd','--','--west')) @('RIVER_ALBUM_PASS 8 leaves') -Source
 Invoke-GodotCheck 'blue' ($head + @('2600','--script','res://tests/blue.gd','--','--west')) @('BLUE_ROOM_PASS 11 items, rim and gold') -Source
 Invoke-GodotCheck 'blue-evening' ($head + @('4800','--script','res://tests/blue_walk.gd','--','--west','--second')) @('THRESHOLD_PASS middle white') -Source
+Invoke-GodotCheck 'waiting' ($head + @('5600','--script','res://tests/waiting.gd','--','--west')) @('WAIT_PASS false 17 places') -Source
+Invoke-GodotCheck 'waiting2' ($head + @('5600','--script','res://tests/waiting.gd','--','--west','--second')) @('WAIT_PASS true 17 places') -Source
 Invoke-GodotCheck 'third_pot' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west')) @('TABLE_PASS false hide note 12 spots') -Source
 Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second')) @('TABLE_PASS true return join 12 spots') -Source
 Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source

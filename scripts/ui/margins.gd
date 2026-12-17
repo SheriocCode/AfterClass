@@ -2,6 +2,8 @@ extends RefCounted
 # Answers and marginal notes are read from the back of found objects. The
 # writer's name is part of the item, not a fourth voice narrating the choice.
 const NOTES={
+	"register":["高二三班","下雪天请在姓名旁边留个电话。","说是给你送东西，","人进了门，有时候比你还紧张。"],
+	"wool":["小满","你把椅子翻过来看，","底下有个座号。","也有人拿小刀刻了个早。"],
 	"cover":["语文课代表","老师要收的是《订正》。","下回把这个本子拿回去。","我就翻到这儿，真没看后头。"],
 	"crossing":["车窗上","俩人一直跑到了河滩。","我把额头抵在玻璃上，","她一跳，撞了我一下。"],
 	"ticket":["司机师傅","前门坏了半个月了。","谁要是光等它开，","就得再跟我跑一趟。"],

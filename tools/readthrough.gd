@@ -9,7 +9,7 @@ const Note=preload("res://scripts/chapters/paper_trail.gd")
 const Catalog=preload("res://tools/manifest.gd")
 const Ending=preload("res://scripts/play/memory.gd")
 const OUT="res://build/AfterClass-v%s-Readthrough.html"
-const PAGES=["first","first-back","second","second-back","river-give","river-wait"]
+const PAGES=["first","first-back","second","second-back","porter","porter-second","river-give","river-wait"]
 const FAMILY=preload("res://scripts/chapters/byway.gd")
 const BEGIN="READ_ROWS "
 const END="READ_END "
@@ -100,6 +100,12 @@ func unpack_log(file,name):
 		require(not people.has("校内广播"),"school announcement escaped into family route "+file)
 	else:
 		require(meta.get("family",false)==false and meta.get("title")==Ending.ending(meta.heard,meta.truth),"wrong title in "+file)
+		if name.begins_with("porter"):
+			var talk="hear" if name=="porter" else "hush"
+			require(meta.flags.get("porter_asked")==talk and "gatehouse" in meta.pages and "roll" not in meta.pages,"wrong meeting "+file)
+			require(by_id.get("roll",[]).is_empty() and by_id.get("player",[]).is_empty(),"schoolyard in daytime "+file)
+			meta.title+=" · 传达室"
+		else:require("roll" in meta.pages and "gatehouse" not in meta.pages,"lost night meeting "+file)
 	meta.content=by_id
 	meta.order=order
 	meta.people=people

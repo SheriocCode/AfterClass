@@ -17,6 +17,7 @@ const BIND=Rect2(898,580,533,92)
 const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
+	"gatehouse":"上楼","porter_pegs":"七只手套","porter_yarn":"毛线绞","porter_girl":"陈小满","porter_log":"家长登记簿","porter_cubby":"信格","porter_gift":"烤红薯","porter_phone":"电话机","porter_steps":"窗户","porter_pump":"打气筒","porter_boot":"旧棉鞋","porter_stove":"炉火","porter_clock":"挂钟","porter_satchel":"长凳","porter_box":"回执箱","porter_card":"日历",
 	"midnight":"躺到炕上","feast_out":"回院里","feast_treat":"八格糖盘","feast_bowl":"第三锅饺子","feast_leave":"铝饭盒","feast_ring":"挂好听筒","feast_glass":"窗花","feast_stool":"扣着的碗","feast_shell":"瓜子皮","feast_news":"电视晚会","feast_drink":"举杯","feast_fire":"灶台",
 	"mill_press":"摇压面机","mill_pool":"水里的逗号","mill_bar":"辘轳","mill_feed":"小米罐子","mill_straw":"草窝里的鸡蛋","mill_halter":"马嚼子","mill_squash":"南瓜底下","mill_tag":"谁家的面","mill_towel":"干毛巾","mill_cup":"凉白开","mill_flour":"比一比手指",
 	"terminal":"十七号机","send_17":"演示键","lab_retry":"再走那两条路","lab_shoes":"丢下的鞋套","lab_clock":"不走的挂钟","lab_leaf":"窗台的槐叶","lab_log":"上机簿","lab_print":"打印机","lab_names":"另一台电脑",
@@ -432,6 +433,24 @@ func room_plan(g):
 			elif g.late_summer.land.active:evening(g)
 			elif g.mill.Yard.inside(g.player.position):red_gate()
 			else:village(g)
+		"gatehouse":
+			anchor=Vector2(g.porter.P.x,.0)
+			paper(-4.89,-3.48,9.78,6.94)
+			box(.0,.0,8.29,5.871,Wall)
+			stroke(-3.37,-2.966,1.71,-2.966,Sage,4.1)
+			stroke(-4.102,-2.137,-4.123,1.376,Sage,4.)
+			stroke(.84,2.934,2.098,2.934,Back,4.47)
+			stroke(.84,2.934,1.474,2.136)
+			text("门",1.225,1.518)
+			box(-1.681,-2.647,2.546,.47,Wall,.328)
+			for k in 13:stroke(-2.831+k*.188,-2.892,-2.85+k*.188,-2.422,Fog,1.)
+			for x in [-2.801,-1.732]:box(x,.422,.44,.426,Wall,.341)
+			for z in [.242,.556]:stroke(-2.612,z,-1.959,z,Sage,1.84)
+			box(-1.953,2.616,2.68,.463,Wall,.316)
+			box(3.68,.23,.938,2.372,Wall,.39)
+			box(2.957,-1.932,.717,.742,Wall,.254)
+			text("暖 气",-1.624,-1.383)
+			text("登 记",2.527,.027)
 		"roll","receipt","rewind":
 			anchor=Vector2(60,0)
 			paper(-10.5,-12.,21.,20.)

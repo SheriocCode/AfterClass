@@ -55,6 +55,14 @@ $godot = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe'
 
 [桌角的旧票](thumbbook.py)由布脊、钉子、纸边和短铅笔组成。可落笔的纸面是 252 × 144 毫米。两张薄面在[装订处](../../scripts/world/ticket_book.gd)共用[页角着色器](../../shaders/ticket_leaf.gdshader)和同一张正在画的纸。[票面](../../scripts/ui/rail_picture.gd)沿用[末班车窗的小人](../../scripts/play/pencil_kid.gd)。重做桌子时注意旧票、毕业照、蓝边碗、画册分开摆，玩家站在过道里应能分别瞄准。
 
+## 冬天的传达室
+
+`gatehouse.py` 制作县中的两面窗、外头的教学楼、门房火炉、登记桌、书包和搪瓷缸。[wool.py](wool.py) 单独保留织纹、椅背和线团的做法。从工程根目录执行 `blender --background --factory-startup --python-exit-code 1 --python tools/blender/gatehouse.py`，导出 Porter08。
+
+- 七只手套以衣夹为轴，左右手镜像，掌心的一到四针与[游戏规则](../../scripts/play/spare_mitten.gd)一致。空夹子留在绳上。门框有钩子，另一种放法让杯子套住手套。
+- 每圈毛线独立。收线端由[传达室脚本](../../scripts/world/porter_room.gd)在同一圈的 54 个折点之间插值。调整 `wind` 的圈数、间距或下垂量时，同看 `point_on_wrap` 和 `yarn_at`。测试 `waiting` 会从挂住的第三圈重新进入房间。
+- 门、炉子、窗沿和暖气的碰撞体都在进入时启用。书签恢复在入口，登记簿最后一排和绳子上已经取走的几副按这次选择摆好。`porter_views` 看房间和登记桌，`waiting` 两种走法各检查一种去处。
+
 ## 回北巷
 
 冬天和七月有共用物件，检查时从同一个角度看一次院门。室内和院外过门要能来回走。屋门、凳腿、台阶上的东西先在脚本里定尺寸，再放标签和镜头。资源数量、面数和负责接入的脚本统一看[生成目录](../../docs/资源目录.md)。

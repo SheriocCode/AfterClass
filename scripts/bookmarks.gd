@@ -68,6 +68,7 @@ func read_file(path,id,brief,legacy):
 	if data.read.has("fish_by") or data.read.has("fish_grid") or data.read.has("paw_mark"):
 		if not preload("res://scripts/play/grid_fish.gd").new().valid(data.read):return {}
 	if data.read.has("glass_path") and (not data.read.get("lantern") is bool or not data.read.lantern or preload("res://scripts/play/mirror_path.gd").picked(data.read)<0):return {}
+	if not preload("res://scripts/chapters/before_snow.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/winter_hands.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/sun_basket.gd").valid(data.read):return {}
 	if not preload("res://scripts/play/field_play.gd").valid(data.read):return {}
@@ -159,7 +160,7 @@ func save(g):
 	write_data(g,snapshot(g))
 
 # Optional scenes may finish between two full story checkpoints.
-const MARGINS=["fair_","feast_","field_","husk_","lane_","mill_","noon_","north_","paper_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
+const MARGINS=["fair_","feast_","field_","husk_","lane_","mill_","noon_","north_","paper_","porter_","patch_","pouch_","shade_","south_","tile_","town_","west_","yard_"]
 func remember_walk(g):
 	# Update only the margin notes of this run's last committed page. Never
 	# turn a mid-cutscene position into a checkpoint or modify version 0.5.
@@ -257,6 +258,9 @@ func restore(g,id):
 	elif id=="stand":g.pe.enter(g)
 	elif id in ["village","apricot","hill","homebus"]:g.north.enter(g,id)
 	elif id=="blink":g.sunny.enter(g)
+	elif id=="gatehouse":
+		restore_winter(g,"window")
+		g.porter.land.enter(g)
 	elif id=="player":
 		restore_winter(g,"window")
 		for parent in g.room.parents: parent.hide()

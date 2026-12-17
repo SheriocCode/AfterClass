@@ -156,6 +156,7 @@ func run(g):
 				await shot(g,"pad")
 				continue
 			if id=="monday" and i==0: await settle(g)
+			if g.ui.options.size() and id=="door":g.ui.picked=1
 			if g.ui.options.size() and id=="receipt": await shot(g,"choice")
 			if id=="return" and i==2:
 				g.place(Vector3(3.24,0,-1.34),Vector3(3.65,1.23,-2.92))

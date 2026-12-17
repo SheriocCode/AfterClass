@@ -67,6 +67,10 @@ func run(g):
 					ok=ok and fresh.graduation.picture.get_image().get_data()==page.read.class_print
 					print("PRINT_RESTORED ",page.read.class_print.size())
 			"roll": ok=ok and fresh.room.yard.is_visible_in_tree() and fresh.room.stub.is_visible_in_tree()
+			"gatehouse":
+				ok=ok and fresh.porter.land.now and fresh.porter.land.root.is_visible_in_tree()
+				ok=ok and fresh.girl.visible and not fresh.room.visible and not fresh.dad.visible
+				ok=ok and fresh.porter.land.entries[1].text==("吴秋兰" if page.read.has("porter_signed") else "")
 			"window": ok=ok and fresh.dad.visible and fresh.room.parents[0].visible
 			"return": ok=ok and fresh.dad.visible and not fresh.room.yard.visible
 			"father": ok=ok and fresh.room.flakes.visible and fresh.dad.visible

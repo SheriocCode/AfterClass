@@ -131,7 +131,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{padding:9px 7px;t
 <main>
 <div id="desk">
 <div id="tray">
-<div class="tools"><span id="count"></span><button id="routes">六次试玩 ↗</button><button id="branches">分歧表 ↗</button></div>
+<div class="tools"><span id="count"></span><button id="routes">八次试玩 ↗</button><button id="branches">分歧表 ↗</button></div>
 <label id="find"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.75"><circle cx="10" cy="10" r="7.2"/><path d="m15 15 7 7"/></svg><input type="search" id="q" aria-label="搜索全篇" placeholder="搜台词、人物或场次"><kbd>/</kbd></label>
 </div>
 <div id="heading">
@@ -164,7 +164,7 @@ const button=(host,cls,txt,act)=>{const b=put(host,'button',cls,txt);b.onclick=a
 const val=(k,v)=>$(k).textContent=v;
 const get=(path,stage)=>runs[path].content[stage]||[];
 const title=(i)=>chapters[i].label+'　'+chapters[i].title;
-const route=r=>r.family?'回北巷 · '+(r.flags.north_shift?'周日回村':'当天回村'):(r.heard?'听过原带':'没听原带')+' · '+(r.truth?'说了实话':'没说出口');
+const route=r=>r.family?'回北巷 · '+(r.flags.north_shift?'周日回村':'当天回村'):(r.flags.porter_asked?(r.heard?'楼下等她说完':'楼下抢先答应'):(r.heard?'听过原带':'没听原带'))+' · '+(r.truth?'说了实话':'没说出口');
 const locate=id=>seq.findIndex(p=>p.id===id);
 const same=(a,b)=>a[1]===b[1]&&a[0]===b[0]&&JSON.stringify(a[4])===JSON.stringify(b[4]);
 const actors=[...new Set(runs.flatMap(r=>Object.keys(r.people)))];
@@ -313,7 +313,7 @@ function render(){
 }
 function results(query){
  const term=query.toLocaleLowerCase('zh-CN'),hits=[];
- val('kicker','六次试玩　·　全篇检索');val('subject','「'+(query.length>28?query.slice(0,27)+'…':query)+'」');
+ val('kicker','八次试玩　·　全篇检索');val('subject','「'+(query.length>28?query.slice(0,27)+'…':query)+'」');
  val('where','相同场次、人物和台词合在一行。点开回到前后文。');
  let found=0;
  const routes=[...new Set([a,b,...runs.keys()])];
@@ -437,7 +437,7 @@ const decisionList=Object.entries(data.replies).map(([key,origins])=>{
 function decisions(){
  const pane=modal('分歧表');
  const count=seen=>decisionList.filter(d=>d.seen===seen).length;
- put(pane,'p','k','按两句选项归在一起。数字只统计这六次试玩亲手选过的回答。按键小游戏、悄悄绕开的路和没开口的决定另看《玩法与回响》。');
+ put(pane,'p','k','按两句选项归在一起。数字只统计这八次试玩亲手选过的回答。按键小游戏、悄悄绕开的路和没开口的决定另看《玩法与回响》。');
  const line=put(pane,'div','choices-tools','');
  const find=put(line,'input','','');find.type='search';find.id='origin-find';find.placeholder='搜提问、回答、脚本或去向';find.setAttribute('aria-label','查找分歧');
  const filter=put(line,'select','','');filter.id='degree';filter.setAttribute('aria-label','按试玩情况筛选');
@@ -455,7 +455,7 @@ function decisions(){
    entry.dataset.seen=d.seen;
    const places=d.places.map(id=>seq[locate(id)].name);
    const meta=put(entry,'p','k',(places.join('、')||d.origins[0].from)+'　·　');
-   put(meta,'span',d.seen===2?'complete':'unseen',['这六次都没选过','还有一边没选过','两种回答都有记录'][d.seen]);
+   put(meta,'span',d.seen===2?'complete':'unseen',['这八次都没选过','还有一边没选过','两种回答都有记录'][d.seen]);
    const asks=[...new Set(d.origins.map(o=>o.prompt).filter(Boolean))];
    if(asks.length)put(entry,'h4','asked',asks.map(p=>p.replace('|','　')).join(' ／ '));
    for(const j of [0,1]){
@@ -483,18 +483,22 @@ function decisions(){
  draw();find.focus()
 }
 function info(){
- const host=modal('六次试玩');
- put(host,'p','k','四趟正篇从末班车走到片尾。另两趟从「回北巷」出发，接起除夕的电话，暑假一起上车。各趟走过的地方和可选活动也有不同。');
+ const host=modal('八次试玩');
+ put(host,'p','k','六趟正篇从末班车走到片尾。四趟留在楼道做旧梦，两趟下楼去传达室。另两趟从「回北巷」出发，接起除夕的电话，暑假一起上车。各趟走过的地方和可选活动也有不同。');
  const t=put(host,'table','',''),tr=put(t,'tr','','');
- for(const h of ['记录','原带','校门口','雨路 / 回村','选择','句数'])put(tr,'th','',h);
+ for(const h of ['记录','散会前','校门口','雨路 / 回村','选择','句数'])put(tr,'th','',h);
  for(const r of runs){
   const row=put(t,'tr','','');
-  for(const value of r.family?[r.title,'—','—',r.flags.north_shift?'周日':'当天',r.choices,r.length]:[r.title,r.heard?'听完':'走过',r.truth?'说明白':'没说完',({meet:'送站',mail:'寄信'})[r.flags.rain_reply]||'各自走',r.choices,r.length])put(row,'td','',value)
+  for(const value of r.family?[r.title,'—','—',r.flags.north_shift?'周日':'当天',r.choices,r.length]:[r.title,r.flags.porter_asked?(r.heard?'等她说完':'抢先答应'):(r.heard?'听原带':'走过'),r.truth?'说明白':'没说完',({meet:'送站',mail:'寄信'})[r.flags.rain_reply]||'各自走',r.choices,r.length])put(row,'td','',value)
  }
  button(host,'mark','对读两趟回北巷',()=>{
   $('detail').close();[a,b]=runs.map((r,i)=>r.family?i:-1).filter(i=>i>=0);
   scoped='';mode='full';openPage(locate('nightline'))
  }).id='join-river';
+ button(host,'mark','对读楼下的家长会',()=>{
+  $('detail').close();[a,b]=runs.map((r,i)=>r.flags.porter_asked?i:-1).filter(i=>i>=0);
+  scoped='';mode='full';openPage(locate('gatehouse'))
+ }).id='join-porter';
  button(host,'mark','查看分歧表',()=>{$('detail').close();decisions()});
  put(host,'p','k','展开记录名，能看到游戏留下的部分记号。');
  runs.forEach(r=>{
@@ -510,10 +514,10 @@ function about(){
  put(h,'p','', '甲乙两栏各选一趟记录。两边都有的句子对齐在同一行，淡黄与浅青的行是有出入的地方。点一句，查原话、选项和脚本行号。按 D 打开分歧表，也能查还没在试玩里出现过的回答。');
  put(h,'p','', '场次沿时刻表排列。每句左边的数字是该趟实际出现的顺序，去过又折返的地方会收在同一场。选择「只看不同」能跳过相同的对白。章内的小点表示两栏在这里不同。');
  put(h,'p','', '用 / 搜索所有路线，Esc 收起，方向键左右翻场，N 跳到下一处有变化的场次。复制地址栏能保留所选场次和两趟路线。同一份文件里就能用。');
- put(h,'p','k','这里收录六次试玩中进入回看记录的对白。手上操作时的浮字、场景标牌、没去过的地方和没触发的分支无法从这里查全。浅色区域是按原句顺序配对，未必有因果关系。行号随脚本修改会变化。');
+ put(h,'p','k','这里收录八次试玩中进入回看记录的对白。手上操作时的浮字、场景标牌、没去过的地方和没触发的分支无法从这里查全。浅色区域是按原句顺序配对，未必有因果关系。行号随脚本修改会变化。');
  put(h,'p','', '选中一条回答，能看到另一个选项的台本开头和游戏指令。点记录名，在那条试玩路线查看实际接上的一句。也能搜索脚本名、互动标识或选项去向。');
  const c=data.forms;
- put(h,'p','k','共 '+data.count+' 次发言，含六条路线重复的段落。人物和原句连写 '+c.dialogue+' 次，分写 '+c.pair+' 次，只有字面相同 '+c.words+' 次，选项 '+c.choice+' 次，按当时状态填词 '+c.template+' 次。行号仅指向字面匹配的地方。');
+ put(h,'p','k','共 '+data.count+' 次发言，含八条路线重复的段落。人物和原句连写 '+c.dialogue+' 次，分写 '+c.pair+' 次，只有字面相同 '+c.words+' 次，选项 '+c.choice+' 次，按当时状态填词 '+c.template+' 次。行号仅指向字面匹配的地方。');
  put(h,'p','k','只读本地校样。没有玩家存档和联网依赖。');
  put(h,'code','','tools/release.ps1 -ReadThroughOnly')
 }

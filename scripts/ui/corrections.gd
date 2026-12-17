@@ -52,6 +52,7 @@ func load_chime(g):
 
 var fish_page=preload("res://scripts/ui/paw_page.gd").new()
 var lamp_page=preload("res://scripts/ui/lamp_page.gd").new()
+var figures=preload("res://scripts/ui/paper_figures.gd").new()
 var traveller=preload("res://scripts/ui/july_copy.gd").new()
 var wet_note=preload("res://scripts/ui/wet_note.gd").new()
 var clock_stub=preload("res://scripts/ui/clock_stub.gd").new()
@@ -256,7 +257,11 @@ func collect(g):
 		add("临时座","十二月十五日","还多一个","我垫好的那条腿，又开始晃。","多出来的那个，声音还没变。","seated")
 	elif r.get("seat_for","")=="door":
 		add("临时座","十二月十五日","在门外听","爸没签过到。门底下有一小截没亮。","我把他那件蓝大褂搭在椅背上。","porch")
-	if g.heard:
+	if r.has("porter_signed"):
+		add("登记簿","十二月十五日","第七排","我把她妈妈的姓写错了。","她拿走了笔，自己写了全名。","register")
+	if r.has("porter_thread") or r.has("porter_spare"):
+		add("红毛线","十二月十五日","师傅给的那截" if r.has("porter_thread") else "晾干自取","右边多留了半尺。" if r.get("porter_thread")=="sleeve" else ("把线绕进笔管里。" if r.has("porter_thread") else "两只手套也分左右。"),"一只挂在门把手旁。" if r.get("porter_spare")=="nail" else ("搪瓷缸套了一件红毛衣。" if r.has("porter_spare") else "我替她举了一小会儿。"),"wool")
+	if g.heard and not r.has("porter_asked"):
 		add("原带","十二月十五日","没播完的话","她说给我买一支好点儿的笔吧。","录音的最后，车铃响了两声。" if r.has("bell_twice") else "最后那一句，我回去又听了一遍。","source")
 	if g.wish:
 		add("回执","十二月十五日","背 面","这行字写得小，怕爸爸看不清。","他停了好一会儿才说话。" if r.has("father") else "我写在自己的手背上。","say" if g.wish==1 else "door")
@@ -486,7 +491,7 @@ func bicycle(ui,at,scale=1.):
 			pts.append(at+Vector2(path[i],path[i+1])*scale)
 		ui.draw_polyline(pts,BLUE,2.95*scale,true)
 	Print.oval(ui,at+Vector2(9,39)*scale,33*scale,33*scale,BLUE,2.1*scale)
-func keepsake(ui,kind):
+func keepsake(ui,kind,sheet):
 	if kind in ["byline","receipt_cat"]:
 		fish_page.draw(ui,day_read,kind)
 		return
@@ -874,6 +879,22 @@ func keepsake(ui,kind):
 		label(ui,"A" if kind=="source" else "B",-135,12,32,RED)
 		label(ui,"家长会   用完请倒回",0,85,20,Color("e6dbc0"))
 		return
+	if kind=="register":
+		Print.paper(ui,Rect2(-195,-125,391,249),Color("e6d7b7"))
+		label(ui,"送 物 登 记",0,-88,23,RED)
+		for k in 5:rule(ui,-181,-62+k*39,361,Color(RED,.46),1.28)
+		for x in [-67,54]:stroke(ui,[x,-62,x-1,94],Color(RED,.56),1.35)
+		var rows=[["送到班级","家长姓名","物件"],["高二三班","远万平","烤红薯"],["高二三班","吴秋兰","手套"]]
+		for j in 3:
+			var row=rows[j]
+			var y=-44+39*j
+			for i in 3:label(ui,row[i],[-126,-6,118][i],y,22,RED if y==-44 else BLUE)
+		stroke(ui,[-46,52,-32,58,-15,51,20,49,38,50],Color(BLUE,.66),1.99)
+		return
+	if kind=="wool":
+		Print.paper(ui,Rect2(-199,-112,398,225),Color("eadaba"))
+		figures.chalk(ui,"hank" if day_read.has("porter_thread") else "mittens",sheet,.0,Vector2(-169,-53),.937)
+		return
 	if kind=="bike":
 		bicycle(ui,Vector2.ZERO,1.16)
 		return
@@ -1046,8 +1067,9 @@ func draw(ui):
 		ui.reply.pencil(ui,Vector2(-168,82),Vector2(168,78),Color(BLUE,.46),1.22)
 	else:
 		d.print_ink(ui,note[2],Vector2(21,-253),35,BLUE,d.hand,1,0,455)
-		ui.draw_set_transform_matrix(pose*Transform2D(.046 if cursor%2 else -.043,Vector2(23,-28)))
-		keepsake(ui,note[5])
+		var sheet=pose*Transform2D(.046 if cursor%2 else -.043,Vector2(23,-28))
+		ui.draw_set_transform_matrix(sheet)
+		keepsake(ui,note[5],sheet)
 		ui.draw_set_transform_matrix(pose)
 		for i in 2:
 			var pt=Vector2(27,193+39*i)

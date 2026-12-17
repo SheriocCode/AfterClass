@@ -34,6 +34,7 @@ const DAYS=[
 	["dub dub_gate","Note Tape Ride Change"],
 	["snack","Ride Change Pen"],
 	["girl book drawer orange podium door","Sugar Pen Daily"],
+	["gatehouse","Pen Note Daily"],
 	["window four five home","Daily Pen Sugar"],
 	["player satchel answer roll receipt rewind","Tape Daily"],
 	["return tin peel exit","Sugar Daily Tape"],

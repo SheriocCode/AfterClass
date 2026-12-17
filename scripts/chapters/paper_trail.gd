@@ -405,8 +405,31 @@ const SCHOOL=[
 			"script":"chapters/afterimage","qa":"afterimage",
 			"later":"过去与今天可以在同一机位比较。前景和照片归谁会改变后话，成片在散场能翻看或洗出来。"
 		}
+	]},
+	{"name":"等散会","notes":[
+		{
+			"id":"mittens","entry":"gatehouse","spot":"porter_pegs","where":"暖气上面",
+			"by":"陈小满","title":"怎么多了一只",
+			"voice":["那几个班刚才都来找过。","有一只，我知道是谁的。"],
+			"find":"冲窗户走，找一根晾手套的绳。",
+			"hands":["左右挑，E 拿，F 翻看掌心的白线。","空格请她搭手。X 放回，再按先走开。"],
+			"when":"porter_spare","echo":"绳子上只剩下一排木夹子。",
+			"script":"play/spare_mitten","qa":"waiting",
+			"later":"认齐三副，剩下的给小满捂杯子或挂到门上，散会和旧菜站各有一句。配好的留着。"
+		},
+		{
+			"id":"hank","entry":"gatehouse","spot":"porter_yarn","where":"两把椅子",
+			"by":"门房师傅","title":"谁的胳膊长",
+			"voice":["胳膊可别往一处合啊。","散会了分你们一截。"],
+			"find":"挂历下面，两把背靠背的椅子。",
+			"hands":["按住 E 或拖着鼠标绕圈，A / D 挑线。","F 一起缠，X 搁下，随时能续。"],
+			"when":"porter_thread","echo":"手上还粘着点儿红绒毛。",
+			"script":"play/knitting","qa":"waiting",
+			"later":"把余线拴在手套上或交给小满接续短笔，雪地里和周一早读的动作会不同。"
+		}
 	]}
 ]
+
 const FAMILY=[
 	{"name":"除夕回家","notes":[
 		{

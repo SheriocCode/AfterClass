@@ -160,6 +160,35 @@ func umbrella(x,y,s):
 
 func sheet(id):
 	match id:
+		"mittens":
+			line([11,25,77,30,201,36,324,24,357,23],I,2.85)
+			for j in 7:
+				var x=41+j*47
+				var y=27+8*sin(.537*j)-3*lean
+				var dir=1 if j in [1,2,3,5] else -1
+				var col=R if j==3 else (I if j%2 else T)
+				var sway=4*sin(t*2.749+j*.46)
+				line([x-3,y-7,x+3,y-7,x+5,y+24,x-2,y+23,x-3,y-7],I,2.12)
+				line([x-9,y+19,x+10,y+19,x+11,y+31,x-8,y+29,x-10,y+19],col,2.)
+				x+=sway
+				line([x+8*dir,y+31,x+18*dir,y+47,x+17*dir,y+52,x+11*dir,y+49,x+10*dir,y+64,x+4*dir,y+71,x-5*dir,y+71,x-10*dir,y+66,x-11*dir,y+46,x-8*dir,y+31],col,2.4)
+				for a in [1,3,2,4,3,1,2][j]:line([x-6+4*a,y+51,x-5+4*a,y+58],col,1.75)
+			line([33,116,64,119,188,122,331,113],L,1.9)
+		"hank":
+			chair(32,24)
+			chair(201,23)
+			for j in 5:
+				var y=35+4*j
+				line([31,y,29,y+6,54,y+16,119,y+23,212,y+12,234,y+5,227,y-6,184,y+1,128,y+5,49,y-3,31,y],R,1.47)
+			var x=292+6*lean
+			var y=88+9*cos(t*2.)
+			line([91,76,137,90+12*lean,190,99+12*lean,258,y+5,x,y],R,1.81)
+			ring(x,y,37,35,R,2.788)
+			for j in range(-2,3):
+				var k=j*7+6*lean
+				line([x-26+k*.6,y-14+k,x-12+k,y-2+k*.81,x+16+k,y+24-k*.75],R,2.27)
+			arc(x+18,y-4,34,2.85,4.62,R,2.26)
+			arc(x+22,y-10,29,2.61,4.36,I,1.98)
 		"eight":
 			var spin=t*.518
 			for j in 3:ring(123,68+6*j,103,52,L if j else I,1.84)

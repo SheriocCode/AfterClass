@@ -31,7 +31,7 @@ function exercise(){
    node.dispatchEvent(new Event(node.tagName==='INPUT'?'input':'change'))
  }
  try{
-  ok(seq.length>0&&runs.length===6,'no content')
+  ok(seq.length>0&&runs.length===8,'no content')
   ok(data.count===data.exact+data.forms.template&&Object.values(data.forms).reduce((a,b)=>a+b,0)===data.count,'index counters')
   for(const r of runs)for(const rows of Object.values(r.content))for(const row of rows){
    const key=sourceKey(row),kind=data.kind[key];
@@ -93,6 +93,10 @@ function exercise(){
   type('q','')
   click('routes')
   ok($('detail').open&&document.querySelectorAll('details').length===runs.length,'route data')
+  click('join-porter')
+  ok(runs[a].flags.porter_asked==='hear'&&runs[b].flags.porter_asked==='hush'&&seq[idx].id==='gatehouse'&&$('grid').textContent.includes('吴秋兰'),'day meeting')
+  ok(runs[a].pages.includes('gatehouse')&&!runs[a].pages.includes('player'),'separate meeting')
+  click('routes')
   click('join-river')
   ok(runs[a].family&&runs[b].family&&seq[idx].id==='nightline'&&$('grid').textContent.includes('姑姑'),'family compare')
   type('q','lane_knock')
@@ -118,7 +122,7 @@ function exercise(){
   ok(!$('text').querySelector('script')&&document.querySelectorAll('.fork').length===0,'search injection')
   type('origin-find','fair_keep')
   type('origin-find','fair_gift')
-  ok(document.querySelectorAll('.fork').length===1&&document.querySelectorAll('.fork .via').length===4,'fair sources')
+  ok(document.querySelectorAll('.fork').length===1&&document.querySelectorAll('.fork .via').length===6,'fair sources')
   click('close')
   for(let i=0;i<seq.length;i++){
     openPage(i)
@@ -132,7 +136,7 @@ function exercise(){
   click('next')
   click('forward')
   ok(differences[idx],'jump')
-  result.textContent='DESK_PASS '+seq.length+' scenes, 15 comparisons, '+decisionList.length+' decisions, '+data.count+' lines, viewport '+innerWidth
+  result.textContent='DESK_PASS '+seq.length+' scenes, '+runs.length*(runs.length-1)/2+' comparisons, '+decisionList.length+' decisions, '+data.count+' lines, viewport '+innerWidth
  }catch(e){result.textContent='DESK_FAIL '+String(e)}
  document.body.replaceChildren(result)
 }

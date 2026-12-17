@@ -3,6 +3,7 @@ extends RefCounted
 var g
 var tree
 var second
+var downstairs="--porter" in OS.get_cmdline_user_args()
 var choices=0
 var town_waited=false
 var first_marks=0
@@ -37,8 +38,9 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","porter_asked","porter_thread","porter_spare","porter_signed"]:
 		if g.read.has(id):flags[id]=g.read[id]
+	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
 		print("READ_ROWS ",JSON.stringify(rows.slice(i,i+16)))
 	var title=("敲糖盘" if second else "举听筒") if g.ui.home.active else g.ui.epilogue
@@ -80,7 +82,17 @@ func market_day():
 			await interact("sit_four")
 			assert(g.market.Work.free_window(g.read.noon_seats))
 			assert(g.read.noon_rank)
+	if downstairs:
+		await walk(2598.459,2.043)
+		await walk(2598.127,-1.087)
+		await interact("her_hands")
+		await walk(2598.068,1.844)
 	await walk(2601.806,1.825)
+	if downstairs:
+		await walk(2602.209,1.835)
+		await interact("shift_book")
+		assert(g.ui.history.any(func(row):return row[1]=="我认得了。兰兰。"))
+		await walk(2601.806,1.825)
 	await walk(2601.82,-1.622)
 	var before_seat=g.read.get("noon_seats",[]).duplicate()
 	var before_cloth=g.read.get("noon_stitch",PackedByteArray()).duplicate()
@@ -734,8 +746,10 @@ func notes(after):
 	assert(last==size-1 and size>1)
 	if after:
 		assert(j.art and j.art.get_image().save_png_to_buffer()==g.read.charcoal)
-		assert(j.entries.any(func(a):return a[5]=="tape"))
-		assert(j.entries.any(func(a):return a[0]=="原带")==g.heard)
+		assert(j.entries.any(func(a):return a[5]=="tape")!=downstairs)
+		assert(j.entries.any(func(a):return a[5]=="register")==downstairs)
+		assert(j.entries.any(func(a):return a[5]=="wool")==downstairs)
+		assert(j.entries.any(func(a):return a[0]=="原带")==(g.heard and not downstairs))
 		assert(j.entries.any(func(e):return e[5]=="byline"))
 		assert(j.entries.any(func(e):return e[5]=="receipt_cat")==g.read.has("paw_mark"))
 		assert(j.entries.any(func(e):return e[5]=="lamp")==g.read.has("glass_path"))
@@ -798,6 +812,21 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.porter.hands:
+		tap(KEY_SPACE)
+		for i in 535:
+			if v.spare:break
+			await tree.physics_frame
+		assert(v.spare)
+		tap(KEY_E)
+		return
+	if v==g.porter.wool:
+		tap(KEY_F)
+		for i in 1320:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.porter_loops==12)
+		return
 	if v==g.reunion.game:
 		if v.playing=="tin":
 			tap(KEY_2 if second else KEY_1)
@@ -1565,6 +1594,7 @@ func interact(id):
 			assert(g.ui.options.size()==2)
 			if proof:picked[g.ui.history.size()]=g.ui.options.duplicate()
 			if id=="longstreet":tap(KEY_2 if second and not town_waited else KEY_1);town_waited=true
+			elif id=="door":tap(KEY_1 if downstairs else KEY_2)
 			elif id=="duty":tap(KEY_2 if lamp_outcome()<0 else KEY_1)
 			elif choices==1:
 				var mouse=InputEventMouseButton.new()
@@ -1636,6 +1666,86 @@ func morning_go():
 		await interact("mailbox")
 	assert(g.phase=="lastdesk" and not g.station.running and day.valid(g.read))
 	print("COACH_ROUTE_PASS ",g.read.rain_reply)
+
+func wait_downstairs():
+	var land=g.porter.land
+	assert(land.now and g.phase=="gatehouse" and not g.room.visible and g.girl.visible)
+	var p=g.porter.P.x
+	await walk(p+2.395,.192)
+	await interact("porter_log")
+	assert(land.entries[1].text=="吴秋兰")
+	await interact("porter_cubby")
+	await walk(p+2.473,-.614)
+	await interact("porter_gift")
+	await interact("porter_stove")
+	await walk(p+.121,-1.396)
+	await interact("porter_steps")
+	await walk(p-1.672,-1.228)
+	await interact("porter_pegs")
+	await interact("porter_boot")
+	await walk(p-2.94,-1.492)
+	await interact("porter_pump")
+	await interact("porter_girl")
+	await walk(p-.991,-1.128)
+	await walk(p-.968,1.493)
+	await walk(p-2.347,1.527)
+	await interact("porter_yarn")
+	await interact("porter_card")
+	await interact("porter_clock")
+	await interact("porter_satchel")
+	await walk(p+.452,1.419)
+	await interact("porter_box")
+	await walk(p+2.461,1.019)
+	await interact("porter_phone")
+	await walk(p+1.437,1.583)
+	await interact("gatehouse")
+	assert(not land.now and g.phase=="return" and g.room.visible)
+	assert(g.wish==(2 if second else 1) and g.heard!=second)
+	assert(g.read.porter_spare==("bag" if second else "nail"))
+	assert(g.read.porter_thread==("pencil" if second else "sleeve"))
+	assert(not g.read.has("rewind") and not g.read.has("roll"))
+	print("WAIT_ROUTE_PASS ",g.read.porter_asked)
+
+func wait_upstairs(go_back,seat):
+	await walk(5.15,.25)
+	await interact("window")
+	await walk(5.2,9.26)
+	await interact("four")
+	await walk(5.2,17.15)
+	await interact("five")
+	await walk(5.37,19.5)
+	if not second:
+		tap(KEY_F)
+		assert(g.ui.game==g.room.landing)
+		for i in 3:
+			tap(KEY_E)
+			for j in 81:await tree.physics_frame
+			assert(g.room.landing.stage==i+1)
+		tap(KEY_E)
+		assert(not g.ui.game and g.read.has("doorstep"))
+		for j in 7:
+			if g.ui.caption=="":break
+			tap(KEY_E)
+		assert(g.phase=="home" and not g.focusing)
+		print("PEEPHOLE_OK")
+	await interact("home")
+	await childhood()
+	await walk(60,-1.56)
+	await interact("roll")
+	assert(g.ui.tape_choice and g.room.tape_light.visible)
+	assert(g.room.called and not g.room.stub.visible)
+	tap(KEY_H)
+	assert(g.ui.hint.contains("录音机") and g.ui.hint_time>0.)
+	if seat!="":await move_seat(seat)
+	if go_back:
+		await walk(60,3.23)
+		await interact("rewind")
+		assert(not g.ui.tape_choice and not g.room.tape_light.visible)
+	assert(g.heard==go_back)
+	await walk(60,-8.93)
+	await interact("receipt")
+	assert(g.wish==(2 if second else 1))
+	assert(not g.visitor.active and not g.visitor.frame.visible and g.read.get("seat_for","")==seat)
 
 func run(game):
 	g=game
@@ -1793,47 +1903,10 @@ func run(game):
 	await walk(1.22,-3.98)
 	await walk(3.21,-4.)
 	await interact("door")
-	await walk(5.15,.25)
-	await interact("window")
-	await walk(5.2,9.26)
-	await interact("four")
-	await walk(5.2,17.15)
-	await interact("five")
-	await walk(5.37,19.5)
-	if not second:
-		tap(KEY_F)
-		assert(g.ui.game==g.room.landing)
-		for i in 3:
-			tap(KEY_E)
-			for j in 81:await tree.physics_frame
-			assert(g.room.landing.stage==i+1)
-		tap(KEY_E)
-		assert(not g.ui.game and g.read.has("doorstep"))
-		for j in 7:
-			if g.ui.caption=="":break
-			tap(KEY_E)
-		assert(g.phase=="home" and not g.focusing)
-		print("PEEPHOLE_OK")
-	await interact("home")
-	await childhood()
-	await walk(60,-1.56)
-	await interact("roll")
-	assert(g.ui.tape_choice and g.room.tape_light.visible)
-	assert(g.room.called and not g.room.stub.visible)
-	tap(KEY_H)
-	assert(g.ui.hint.contains("录音机") and g.ui.hint_time>0.)
 	var go_back=(not second) != ("--reverse-tape" in OS.get_cmdline_user_args())
 	var seat=("row" if second else "door") if "--reverse-tape" in OS.get_cmdline_user_args() else ""
-	if seat!="":await move_seat(seat)
-	if go_back:
-		await walk(60,3.23)
-		await interact("rewind")
-		assert(not g.ui.tape_choice and not g.room.tape_light.visible)
-	assert(g.heard==go_back)
-	await walk(60,-8.93)
-	await interact("receipt")
-	assert(g.wish==(2 if second else 1))
-	assert(not g.visitor.active and not g.visitor.frame.visible and g.read.get("seat_for","")==seat)
+	if downstairs:await wait_downstairs()
+	else:await wait_upstairs(go_back,seat)
 	assert(g.dad.visible and g.dad.is_visible_in_tree())
 	await walk(5.41,-3.6)
 	await interact("return")
@@ -1856,6 +1929,8 @@ func run(game):
 	assert(not g.dad.visible and not g.girl.visible and not g.room.flakes.visible)
 	await walk(-1.23,-.42)
 	await interact("monday")
+	if downstairs:
+		assert(g.ui.history.any(func(row):return ("笔管里瞧" if second else "右边的手套") in row[1]))
 	await snow_visit("--reverse-tape" in OS.get_cmdline_user_args())
 	await walk(2299.516,1.079)
 	await interact("snowcut")
@@ -2005,12 +2080,12 @@ func run(game):
 	assert(g.ui.epilogue==(("正好" if not second else "上坡") if go_back else ("挂历纸" if not second else "后座")))
 	assert(g.ui.history.any(func(row):return row[1].contains("李佳抱着书包")))
 	assert(g.ui.history.any(func(row):return row[1].contains("第二张，我在修笔"))==go_back)
-	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second))
+	assert(g.ui.history.any(func(row):return row[1].contains("放学后常与异性"))==(not second and not downstairs))
 	assert(g.ui.history.any(func(row):return row[1].contains("进我屋，先敲" if second else "让我把话说完")))
 	assert(g.ui.history.any(func(row):return row[1].contains("在小卖部门口练" if second else "我哥考了个第六")))
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# All routes visit the pennants. Longer walks examine the cloth flower, walk uphill with Dad and record a private night.
-	var total=15+2*int(not held)+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
+	var total=16+3*int(downstairs)+2*int(not held)+int(not second or held)+extra*(1 if second else 2)+1+int(second)+4*int(not held)+3*int(not extra)+1+int(not extra or not second)
 	assert(g.ui.history.any(func(r):return r[1].contains("车库前头有人吆喝" if second else "从门口跑到二楼"))==(not extra or not second))
 	if extra:
 		assert(g.ui.history.any(func(r):return r[1].contains("我家还给你空着半间" if second else "刚买的馒头")))
@@ -2020,7 +2095,7 @@ func run(game):
 	if not g.ui.final or g.truth==second or choices!=total or not g.ui.history.any(func(row):return row[1].contains("两条鱼旁边" if second else "有个很小的")):
 		fail(["ending mismatch",g.ui.final,g.truth,choices,total])
 		return
-	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second))
+	assert(g.ui.history.any(func(row):return row[1].contains("卷子往门缝里塞"))==(not second and not downstairs))
 	var ending_slots={"正好":"笔管","上坡":"坡底","挂历纸":"挂历","后座":"没骑出去"}
 	assert(g.ui.stack.PAIR.has(g.ui.epilogue) and ending_slots.has(g.ui.epilogue))
 	assert(g.ui.history.any(func(l):return l[1].contains(ending_slots[g.ui.epilogue])))

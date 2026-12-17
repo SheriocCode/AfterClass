@@ -24,6 +24,7 @@ var lab=preload("res://scripts/chapters/computer_class.gd").new()
 var clocks=preload("res://scripts/chapters/clock_street.gd").new()
 var market=preload("res://scripts/chapters/market_day.gd").new()
 var yard=preload("res://scripts/chapters/snow_day.gd").new()
+var porter=preload("res://scripts/chapters/before_snow.gd").new()
 var reunion=preload("res://scripts/chapters/last_bowl.gd").new()
 var eve=preload("res://scripts/chapters/eve.gd").new()
 var folio=preload("res://scripts/chapters/students_ticket.gd").new()
@@ -451,7 +452,7 @@ func pause_game(on):
 	if on and not ui.paused:ui.pass_card.open(self)
 	ui.paused=on
 	if on and ui.game: ui.game.cancel_press()
-	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==reunion.game or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode=Input.MOUSE_MODE_VISIBLE if on or ui.title or (ui.game==afterphoto and afterphoto.frozen) or (ui.game==drizzle.game and drizzle.game.pointer()) or ui.game==folio.game or ui.game==station.bag or ui.game==station.letter or ui.game==clocks.game or ui.game==town.game or ui.game==town.ride or ui.game==town.flags or ui.game==town.south.hop or ui.game==town.south.lift or ui.game==fair.game or ui.game==field.game or ui.game==field.upper.game or ui.game==supper.game or ui.game==north.land.supper.bench or ui.game==mill.game or ui.game==late_summer.cards or ui.game==late_summer.watch or (ui.game==supper.window and not supper.window.sailing) or ui.game==pantry.game or ui.game==garden.game or ui.game==garden.phone or ui.game==yard.game or ui.game==market.table or ui.game==lab.game or ui.game==lab.sample or ui.game==projector.game or ui.game==magazine.game or ui.game==magazine.slip or ui.game==route_form or ui.game==eve.scissors or ui.game==reunion.game or ui.game==porter.hands or ui.game==porter.wool or ui.game==ui.home.story.spoon or ui.game==june.duster or ui.game==booth.keys or ui.game==resale.scales or ui.game==morning or (west.active and ui.game!=null) or report.dialing or touch.mode!="" or mist.open or saturday.sketch.drawing or ui.options.size()>0 or testing else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused=on
 	# Godot resumes all pausable streams here, including sounds that were
 	# intentionally paused when the player walked into the other building.
@@ -475,6 +476,7 @@ func _physics_process(dt):
 	if june.running and not west.active:june.tick(self,dt)
 	if (drizzle.running or drizzle.returning) and not west.active:drizzle.tick(self,dt)
 	if station.running and not west.active:station.tick(self,dt)
+	if porter.land.now and not west.active:porter.land.tick(self,dt)
 	if eve.running and not west.active:
 		eve.tick(self,dt)
 		yard.tick(self,dt)
@@ -615,6 +617,7 @@ func offered():
 		if phase=="midnight":reunion.offer(self,candidates)
 		elif not yard.land.outdoors:eve.offer(self,candidates)
 		yard.offer(self,candidates)
+	if phase=="gatehouse":porter.offer(self,candidates)
 	if market.running:market.offer(self,candidates)
 	if market.running or clocks.running:clocks.offer(self,candidates)
 	if lab.running:lab.offer(self,candidates)
@@ -651,7 +654,7 @@ func update_target():
 		if diff.length()<=data[3] and alignment>safety and alignment>best and (k!="door" or player.position.x>2.1):
 			best=alignment
 			active=k
-			if k==phase and not phase in ["lastdesk","podium","oldfair"]: break
+			if k==phase and not phase in ["lastdesk","podium","oldfair","gatehouse"]: break
 	if phase=="answer" and park.allowed(self): active=phase
 	ui.action=spots[active][1] if active!="" else ""
 	if meal.running and active in meal.TARGETS:ui.action=meal.action(active)
@@ -747,6 +750,7 @@ func play_lines(id):
 		timeline[1]="远然|第三张也给我看过。她连纸条上写的什么都没画。"
 		timeline[3]="父亲|……你在门口说到第二张，就不往下说了。"
 		timeline[4]="远然|我怕你问我纸条上写的什么。"
+	porter.recall(self,id)
 	ui.hint_time=0.
 	ui.guide=Vector2.ZERO
 	ui.action=""
@@ -832,6 +836,7 @@ func set_phase(id,write=true):
 	if id in ["newmate","soda","rank","racks","player","monday","lastdesk"]: ui.journal_tip=5.
 
 func cue(cmd):
+	if cmd.begins_with("porter_"):return porter.event(self,cmd.trim_prefix("porter_"))
 	if cmd.begins_with("lane_"):return ui.home.story.event(self,cmd.trim_prefix("lane_"))
 	if cmd in ["shop_day","shop_later","clock_day","clock_back","rain_day","coach_morning","coach_post"]:
 		transition(cmd)
@@ -1292,6 +1297,12 @@ func stage_scene(id):
 			girl.position=Vector3(-2.78,0,.575)
 			girl.rotation.y=PI
 			girl.stand(false)
+		"porter_day":
+			stage_scene("meeting")
+			porter.land.enter(self)
+		"porter_back":
+			porter.land.leave(self)
+			stage_scene("cut")
 		"meeting":
 			room.flats.meeting(room)
 			room.landing.clear_hall(self)
