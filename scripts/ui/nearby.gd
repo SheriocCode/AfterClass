@@ -18,6 +18,7 @@ const ITEM=Rect2(875,493,527,81)
 const LIMIT=7
 const TITLES={
 	"grove_latch":"杏树后的铁门","grove_coat":"树杈上的校服","grove_crate":"食堂的筐","grove_slab":"弹杏核的石台","grove_cut":"树上的字","grove_path":"三只耳朵的兔子","grove_chair":"妹妹的摊儿","grove_cup":"接水的缸子","grove_bell":"蓝棚里的风铃","grove_sign":"第三垄","grove_exit":"从原路回院子",
+	"moonoven":"姑父的车","batch_phone":"饭盒","batch_ledger":"新贴纸","batch_hook":"招牌","batch_crumb":"五仁","batch_two":"暖壶","batch_towel":"占座","batch_stamps":"木模","batch_dough":"面团","batch_turn":"烤盘","batch_seeds":"五样","batch_pump":"铁模","batch_ticket":"领条","batch_team":"十六号","batch_weight":"小秤","batch_wrapping":"油纸","batch_flour":"面袋","batch_tins":"糖渣",
 	"halfstorey":"绿自行车","loft_pear":"搪瓷盆","loft_case":"画夹","loft_bed":"小票","loft_two":"晾衣绳","loft_fan":"电扇","loft_tower":"窗口","loft_spoon":"小勺","loft_strip":"身高刻度","loft_book":"小人书","loft_sill":"花盆","loft_sign":"楼层牌","loft_meter":"电表","loft_hook":"拖鞋","loft_bun":"竹篮","loft_roof":"矮屋顶","loft_mail":"信箱","loft_yard_bake":"屉笼","loft_yard_door":"车库",
 	"gatehouse":"上楼","porter_pegs":"七只手套","porter_yarn":"毛线绞","porter_girl":"陈小满","porter_log":"家长登记簿","porter_cubby":"信格","porter_gift":"烤红薯","porter_phone":"电话机","porter_steps":"窗户","porter_pump":"打气筒","porter_boot":"旧棉鞋","porter_stove":"炉火","porter_clock":"挂钟","porter_satchel":"长凳","porter_box":"回执箱","porter_card":"日历",
 	"midnight":"躺到炕上","feast_out":"回院里","feast_treat":"八格糖盘","feast_bowl":"第三锅饺子","feast_leave":"铝饭盒","feast_ring":"挂好听筒","feast_glass":"窗花","feast_stool":"扣着的碗","feast_shell":"瓜子皮","feast_news":"电视晚会","feast_drink":"举杯","feast_fire":"灶台",
@@ -334,6 +335,22 @@ func room_plan(g):
 			for s in [-1,1]:stroke(s*2.36,.48,s*2.36,4.26)
 			text("跑 道",.0,-2.425)
 			text("还拍子",1.89,5.39)
+		"moonoven":
+			anchor=Vector2(g.batch.P.x,.0)
+			room_name="八月十四    月饼铺"
+			paper(-6.63,-7.13,13.92,14.02)
+			stroke(-6.3,.0,-1.036,.0,Wall,3.)
+			stroke(1.,.0,6.641,.0,Wall,3.)
+			for edge in [-2.735,4.576]:stroke(edge,.0,edge,-6.588,Wall,3.)
+			stroke(-2.735,-6.588,4.576,-6.588,Wall,3.)
+			for a in [[-1.1,-5.362,2.354,1.934],[.948,-5.565,1.575,1.42],[3.093,-5.824,2.492,1.527],
+				[3.349,-2.632,2.121,1.36],[-2.049,-2.628,1.128,2.341],[3.25,-.761,2.365,.807],
+				[2.644,.856,2.058,1.211],[-2.079,.411,1.558,.572],[4.922,4.218,2.144,1.448]]:
+				box(a[0],a[1],a[2],a[3],Graphite,.16)
+			text("炉",-.971,-5.886)
+			text("门",.0,.211)
+			text("镇    上",-4.56,4.808)
+			stroke(-5.973,5.661,6.41,5.661,Graphite,1.491)
 		"halfstorey":stair_plan(g)
 		"dorm":
 			anchor=Vector2(g.dorm.HERE.x,.0)

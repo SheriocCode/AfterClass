@@ -10,7 +10,7 @@ const NEXT=Rect2(670,719,209,79)
 const KEEP=Rect2(893,719,256,79)
 const PLAY=Rect2(744,444,562,146)
 const CUT=Rect2(1111,590,194,77)
-const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587),Vector2(1233,224)]
+const LOC=[Vector2(157,404),Vector2(354,245),Vector2(383,538),Vector2(747,617),Vector2(586,406),Vector2(759,202),Vector2(176,569),Vector2(1167,435),Vector2(986,272),Vector2(1139,587),Vector2(1233,224),Vector2(918,449)]
 const PAPER=Color("d7dfcf")
 const CHALK=Color("f3eccf")
 const BLUE=Color("8baca9")
@@ -29,6 +29,7 @@ var tune
 var source={}
 var pits=preload("res://scripts/ui/pit_album.gd").new()
 var print_card
+var package_back=false
 var summer
 var basis
 var pen=preload("res://scripts/ui/paper_figures.gd").new()
@@ -80,6 +81,7 @@ func load_notes(data,match_key="",after=false):
 		expose(data,clip_names.find("imagined") if current_leaf()=="cool" and data.has("husk_shot") else first)
 
 func clear():
+	package_back=false
 	source={}
 	pits.clear()
 	if is_instance_valid(tune):tune.queue_free()
@@ -126,6 +128,7 @@ func turn(g,by):
 	if leaves.size()<=1:return
 	if is_instance_valid(tune):tune.queue_free()
 	pits.restore()
+	package_back=false
 	page=posmod(page+by,leaves.size())
 	if current_leaf()=="cool" and "imagined" in clip_names:expose(source,clip_names.find("imagined"))
 	playing=false
@@ -156,6 +159,13 @@ func taps(_a):
 func handle_page(g,a,ev,k,click,p):
 	if printing:return true
 	var scroll=ev is InputEventMouseButton and ev.pressed
+	if current_leaf()=="package":
+		if k==KEY_Z or click and (PLAY.has_point(p) or CUT.has_point(p)):
+			if source.has("batch_gold") and source.has("batch_for"):
+				package_back=not package_back
+				g.ui.journal.rustle()
+			return true
+		if k==KEY_TAB:return true
 	if current_leaf()=="grove" and source.has("grove_moves"):
 		if k==KEY_Z or click and PLAY.has_point(p):
 			pits.toggle(g)
@@ -616,6 +626,14 @@ func road_map():
 	beds()
 	garden_hill()
 	shops()
+	# A knot on the package marks the evening that follows the summer street.
+	strokes([1083,402,1064,429,1043,432,1007,425,1001,451],Color(MADDER,.68),1.81)
+	var flap=Vector2(997,463)
+	flat([-23,-12,12,-17,23,-9,23,10,-7,15,-23,8],Color("d4a86e"),flap)
+	flat([-23,-12,-7,-6,-7,15,-23,8],Color("917154"),flap)
+	strokes([-9,-14,5,-9,5,13,6,-9,14,-14],MADDER,2.58,flap)
+	strokes([-16,10,-16,-9,16,-13],MADDER,2.,flap)
+	knot(999.,453.,4.,MADDER)
 	factory()
 	coach()
 	child(639,485,1.51,false)
@@ -657,11 +675,57 @@ func badge(i,a,p):
 	elif over:line(c,y+5,c+w,y+4,PAPER,1.84)
 	if visited:knot(c-19,y-11,10.18,Color(MADDER,.883))
 	if i==a.stand:line(c-25,y+8,c-12,y+7,MADDER,2.42)
-	ink("L" if a.DAYS[i]=="halfstorey" else str((i+1)%10),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
+	ink(a.shortcut(i),c-19,y-5,19,accent if selected or visited else BLUE,1,23,d.mono)
 	d.print_ink(u,label,pos,gap,accent,d.hand,1,5)
 	if a.folded(i):
 		var area=corner_hit(i,a)
 		corner(area.get_center(),area.has_point(p) or selected and a.fold>=0)
+
+func batch_page(dye):
+	var tag=source.get("batch_for","")
+	var knot_side=source.get("batch_knot","")
+	var color=source.get("batch_gold",[])
+	# An unfolded grease stain from the actual tins. Front and back edges
+	# keep their different browning, even in a saved print.
+	var open=package_back or tag==""
+	if open and color.size()==24:
+		for j in 2:
+			var x=817.+233.*j
+			flat([x-21,443,x+192,440,x+187,582,x-19,585],Color("976d4227"))
+			strokes([x-22,577,x-18,446,x+189,443,x+188,581,x-20,580],Color(INK,.627),1.62)
+			for i in 6:
+				var centre=Vector2(x+25+(i%3)*58.,481.+floori(i/3.)*64.)
+				for k in 2:
+					var value=color[j*12+i*2+k]*.001
+					var tone=Color("d7b77c").lerp(Color("733f23"),smoothstep(.25,.92,value))
+					var arc=PackedVector2Array([centre])
+					for h in 25:
+						var a=PI*(h/24.+1-k)
+						arc.append(centre+Vector2(cos(a),sin(a))*(24.17+1.88*sin(a*16.)))
+					u.draw_colored_polygon(arc,tone)
+				ring(centre.x,centre.y,17.5,Color("6747349a"),1.44)
+				for m in 5:
+					var angle=TAU*m/5.
+					var tip=centre+Vector2(cos(angle),sin(angle))*10.
+					ring(tip.x,tip.y,5.,Color("674734b2"),1.48)
+	elif tag!="":
+		flat([837,462,1211,443,1224,557,844,583],Color("5b3c2a30"))
+		flat([829,453,1207,437,1216,552,838,575],Color("dad2b8"))
+		strokes([853,537,1199,517],Color("b28f72"),1.341)
+		strokes([844,465,1191,448],Color("ae6c55"),1.074)
+		var text="陈 小 满  收" if tag=="me" else "爸　妈　还 有 我"
+		d.print_ink(u,text,Vector2(1026,517),38,Color("394c5b"),d.hand,1,0,294)
+		if tag=="them":d.print_ink(u,"等 我",Vector2(1131,547),21,Color("854b3a"),d.hand,1)
+		if knot_side!="":
+			var y=451. if knot_side=="top" else 565.
+			strokes([807,y+5,910,y+2,994,y-1,1092,y-5,1230,y-12],Color("904338"),2.89)
+			strokes([874,y+4,847,y-23,837,y-13,851,y+4,894,y-14,910,y-9,874,y+4,906,y+25],Color("9e493a"),2.73)
+	else:
+		d.print_ink(u,"天黑前，赶上了最后一炉。",Vector2(1028,516),26,INK,d.hand,1)
+	var phrase="给你留了一块。" if tag=="" else ("她说，再大声点儿。" if tag=="me" else "三个名字挤在同一张领条上。")
+	if not printing and tag!="" and not color.is_empty():phrase="Z    看看烤盘" if not open else "Z    翻回纸条"
+	elif open and color.size()==24:phrase="左边那盘在下层。"
+	d.print_ink(u,phrase,Vector2(1029,635),26,dye,d.hand,1,0,524)
 
 func letter_page(a,p):
 	u.draw_rect(Rect2(-104,-104,1648,1018),Color("102129b9"))
@@ -701,7 +765,7 @@ func letter_page(a,p):
 	d.print_ink(u,("陈小满" if section.key=="dawn" else "远然")+"　·　"+a.tab_name(),Vector2(118,666),22,dye,d.hand)
 	var stamp="夹在第 %d 页"%(page+1)
 	d.print_ink(u,stamp,Vector2(1278,148),23,dye,d.hand,2)
-	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white","loft","dawn"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二"}[section.key]),Vector2(766,145),22,dye,d.hand)
+	d.print_ink(u,("夏　"+north_date if section.key not in ["snow","empty","hill","creek","white","loft","dawn","package"] else {"snow":"年 三 十","empty":"北 巷","hill":"那 一 年","creek":"小 时 候","white":"后 来","loft":"元 旦","dawn":"一 九 九 二","package":"八 月 十 四"}[section.key]),Vector2(766,145),22,dye,d.hand)
 	var when=t if not printing else 1.884
 	if section.key=="bus" and print_card:
 		flat([889,121,1162,124,1166,400,880,393],Color("513f2f37"))
@@ -711,7 +775,8 @@ func letter_page(a,p):
 	else:
 		pen.chalk(u,section.sketch,basis,when,Vector2(811+offset,202),1.208)
 		d.print_ink(u,section.aside,Vector2(1034,411),26,dye,d.hand,1,0,516)
-	if section.key=="grove" and source.has("grove_moves"):
+	if section.key=="package":batch_page(dye)
+	elif section.key=="grove" and source.has("grove_moves"):
 		pits.draw(self,dye)
 	elif section.key=="dawn":
 		var hits=source.get("bean_song",[])
@@ -835,7 +900,7 @@ func draw_map(a,p,can_return):
 	if a.letters:return
 	for i in LOC.size():badge(i,a,p)
 	ink("回北巷",71,96,61,CHALK)
-	ink("除夕  ·  暑假  ·  元旦",289,75,22,BLUE,0,228)
+	ink("除夕 · 暑假 · 中秋 · 元旦",289,75,22,BLUE,0,228)
 	line(69,115,257,109,Color(PAPER,.64),1.769)
 	line(116,119,228,114,Color(PAPER,.39),1.41)
 	if not a.primary.is_empty():ink("B   正篇夹页",971,64,24,LIGHT if a.EXTRA.has_point(p) else BLUE)
@@ -861,7 +926,7 @@ func draw_map(a,p,can_return):
 		var letters="H   翻个折角" if a.fold<0 else "H   下一角"
 		if a.fold>=0 and a.corners.size()==1:letters="H   放平"
 		ink(letters,1049,757,23,LIGHT if a.CORNER.has_point(p) else PAPER,1,144)
-	ink("←  →   换地方     1 — 0    L   二楼半",80,757,23,PAPER)
+	ink("← →   1 — 0     Y 搭一炉    L 二楼半",80,757,23,PAPER,0,414)
 	if a.last!="":ink("R   上回在"+a.Corners.NAMES.get(a.last,a.TITLE[a.stand]),524,757,23,LIGHT if a.AGAIN.has_point(p) else PAPER,0,202)
 	ink(a.shadow if a.shadow!="" else ("退格回正篇" if can_return else "两本分开记"),861,757,22,BLUE,1)
 	var bright=a.BUTTON.has_point(p)

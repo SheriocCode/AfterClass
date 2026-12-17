@@ -158,8 +158,76 @@ func umbrella(x,y,s):
 		var dy=s*(7.+fmod(71.*(j+1)+t*41.,43.))
 		if j!=3:line([x+dx,y+dy,x+dx-2.8,y+dy+8.5*s],L,1.77)
 
+func crimp(x,y,r):
+	var pts=PackedVector2Array()
+	for i in 61:
+		var a=TAU*i/60.
+		var s=r*(1. if i%3 else .892)
+		pts.append(Vector2(x+s*cos(a),y+s*.57*sin(a)))
+	u.draw_polyline(pts,I,2.09,true)
+	ring(x,y,r*.759,r*.39,P,1.47)
+	for i in 5:
+		var a=TAU*i/5.
+		line([x,y,x+cos(a-.48)*r*.29,y+sin(a-.48)*r*.143,x+cos(a)*r*.55,y+sin(a)*r*.288,x+cos(a+.48)*r*.277,y+sin(a+.48)*r*.149,x,y],R,1.632)
+	for i in 11:
+		var angle=PI*i/10.
+		var left=x+r*cos(angle)
+		var start=y+.565*r*sin(angle)
+		line([left,start,left-.37,start+r*.417],L,1.523)
+	var edge=PackedVector2Array()
+	for i in 19:edge.append(Vector2(x+cos(PI*i/18.)*r,y+.416*r+.587*r*sin(PI*i/18.)))
+	u.draw_polyline(edge,I,2.21,true)
+
+func bakery(id):
+	if id=="hotiron":
+		line([26,139,29,12,315,6,323,137,20,140],I)
+		line([50,25,273,15,278,124,50,127,49,25],L,3.4)
+		for j in 2:
+			var k=44+j*53
+			line([58,k-17,269,k-21],R,2.27)
+			var slide=(1.+lean)*8*(1-j)
+			for i in 4:crimp(84+i*53+slide*.38,k+slide,18.)
+			line([48,k+18+slide,277,k+15+slide,267,k+23+slide,39,k+25+slide,48,k+18+slide],I)
+			line([132,k+25+slide,130,k+31+slide,176,k+30+slide,179,k+23+slide],I)
+			ring(296,k,10.,10.,I)
+			line([296,k,301,k-8.5],R,2.47)
+		for j in 4:line([336+j*7,69,340+j*7,81,334+j*7,93,341+j*7,107],P,1.46)
+	elif id=="bowtie":
+		line([76,59,181,6,323,42,202,105,76,59],I,3.03)
+		line([76,57,79,99,199,139,201,101,324,43,320,89,201,139],I)
+		line([82,64,99,91,117,82,159,126,199,106],P)
+		line([212,102,256,111,274,80,284,86,318,53],L)
+		line([129,35,263,72,262,112],R,3.6)
+		line([259,25,136,80,136,118],R,3.21)
+		var up=lean*3.
+		line([195,52,160,42,144,28+up,154,20+up,176,29,193,51,224,23,246,18-up,255,27-up,239,39,193,53,186,57],R,2.891)
+		line([167,84,193,52,226,61,256,59,279,74+up],R,2.87)
+		for n in range(4):line([41+n*8,35+n*14,52+n*7,37+n*14],P,1.27)
+	else:
+		var gap=20.+12.*lean
+		for side in [-1.,1.]:
+			var x=183+side*gap
+			var p=PackedVector2Array()
+			for j in 25:
+				var a=PI*j/24.
+				p.append(Vector2(x+side*sin(a)*86.,65.+cos(a)*49.))
+			u.draw_polyline(p,I,3.,true)
+			for j in 6:
+				var y=16+j*16
+				line([x,y,x+side*(5.-j%3*4.),y+7,x,y+17],I)
+				line([x+side*(11+j),y,x+side*8,y+14],R,1.91)
+			line([x,113,x,135,x+27*side,132,x+62*side,115,x+86*side,84,x+86*side,66],L,2.828)
+			for j in 5:
+				var b=x+side*(17+j*7)
+				ring(b,38+j*11,3+j,2+j,P,1.239)
+			line([x+77*side,37,x+85*side,18+lean,x+81*side,3],P,1.51)
+		for i in 3:line([183-gap,50+i*7,183,58+gap*.2+i*7,183+gap,53+i*7],P,1.45)
+		ring(184,94+lean*7.,9,7,R)
+		line([178,101+lean*6,187,89+lean*7],R)
+
 func sheet(id):
 	match id:
+		"hotiron","bowtie","walnut":bakery(id)
 		"shirt":
 			line([19,40,61,34,134,38,185,26,245,32,306,24,357,3],I,4.2)
 			line([65,34,18,18,2,22],P)

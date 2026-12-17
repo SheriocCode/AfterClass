@@ -81,10 +81,17 @@ func offer(g,ids):
 func recall(g,id):
 	var r=g.read
 	match id:
-		"dorm":
-			g.timeline+=g.story.loft_first.duplicate()
+		"batch_flat","loft_first":
+			if id=="batch_flat":g.timeline+=g.story.loft_first.duplicate()
+			var here=g.timeline.size()-g.story.loft_first.size()+2
+			if r.get("batch_for")=="me":
+				g.timeline.insert(here,"陈小满|远然——收！")
+				g.timeline.insert(here+1,"远然|三楼伸出一只手，攥着冻梨。她把中秋那天我的腔调学得一模一样。")
+			elif r.get("batch_for")=="them":
+				g.timeline.insert(here,"远然|她妈擦着车座，叫我先上楼。车筐里三个饭盒摞得老高，一人一个。")
+				g.timeline.insert(here+1,"吴秋兰|上去跟小满说一声，这回可得等我。")
 			if r.has("patch_note"):
-				g.timeline.insert(g.timeline.size()-3,"远然|我想起罐头盒子中间那根线。刚好够从这儿垂到一楼。")
+				g.timeline.insert(here,"远然|我想起罐头盒子中间那根线。刚好够从这儿垂到一楼。")
 		"loft_pear":
 			if r.has("loft_keel"):g.timeline=["陈小满|还是你刚才那个。","!loft_cold"]
 			elif not r.has("orange"):g.timeline[0]="远然|我能吃半个吗？"

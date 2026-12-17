@@ -84,7 +84,7 @@ func after(page):
 func jump(n):
 	if not family.opened:tap(KEY_J)
 	assert(paused and family.opened and not family.letters)
-	tap(KEY_L if n==10 else (KEY_0 if n==9 else KEY_1+n))
+	tap(KEY_L if n==10 else (KEY_Y if n==11 else (KEY_0 if n==9 else KEY_1+n)))
 	assert(family.idx==n)
 	var page=family.DAYS[n]
 	tap(KEY_E)

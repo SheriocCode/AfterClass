@@ -5,8 +5,8 @@ const Corners=preload("res://scripts/chapters/paper_corners.gd")
 const Route=preload("res://scripts/chapters/byway.gd")
 const Book=preload("res://scripts/bookmarks.gd")
 const Sketch=preload("res://scripts/ui/river_ink.gd")
-const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey"]
-const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半"]
+const DAYS=["northyard","snowcut","yardmeal","village","apricot","hill","oldfair","longstreet","backhill","homebus","halfstorey","moonoven"]
+const TITLE=["雪院","剪窗花","旺火","河湾桥","后院菜地","庙坡","过会","镇上","后山","回程","二楼半","搭一炉"]
 const CLUE=[
 	"门口支着口热锅。推门之前，先跟妹妹在雪里玩一会儿。",
 	"窗户上的鱼，还缺一片尾巴。有人从很远的地方打来电话。",
@@ -18,7 +18,8 @@ const CLUE=[
 	"诊所的凉鞋通着小溪。豆腐坊的红钟，通着小满的早晨。",
 	"记得是十月。爸爸的三轮一颠，小时候的事全跑出来了。",
 	"再去院里坐一小会儿。回县城的班车停在桥对面。",
-	"元旦，去小满姥姥家吃冻梨。她说，二楼半还有一家。"]
+	"元旦，去小满姥姥家吃冻梨。她说，二楼半还有一家。",
+	"八月十四，最后一炉。小满说，一定要给她留两块糊边。"]
 # Cover zero keeps the 0.8 preview prefix. Switching a cover only looks
 # at a different book. No page is opened for writing until the player goes.
 const SUFFIX=["bei_","bei_red_"]
@@ -62,6 +63,11 @@ var main_page=""
 var viewing=false
 var chosen=""
 var leaf_before=""
+
+static func shortcut(i):
+	if DAYS[i]=="halfstorey":return "L"
+	if DAYS[i]=="moonoven":return "Y"
+	return str((i+1)%10)
 
 static func parent(id):
 	for place in Corners.BACK:
@@ -208,7 +214,7 @@ func collect_primary(g):
 	var rows=sketch.Notes.make(read)
 	if rows.is_empty() or rows[0].key=="empty":return
 	primary=read
-	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","homebus":"bus","midnight":"stay","oldfair":"hill","backhill":"ridge","apricot":"patch","village":"bridge","northyard":"snow","yardmeal":"snow","snowcut":"snow"}.get(day,"")
+	var key={"beanmorning":"dawn","waterlane":"creek","longstreet":"street","halfstorey":"loft","moonoven":"package","homebus":"bus","midnight":"stay","oldfair":"hill","backhill":"ridge","apricot":"patch","village":"bridge","northyard":"snow","yardmeal":"snow","snowcut":"snow"}.get(day,"")
 	if day=="longstreet" and read.has("bean_call"):key="dawn"
 	if day in ["apricot","homebus"] and parent_game and not parent_game.ui.title and parent_game.orchard.uphill(parent_game):key="grove"
 	main_page=key if rows.any(func(p):return p.key==key) else rows[-1].key
@@ -238,7 +244,7 @@ func open(g,after=false):
 	collect(g)
 	swapped=false
 	t=.0
-	var leaf=("loft" if g.phase=="halfstorey" else "bus") if after else ""
+	var leaf={"halfstorey":"loft","moonoven":"package"}.get(g.phase,"bus") if after else ""
 	if not after and using_current() and g.phase in ["apricot","homebus"] and g.orchard.uphill(g):leaf="grove"
 	sketch.load_notes(memory,leaf,after)
 	g.ui.hint_time=.0
@@ -279,11 +285,11 @@ func input(g,ev,k,click):
 	if not primary.is_empty() and (k==KEY_B or (click and (STUB if letters else EXTRA).has_point(p))):
 		show_primary(g,not viewing)
 		return
-	if k==KEY_L:
+	if k in [KEY_L,KEY_Y]:
 		if viewing:show_primary(g,false)
 		letters=false
 		sketch.playing=false
-		select(g,DAYS.find("halfstorey"))
+		select(g,DAYS.find("halfstorey" if k==KEY_L else "moonoven"))
 		return
 	if k==KEY_C or click and (FLAP if letters else COVER).has_point(p):
 		if viewing:show_primary(g,false)
@@ -400,7 +406,7 @@ func travel(g,id,slip=""):
 	next.saves.prefix=stock
 	next.saves.pages=pages.duplicate()
 	next.ui.sleeve.attach(next.saves)
-	var factory=id=="halfstorey" and "halfstorey" not in memory.get("lane_visits",[])
+	var factory=id in ["halfstorey","moonoven"] and id not in memory.get("lane_visits",[])
 	var july=id=="village" and "village" not in memory.get("lane_visits",[])
 	var data=resume.duplicate(true) if resume else next.saves.snapshot(next)
 	if data.id!=id:data.read.erase("husk_again")
@@ -413,7 +419,7 @@ func travel(g,id,slip=""):
 	elif factory:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)
-		next.play_lines("loft_first")
+		next.play_lines("loft_first" if id=="halfstorey" else "batch_first")
 	else:
 		next.saves.restore_data(next,data)
 		next.saves.save(next)

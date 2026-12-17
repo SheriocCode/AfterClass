@@ -22,7 +22,7 @@ const CHAPTERS=[
 	"ride downhill palace paper study racks uphill dub dub_gate snack",
 	"girl book drawer orange podium door window four five home",
 	"gatehouse player satchel answer roll receipt rewind return tin peel exit father saddle gate",
-	"monday northyard snowcut nightline firelight yardmeal midnight exhibit stapler noontable watchdesk village apricot hill oldfair longstreet beanmorning waterlane backhill homebus dorm halfstorey stand bags swipe walkout",
+	"monday northyard snowcut nightline firelight yardmeal midnight exhibit stapler noontable watchdesk village apricot hill oldfair longstreet beanmorning waterlane backhill homebus dorm moonoven halfstorey stand bags swipe walkout",
 	"camera goodbye blackrag raincheck eaves sendoff mailbox",
 	"lastdesk lastglass reopen"
 ]
@@ -44,7 +44,7 @@ const TIMES={
 	"bus":"六月 · 县中","soda":"十月 · 放学后","terminal":"十月 · 微机室","breakfast":"十一月 · 07:37","rank":"十一月 · 月考",
 	"slip":"十一月 · 年级组","ride":"十一月 · 后街口","racks":"十一月 · 回程","dub":"十一月 · 后街","snack":"傍晚 · 冷面摊",
 	"podium":"十二月 · 讲台","window":"十二月 · 楼道","gatehouse":"十二月 · 传达室","roll":"十二月 · 操场","return":"十二月 · 散会",
-	"father":"十二月 · 初雪","northyard":"除夕 · 雪院","snowcut":"除夕 · 堂屋","nightline":"除夕 · 电话","firelight":"除夕 · 门边","yardmeal":"除夕 · 旺火","midnight":"除夕 · 守岁","exhibit":"四月 · 作品展","noontable":"五一 · 旧菜站","watchdesk":"五一 · 修表铺","reopen":"六月 · 旧菜站","village":"七月 · 北巷","apricot":"七月 · 奶奶家","hill":"七月 · 庙坡","oldfair":"小时候 · 过会","longstreet":"七月 · 镇上","beanmorning":"小满 · 四点半","waterlane":"小时候 · 鹅巷","backhill":"记得是个秋天","homebus":"七月 · 赶车前","dorm":"九月 · 雨夜","halfstorey":"元旦 · 家属院","stand":"四月 · 西看台","bags":"五月 · 晚自习","swipe":"五月 · 东楼梯","walkout":"五月 · 熄灯后",
+	"father":"十二月 · 初雪","northyard":"除夕 · 雪院","snowcut":"除夕 · 堂屋","nightline":"除夕 · 电话","firelight":"除夕 · 门边","yardmeal":"除夕 · 旺火","midnight":"除夕 · 守岁","exhibit":"四月 · 作品展","noontable":"五一 · 旧菜站","watchdesk":"五一 · 修表铺","reopen":"六月 · 旧菜站","village":"七月 · 北巷","apricot":"七月 · 奶奶家","hill":"七月 · 庙坡","oldfair":"小时候 · 过会","longstreet":"七月 · 镇上","beanmorning":"小满 · 四点半","waterlane":"小时候 · 鹅巷","backhill":"记得是个秋天","homebus":"七月 · 赶车前","dorm":"九月 · 雨夜","moonoven":"八月十四 · 搭一炉","halfstorey":"元旦 · 家属院","stand":"四月 · 西看台","bags":"五月 · 晚自习","swipe":"五月 · 东楼梯","walkout":"五月 · 熄灯后",
 	"goodbye":"六月 · 站牌旁","blackrag":"六月 · 雷雨","raincheck":"六月 · 晚自习","eaves":"六月 · 东门","sendoff":"七月 · 清早","mailbox":"七月 · 黄昏"
 }
 
@@ -58,7 +58,7 @@ const STOPS=[
 	[["ride","骑车下坡"],["palace","画室 · 速写"],["racks","上坡的路"],["dub","音像店 · 合奏"],["snack","冷面摊"]],
 	[["girl","她的速写本"],["podium","换你当老师"],["window","旧梦 · 楼道"]],
 	[["gatehouse","传达室 · 暖气片"],["player","旧梦 · 磁带"],["roll","旧梦 · 空椅子"],["return","家长会散场"],["father","雪地里推车"]],
-	[["monday","周一早读"],["northyard","除夕 · 雪院"],["snowcut","剪窗花"],["yardmeal","院里吃烩菜"],["midnight","圆桌边守岁"],["exhibit","春天那张画"],["noontable","五一 · 第五只碗"],["village","暑假 · 一起回村"],["apricot","北巷十二号"],["oldfair","小时候 · 过会"],["longstreet","镇上 · 一条街"],["beanmorning","小满 · 四点半"],["waterlane","小时候 · 鹅巷"],["backhill","小时候 · 后山"],["homebus","赶车前 · 葵花盘"],["dorm","三〇六 · 纸影戏"],["halfstorey","元旦 · 二楼半"],["stand","体育课 · 纸飞机"],["bags","熄灯前的两声"]],
+	[["monday","周一早读"],["northyard","除夕 · 雪院"],["snowcut","剪窗花"],["yardmeal","院里吃烩菜"],["midnight","圆桌边守岁"],["exhibit","春天那张画"],["noontable","五一 · 第五只碗"],["village","暑假 · 一起回村"],["apricot","北巷十二号"],["oldfair","小时候 · 过会"],["longstreet","镇上 · 一条街"],["beanmorning","小满 · 四点半"],["waterlane","小时候 · 鹅巷"],["backhill","小时候 · 后山"],["homebus","赶车前 · 葵花盘"],["dorm","三〇六 · 纸影戏"],["moonoven","中秋 · 搭一炉"],["halfstorey","元旦 · 二楼半"],["stand","体育课 · 纸飞机"],["bags","熄灯前的两声"]],
 	[["camera","合影台的相机"],["goodbye","旧书摊 · 道别"],["blackrag","最后一次值日"],["raincheck","等雨停"],["eaves","共一把伞"],["sendoff","第一班车"],["mailbox","六角邮票"]],
 	[["lastdesk","空教室 · 拍一张"],["reopen","北窗 · 后来"]]
 ]
@@ -76,7 +76,7 @@ const PAGES={
 	"northyard":"七  除夕 · 雪院","snowcut":"七  除夕 · 剪窗花","nightline":"七  电话接力","firelight":"七  门槛","yardmeal":"七  院里的旺火","midnight":"七  守岁",
 	"exhibit":"七  春季作品展","noontable":"七  第五只碗","watchdesk":"七  对街的钟",
 	"village":"七  河湾村口","apricot":"七  北巷十二号","hill":"七  社庙的石阶","oldfair":"七  过会那天","longstreet":"七  镇上那条街","beanmorning":"七  小满 · 四点半","waterlane":"七  鹅巷 · 小溪","backhill":"七  小时候 · 后山","homebus":"七  赶车前",
-	"dorm":"七  三〇六寝室","halfstorey":"七  二楼半","stand":"七  体育课",
+	"dorm":"七  三〇六寝室","moonoven":"七  搭一炉","halfstorey":"七  二楼半","stand":"七  体育课",
 	"bags":"七  晚自习","swipe":"七  东楼梯","walkout":"七  两声敲窗",
 	"camera":"八  毕业照","goodbye":"八  散场以后","blackrag":"八  最后一次值日","raincheck":"八  等雨停","eaves":"八  共一把伞","sendoff":"八  第一班车","mailbox":"八  六角邮票","lastdesk":"尾声  放学以后","reopen":"尾声  北窗 · 后来"
 }

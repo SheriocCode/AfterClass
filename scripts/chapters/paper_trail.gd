@@ -459,6 +459,38 @@ const SCHOOL=[
 			"script":"play/borrow","qa":"loft",
 			"later":"三个位置都能改。收进书包后能从 B 重读。看毕业时远然怎么问下册的事，末班车上还有两行。"
 		}
+	]},
+	{"name":"搭一炉","notes":[
+		{
+			"id":"hotiron","entry":"moonoven","spot":"batch_turn","where":"月饼铺后墙",
+			"by":"陈小满","title":"留一盘软的",
+			"voice":["我跟我爸都爱吃糊边。","我妈嫌硬。那一盘，能不能早一点儿拉出来？"],
+			"find":"进了铺子，直走到亮着两根红管的炉子跟前。",
+			"hands":["按住空格才走火。上下选盘，左拉右推，R 转盘。","E 出炉，F 让小满看着。按 X 离开会停火。"],
+			"when":"batch_gold","echo":"她把一块留到第二天。",
+			"script":"play/two_tins","qa":"baking",
+			"later":"烤深烤浅，家里人各有吃法。两盘彼此独立，出炉的颜色会留在回忆册里。"
+		},
+		{
+			"id":"bowtie","entry":"moonoven","spot":"batch_wrapping","where":"东边案板",
+			"by":"陈小满","title":"拴在底下",
+			"voice":["那年出去四十多斤。","最后这一包，谁也没拆，又给人拎回来了。"],
+			"find":"案板在烤炉右手边。找盘起来的红线。",
+			"hands":["方向键或鼠标把对边包起来，绕两圈线。","F 帮忙，绕完 F 翻面。E 系紧。X 松手。"],
+			"when":"batch_knot","echo":"后来谁第一个发现了它？",
+			"script":"play/red_twine","qa":"baking",
+			"later":"藏在底下，或把蝴蝶结留在封面。跟姑父说写谁的名字，到了元旦再找她的东西。"
+		},
+		{
+			"id":"walnut","entry":"moonoven","spot":"batch_crumb","where":"铺子门外",
+			"by":"远然","title":"最后一颗核桃仁",
+			"voice":["这块是刚才那一炉的。","用纸隔着，烫。"],
+			"find":"出门朝左走两步，热水壶旁边有张油纸。",
+			"hands":["按住空格或鼠标掰。偏向左边，递给她。","偏向右边，留给我。向下，还搁在纸上。"],
+			"when":"batch_piece","echo":"上车的时候，手里还捏着那张纸。",
+			"script":"play/one_kernel","qa":"baking",
+			"later":"掰开月饼，糖丝断开的时候看是谁接到了那颗仁。还留在纸上，就能跟着三个人的名字一起上车。"
+		}
 	]}
 ]
 

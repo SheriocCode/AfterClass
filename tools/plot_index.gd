@@ -85,6 +85,7 @@ func register_events():
 	cues_for("chapters/first_milk","event","bean_")
 	cues_for("chapters/creek_day","event","creek_")
 	cues_for("chapters/second_landing","event","loft_")
+	cues_for("chapters/borrowed_oven","event","batch_")
 	cues_for("chapters/three_oclock","event","south_")
 	cues_for("chapters/field_day","event","field_")
 	cues_for("chapters/upper_path","event","field_")
@@ -626,8 +627,13 @@ func check_lane(s):
 	require(destinations.get("longstreet")==["backhill","waterlane","beanmorning"] and s.next.get("town_sandal")=="waterlane" and s.next.get("waterlane")=="longstreet","Goose lane must return to the bench")
 	require(s.lines.get("town_sandal",[]).count("!creek_day")==1 and s.lines.get("waterlane",[]).count("!creek_back")==1,"Broken creek crossing")
 	require(s.lines.get("creek_leafboat",[]).count("!creek_float")==1,"No current under leaf")
-	require(s.next.get("dorm")=="halfstorey" and s.next.get("halfstorey")=="stand","New Year must fit between the dorm and the last PE lesson")
-	require(s.lines.dorm[-1]=="!loft_day" and s.lines.loft_spring[0]=="!stand_day","Lost a change of season")
+	require(s.next.get("dorm")=="moonoven" and s.next.get("moonoven")=="halfstorey" and s.next.get("halfstorey")=="stand","New Year must fit between the dorm and the last PE lesson")
+	require(s.lines.dorm[-1]=="!batch_day" and s.lines.batch_flat==["!loft_day"] and s.lines.loft_spring[0]=="!stand_day","Lost a change of season")
+	require(s.lines.moonoven[-1].slice(2)==["batch_me","batch_them"] and s.lines.batch_home[-1]=="!batch_fold","Forgot the mooncake addressee")
+	for who in ["batch_me","batch_them"]:
+		require(s.lines[who][-1]=="!batch_waiting","Missing batch return "+who)
+	for pair in [["batch_turn","!batch_wait"],["batch_wrapping","!batch_wrap"],["batch_crumb","!batch_split"]]:
+		require(s.lines[pair[0]][-1]==pair[1],"Bad shop invitation "+pair[0])
 	require(s.lines.halfstorey[-1].slice(2)==["loft_alone","loft_pair"],"Lost the half-landing choice")
 	require(s.lines.loft_alone[-1]=="!loft_later" and s.lines.loft_pair[-1]=="!loft_later" and s.lines.loft_there[-1]=="!loft_fold","Lost way out of the family flats")
 	var joins=Valley.Route.round_trip()
@@ -648,7 +654,7 @@ func lane_report(s):
 		var names=[]
 		for slot in Valley.Route.ENTRIES:
 			if Valley.parent(slot)==i:names.append(link(s.origins[slot],slot))
-		outputs.append("| %s | %s | %s | %s |"%["L" if Valley.DAYS[i]=="halfstorey" else str((i+1)%10),Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
+		outputs.append("| %s | %s | %s | %s |"%[Valley.shortcut(i),Valley.TITLE[i],"、".join(names),Valley.CLUE[i]])
 	outputs.append("")
 	outputs.append("同一个地点里用 ↑↓ 再选一次。以下小路要在这本里走过才能直接回去。")
 	outputs.append("")
@@ -663,6 +669,7 @@ func lane_report(s):
 		var variant=Valley.Route.CHAPTER[id]
 		outputs.append("- "+link(s.origins[id],id)+"　→　"+link(s.origins[variant],variant))
 	outputs.append("- 在 "+link(s.origins.homebus,"homebus")+" 把车窗推开或隔雾招手，再接 "+link(s.origins.lane_end,"lane_end")+"。正篇照旧回到九月。")
+	outputs.append("- 按 Y 单去 "+link(s.origins.moonoven,"moonoven")+"。合上包袱会回到手记。正篇从三〇六到中秋，再从这里去元旦的家属院。")
 	outputs.append("- 按 L 能单去 "+link(s.origins.halfstorey,"halfstorey")+"。走到车库，两个选择都在合上明信片后回到本子。正篇从这里接四月的体育课。")
 	outputs.append("")
 	outputs.append("### 没做完的事")

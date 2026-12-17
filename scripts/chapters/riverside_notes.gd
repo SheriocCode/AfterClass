@@ -214,6 +214,18 @@ static func make(r):
 	if r.has("husk_wave"):lines.append({"me":"我在第二排，自己推开了一扇窗。","both":"这扇窗涩。两个人推就开了。","shut":"玻璃起了雾。她给奶奶擦了一个小圆圈。"}[r.husk_wave])
 	spread(out,"bus","第二排靠窗","回程",lines,"latch","车开了才想起来，我忘了跟谁摆手？")
 	lines=[]
+	if r.has("batch_dough"):lines.append("她拿拳头往面上一摁，印子慢慢地平了。")
+	if r.has("batch_phone"):lines.append("饭盒里夹了张没抠干净的条。气门芯。")
+	if r.has("batch_pump"):lines.append("铁家伙叹一口气，月饼上就有花了。")
+	if r.has("batch_gold"):
+		var result=preload("res://scripts/play/two_tins.gd").result(r.batch_gold)
+		lines.append({"light":"浅的多，给姥姥多搁了两块。","both":"深的给她跟她爸，另一盘留给了她妈。","dark":"都糊了边。她说明早起来给妈妈热牛奶。"}[result])
+	if r.has("batch_knot"):lines.append("底下那只蝴蝶藏得很好。" if r.batch_knot=="bottom" else "她说这个结，隔着街也能看见。")
+	if r.has("batch_piece"):lines.append({"hers":"那一块核桃仁自己跑到她手心里。","mine":"我还给她的时候，她眯起眼睛笑了。","paper":"把纸叠四叠，中间还有一颗核桃仁。"}[r.batch_piece])
+	if r.has("batch_for"):lines.append("她让我走出去好远，喊她一声。" if r.batch_for=="me" else "三个人的名字，中间添两个字，等我。")
+	if lines.is_empty() and returned(r,"moonoven"):lines.append("八月十四，街上还亮着一家的灯。")
+	spread(out,"package","搭一炉","镇上",lines,"bowtie" if r.has("batch_knot") else ("walnut" if r.has("batch_piece") else "hotiron"),"还有五分钟。我把表往回拨了一点。")
+	lines=[]
 	if r.has("loft_ate"):lines.append(["我把梨把上的叶子送给她了。","她说最黑的甜。我们俩都没松嘴。","这只磕过。小满让我去拿有豁口的杯子。"][r.loft_ate])
 	if r.has("loft_bed"):lines.append("她用土豆刻了个章，给妈妈准了一小时假。")
 	if r.has("loft_strip"):lines.append("快九岁，快十八岁。笔尖离她的头还差一点儿。")

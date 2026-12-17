@@ -9,14 +9,14 @@ func press(where):
 func choices():
 	var unfinished={"yard_roll":1,"yard_pastes":1,"yard_rows":1,"yard_bowls":[0],"feast_tin":{"aunt":1},"feast_taps":[1],
 		"mill_sets":2,"grove_catch":[true],"grove_round":[[1,2]],"grove_jug":1,"town_stone":{"tile":3,"feet":[]},"town_baskets":[2],
-		"bean_draft":[[3,0]],"creek_slats":[1,-1,1],"husk_hands":{},"loft_keel":1,"loft_draft":[0,-1,-1]}
+		"bean_draft":[[3,0]],"creek_slats":[1,-1,1],"husk_hands":{},"loft_keel":1,"loft_draft":[0,-1,-1],"batch_paper":[0],"batch_oven":{}}
 	var full={"yard_roll":10,"yard_hat":"pail","yard_pastes":3,"yard_word":"peace","yard_rows":3,"yard_coal":true,"yard_bowls":[0,2,1],
 		"feast_tin":{"aunt":1,"sister":2,"gran":3},"feast_taps":[1,3],"feast_luck":"return","mill_sets":3,
 		"grove_game":"red","grove_share":"sis","grove_water":4,"town_hop":1,"town_baskets":[2,3],
 		"bean_song":[[3,0]],"creek_slats":[1,-1,1],"creek_leaf":"keep","husk_guard":"chair","loft_ate":1,"loft_page":[0,1,1]}
 	assert(Corners.all({}).is_empty() and Corners.all(full).is_empty())
 	var list=Corners.all(unfinished)
-	assert(list.size()==17)
+	assert(list.size()==19)
 	for p in list:
 		assert(p.entry in family.Route.ENTRIES and p.spot in g.spots and p.id in Corners.WORDS)
 		assert(family.parent(p.entry)>=0)

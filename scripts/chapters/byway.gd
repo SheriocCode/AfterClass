@@ -11,12 +11,13 @@ const LINES={
 	"lane_open":["!eve_coals","奶奶|给我扶着门。你姑说一会儿电视上有她。","远然|她哪有工夫上电视。","奶奶|我把眼镜都找好了。","!yard_dark"],
 	"lane_supper":["爷爷|低下头，柜子上那几颗珠珠一碰就掉。","!lane_time","奶奶|窗花翘边了。给我拿双筷子。","远然|她爬上炕，拿筷子头又蘸了一点儿凉糨糊。","远然|我手举着报纸，站在底下。下一回放假，那张报纸还在原来的地方。","!july_day","!north_summer"],
 	"lane_end":["陈小满|奶奶还在那儿吗？","远然|刚才让站牌挡了一下。","陈小满|你往我这边靠。","远然|小满把半边窗帘扽开。那一小块地方，连树都退到后头去了。","陈小满|我妈每次都让我先走。走到拐角，我站住数五下，再跑回去。","远然|她走了没？","陈小满|嗯。走到我跟前来了。","远然|售票员过来，把我的腿往里推了推。","售票员|脚底下有东西，回家别忘了拿啊。","!lane_put"]}
-const ENTRIES=["northyard","snowcut","nightline","firelight","yardmeal","midnight","village","apricot","hill","oldfair","longstreet","beanmorning","waterlane","backhill","homebus","halfstorey"]
+const ENTRIES=["northyard","snowcut","nightline","firelight","yardmeal","midnight","village","apricot","hill","oldfair","longstreet","beanmorning","waterlane","backhill","homebus","halfstorey","moonoven"]
 const CHAPTER={"eve_hung":"lane_ring","nightline":"lane_line","firelight":"lane_open","midnight":"lane_supper"}
 
 static func round_trip():
 	var trip=ENTRIES.duplicate()
 	trip.erase("halfstorey")
+	trip.erase("moonoven")
 	return trip
 
 static func valid(r):

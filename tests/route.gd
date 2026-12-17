@@ -38,7 +38,7 @@ func read_back():
 	record_words()
 	assert(picked.size()==choices and rows.size()==g.ui.history.size())
 	var flags={}
-	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair"]:
+	for id in ["seat_for","watch_time","rail_story","rail_wait","noon_voice","lab_copy","rain_reply","coach_case","coach_letter","coach_egg","pouch_sit","slate_keep","rain_beats","glass_path","fish_by","paw_mark","porchcat","pouch_way","pouch_route","returned_signal","recent_to","flight","north_cut","lane_reply","lane_beats","lane_round","patch_note","town_reply","town_steps","town_heels","town_breeze","town_hop","town_lead","town_baskets","town_delivery","tile_first","tile_foam","tile_coin","tile_speed","field_petals","field_name","field_half","field_whisper","husk_to","husk_wave","husk_guard","husk_watch","husk_word","husk_time","fair_load","fair_spots","fair_keep","north_shift","north_remind","eve_message","wish","post","feast_luck","feast_tin","feast_lunch","mill_sets","mill_water","creek_way","creek_touch","creek_first","creek_leaf","creek_dog","creek_cross","porter_asked","porter_thread","porter_spare","porter_signed","batch_for","batch_gold","batch_piece","batch_knot","loft_exit","loft_page","loft_ate","bean_call","bean_share","bean_skin","bean_song","grove_game","grove_yield","grove_water","grove_share","sill_pair"]:
 		if g.read.has(id):flags[id]=g.read[id]
 	if g.wish:flags.wish=g.wish
 	for i in range(0,rows.size(),16):
@@ -926,6 +926,35 @@ func small_game():
 	assert(tree.paused and v==g.ui.game)
 	tap(KEY_E)
 	tap(KEY_ESCAPE)
+	if v==g.batch.bake:
+		tap(KEY_F)
+		for j in 602:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and v.result(g.read.batch_gold)=="both")
+		return
+	if v==g.batch.tie:
+		tap(KEY_F)
+		for j in 258:
+			if v.thread==4:break
+			await tree.physics_frame
+		assert(v.thread==4)
+		if not second:tap(KEY_F)
+		for j in 31:await tree.physics_frame
+		tap(KEY_E)
+		for j in 149:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.batch_knot==("top" if second else "bottom"))
+		return
+	if v==g.batch.halves:
+		tap(KEY_DOWN if second else KEY_LEFT)
+		tap(KEY_E)
+		for j in 215:
+			if not g.ui.game:break
+			await tree.physics_frame
+		assert(not g.ui.game and g.read.batch_piece==("paper" if second else "hers"))
+		return
 	if v==g.orchard.jug:
 		tap(KEY_F)
 		for i in range(1021):
@@ -1962,6 +1991,53 @@ func wait_upstairs(go_back,seat):
 	assert(g.wish==(2 if second else 1))
 	assert(not g.visitor.active and not g.visitor.frame.visible and g.read.get("seat_for","")==seat)
 
+func share_supper():
+	assert(g.phase=="moonoven" and g.batch.land.running and not g.dorm.running)
+	var b=g.batch.P.x
+	var short="--reverse-tape" in OS.get_cmdline_user_args()
+	if not short:
+		await walk(b-3.356,2.232)
+		await interact("batch_phone")
+		await walk(b-1.944,1.947)
+		await interact("batch_towel")
+		await interact("batch_ledger")
+		await walk(b+.132,2.062)
+		await interact("batch_hook")
+
+		await walk(b+.03,-1.703)
+		await walk(b-.612,-2.244)
+		await interact("batch_dough")
+		await interact("batch_seeds")
+		await walk(b-.69,-3.243)
+		await interact("batch_stamps")
+		await interact("batch_turn")
+		await walk(b+.751,-3.907)
+		await interact("batch_pump")
+		await walk(b+1.66,-3.969)
+		await interact("batch_team")
+		await interact("batch_tins")
+		await walk(b+2.873,-3.575)
+		await interact("batch_flour")
+		await walk(b+1.588,-3.601)
+		await walk(b+1.583,-1.528)
+		await walk(b+2.773,-1.539)
+		await interact("batch_ticket")
+		await walk(b+3.519,-1.539)
+		await interact("batch_weight")
+		await interact("batch_wrapping")
+		await walk(b+1.551,-1.54)
+		await walk(b+.017,-1.576)
+		await walk(b+.02,1.941)
+		await walk(b+2.574,2.213)
+		await interact("batch_two")
+		await interact("batch_crumb")
+	await walk(b+3.377,3.178)
+	await interact("moonoven")
+	assert(g.phase=="halfstorey" and not g.batch.land.running and g.read.batch_for==("them" if second else "me"))
+	assert(g.read.has("batch_gold")!=short and g.read.has("batch_piece")!=short and g.read.has("batch_knot")!=short)
+	assert(g.ui.history.any(func(row):return row[1].contains("这回可得等我" if second else "远然——收！")))
+	print("BATCH_ROUTE_PASS ",g.read.batch_for," direct ",short)
+
 func home_for_new_year():
 	assert(not g.dorm.running and g.loft.land.running and g.phase=="halfstorey")
 	var b=g.loft.P.x
@@ -2227,6 +2303,7 @@ func run(game):
 		assert(g.read.has("bedfoot") and g.saves.read_page("dorm").read.ferry_port=="bridge")
 	await walk(712.05,2.481)
 	await interact("dorm")
+	await share_supper()
 	await home_for_new_year()
 	if not second:
 		await walk(1250.,1.636)
@@ -2352,7 +2429,7 @@ func run(game):
 	var extra=int("--reverse-tape" in OS.get_cmdline_user_args())
 	# Count real prompts, not repeated button presses in the games. The two
 	# shorter readings deliberately miss the gate, the basin and the leaf call.
-	var total=(22 if second else 23) if held else 36
+	var total=(23 if second else 24) if held else 37
 	if downstairs:total+=3
 	if held:
 		assert(not g.read.has("bean_call") and not g.read.has("grove_share"))

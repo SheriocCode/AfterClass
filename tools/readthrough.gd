@@ -121,7 +121,12 @@ func unpack_log(file,name):
 		require(meta.flags.get("loft_page")==([0.,1.,0.] if alone else [1.,0.,1.]),"Lost the three pictures "+file)
 		require(meta.flags.has("loft_ate")==alone,"Unexpected pear "+file)
 		var next=meta.pages.find("dorm")
-		require(next>=0 and meta.pages.slice(next,next+3)==["dorm","halfstorey","stand"],"Missing new year "+file)
+		require(next>=0 and meta.pages.slice(next,next+4)==["dorm","moonoven","halfstorey","stand"],"Missing autumn or new year "+file)
+		require(meta.flags.get("batch_for")==("me" if alone else "them"),"Lost parcel "+file)
+		var helped=not name.ends_with("-back")
+		require(meta.flags.get("batch_gold",[]).size()==(24 if helped else 0),"Lost trays "+file)
+		require(meta.flags.get("batch_piece")==(("hers" if alone else "paper") if helped else null),"Lost kernel "+file)
+		require(meta.flags.get("batch_knot")==(("bottom" if alone else "top") if helped else null),"Lost bow "+file)
 		if name.begins_with("porter"):
 			var talk="hear" if name=="porter" else "hush"
 			require(meta.flags.get("porter_asked")==talk and "gatehouse" in meta.pages and "roll" not in meta.pages,"wrong meeting "+file)
