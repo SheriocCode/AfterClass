@@ -66,6 +66,14 @@ func init(page=""):
 func run():
 	photos=DisplayServer.get_name()!="headless"
 	init("apricot")
+	var cards=[]
+	for site in c.PLACES:
+		pen.marks=[["blue",[site[2]]]]
+		var message=pen.on_back(c)
+		assert(message==site[5].post and not cards.has(message))
+		cards.append(message)
+	pen.marks.clear()
+	assert(cards.size()==c.PLACES.size())
 	var paper=[1,2,1, 2,3,2, 0,1,3]
 	g.read.eve_paper=paper.duplicate()
 	g.read.eve_petals=7
@@ -210,6 +218,7 @@ func run():
 	g.transition("end")
 	await frame(67)
 	assert(u.final and u.stack.pages[-2].key=="county" and u.stack.ink.marks==original)
+	assert(u.stack.pages[-2].note in cards)
 	key(KEY_LEFT)
 	key(KEY_LEFT)
 	key(KEY_Z)

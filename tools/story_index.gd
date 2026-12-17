@@ -55,10 +55,11 @@ func run():
 	var atlas=game.ui.atlas
 	var threads=preload("res://scripts/ui/threads.gd")
 	for site in atlas.county.PLACES:
-		if site.size()!=6 or not site[5] is Dictionary or not site[5].has_all(["lane","me","paste","margin"]):
+		if site.size()!=6 or not site[5] is Dictionary or not site[5].has_all(["lane","me","paste","margin","post"]):
 			require(false,"Missing county pin information for "+site[0])
 			continue
 		var meta=site[5]
+		require(meta.post is Array and meta.post.size()==2 and meta.post.all(func(line):return line is String and not line.is_empty() and line.length()<=22),"Missing or long postcard lines for "+site[0])
 		require(meta.margin is Array and meta.margin.size()==3 and atlas.county.Items.USES.has(meta.margin[0]),"No pocket margin for "+site[0])
 		require(meta.me is Vector2 and meta.paste is Vector2 and meta.lane is Array and meta.lane.all(func(p):return p is Vector2 and p.is_finite()),"Bad county coordinates "+site[0])
 		var pos=site[2]+meta.paste

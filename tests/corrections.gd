@@ -16,6 +16,11 @@ func run():
 	for kind in j.Back.NOTES:
 		var voice=j.Back.note(kind,{})
 		assert(voice.size()==4 and not voice.has(""),kind)
+	assert(j.Back.note("byline",{})==j.Back.NOTES.byline)
+	for i in j.fish_page.NOTES.size():
+		assert(j.Back.note("byline",{"fish_by":i})==j.fish_page.NOTES[i])
+	for i in j.fish_page.REPLY.size():
+		assert(j.Back.note("receipt_cat",{"paw_mark":i})==j.fish_page.REPLY[i])
 	assert(j.Back.note("rosette",{"summer_window":true})[0]=="小满")
 	assert(j.Back.note("errand",{"eve_message":"call"})!=j.Back.note("errand",{"eve_message":"note"}))
 	assert(j.Back.note("knocks",{"book":true})!=j.Back.note("third",{}))
