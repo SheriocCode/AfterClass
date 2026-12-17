@@ -7,6 +7,7 @@ param(
     [switch] $Studio,
     [switch] $FirstDay,
     [switch] $Borrowed,
+    [switch] $ReturnTrip,
     [switch] $Stable
 )
 Set-StrictMode -Version Latest
@@ -16,10 +17,10 @@ $godotPath = (Resolve-Path -LiteralPath $Console).Path
 $blenderPath = (Resolve-Path -LiteralPath $Blender).Path
 $project = Get-Content -LiteralPath (Join-Path $root 'project.godot') -Raw -Encoding UTF8
 if ($project -notmatch '(?m)^config/version="(\d+\.\d+\.\d+)"') { throw 'Missing project version.' }
-if (([int][bool]$Spring + [int][bool]$Studio + [int][bool]$Stable + [int][bool]$FirstDay + [int][bool]$Borrowed) -gt 1) { throw 'Choose one recording.' }
-$scene = if ($Borrowed) { 'Borrowed' } elseif ($FirstDay) { 'FirstDay' } elseif ($Stable) { 'Stable' } elseif ($Studio) { 'Studio' } elseif ($Spring) { 'Spring' } else { 'NorthLane' }
-$length = if ($Studio) { '15000' } else { '6500' }
-$test = if ($Borrowed) { 'res://tests/borrowed_movie.gd' } elseif ($FirstDay) { 'res://tests/first_day_movie.gd' } elseif ($Stable) { 'res://tests/stable_movie.gd' } elseif ($Studio) { 'res://tests/studio_movie.gd' } elseif ($Spring) { 'res://tests/spring_movie.gd' } else { 'res://tests/home_movie.gd' }
+if (([int][bool]$Spring + [int][bool]$Studio + [int][bool]$Stable + [int][bool]$FirstDay + [int][bool]$Borrowed + [int][bool]$ReturnTrip) -gt 1) { throw 'Choose one recording.' }
+$scene = if ($ReturnTrip) { 'ReturnTrip' } elseif ($Borrowed) { 'Borrowed' } elseif ($FirstDay) { 'FirstDay' } elseif ($Stable) { 'Stable' } elseif ($Studio) { 'Studio' } elseif ($Spring) { 'Spring' } else { 'NorthLane' }
+$length = if ($Studio -or $ReturnTrip) { '15000' } else { '6500' }
+$test = if ($ReturnTrip) { 'res://tests/return_trip_movie.gd' } elseif ($Borrowed) { 'res://tests/borrowed_movie.gd' } elseif ($FirstDay) { 'res://tests/first_day_movie.gd' } elseif ($Stable) { 'res://tests/stable_movie.gd' } elseif ($Studio) { 'res://tests/studio_movie.gd' } elseif ($Spring) { 'res://tests/spring_movie.gd' } else { 'res://tests/home_movie.gd' }
 $name = "AfterClass-v$($Matches[1])-$scene.mp4"
 $work = '.test/record-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
 $dir = Join-Path $root $work
@@ -33,6 +34,7 @@ $opt = @('--path','.','--log-file',"$work/game.log",'--disable-vsync','--fixed-f
 $run = Start-Process -FilePath $godotPath -WorkingDirectory $root -WindowStyle Hidden -ArgumentList $opt -Wait -PassThru
 if ($run.ExitCode -ne 0 -or !(Test-Path -LiteralPath $log) -or
     !(Select-String -LiteralPath $log -Pattern '^HOME_MOVIE_PASS ' -Quiet) -or
+    ($ReturnTrip -and !(Select-String -LiteralPath $log -Pattern 'RETURN_MOVIE_PASS' -Quiet)) -or
     ($Borrowed -and !(Select-String -LiteralPath $log -Pattern 'BORROWED_MOVIE_PASS' -Quiet)) -or
     ($FirstDay -and !(Select-String -LiteralPath $log -Pattern 'FIRST_DAY_MOVIE_PASS' -Quiet)) -or
     ($Stable -and !(Select-String -LiteralPath $log -Pattern '^STABLE_MOVIE_PASS ' -Quiet)) -or

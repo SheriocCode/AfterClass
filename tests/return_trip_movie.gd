@@ -1,0 +1,87 @@
+extends "res://tests/studio_movie.gd"
+# Leave the bus in the middle of the aisle. Find the studio using only
+# player controls. The same song and camera belong to the player on return.
+
+func visit_county():
+	tap(KEY_ESCAPE)
+	assert(paused and u.pass_card.show_all)
+	stamp("停在车厢里")
+	await skip(102)
+	tap(KEY_DOWN)
+	await skip(52)
+	tap(KEY_ENTER)
+	assert(u.album and not u.paused)
+	stamp("翻旧事")
+	await skip(144)
+	tap(KEY_7)
+	await skip(98)
+	for i in 3:
+		tap(KEY_PAGEDOWN)
+		await skip(60 if i!=2 else 108)
+	tap(KEY_DOWN)
+	await skip(110)
+	assert(u.atlas.selected_id(u)=="studio")
+	tap(KEY_G)
+	assert(u.atlas.county.active and u.atlas.county.current_id()=="studio")
+	stamp("县城里的照相馆")
+	await skip(162)
+	tap(KEY_E)
+	await frames(5)
+	bind_scene()
+	g.set_process_input(false)
+	assert(g.phase=="studio" and u.side_trip and u.can_return and not g.score.can_write)
+	stamp("向阳照相馆")
+	await skip(142)
+	await portrait()
+	assert(g.read.photo_given==0 and g.read.photo_for=="door")
+	stamp("橱窗留了一张")
+	await skip(110)
+
+func test():
+	if "--west" not in OS.get_cmdline_user_args():
+		push_error("Requires isolated test bookmarks")
+		quit(2)
+		return
+	root.size=Vector2i(1280,720)
+	spawn()
+	g.set_process_input(false)
+	g.last_bus.install(g)
+	await frames(7)
+	assert(g.preview_save and not g.score.can_write and g.saves.prefix==PREFIX)
+	if OS.has_feature("movie"):assert(g.snd.audible and g.score.allowed)
+	await skip(121)
+	tap(KEY_E)
+	g.testing=false
+	await skip(210)
+	await driver.walk(101.472,3.778)
+	await face(g.spots.stop[0],58)
+	await skip(73)
+	assert(g.phase=="stop" and g.can_browse())
+	var bus=g
+	var at=g.eye.global_transform
+	var before=g.read.duplicate(true)
+	var history=u.history.duplicate(true)
+	var players=g.score.deck.duplicate()
+	await visit_county()
+	assert(g.origin==bus and u.side_trip)
+	tap(KEY_BACKSPACE)
+	await frames(5)
+	bind_scene()
+	g.set_process_input(false)
+	assert(g==bus and g.phase=="stop" and g.read==before and u.history==history)
+	assert(g.eye.global_transform.is_equal_approx(at))
+	assert(not g.score.can_write and g.score.deck==players)
+	stamp("回到下车铃旁边")
+	await skip(151)
+	await touch("stop")
+	assert(g.phase=="alight")
+	await skip(111)
+	if OS.has_feature("movie"):
+		var level=AudioServer.get_bus_volume_db(0)
+		for j in 76:
+			u.fade=smoothstep(.0,.98,(j+1.)/76.)
+			AudioServer.set_bus_volume_db(0,level+linear_to_db(maxf(.0001,1.-(j+1.)/76.)))
+			await physics_frame
+	print("RETURN_MOVIE_PASS studio, same aisle, same players, no change to the story")
+	print("HOME_MOVIE_PASS ",lines," lines, ",Engine.get_frames_drawn()," frames, ",Engine.get_physics_frames()," ticks")
+	await g.shutdown()

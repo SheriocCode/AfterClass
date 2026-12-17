@@ -103,7 +103,7 @@ body.large #negative:focus-visible{outline-offset:-5px}
 <script>
 'use strict'
 const $=id=>document.getElementById(id)
-const {version,movie,borrowed,photos}=JSON.parse($('frames').textContent)
+const {version,movie,borrowed,returnTrip,photos}=JSON.parse($('frames').textContent)
 const pad=n=>String(n).padStart(2,'0')
 const partButtons=new Map(),tiles=[]
 const setCurrent=(el,on)=>on?el.setAttribute('aria-current','true'):el.removeAttribute('aria-current')
@@ -149,11 +149,12 @@ function show(which){
  $('access').textContent='游戏入口　　'+p.keys
  $('read').href=p.href
  const desk=p.shot.startsWith('stamp_')||p.scene==='monday'&&p.shot.startsWith('rows_')
- const film=desk?borrowed:(p.section==='末班车'?movie:'')
+ const visiting=['county_pause','first_map1280','personal_town','byway_studio_front','byway_studio_models','byway_shop_pair','byway_shop_develop'].includes(p.shot)
+ const film=desk?borrowed:visiting?returnTrip:p.section==='末班车'?movie:''
  $('film').hidden=!film
  if(film){
   $('film').href=film
-  $('film').textContent=desk?'借我两年　▷　三次桌角节选':'从车站走到第三排　▷　实录'
+  $('film').textContent=desk?'借我两年　▷　三次桌角节选':visiting?'在下车以前　▷　去趟照相馆':'从车站走到第三排　▷　实录'
  }
  for(const [s,b] of partButtons)setCurrent(b,p.section===s)
  tiles.forEach((b,i)=>setCurrent(b,current===i))

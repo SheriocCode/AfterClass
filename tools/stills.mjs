@@ -210,7 +210,7 @@ function reel(suffix){
  const film=name+'-'+suffix+'.mp4'
  return existsSync(resolve(root,'build',film))?'../'+film:''
 }
-const movie=reel('FirstDay'),borrowed=reel('Borrowed')
+const movie=reel('FirstDay'),borrowed=reel('Borrowed'),returnTrip=reel('ReturnTrip')
 const photos=[]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 for(const [section,pages] of sections){
@@ -236,7 +236,7 @@ for(const [section,pages] of sections){
 assert.equal(new Set(photos.map(p=>p.shot)).size,photos.length)
 const tmpl=readFileSync(resolve(root,'tools','stills.html'),'utf8')
 assert.equal(tmpl.split('@@STILLS@@').length,2)
-const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,borrowed,photos}).replaceAll('<','\\u003c'))
+const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,borrowed,returnTrip,photos}).replaceAll('<','\\u003c'))
 mkdirSync(out,{recursive:true})
 assert.ok(lstatSync(out).isDirectory())
 for(const p of photos){

@@ -13,7 +13,7 @@ const manifest=JSON.parse(album.match(/<script type="application\/json" id="fram
 const file=resolve(root,'build','AfterClass-v'+version+'-Readthrough.html')
 const data=JSON.parse(readFileSync(file,'utf8').match(/<script id="trace" type="application\/json">(.*?)<\/script>/s)[1])
 assert.equal(version,manifest.version)
-for(const [name,suffix] of [['movie','FirstDay'],['borrowed','Borrowed']]){
+for(const [name,suffix] of [['movie','FirstDay'],['borrowed','Borrowed'],['returnTrip','ReturnTrip']]){
  if(!manifest[name])continue
  assert.equal(manifest[name],'../AfterClass-v'+version+'-'+suffix+'.mp4')
  assert.ok(statSync(resolve(base,manifest[name])).isFile())
@@ -62,7 +62,8 @@ function exercise(){
    check($('read').getAttribute('href')===p.href,'wrong page '+i)
    check($('subject').textContent===p.title&&fits()&&$('access').textContent.endsWith(p.keys),'caption '+i)
    check(document.querySelectorAll('nav [aria-current]').length===1,'current chapter')
-   const film=p.shot.startsWith('stamp_')||['rows_still','rows_back','rows_pause'].includes(p.shot)?borrowed:(p.section==='末班车'?movie:'')
+   const studio=['county_pause','first_map1280','personal_town','byway_studio_front','byway_studio_models','byway_shop_pair','byway_shop_develop'].includes(p.shot)
+   const film=p.shot.startsWith('stamp_')||['rows_still','rows_back','rows_pause'].includes(p.shot)?borrowed:studio?returnTrip:p.section==='末班车'?movie:''
    check($('film').hidden===!film&&(!film||$('film').getAttribute('href')===film),'film '+i)
    check($('compare').hidden===!p.compare,'alternate state '+i)
    if(p.compare){

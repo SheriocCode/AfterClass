@@ -12,7 +12,7 @@ func path_to(points,origin):
 		await driver.walk(to.x,to.z)
 		await skip(3)
 
-func sample():
+func portrait():
 	var base=g.studio.P
 	await path_to([[-.277,.635]],base)
 	await touch("photo_camera")
@@ -49,6 +49,10 @@ func sample():
 	await touch("photo_clip")
 	await reply(0)
 	assert(g.read.photo_for=="door")
+
+func sample():
+	await portrait()
+	var base=g.studio.P
 	await path_to([[2.456,-1.657],[2.47,.309],[4.405,.306],[4.402,1.789],[2.068,2.441],[.413,2.661],[-1.957,2.935]],base)
 	await touch("studio")
 	assert(g.phase=="peachyard")
