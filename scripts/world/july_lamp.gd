@@ -142,7 +142,7 @@ func arrive(g):
 	time=0.
 	hours=.0
 	exposure=.0 if g.read.get("husk_unlit",false) else 1.
-	if AudioServer.get_driver_name()!="Dummy":
+	if g.snd.audible:
 		crickets.play()
 		motor.play()
 		if g.read.get("husk_tune",false):walkman.play()
@@ -215,7 +215,7 @@ func light(g,amount):
 
 func tune(g):
 	g.read["husk_tune"]=not g.read.get("husk_tune",false)
-	if g.read.husk_tune and AudioServer.get_driver_name()!="Dummy":walkman.play()
+	if g.read.husk_tune and g.snd.audible:walkman.play()
 	else:walkman.stop()
 	g.snd.fx("night_click",-14.,1.077)
 

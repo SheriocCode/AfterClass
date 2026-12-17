@@ -80,7 +80,7 @@ static func arrange(sample,hits,frequency):
 	return wave(track)
 
 static func repeat(snd,hits,book=false):
-	if hits.is_empty() or snd.silent or AudioServer.get_driver_name()=="Dummy":return null
+	if hits.is_empty() or snd.silent or not snd.audible:return null
 	var voice=AudioStreamPlayer.new()
 	snd.add_child(voice)
 	voice.stream=song(snd,hits)

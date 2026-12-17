@@ -92,7 +92,7 @@ func shut(g):
 	g.pause_game(false)
 
 func noise(g,id,db,pitch):
-	if g.snd.silent or AudioServer.get_driver_name()=="Dummy":return
+	if g.snd.silent or not g.snd.audible:return
 	play_sound.stream=g.snd.bank[id]
 	play_sound.volume_db=db
 	play_sound.pitch_scale=pitch

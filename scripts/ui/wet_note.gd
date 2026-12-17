@@ -51,7 +51,7 @@ func tick(dt):
 	if when>=4:
 		stop()
 		return
-	if AudioServer.get_driver_name()!="Dummy":players[when].play()
+	if preload("res://scripts/audio/sound.gd").can_mix():players[when].play()
 	gap+=Drops.GAP[when]+(.447 if when==3 else .0)
 	when+=1
 

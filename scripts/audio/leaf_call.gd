@@ -54,7 +54,7 @@ static func blow(snd,n,older=false,point=null):
 	snd.fx(FAR if older else KEY,-12.5 if older else -13.5,pitch(n,older),point)
 
 static func listen(snd,tune,older=false,book=false):
-	if tune.is_empty() or snd.silent or AudioServer.get_driver_name()=="Dummy":return null
+	if tune.is_empty() or snd.silent or not snd.audible:return null
 	bank(snd)
 	var voice=AudioStreamPlayer.new()
 	snd.add_child(voice)

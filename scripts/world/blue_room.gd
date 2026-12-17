@@ -142,14 +142,14 @@ func enter(g,v):
 	silk=.0
 	knots=.0
 	previous_knock=.0
-	if fan>.0 and not g.snd.silent and AudioServer.get_driver_name()!="Dummy":noise.play()
+	if fan>.0 and not g.snd.silent and g.snd.audible:noise.play()
 
 func leave():
 	if noise:noise.stop()
 
 func music(g):
 	var speed=g.read.get("tile_speed",0)
-	if speed and not g.snd.silent and not noise.playing and AudioServer.get_driver_name()!="Dummy":noise.play()
+	if speed and not g.snd.silent and not noise.playing and g.snd.audible:noise.play()
 	if not speed and fan<=.006 and noise.playing:noise.stop()
 	noise.volume_db=lerpf(-46.,-18.6,fan)
 	noise.pitch_scale=.61+fan*.512

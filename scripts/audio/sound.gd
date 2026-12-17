@@ -6,6 +6,12 @@ var rng := RandomNumberGenerator.new()
 var air
 var hum
 var silent=false
+var audible=can_mix()
+
+# Movie Maker mixes the soundtrack offline through its Dummy driver.
+# A plain headless QA run still has no destination for a stream.
+static func can_mix():
+	return AudioServer.get_driver_name()!="Dummy" or OS.has_feature("movie")
 
 func _ready():
 	rng.seed = 1306
@@ -184,7 +190,7 @@ func loop(key,db):
 	add_child(p)
 	p.stream = bank[key]
 	p.volume_db = db
-	if AudioServer.get_driver_name()!="Dummy": p.play()
+	if audible: p.play()
 	return p
 
 # The room may already be playing the same waveform in a loop. A short
@@ -201,7 +207,7 @@ func single(key):
 	return once[key]
 
 func fx(key,db=-10.0,pitch=1.0,at=null,in_book=false):
-	if silent or AudioServer.get_driver_name()=="Dummy": return
+	if silent or not audible: return
 	var p
 	if at == null:
 		p = AudioStreamPlayer.new()
@@ -216,5 +222,5 @@ func fx(key,db=-10.0,pitch=1.0,at=null,in_book=false):
 	p.pitch_scale = pitch
 	p.volume_db = db
 	p.finished.connect(p.queue_free)
-	if AudioServer.get_driver_name()!="Dummy": p.play()
+	p.play()
 

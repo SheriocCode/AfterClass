@@ -1488,7 +1488,13 @@ func stage_scene(id):
 			locked=false
 			return
 
+var closing=false
 func shutdown():
+	if closing:return
+	closing=true
+	# The score normally survives paused menus. During the audio drain its
+	# next physics tick would interpret a stopped deck as a cue to play.
+	set_physics_process(false)
 	drop_preview()
 	locked=true
 	set_process_input(false)

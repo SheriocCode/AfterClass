@@ -40,7 +40,7 @@ func ring(g,r):
 	speaker.volume_db=-14.
 	speaker.pitch_scale=1.-r.watch_time*.005
 	at=.0
-	if AudioServer.get_driver_name()!="Dummy":speaker.play()
+	if g.snd.audible:speaker.play()
 
 func step(dt):
 	if at<.0:return

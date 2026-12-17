@@ -157,6 +157,7 @@ if ($Captures -or $ReviewOnly) {
         creek_views='CREEK_VIEWS_PASS'
         creek='CREEK_PASS false dorm'
         waiting='WAIT_PASS false 17 places'
+        embers='EMBER_PASS false'
         third_pot='TABLE_PASS false hide note 12 spots'
         tailboard='TAILBOARD_PASS pair'
         flags='PENNANTS_PASS brick mask 7'
@@ -173,7 +174,7 @@ if ($Captures -or $ReviewOnly) {
         two_covers='COVERS_PASS'
         primary='PRIMARY_PASS'
         album='RIVER_ALBUM_PASS 8 leaves'
-        snowcheck='SNOW_PASS 20 places'
+        snowcheck='SNOW_PASS 21 places'
         ticket_book='TICKET_BOOK_PASS'
         noon='NOON_PASS'
         market='MARKET_SURVEY_OK'
@@ -238,7 +239,7 @@ if ($Captures -or $ReviewOnly) {
         Write-Host ("VIEW_SUBSET_OK " + ($Views -join ', '))
         return
     }
-    Invoke-GodotCheck 'meter' @('--disable-vsync','--max-fps','90','--quit-after','6100','--script','res://tests/continuity.gd','--','--sound-check') @('CONTINUITY_PASS') -Source
+    Invoke-GodotCheck 'meter' @('--disable-vsync','--max-fps','90','--quit-after','6100','--script','res://tests/continuity.gd','--','--sound-check') @('CONTINUITY_PASS','SILENT_EXIT two decks') -Source
     Write-Host "REVIEW_OK $($checks.Count) scenes, full walk, saves and images in .test"
     if ($ReviewOnly) { return }
 }
@@ -263,7 +264,7 @@ Invoke-GodotCheck 'two-books' ($head + @('1800','--script','res://tests/two_cove
 Invoke-GodotCheck 'primary' ($head + @('1850','--script','res://tests/primary.gd','--','--west')) @('PRIMARY_PASS three pages') -Source
 Invoke-GodotCheck 'byway' ($head + @('4400','--script','res://tests/byway.gd','--','--west')) @('BYWAY_PASS false') -Source
 Invoke-GodotCheck 'kitchen' ($head + @('5000','--script','res://tests/kitchen.gd','--','--west')) @('KITCHEN_PASS') -Source
-Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 20 places') -Source
+Invoke-GodotCheck 'snowcheck' ($head + @('4150','--script','res://tests/snowcheck.gd','--','--west')) @('SNOW_PASS 21 places') -Source
 Invoke-GodotCheck 'fair' ($head + @('3200','--script','res://tests/fair.gd','--','--west','--second')) @('FAIR_PASS 16 places, two nap 1') -Source
 Invoke-GodotCheck 'night-in-july' ($head + @('4500','--script','res://tests/july_watch.gd','--','--west')) @('JULY_WATCH_PASS 14 objects') -Source
 Invoke-GodotCheck 'orange' ($head + @('3800','--script','res://tests/petals.gd','--','--west')) @('PETALS_PASS 7 places') -Source
@@ -276,6 +277,8 @@ Invoke-GodotCheck 'blue' ($head + @('2600','--script','res://tests/blue.gd','--'
 Invoke-GodotCheck 'blue-evening' ($head + @('4800','--script','res://tests/blue_walk.gd','--','--west','--second')) @('THRESHOLD_PASS middle white') -Source
 Invoke-GodotCheck 'waiting' ($head + @('5600','--script','res://tests/waiting.gd','--','--west')) @('WAIT_PASS false 17 places') -Source
 Invoke-GodotCheck 'waiting2' ($head + @('5600','--script','res://tests/waiting.gd','--','--west','--second')) @('WAIT_PASS true 17 places') -Source
+Invoke-GodotCheck 'light' ($head + @('3400','--script','res://tests/embers.gd','--','--west')) @('EMBER_PASS false') -Source
+Invoke-GodotCheck 'light-again' ($head + @('3400','--script','res://tests/embers.gd','--','--west','--second')) @('EMBER_PASS true') -Source
 Invoke-GodotCheck 'third_pot' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west')) @('TABLE_PASS false hide note 12 spots') -Source
 Invoke-GodotCheck 'coins' ($head + @('3400','--script','res://tests/third_pot.gd','--','--west','--second')) @('TABLE_PASS true return join 12 spots') -Source
 Invoke-GodotCheck 'noodles' ($head + @('5100','--script','res://tests/noodles.gd','--','--west')) @('MILL_PASS false two hold 11 spots') -Source

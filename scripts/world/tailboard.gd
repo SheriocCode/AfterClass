@@ -133,7 +133,7 @@ func load_up(g):
 
 func start_motor(g):
 	wheels=true
-	if not g.snd.silent and AudioServer.get_driver_name()!="Dummy":audio.play()
+	if not g.snd.silent and g.snd.audible:audio.play()
 
 func arrive(g):
 	# Skipping never fires all the intervening axle sounds at once.

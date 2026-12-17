@@ -121,7 +121,7 @@ func play_step(dt):
 		beat=-1
 		return
 	var pitch=Keys.CALL[beat] if beat<8 else tune[beat-8]
-	if pitch>=0 and AudioServer.get_driver_name()!="Dummy":
+	if pitch>=0 and preload("res://scripts/audio/sound.gd").can_mix():
 		var voice=voices[(beat%2)+(0 if beat<8 else 2)]
 		voice.pitch_scale=pow(2.,pitch/12.)
 		voice.volume_db=-13.5
@@ -392,7 +392,7 @@ func open(g):
 	g.pause_game(true)
 	rustle()
 func rustle():
-	if AudioServer.get_driver_name()!="Dummy":
+	if preload("res://scripts/audio/sound.gd").can_mix():
 		sound.pitch_scale=1.076 if cursor%2 else .85
 		sound.play()
 func close(g):

@@ -1,0 +1,40 @@
+# A single take from the game viewport. No screen capture or microphone.
+[CmdletBinding()]
+param(
+    [string] $Console = 'E:\develop\Godot_v4.6.1\Godot_v4.6.1-stable_win64_console.exe',
+    [string] $Blender = 'E:\software\Blender\blender.exe'
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$root = Split-Path -Parent $PSScriptRoot
+$godotPath = (Resolve-Path -LiteralPath $Console).Path
+$blenderPath = (Resolve-Path -LiteralPath $Blender).Path
+$project = Get-Content -LiteralPath (Join-Path $root 'project.godot') -Raw -Encoding UTF8
+if ($project -notmatch '(?m)^config/version="(\d+\.\d+\.\d+)"') { throw 'Missing project version.' }
+$name = "AfterClass-v$($Matches[1])-NorthLane.mp4"
+$work = '.test/record-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')
+$dir = Join-Path $root $work
+[void](New-Item -ItemType Directory -Path $dir)
+$log = Join-Path $dir 'game.log'
+$encodeLog = Join-Path $dir 'encode.log'
+$target = Join-Path $root "build\$name"
+Write-Host "Logs and raw movie in $dir"
+$opt = @('--path','.','--log-file',"$work/game.log",'--disable-vsync','--fixed-fps','30',
+    '--write-movie',"$work/game.avi",'--quit-after','5000','--script','res://tests/home_movie.gd','--','--west')
+$run = Start-Process -FilePath $godotPath -WorkingDirectory $root -WindowStyle Hidden -ArgumentList $opt -Wait -PassThru
+if ($run.ExitCode -ne 0 -or !(Test-Path -LiteralPath $log) -or
+    !(Select-String -LiteralPath $log -Pattern '^HOME_MOVIE_PASS ' -Quiet) -or
+    (Select-String -LiteralPath $log -Pattern 'SCRIPT ERROR|ERROR:|WARNING:|FAIL' -Quiet)) {
+    throw "Game playback failed. See $log"
+}
+Select-String -LiteralPath $log -Pattern '^HOME_MOVIE_PASS ' | ForEach-Object { Write-Host $_.Line }
+$opt = @('--background','--factory-startup','--threads','4','--python-exit-code','1',
+    '--python','tools/encode_movie.py','--',"$work/game.avi","$work/$name")
+$run = Start-Process -FilePath $blenderPath -WorkingDirectory $root -WindowStyle Hidden -ArgumentList $opt -Wait -PassThru -RedirectStandardOutput $encodeLog -RedirectStandardError (Join-Path $dir 'encode-errors.log')
+if ($run.ExitCode -ne 0 -or !(Select-String -LiteralPath $encodeLog -Pattern '^MOVIE_OK ' -Quiet)) {
+    throw "Encoding failed. See $encodeLog"
+}
+Select-String -LiteralPath $encodeLog -Pattern '^(MOVIE_OK|STEREO) ' | ForEach-Object { Write-Host $_.Line }
+[void](New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force)
+Copy-Item -LiteralPath (Join-Path $dir $name) -Destination $target
+Get-FileHash -LiteralPath $target -Algorithm SHA256 | Format-List Hash,Path

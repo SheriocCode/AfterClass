@@ -111,7 +111,7 @@ func enter(g,from_clinic=false):
 	g.snd.air.volume_db=-23.
 	g.snd.hum.volume_db=-52.
 	for source_player in [stream,branches]:
-		if AudioServer.get_driver_name()!="Dummy":source_player.play()
+		if g.snd.audible:source_player.play()
 	if from_clinic:g.read.erase("creek_at")
 	match g.read.get("creek_at",""):
 		"leaf":look(g,Vector3(4.309,.0,-2.269),Vector3(4.357,.199,-4.621))

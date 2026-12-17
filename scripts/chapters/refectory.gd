@@ -287,7 +287,7 @@ func enter(g):
 	w.env.background_color=Color("ffdfa0")
 	g.snd.air.volume_db=-33.
 	g.snd.hum.volume_db=-32.
-	if AudioServer.get_driver_name()!="Dummy":
+	if g.snd.audible:
 		for s in streams:s.play()
 	g.place(CENTER+Vector3(.043,0.,6.282),CENTER+Vector3(-1.586,1.558,-5.55))
 	g.eye.fov=66.

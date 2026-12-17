@@ -39,7 +39,7 @@ func prepare(g):
 		if arg in ["--photos","--shots","--check-saves","--route","--west","--before","--after","--review-test","--sound-check","--hall-test","--exercise"]:
 			can_write=false
 	if g.preview_save and g.origin==null:can_write=false
-	allowed=AudioServer.get_driver_name()!="Dummy"
+	allowed=g.snd.audible
 	for i in Book.CHAPTERS.size():
 		for id in Book.CHAPTERS[i].split(" ",false):scenes[id]=CHAPTER[i]
 	if deck.is_empty():

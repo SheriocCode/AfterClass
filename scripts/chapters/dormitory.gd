@@ -192,7 +192,7 @@ func enter(g):
 	elapsed=0.
 	sleep_time=0.
 	after=g.read.has("ferry_port")
-	if AudioServer.get_driver_name()!="Dummy":sound.play()
+	if g.snd.audible:sound.play()
 	g.ui.date_card="七    三〇六    ·    2001 年 9 月 21 日"
 	g.ui.date_time=4.32
 	g.ui.band=""

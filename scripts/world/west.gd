@@ -370,7 +370,7 @@ func enter(g,target):
 		if g.dorm.running and g.dorm.carried:g.dorm.kettle.hide()
 		root.show()
 		if drizzle:drizzle.emitting=true
-		if AudioServer.get_driver_name()!="Dummy":
+		if g.snd.audible:
 			for s in streams:
 				if not s.playing:s.play()
 		held_umbrella=g.read.get("west_open",false)==true

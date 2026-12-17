@@ -112,7 +112,7 @@ func enter(g):
 	g.snd.air.volume_db=-19.3
 	g.snd.hum.volume_db=-46.
 	for source in [rustle,stream,glow]:
-		if AudioServer.get_driver_name()!="Dummy":source.play()
+		if g.snd.audible:source.play()
 	g.place(P+Vector3(.537,.0,7.522),P+Vector3(-3.918,.976,-.224))
 	g.eye.position.y=HEIGHT
 	var env=g.room.env
