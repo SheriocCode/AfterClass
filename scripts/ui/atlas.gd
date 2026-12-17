@@ -770,6 +770,7 @@ func draw(u):
 		if not can_look:mark(u,"实心  ·  到过",Vector2(1394,64),20,FAR,2,216,d.narrow)
 		county.draw(u,self,cursor)
 		help="← →    换地方          ↑ ↓    选往事          Home    原处"
+		if county.folds[county.place].size()>1:help="← →   换地方       ↑ ↓   选往事       PgUp / PgDn   翻页"
 		if not u.title:
 			county.Hatch.mark(u,"Stub",Vector2(964,731),LIT,.72)
 			mark(u,"Z   画两笔",Vector2(995,738),25,LIT if ink.OPEN.has_point(cursor) else MILK)

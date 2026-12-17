@@ -309,6 +309,7 @@ Invoke-GodotCheck 'computer-class' ($head + @('5000','--script','res://tests/com
 Invoke-GodotCheck 'market' ($head + @('5100','--script','res://tests/noon.gd','--','--west')) @('NOON_PASS') -Source
 Invoke-GodotCheck 'copy' ($head + @('1250','--script','res://tests/walk_form.gd','--','--west')) @('CARBON_WAY_PASS') -Source
 Invoke-GodotCheck 'slips' ($head + @('4600','--script','res://tests/invitations.gd','--','--west')) @('SLIP_WALK_PASS',"INVITATIONS_PASS $($stats.invites) notes, $($stats.spots) spots") -Source
+Invoke-GodotCheck 'county-pins' ($head + @('4400','--script','res://tests/county.gd','--','--west','--all-pins')) @("PINS_PASS $([int]$stats.pages + 1)\b",'COUNTY_PASS') -Source
 Invoke-GodotCheck 'personal' ($head + @('1100','--script','res://tests/personal.gd','--','--west')) @('MAP_CLIP_PASS') -Source
 Invoke-GodotCheck 'map-ink' ($head + @('1250','--script','res://tests/map_ink.gd','--','--west')) @('MAP_INK_PASS') -Source
 Invoke-GodotCheck 'people' ($head + @('2800','--script','res://tests/threads.gd','--','--west')) @("ATLAS_CROSS_LINKS $($stats.invites)\b","THREADS_PASS $($stats.people)\b")

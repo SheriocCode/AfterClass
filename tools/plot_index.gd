@@ -205,7 +205,11 @@ func check_data(s):
 	for i in Atlas.THREAD.size():
 		readers.append(Atlas.THREAD[i][0])
 		check_folds(Atlas.THREAD[i][0],guide.entries(i))
-	for owner in Atlas.FOLDS:require(owner in readers,"No such chapter or person "+owner)
+	for site in Atlas.PLACES:
+		if site[1]=="":continue
+		readers.append(site[0])
+		check_folds(site[0],Array(site[1].split(" ",false)).map(func(key):return [key]))
+	for owner in Atlas.FOLDS:require(owner in readers,"No chapter, person or place for "+owner)
 	for person in Atlas.THREAD:
 		require(not cast.has(person[0]),"Repeated map name "+person[0])
 		cast[person[0]]=true

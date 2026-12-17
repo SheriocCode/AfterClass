@@ -21,6 +21,38 @@ func snap(name):
 	if DisplayServer.get_name()=="headless":return
 	for j in 49:await RenderingServer.frame_post_draw
 	assert(root.get_texture().get_image().save_png("res://.test/"+name+".png")==OK)
+# Click the actual ink for each destination from a running story. Keep
+# its preview open until the player can return using the normal key.
+func through_every_door(ids):
+	var origin=g.player.transform
+	for id in ids:
+		var address=map.pick(id)
+		key(KEY_G)
+		assert(paused and map.active and u.album)
+		if map.place==address.x:key(KEY_LEFT)
+		press(map.zone(address.x).get_center())
+		assert(map.place==address.x and map.selected==0)
+		for i in map.folds[map.place].size():
+			var page=map.folds[map.place][i]
+			if address.y>=page[0] and address.y<page[1] and i!=map.leaf():
+				press(map.ear(i).get_center())
+				break
+		var box=map.row(address.y)
+		assert(box.has_area() and Rect2(Vector2.ZERO,u.size).encloses(a.takeoff(u)*box),id)
+		press(box.get_center())
+		for i in 5:await process_frame
+		var preview=current_scene
+		assert(preview!=g and preview.origin==g and preview.ui.side_trip,id)
+		assert(preview.phase==id and not paused,"Clicked "+id+" and reached "+preview.phase)
+		var back=InputEventKey.new()
+		back.keycode=KEY_BACKSPACE
+		back.pressed=true
+		preview._input(back)
+		for i in 5:await process_frame
+		assert(current_scene==g and not g.locked and not u.album and origin.is_equal_approx(g.player.transform),"Return "+id)
+		print("PIN_TRIP ",id)
+	print("PINS_PASS ",ids.size())
+
 func run():
 	g=Game.new()
 	g.preview_save=true
@@ -63,6 +95,10 @@ func run():
 		assert(map.place==j)
 		for i in map.lines[j].size():
 			assert(map.selected==i and map.current_id()==map.lines[j][i][0])
+			var box=map.row(i)
+			assert(box.has_area() and box.end.y<=508 and not box.intersects(a.ENTER))
+			for n in map.lines[j].size():
+				if n!=i:assert(not box.intersects(map.row(n)))
 			if map.current_id()=="noontable":await snap("county_market")
 			if map.current_id()=="terminal":await snap("county_pair")
 			if map.current_id()=="raincheck":await snap("county_slate")
@@ -78,7 +114,18 @@ func run():
 	assert(not map.active and not a.thread and not a.campus and a.branch==0)
 	press(a.TOWN.get_center())
 	press(map.zone(9).get_center())
-	for i in map.pick("apricot").y:key(KEY_DOWN)
+	assert(map.folds[9].size()==4 and map.current_id()=="northyard")
+	await snap("county_snow")
+	key(KEY_PAGEUP)
+	assert(map.current_id()=="homebus" and not map.row(0).has_area())
+	await snap("county_return")
+	key(KEY_PAGEDOWN)
+	assert(map.current_id()=="northyard")
+	press(map.ear(2).get_center())
+	assert(map.current_id()=="longstreet" and not map.row(7).has_area())
+	await snap("county_bridge")
+	press(map.ear(1).get_center())
+	key(KEY_DOWN)
 	await snap("county_field")
 	assert(map.current_id()=="apricot")
 	key(KEY_G)
@@ -98,5 +145,6 @@ func run():
 	current_scene.resume_preview()
 	for i in 6:await process_frame
 	assert(current_scene==g and where.is_equal_approx(g.player.transform) and g.north.running)
+	if "--all-pins" in OS.get_cmdline_user_args():await through_every_door(ids)
 	print("COUNTY_PASS ",ids.size()," pages from ",map.PLACES.size()," locations, branch and return")
 	await g.shutdown()

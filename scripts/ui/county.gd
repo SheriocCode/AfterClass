@@ -25,6 +25,7 @@ var place=0
 var selected=0
 var home=0
 var lines=[]
+var folds=[]
 var age=0.
 var focus=-1
 # Printed dates on the flyleaf come from the same ledger as the notebook.
@@ -42,6 +43,7 @@ func _init():
 		var people=[]
 		for key in PLACES[j][1].split(" ",false):people.append([key,ThreadBook.title(key)])
 		lines.append(people)
+		folds.append(ThreadBook.Atlas.sheets(PLACES[j][0],people,"lane"))
 		var trail=[PLACES[j][2]]+PLACES[j][5].lane.duplicate()+[PLACES[2][2]]
 		pins.append(trail)
 
@@ -114,14 +116,42 @@ func zone(j):
 	var text=p+b[3]-Vector2(0,8)
 	return Rect2(p-Vector2(26,26),Vector2(52,52)).merge(Rect2(text-Vector2(59,23),Vector2(118,46)))
 
+func leaf():
+	for i in folds[place].size():
+		if selected<folds[place][i][1]:return i
+	return 0
+
+func ear(i):
+	var span=416./folds[place].size()
+	return Rect2(1006.+i*span,154.,span,49.)
+
+func turn(g,i):
+	if leaf()==i:return
+	selected=folds[place][i][0]
+	g.ui.journal.rustle()
+
+# Off-page memories have no hit area. The last line must end above
+# the question, even when the answer wraps or a saved page is offered.
 func row(j):
-	return Rect2(1003,207+j*43,428,43)
+	var page=folds[place][leaf()]
+	if j<page[0] or j>=page[1]:return Rect2()
+	return Rect2(1003,207+(j-page[0])*43,428,43)
 
 func current_id():
 	if place==WEST:return "west"
 	return lines[place][selected][0]
 
 func input(g,a,ev,k,click,p):
+	var pages=folds[place]
+	if pages.size()>1:
+		if k in [KEY_PAGEUP,KEY_PAGEDOWN]:
+			turn(g,posmod(leaf()+(1 if k==KEY_PAGEDOWN else -1),pages.size()))
+			return
+		if click:
+			for i in pages.size():
+				if ear(i).has_point(p):
+					turn(g,i)
+					return
 	if click and a.can_look and Rect2(534,608,420,79).has_point(p) and keepsake(current_id())==belonging and belonging!="":
 		a.close(g)
 		g.ui.pocket.open(g,belonging)
@@ -143,11 +173,12 @@ func input(g,a,ev,k,click,p):
 					elif lines[place].size()>1:selected=posmod(selected+1,lines[place].size())
 					else:board(g,a)
 				return
-		for i in lines[place].size():
+		var page=pages[leaf()]
+		for i in range(page[0],page[1]):
 			if row(i).has_point(p):
 				if click or ev is InputEventMouseMotion:selected=i
 				if click:board(g,a)
-				if not ev is InputEventMouseButton:return
+				if click or not ev is InputEventMouseButton:return
 		if ev is InputEventMouseButton and ev.pressed:
 			if ev.button_index==MOUSE_BUTTON_WHEEL_UP:amount=-1
 			if ev.button_index==MOUSE_BUTTON_WHEEL_DOWN:amount=1
@@ -427,11 +458,23 @@ func draw(u,a,mouse):
 	var notes=PLACES[place]
 	var list=lines[place]
 	a.mark(u,notes[0],Vector2(1019,146),38,WINDOW)
-	a.mark(u,notes[4],Vector2(1021,187),23,HAZY,0,382)
+	var pages=folds[place]
+	var page=pages[leaf()]
+	if pages.size()==1:
+		a.mark(u,notes[4],Vector2(1021,187),23,HAZY,0,382)
+	else:
+		for i in pages.size():
+			var tab=ear(i)
+			var pt=tab.get_center()+Vector2(0,8)
+			var ink=WINDOW if i==leaf() else (CHALK if tab.has_point(mouse) else HAZY)
+			a.mark(u,pages[i][2],pt,26 if i==leaf() else 23,ink,1,tab.size.x-8.)
+			if i==leaf():d.rule(u,pt+Vector2(-31,9),pt+Vector2(28,5),Color(ink,.76),1.16)
+			for j in range(pages[i][0],pages[i][1]):
+				if a.here==list[j][0]:a.bookmark_flag(u,pt+Vector2(-32,-12))
 	if place==WEST:
 		a.mark(u,"阅览室   广播站   暗房",Vector2(1021,287),24)
 		a.mark(u,"乒乓球台   水房",Vector2(1021,341),24)
-	for j in list.size():
+	for j in range(page[0],page[1]):
 		var key=list[j][0]
 		var pt=row(j).position+Vector2(24,30)
 		if j==selected:d.corner(u,pt-Vector2(15,8),WINDOW)
