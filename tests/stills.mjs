@@ -13,7 +13,9 @@ const manifest=JSON.parse(album.match(/<script type="application\/json" id="fram
 const file=resolve(root,'build','AfterClass-v'+version+'-Readthrough.html')
 const data=JSON.parse(readFileSync(file,'utf8').match(/<script id="trace" type="application\/json">(.*?)<\/script>/s)[1])
 assert.equal(version,manifest.version)
-for(const area of ['studio','dorm','peachyard','apricot','homebus','moonoven','halfstorey'])assert.ok(manifest.photos.some(p=>p.scene===area),area)
+assert.ok(!manifest.take||/^[a-f0-9]{7,40}(-[a-z0-9]+)?$/.test(manifest.take))
+const src=manifest.take?resolve(root,'.test','verified-'+manifest.take,'.test'):resolve(root,'.test')
+for(const area of ['bus','newmate','lastdesk','studio','dorm','peachyard','apricot','homebus','moonoven','halfstorey'])assert.ok(manifest.photos.some(p=>p.scene===area),area)
 for(const p of manifest.photos){
  assert.match(p.shot,/^[a-z0-9_]+$/)
  const leaves={byway_stable_page_1280:['apricot','J　F'],byway_pipe_kept:['apricot','J　F　Z'],byway_ember_page0:['yardmeal','J　F　Z'],byway_word_letter:['beanmorning','J　F　End'],
@@ -21,7 +23,13 @@ for(const p of manifest.photos){
  if(Object.hasOwn(leaves,p.shot)){
   assert.deepEqual([p.scene,p.keys],leaves[p.shot])
  }else if(p.keys.startsWith('J　'))assert.match(p.keys,/^J　[0-9LYKTG]　E$/)
- for(const dir of [base,resolve(root,'.test')]){
+ if(p.compare){
+  assert.match(p.compare.key,/^[a-z0-9_]+$/)
+  const z=readFileSync(resolve(base,p.compare.key+'.png'))
+  assert.equal(createHash('sha256').update(z).digest('hex'),p.compare.sha,p.compare.key)
+  assert.ok(p.compare.width>950&&p.compare.height>530)
+ }
+ for(const dir of [base,src]){
   const photo=readFileSync(resolve(dir,p.shot+'.png'))
   assert.equal(createHash('sha256').update(photo).digest('hex'),p.sha,p.shot)
  }
@@ -49,6 +57,13 @@ function exercise(){
    check($('read').getAttribute('href')===p.href,'wrong page '+i)
    check($('subject').textContent===p.title&&fits()&&$('access').textContent.endsWith(p.keys),'caption '+i)
    check(document.querySelectorAll('nav [aria-current]').length===1,'current chapter')
+   check($('compare').hidden===!p.compare,'alternate state '+i)
+   if(p.compare){
+    $('compare').click()
+    check(initial.getAttribute('src')===p.compare.key+'.png'&&fits()&&$('size').getAttribute('href')===p.compare.key+'.png','compare '+i)
+    key('c')
+    check(initial.getAttribute('src')===p.shot+'.png'&&$('compare').getAttribute('aria-pressed')==='false','return '+i)
+   }
    key('ArrowRight')
   }
   check(current===0,'wrap')

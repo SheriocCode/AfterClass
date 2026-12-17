@@ -18,12 +18,32 @@ assert.equal(version,data.version)
 const sites=data.book.flatMap(c=>c.pages)
 const walks=data.scans
 const sections=[
+ ['末班车',[
+  ['front_cover','stop','下一站，县中','E','走到那只红铃跟前。也可以先坐下来，拿手指头追一追护栏。'],
+  ['county_arrival','stop','车还在往前开','E　上车','从题字下面露出来的那排座椅，现在能走过去了。'],
+  ['county_class','bus','王杰的一条短信','M　0　↓　E','他还当我住在厂子后头。帮他拍一张，得赶在八点钟以前。'],
+  ['paper_notice','bus','校门上那张纸','站牌往右走','门卫问我哪一届，班主任却问我想坐哪儿。翻一下，看一看窗边。'],
+  ['desk_first','newmate','靠窗第三排','M　1　E','从过道里认一下自己的座位。等六年过去，站在这个位置，还剩什么？'],
+  ['switch_ask','newmate','她刚把书包挪开了','面对开关，按 H','摸到开关，想起老师刚才指过的座位。也可以先试试三挡到底怎么响。'],
+  ['switch_heard','newmate','二挡','黑板左下角','课桌以外，黑板左下角还有个旋钮。王杰知道它什么时候最安静。'],
+  ['stamp_begin','newmate','哈一口气','看向窗边课桌　R','开学这天，我们俩有两张桌子。远然只想借一张。'],
+  ['stamp_touch','newmate','美术课上那块橡皮','在桌角上摁一下','把手抬开，看看印得清不清楚。'],
+  ['stamp_listen','newmate','少算了','小满第二次开口','头一句「借什么」从身边传过来。她开始认真算日子，我才抬起头。'],
+  ['taller','newmate','没车座的自行车','同桌脚边','小满问都没问，就把我爸画高了一点。']
+ ]],
  ['放学铃',[
-  ['first_title1280','stop','末班车','E','别急着按下车铃。车窗外的栏杆上住过一个人。'],
   ['carbon_drawing','duty','黑板上的岔路','M　2　E','画完放学的路，试着在小满落笔以前抽一回底下的纸。'],
   ['pc17_wide','terminal','十七号机','M　2　↓ ↓　E','两个人只有一台电脑。看谁先肯把椅子挪开一点。'],
+  ['ink_name','slip','远然那一栏','M　3　↓ ↓ ↓　E','九月贴在东门的座次表上有个圈。听老师问完话，再看一眼右上角。'],
+  ['ink_far','slip','家长签字','办公室，等到四点半','爸跑了一路，第一遍签成了我的名。再看他怎么写「平」的最后一竖。'],
   ['byway_porter_rack','gatehouse','七只手套','M　6　E','散会前，小满在传达室等妈妈。分到最后，暖气上怎么会剩一只？'],
-  ['chapter7_2','longstreet','四折地图','M　7','点页顶的季节。把手指放在一件事上，按 Tab，去看这一天和谁在一起。']
+  ['exam','roll','所有人的家长','M　6　↓ ↓　E','开学那天还一排排印着名字。现在，每张牌子上写的都是我。'],
+  ['warm','father','雪地里的橘子','M　6　选「雪地里推车」','等他把手伸过来，先看看那只手。'],
+  ['stamp_reply','monday','原先没有那个「还」','换座后回窗边　R','沿着开学那趟存档。小满的笔不出水，添的字颜色浅了一点。'],
+  ['ink_offer','exhibit','借了半年','M　7　PgDn　E','十一月，画室的炭笔落在纸上。四月，这张画又回到手里。'],
+  ['ink_side','exhibit','一个写横的','两个人都署名','先写了两个姓。再看名字往哪儿落。'],
+  ['ink_pair','exhibit','筷子','留下一长一短','不写名字也成。听小满给这两笔起个笔名。'],
+  ['chapter7_2','village','隔了两排以后','M　7　PgDn 两次','五个页签，从刚换座一直到高三。点一个日子再按 Tab，去看这一天和谁在一起。']
  ]],
  ['下雪那年',[
   ['byway_map','northyard','两本手记','J','蓝皮本、红皮本各记一趟。按 C 换一本，按 F 翻到记过的那一页。'],
@@ -98,14 +118,87 @@ const sections=[
   ['byway_jan_shade','halfstorey','七月的月亮','J　L　E','只留一片天，去三楼看电表。按住方向键或用鼠标挪一挪，靠着票上的小孔，能看见月牙。'],
   ['byway_jan_wave','halfstorey','一左一右','J　L　E','跟小满分过一双手套，再去车棚。要是你跑一趟回楼上取砖，往南窗底下看看。'],
   ['byway_sill_pinned','lastglass','三格窗','M　9　E','四年后，再站到窗前。有些画要跟着同一本正篇走到这里才会出现。']
+ ]],
+ ['空教室',[
+  ['both_june','lastdesk','还是那两扇窗','M　9　E','抬头看看。窗外一排树还在，教室里少了好几排椅子。'],
+  ['switch_june','lastdesk','转一圈，磕一下','黑板旁边','先开到三挡。要还记得王杰说过什么，再拧一下。'],
+  ['fan_now','lastdesk','那一年也在响','F　取景','隔着相机听风扇。翻回去看一眼，会认出同一个位置。'],
+  ['stamp_now','lastdesk','还是这张桌子','摸一摸桌角　R','开学没用过那块橡皮，就没有这句回话。可以翻回去看刚盖好的那个字。'],
+  ['snapshot','lastdesk','当时没拍空','从毕业照一路往下','照片里站的那个人，当年在等谁？不同走法留下的相片会不一样。'],
+  ['phone_return','lastglass','没拍','不拍照，走到窗边','空着手出去，也能回一句话。'],
+  ['fin','lastglass','夹在票上的一句话','走到最后','结尾排版试样。这里可以放自己在倒带时抄过的那一句，桌上有什么，得看一路上留下了什么。']
+ ]],
+ ['夹页',[
+  ['first_stop','stop','车还没到','启动时','远处的灯先动，等第一声报站。'],
+  ['front_resume','player','再上一次车','有存档时','回来的时候多一行「接着读」。左右翻一翻，在书签上按 F 看看上次谁说到了一半。'],
+  ['county_pause','stop','等一会儿','Esc','先留着刚才那句话。想调声音和字幕，可以再去设置。'],
+  ['first_settings1280','stop','乘车须知','标题按 Esc','上面那句报站是用来试字的。按 F10 就看得出差别。'],
+  ['intro_day','girl','今天到哪儿了','十二月的午后','场次题签试样。看看当时的日子和地点，它会自己淡下去。'],
+  ['conversation','girl','说小话','E　下一句','字幕试样。小满和远然的声音挨得很近，各有各的颜色。'],
+  ['fork','girl','等他回答','1 或 2','对答试样。两句话并排放在嘴边，选一行再开口。'],
+  ['first_map1280','yardmeal','旧事','M　7　↓ ↓ ↓','这一天有什么，先看看旁边的画。点它能读小纸条。'],
+  ['invite_race','stop','车窗上的小人','M　0　V','我学会骑车以前，已经跟着车跑了好多趟。'],
+  ['personal_people','nightline','同路人','M　Tab','隔着几个月的话，也能放在一块儿听。'],
+  ['personal_town','nightline','县城','M　G','先点地名，再挑日子。鼠标经过别的地方，不会弄丢手里那一页。'],
+  ['west_map','stop','雨廊','M　F','从走廊进去。回来时还在刚才站的地方。'],
+  ['near_newmate','newmate','教室里的小路','新同桌　N','想去哪里就记一个方向。走到跟前，看看手边能做的事。'],
+  ['near_apricot','apricot','到奶奶家','摘杏时　N','走到坡上也能自己绕回来。'],
+  ['hem','newmate','外兜','F4　走路时常显','这是选择常显时的样子。平时等到东西能用了，才在手边写一句。'],
+  ['open_pocket','newmate','口袋','I','滚轮翻东西。平时露不露出来，可以用 F4 换。'],
+  ['recall_log','girl','倒带','Tab','对白排版试样。停在一句话上，抄进最后那张车票。'],
+  ['first_radio1280','stop','听力试音','F8','在音量旋钮旁试一试，把喜欢的那首留到散场。']
  ]]
 ]
+// Optional comparisons are always taken from specifically named game
+// captures. Never walk a screenshot folder or read player photos.
+const take=process.argv.slice(2).find(p=>p.startsWith('--take='))?.slice(7)||''
+assert.ok(!take||/^[a-f0-9]{7,40}(-[a-z0-9]+)?$/.test(take),'Expected a tested revision')
+const src=take?resolve(root,'.test','verified-'+take,'.test'):resolve(root,'.test')
+const older=process.argv.includes('--before')
+const oldDir=resolve(root,'.test','lookbook-paper-before')
+const prior='first_stop front_cover front_resume county_arrival hem intro_day conversation fork county_pause first_settings1280 first_map1280 personal_people personal_town west_map byway_map byway_chapter byway_letter byway_reply open_pocket recall_log first_radio1280 fin near_newmate near_apricot'.split(' ')
+const pairs={
+ stamp_listen:['stamp_new','听她问','抬头看她'],
+ switch_ask:['switch_fall','放下提示','想想刚才的事'],
+ stamp_touch:['stamp_new','抬起手','摁下去'],
+ stamp_reply:['stamp_now','六年以后','换座以后'],
+ stamp_now:['stamp_new','刚盖完的字','回到窗边'],
+ ink_offer:['ink_wall','回到黑板上','递给小满'],
+ ink_name:['ink_empty','再看一眼','老师刚开口'],
+ ink_far:['ink_joined','挨着写','签错了'],
+ ink_side:['ink_both','再写两个字','先写两个姓'],
+ paper_notice:['paper_room','看座次表','看告知书'],
+ desk_first:['desk_return','六年以后','回到开学'],
+ both_june:['both_september','回到开学','六年以后'],
+ fan_now:['fan_then','调回当年','调回现在']
+}
+const extras=new Map()
+function compare(shot){
+ const n=prior.indexOf(shot)
+ let path,key,other,back
+ if(Object.hasOwn(pairs,shot)){
+  ;[key,other,back]=pairs[shot]
+  path=resolve(src,key+'.png')
+ }else if(older&&n>=0){
+  key='before_'+shot
+  path=resolve(oldDir,String(n+1).padStart(2,'0')+'-'+shot+'.png')
+  other='看旧稿'
+  back='看现在'
+ }else return null
+ assert.ok(lstatSync(path).isFile())
+ const b=readFileSync(path)
+ assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a',key)
+ extras.set(key,path)
+ return {key,other,back,width:b.readUInt32BE(16),height:b.readUInt32BE(20),sha:sha(b)}
+}
+const film=name+'-FirstDay.mp4'
+const movie=existsSync(resolve(root,'build',film))?'../'+film:''
 const photos=[]
 const sha=b=>createHash('sha256').update(b).digest('hex')
 for(const [section,pages] of sections){
  for(const [shot,scene,title,keys,note] of pages){
   assert.match(shot,/^[a-z0-9_]+$/)
-  const path=resolve(root,'.test',shot+'.png')
+  const path=resolve(src,shot+'.png')
   assert.ok(lstatSync(path).isFile(),'Missing Godot frame '+shot)
   const b=readFileSync(path)
   assert.equal(b.subarray(0,8).toString('hex'),'89504e470d0a1a0a',shot)
@@ -119,20 +212,30 @@ for(const [section,pages] of sections){
   if(shot==='byway_mill_noodles'&&Object.values(data.notes||{}).some(c=>c.id==='mill_press'))query.set('note','mill_press')
   if(pair[0])query.set('a',pair[0].title)
   if(pair[1])query.set('b',pair[1].title)
-  photos.push({section,scene,title,keys,note,shot,width,height,sha:sha(b),href:'../'+desk+'#'+query})
+  photos.push({section,scene,title,keys,note,shot,width,height,sha:sha(b),compare:compare(shot),href:'../'+desk+'#'+query})
  }
 }
 assert.equal(new Set(photos.map(p=>p.shot)).size,photos.length)
 const tmpl=readFileSync(resolve(root,'tools','stills.html'),'utf8')
 assert.equal(tmpl.split('@@STILLS@@').length,2)
-const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,photos}).replaceAll('<','\\u003c'))
+const html=tmpl.replace('@@STILLS@@',()=>JSON.stringify({version,take,movie,photos}).replaceAll('<','\\u003c'))
 mkdirSync(out,{recursive:true})
 assert.ok(lstatSync(out).isDirectory())
 for(const p of photos){
  const target=resolve(out,p.shot+'.png')
  if(existsSync(target))assert.ok(lstatSync(target).isFile())
- copyFileSync(resolve(root,'.test',p.shot+'.png'),target)
+ copyFileSync(resolve(src,p.shot+'.png'),target)
  assert.equal(sha(readFileSync(target)),p.sha,p.shot)
+}
+for(const [id,path] of extras){
+ const target=resolve(out,id+'.png')
+ const featured=photos.find(p=>p.shot===id)
+ if(featured){
+  assert.equal(featured.sha,sha(readFileSync(path)),id+' reused for comparison')
+  continue
+ }
+ if(existsSync(target))assert.ok(lstatSync(target).isFile())
+ copyFileSync(path,target)
 }
 const page=resolve(out,'index.html')
 if(existsSync(page))assert.ok(lstatSync(page).isFile())
