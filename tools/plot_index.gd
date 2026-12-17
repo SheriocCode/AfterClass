@@ -167,6 +167,16 @@ func check_graph(s):
 			cursor=s.next[cursor]
 		require(cursor in Book.ENDINGS,"Blocked default route at "+id+" -> "+cursor)
 
+func check_folds(owner,entries):
+	var sheets=Atlas.sheets(owner,entries,"school")
+	var expected=Atlas.FOLDS.get(owner,[])
+	require(sheets.size()==maxi(1,expected.size()) and sheets.size()<=5,"Unknown paper fold "+owner)
+	for i in sheets.size():
+		var item=sheets[i]
+		var size=item[1]-item[0]
+		require(size>0 and size<=7 and (i>0 or item[0]==0),"Story strip too long or incomplete "+owner)
+		if i<expected.size():require(entries[item[0]][0]==expected[i][0] and item[2]!="","Folds out of order "+owner)
+
 func check_data(s):
 	for row in Atlas.PLACE:
 		for key in row[0].split(" ",false):
@@ -187,6 +197,15 @@ func check_data(s):
 	var slips=preload("res://scripts/chapters/paper_trail.gd")
 	var guide=preload("res://scripts/ui/threads.gd")
 	for id in Atlas.SHORT:require(Atlas.QUESTION.has(id) and Atlas.SHORT[id]!="","Unused short label "+id)
+	require(Atlas.MOODS.size()==Book.STOPS.size(),"Each chapter needs a horizon")
+	var readers=[]
+	for n in Book.STOPS.size():
+		readers.append(Book.CONTENTS[n][2])
+		check_folds(Book.CONTENTS[n][2],Book.STOPS[n])
+	for i in Atlas.THREAD.size():
+		readers.append(Atlas.THREAD[i][0])
+		check_folds(Atlas.THREAD[i][0],guide.entries(i))
+	for owner in Atlas.FOLDS:require(owner in readers,"No such chapter or person "+owner)
 	for person in Atlas.THREAD:
 		require(not cast.has(person[0]),"Repeated map name "+person[0])
 		cast[person[0]]=true

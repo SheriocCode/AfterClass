@@ -100,6 +100,21 @@ static func forks(key,r):
 		"exhibit":
 			if r.has("north_shift"):return ["礼拜天再去。" if r.has("north_fare") else "留下来帮爸爸。","当天就动身。"]
 			if r.has("north_fare"):return ["当天就动身。","送完货，礼拜天去。"]
+		"moonoven":
+			if r.get("batch_for")=="me":return ["陈小满，收。","把三个名字都写上。"]
+			if r.get("batch_for")=="them":return ["等我。","当面喊一声。"]
+			if r.has("batch_knot"):return ["蝴蝶结藏在底下。","系在正面。"] if r.batch_knot=="bottom" else ["隔条街都看得见。","把它翻过去。"]
+		"halfstorey":
+			if r.get("loft_exit")=="pair":return ["我俩抬了块砖。","跑回去一趟。"]
+			if r.get("loft_exit")=="alone":return ["我跑回去拿了。","等她一块儿。"]
+		"waterlane":
+			if r.get("creek_leaf")=="keep":return ["夹在小人书里。","让它漂到下游。"]
+			if r.get("creek_leaf")=="send":return ["送到下游。","把它捞回来。"]
+		"beanmorning":
+			if r.has("bean_call"):return ["我喊了声妈。","叫一声秋兰。"] if r.bean_call=="mum" else ["我喊了声秋兰。","叫她妈妈。"]
+		"village":
+			if r.has("north_shift"):return ["那天先送了货。","二十六号一起走。"]
+			if r.has("north_cut"):return ["二十六号就去了。","过三天也能赶上。"]
 		"homebus":
 			if r.has("husk_to"):return ["小满的画夹。","奶奶的相框。"] if r.husk_to=="her" else ["奶奶的相框。","小满的画夹。"]
 		"oldfair":

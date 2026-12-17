@@ -99,7 +99,35 @@ const THREAD=[
 
 # In a long thread only, write a short label on the line. The full words
 # can still be read at the top, next to the exact time and chapter.
+# A leaf may cover years of school. Mark the fold by its stable story ID,
+# so moving a stop never binds an old bookmark to a different memory.
+const FOLDS={
+	"换座":[["monday","下雪那年","snow"],["exhibit","春天到暑假","village"],["longstreet","镇上和后山","lane"],["dorm","高三了","evening"]],
+	"陈小满":[["newmate","新同桌","school"],["snack","等到散会","night"],["village","跟我回村","village"],["moonoven","等她放学","evening"],["eaves","出县城","road"]],
+	"远然":[["blink","上课铃","school"],["player","夜路","night"]],
+	"爸爸":[["slip","家长会","school"],["father","推车回家","snow"],["exhibit","留了半个","village"]],
+	"王杰":[["bus","从第一声起","road"],["stand","合影","school"]],
+	"李佳":[["duty","值日表","school"],["monday","新同桌","school"]],
+	"小时候":[["stop","车窗外","road"],["northyard","除夕","snow"],["watchdesk","河湾","village"],["longstreet","过条街","lane"]],
+	"小满妈妈":[["snack","等她下班","night"],["noontable","饭点","lane"],["moonoven","多等五分钟","evening"]]}
+const MOODS=["road","school","campus","school","lane","school","night","snow","road","night"]
+
+# [first, one past last, caption, horizon]
+static func sheets(owner,list,theme):
+	var result=[]
+	var parts=FOLDS.get(owner,[])
+	if parts.is_empty():return [[0,list.size(),"",theme]]
+	var starts={}
+	for item in parts:starts[item[0]]=item
+	for i in list.size():
+		var key=list[i][0]
+		if not starts.has(key):continue
+		if not result.is_empty():result[-1][1]=i
+		result.append([i,list.size(),starts[key][1],starts[key][2]])
+	return result
+
 const SHORT={
+	"firelight":"门口的火","nightline":"除夕电话","watchdesk":"修表铺","proof":"早读","window":"楼道",
 	"gatehouse":"传达室","dub":"音像店","noontable":"第五只碗","village":"一起回村","oldfair":"过会","longstreet":"镇上","beanmorning":"四点半","waterlane":"鹅巷","backhill":"后山","homebus":"赶车前","dorm":"纸影戏","moonoven":"搭一炉","halfstorey":"二楼半",
 	"stand":"纸飞机","goodbye":"旧书摊","northyard":"雪院","snowcut":"剪窗花","yardmeal":"旺火","midnight":"守岁","terminal":"十七号机",
 	"palace":"画室","reopen":"北窗","breakfast":"食堂","lastdesk":"空教室",
@@ -108,6 +136,8 @@ const SHORT={
 # A character may remember the same place for another reason.
 const ANGLE={
 	"小满妈妈":{
+		"moonoven":"那天，谁的表拨快了五分钟？",
+		"halfstorey":"先问问，你姥姥想睡哪间？",
 		"snack":"谁的报名表上有个小手印？",
 		"podium":"停电那天，是谁给楼梯照的亮？",
 		"gatehouse":"从什么时候起，大家都叫她小满妈？",
@@ -171,7 +201,7 @@ const QUESTION={
 	"backhill":"那年我爸几岁？我那时还没车帮高。",
 	"homebus":"她把书包拿开。第二排有两个挨着的座儿。",
 	"dorm":"手电拿稳了，床单后面有条河。",
-	"moonoven":"纸包底下藏着一个蝴蝶结。",
+	"moonoven":"你把蝴蝶结系在哪一面？",
 	"halfstorey":"搬家那天，姥姥还给我留了一只梨。",
 	"stand":"纸飞机飞得出操场吗？",
 	"bags":"领走自己的那份就行了。只拿一份。",

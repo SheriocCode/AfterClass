@@ -1,7 +1,7 @@
 extends SceneTree
 # Read a real checkpoint from three map modes without resuming the campaign.
 const Game=preload("res://scripts/main.gd")
-const PREFIX="user://afterclass06_test_map_clip_"
+var PREFIX="user://afterclass06_test_map_clip_%s_%s_"%[OS.get_process_id(),Time.get_ticks_usec()]
 var g
 var u
 var a
@@ -81,7 +81,9 @@ func run():
 	assert(FileAccess.get_sha256(file)==digest and u.history[0][1].begins_with("听") and g.read.eve_paper[0]==1)
 	key(KEY_M)
 	key(KEY_TAB)
-	for j in 3:key(KEY_RIGHT)
+	assert(m.ui.atlas.thread and m.ui.atlas.selected_id(m.ui)=="nightline","The portrait must keep the phone call under the pencil")
+	key(KEY_LEFT)
+	key(KEY_RIGHT)
 	for j in 2:key(KEY_DOWN)
 	assert(m.ui.atlas.selected_id(m.ui)=="nightline" and "nightline" in m.ui.atlas.saved)
 	await snap("personal_people")
@@ -93,7 +95,7 @@ func run():
 	assert(current_scene==g and start.is_equal_approx(g.player.transform) and not paused and not g.locked and not u.side_trip)
 	key(KEY_M)
 	key(KEY_7)
-	key(KEY_DOWN)
+	for i in a.nearest_stop(u,"snowcut"):key(KEY_DOWN)
 	assert(a.selected_id(u)=="snowcut")
 	await snap("personal_seven")
 	key(KEY_E)

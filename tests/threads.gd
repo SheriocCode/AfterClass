@@ -45,14 +45,14 @@ func cross_references(g):
 					else:press(g,a.takeoff(u)*s.AFTER.get_center())
 				assert(s.first==first)
 			for z in a.stops(u).size():
-				var box=a.stub(u)*a.row(z,a.stops(u).size())
+				var box=a.stub(u)*a.row(z,a.sheet_at(u))
 				assert(not box.intersects(a.takeoff(u)*s.AREA),"A station occludes the illustration")
 			key(g,KEY_DOWN)
 	var total=0
 	for pile in s.Trail.PILES:total+=pile.notes.size()
 	assert(seen.size()==total)
 	key(g,KEY_7)
-	for i in 3:key(g,KEY_DOWN)
+	for i in a.nearest_stop(u,"noontable"):key(g,KEY_DOWN)
 	assert(a.selected_id(u)=="noontable")
 	key(g,KEY_TAB)
 	assert(a.selected_id(u)=="noontable" and a.thread)
@@ -65,6 +65,7 @@ func run():
 	g.preview_save=true
 	root.add_child(g)
 	g.testing=true
+	g.saves.prefix="user://afterclass06_test_foldmaps_"
 	var a=g.ui.atlas
 	var u=g.ui
 	key(g,KEY_M)
@@ -80,9 +81,9 @@ func run():
 			var ch=Table.root_of(id)
 			assert(ch>=0 and (id=="stop" or id in Table.Book.PAGES))
 			assert(a.branch==j and Table.QUESTION.has(id))
-			var bounds=a.stub(u)*a.row(j,entries.size())
-			assert(Rect2(Vector2.ZERO,u.size).encloses(bounds))
-			for z in range(j):assert(not a.row(z,entries.size()).intersects(a.row(j,entries.size())))
+			var bounds=a.stub(u)*a.row(j,a.sheet_at(u))
+			assert(bounds.size.x>100 and Rect2(Vector2.ZERO,u.size).encloses(bounds))
+			for z in range(j):assert(not a.row(z,a.sheet_at(u)).intersects(a.row(j,a.sheet_at(u))))
 			if i==0 and id=="apricot":await snap("people_xiaoman")
 			if i==2 and id=="roll":await snap("people_father")
 			if Table.THREAD[i][0]=="食堂的猫" and id=="breakfast":
@@ -96,12 +97,30 @@ func run():
 		key(g,KEY_RIGHT)
 	key(g,KEY_TAB)
 	assert(not a.thread)
+	key(g,KEY_7)
+	var leaves=a.divisions(u,a.stops(u))
+	assert(leaves.size()==4)
+	for i in leaves.size():
+		assert(a.branch==leaves[i][0])
+		await snap("chapter7_"+str(i))
+		key(g,KEY_PAGEDOWN)
+	assert(a.branch==0)
+	key(g,KEY_PAGEUP)
+	assert(a.selected_id(u)=="dorm")
+	key(g,KEY_DOWN)
+	assert(a.selected_id(u)=="moonoven")
+	a.now["batch_for"]="me"
+	await snap("autumn_name")
+	key(g,KEY_TAB)
+	assert(a.selected_id(u)=="moonoven" and a.thread)
+	key(g,KEY_TAB)
+	assert(a.selected_id(u)=="moonoven" and not a.thread)
 	for i in Table.Book.STOPS.size():
 		key(g,KEY_0+i)
 		var links=a.stops(u)
 		for j in links.size():
-			assert(Table.QUESTION.has(links[j][0]))
-			for z in range(j):assert(not a.row(z,links.size()).intersects(a.row(j,links.size())))
+			assert(Table.QUESTION.has(links[j][0]) and a.row(j,a.sheet_at(u)).size.x>100)
+			for z in range(j):assert(not a.row(z,a.sheet_at(u)).intersects(a.row(j,a.sheet_at(u))))
 			if links[j][0]=="stop":await snap("begin_line")
 			if links[j][0]=="lastdesk":await snap("end_line")
 			key(g,KEY_DOWN)
@@ -113,7 +132,11 @@ func run():
 	for item in a.stops(u):
 		if item[0]=="apricot":break
 		j+=1
-	press(g,a.stub(u)*a.row(j,a.stops(u).size()).get_center())
+	var parts=a.divisions(u,a.stops(u))
+	var section=a.sheet_for(parts,j)
+	press(g,a.stub(u)*a.ribbon(section,parts.size()).get_center())
+	assert(a.branch==parts[section][0] and u.album)
+	press(g,a.stub(u)*a.row(j,a.sheet_at(u)).get_center())
 	assert(u.side_trip and not u.album and g.phase=="apricot" and g.north.running)
 	print("THREADS_PASS ",Table.THREAD.size()," links ",n)
 	await g.shutdown()
